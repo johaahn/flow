@@ -83,7 +83,7 @@
           </select>
         </div>
         <p id="form-error" class="form-error" role="alert"></p>
-        <button type="submit">Ajouter l'écriture</button>
+        <button type="submit" id="btn-submit-ecriture">Ajouter l'écriture</button>
       </form>
 
       <h2>Écritures enregistrées</h2>
@@ -104,7 +104,7 @@
           <input id="c-numero" type="text" required maxlength="20" />
           <label for="c-libelle">Libellé</label>
           <input id="c-libelle" type="text" required maxlength="200" />
-          <button type="submit">Ajouter le compte</button>
+          <button type="submit" id="btn-submit-compte">Ajouter le compte</button>
         </div>
       </form>
       <table id="comptes-table" tabindex="0">
@@ -124,7 +124,7 @@
           <input id="x-debut" type="date" required />
           <label for="x-fin">Date de fin</label>
           <input id="x-fin" type="date" required />
-          <button type="submit">Ajouter l'exercice</button>
+          <button type="submit" id="btn-submit-exercice">Ajouter l'exercice</button>
         </div>
       </form>
       <table id="exercices-table" tabindex="0">
@@ -145,24 +145,24 @@
     <section id="panel-traitement" role="tabpanel" aria-labelledby="tab-traitement" hidden>
       <h2>Traitement</h2>
       <nav class="tabs sub-tabs">
-        <button type="button" class="tab sub-tab active" data-sub="bilan">Bilan</button>
-        <button type="button" class="tab sub-tab" data-sub="is">IS</button>
-        <button type="button" class="tab sub-tab" data-sub="tva">TVA</button>
+        <button type="button" id="subtab-bilan" class="tab sub-tab active" data-sub="bilan">Bilan</button>
+        <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
+        <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
         <ul class="doc-list">
           <li><span>Grand livre</span><span>
-            <a href="/api/traitement/grand-livre?format=xml" download>XML</a>
-            <a href="/api/traitement/grand-livre?format=pdf" download>PDF</a>
+            <a id="dl-grand-livre-xml" href="/api/traitement/grand-livre?format=xml" download>XML</a>
+            <a id="dl-grand-livre-pdf" href="/api/traitement/grand-livre?format=pdf" download>PDF</a>
           </span></li>
           <li><span>Compte de résultat</span><span>
-            <a href="/api/traitement/compte-resultat?format=xml" download>XML</a>
-            <a href="/api/traitement/compte-resultat?format=pdf" download>PDF</a>
+            <a id="dl-cr-xml" href="/api/traitement/compte-resultat?format=xml" download>XML</a>
+            <a id="dl-cr-pdf" href="/api/traitement/compte-resultat?format=pdf" download>PDF</a>
           </span></li>
           <li><span>Plaquette (actif, passif, compte de résultat)</span><span>
-            <a href="/api/traitement/plaquette?format=xml" download>XML</a>
-            <a href="/api/traitement/plaquette?format=pdf" download>PDF</a>
+            <a id="dl-plaquette-xml" href="/api/traitement/plaquette?format=xml" download>XML</a>
+            <a id="dl-plaquette-pdf" href="/api/traitement/plaquette?format=pdf" download>PDF</a>
           </span></li>
         </ul>
         <p><button id="btn-go-cerfa" type="button">Ouvrir la vue Cerfa &amp; EDI</button></p>
@@ -214,7 +214,7 @@
             <option value="expert-comptable">Expert-comptable</option>
             <option value="administrateur">Administrateur</option>
           </select>
-          <button type="submit">Créer l'utilisateur</button>
+          <button type="submit" id="btn-submit-user">Créer l'utilisateur</button>
         </div>
       </form>
       <table id="users-table">
