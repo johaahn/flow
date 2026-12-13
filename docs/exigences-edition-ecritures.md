@@ -15,6 +15,7 @@
 | 0.5 | 2026-12-13 | Flow | Ajout EF-11 : rôles utilisateurs (administrateur, expert-comptable, comptable) et droits d'accès associés |
 | 0.6 | 2026-12-13 | Flow | Ajout EF-12 : exigences de chaque visualisation et du menu de navigation entre les vues |
 | 0.7 | 2026-12-13 | Flow | Restructuration : une section par visualisation, exigences uniques (V-xxx) avec critère de vérification pour chacune |
+| 0.8 | 2026-12-13 | Flow | Ajout EF-13 : vue « Traitement » avec sous-sections Bilan (grand livre, compte de résultat, plaquette en XML/PDF), IS et TVA |
 
 ## 1. Contexte
 
@@ -213,6 +214,39 @@ générales transverses restent en EF-1 à EF-11 et sont référencées, jamais 
 - **V-MENU-1** — Le menu est une barre d'onglets (`role="tablist"`) ; une seule vue est visible à la fois et l'onglet actif est marqué (`aria-selected="true"`, classe `active`). *Vérifié par* : test E2E Playwright (clic onglet → panneau visible, autres cachés).
 - **V-MENU-2** — Les onglets « Clients » et « Utilisateurs » sont masqués selon le rôle (EF-11), au chargement via `GET /api/me`. *Vérifié par* : test E2E par rôle (attribut `hidden`).
 - **V-MENU-3** — L'en-tête commun (titre, statut connexion, nom d'utilisateur + rôle, bouton déconnexion) est présent sur toutes les vues. *Vérifié par* : test E2E (présence de `#conn-status`, `.user-label`, `#btn-logout`).
+
+### EF-13 — Vue « Traitement » (sous-sections Bilan, IS, TVA)
+Nouvel onglet « Traitement » découpé en trois sous-sections. Les documents sont générés
+côté serveur à partir de la base du client connecté, au format **XML ou PDF**.
+
+#### Sous-section Bilan (V-BIL)
+- **V-BIL-1** — Génération du **grand livre** (XML ou PDF) : toutes les écritures regroupées
+  par compte, avec solde par compte. *Vérifié par* : `GET /api/traitement/grand-livre?format=xml`
+  renvoie un XML valide contenant chaque écriture ; `?format=pdf` renvoie un contenu commençant
+  par `%PDF`.
+- **V-BIL-2** — Génération du **compte de résultat** (XML ou PDF) : charges (classe 6),
+  produits (classe 7), total charges, total produits, résultat (produits − charges).
+  *Vérifié par* : test backend avec écritures 607/707 → `resultat` = produits − charges exact.
+- **V-BIL-3** — Génération de la **plaquette** (XML ou PDF) : document unique contenant
+  l'actif, le passif et le compte de résultat. *Vérifié par* : test backend — la plaquette
+  contient les trois blocs (actif classe 2/4/5, passif classe 1, compte de résultat).
+
+#### Sous-section IS (V-IS)
+- **V-IS-1** — Calcul de l'**impôt sur les sociétés** à partir du résultat comptable
+  (taux normal 25 %, IS = 0 si perte) affiché dans la vue et exposé en JSON.
+  *Vérifié par* : `GET /api/traitement/is` renvoie `{benefice, taux, is}` exacts.
+
+#### Sous-section TVA (V-TVA)
+- **V-TVA-1** — Calcul de la **TVA** : collectée (comptes 4457), déductible (comptes 4456),
+  TVA à payer = collectée − déductible. *Vérifié par* : `GET /api/traitement/tva` renvoie
+  `{collectee, deductible, a_payer}` exacts.
+
+#### Vue « Traitement » (V-TRT)
+- **V-TRT-1** — L'onglet « Traitement » présente les trois sous-sections Bilan / IS / TVA,
+  accessibles à tous les rôles connectés. *Vérifié par* : test E2E (présence des 3 sous-sections,
+  onglet visible pour un comptable).
+- **V-TRT-2** — Chaque document proposé au téléchargement offre le choix XML ou PDF.
+  *Vérifié par* : test E2E (liens `format=xml` et `format=pdf` présents) + tests backend des deux formats.
 
 ## 4. Règles de gestion et cas limites
 
