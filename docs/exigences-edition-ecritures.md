@@ -12,6 +12,7 @@
 | 0.2 | 2026-12-13 | Flow | Détail de EF-5 : règles de matching, tri, clavier, composant, critères d'acceptation |
 | 0.3 | 2026-12-13 | Flow | Ajout EF-6 (CRUD comptes), EF-7 (onglet exercices avec bornes de dates), EF-8 (état brouillon/validé/erreur), EF-9 (grille éditable + navigation clavier) |
 | 0.4 | 2026-12-13 | Flow | Ajout EF-10 : versionnage du schéma des bases client, négociation synchrone client/serveur, refus des incréments d'ancienne version, règles de migration des nouveaux champs |
+| 0.5 | 2026-12-13 | Flow | Ajout EF-11 : rôles utilisateurs (administrateur, expert-comptable, comptable) et droits d'accès associés |
 
 ## 1. Contexte
 
@@ -144,6 +145,25 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
 - **Antériorité supportée par le serveur** : les bases de version ≥ `MIN_SUPPORTED_VERSION`
   sont acceptées ; à l'ouverture, le serveur applique les migrations manquantes et estampille
   la base avec la version courante.
+
+### EF-11 — Rôles utilisateurs et droits d'accès
+- Chaque utilisateur a un **rôle** : `administrateur`, `expert-comptable` ou `comptable`.
+  Le **premier utilisateur inscrit devient administrateur** ; les suivants sont `comptable` par défaut.
+- **Administrateur** : accès à tout, dont une interface de **gestion des utilisateurs**
+  (création, modification du rôle/mot de passe, suppression — avec garde-fous :
+  pas de suppression de soi-même ni du dernier administrateur).
+- **Expert-comptable** : **pas d'accès à la liste des utilisateurs**, mais accès à la
+  **gestion de la liste des clients** (informations légales : société, SIREN — éditables ;
+  informations sur la base de données : taille, nombre d'écritures, version de schéma,
+  dernier snapshot) et à la comptabilité.
+- **Comptable** : accès **uniquement à la comptabilité** (ses écritures, comptes, exercices,
+  blocs, historique) — aucun accès aux endpoints utilisateurs/clients.
+- Le rôle est stocké avec l'utilisateur, exposé par `GET /api/me`, vérifié côté serveur
+  sur chaque endpoint sensible (`403` si rôle insuffisant) et utilisé côté interface
+  pour n'afficher que les onglets autorisés.
+- API : `GET/POST /api/users`, `POST /api/users/<username>/update`,
+  `POST /api/users/<username>/delete` (administrateur) ; `GET /api/clients`
+  (administrateur + expert-comptable).
 
 ## 4. Règles de gestion et cas limites
 
