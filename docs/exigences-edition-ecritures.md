@@ -33,6 +33,7 @@
 | 2.3 | 2026-12-13 | Flow | Ajout EF-22 : tableau des propositions — colonne état (doublon/duplicata/erroné/brouillon/valide), lien PJ transformée, bouton validé/brouillon, combo type de document pour le LLM ; un document peut générer plusieurs écritures |
 | 2.4 | 2026-12-13 | Flow | Correction EF-21/EF-22 : le duplicata n'est plus un rejet HTTP 409 mais une réponse 200 avec `duplicata: true`, statut `duplicata`, aucune écriture créée |
 | 2.5 | 2026-12-13 | Flow | Ajout EF-23 : interface MCP de contrôle de l'application par un LLM externe (saisie/vérification/traitement de toutes les fonctions, mêmes contrôles d'accès et pipeline d'idempotence) |
+| 2.6 | 2026-12-13 | Flow | Ajout EF-24 : architecture cible — app locale Electron, serveur réduit (connexion/sync/backup/mise à jour/EDI), MCP en HTTP local, chiffrement AES des commits côté serveur (hash en clair), clé admin associée à l'URL ; stratégie de test figée dans docs/strategie-tests.md |
 
 ## 1. Contexte
 
@@ -417,6 +418,34 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
 - **V-MCP-6** — Le transport MCP (stdio ou HTTP local) n'est **jamais exposé publiquement** ;
   seules les interfaces d'administration autorisées peuvent le configurer. *Vérifié par* :
   revue de configuration — aucun port MCP ouvert hors boucle locale.
+
+### EF-24 — Architecture cible : application locale Electron + serveur réduit + MCP en HTTP local
+- L'application devient une **app locale Electron** : toute l'IHM, la base SQLite, l'édition
+  hors ligne, l'OCR/LLM (PaddleOCR + modèle local) et les traitements tournent **en local**.
+- Le **serveur n'a plus que 4 rôles** : connexion/authentification, **synchronisation** (protocole
+  par blocs hashés existant), **backup**, **mise à jour** (version du schéma), et **passerelle
+  liasse fiscale / EDI Teledec** (seul point de sortie vers l'administration fiscale).
+- **V-ARC-1** — L'app Electron fonctionne **entièrement hors ligne** (aucune requête vers le
+  serveur tant qu'aucune synchro n'est demandée). *Vérifié par* : test — démarrage sans réseau,
+  édition d'écritures, génération de traitements OK.
+- **V-ARC-2** — L'interface MCP (EF-23) est exposée en **HTTP sur un port local** (boucle
+  localhost uniquement, ex. 127.0.0.1), jamais en stdio ni sur une interface publique.
+  *Vérifié par* : test — le port MCP n'écoute que sur 127.0.0.1 ; `tools/list` répond en HTTP.
+- **V-ARC-3** — La stratégie de test est conservée à l'identique (voir
+  `docs/strategie-tests.md`) : pytest pour la logique métier, vitest + méta-test EF-16 pour
+  l'IHM, smoke local. *Vérifié par* : les 83 tests pytest + 90 tests vitest de référence
+  passent après migration.
+- **Chiffrement des commits côté serveur** : les blocs de synchro ("commits") sont chiffrés
+  **AES** avant stockage sur le serveur ; **les hash (SHA-1 chaînés) restent en clair** pour
+  permettre la reprise de synchro (`GET /api/sync/pull?since=<hash>`) sans détenir la clé.
+- **V-ARC-4** — La **clé AES est définie dans les réglages d'administration du serveur,
+  associée à l'URL** du serveur ; elle n'est jamais transmise au client ni embarquée dans
+  l'app. *Vérifié par* : test — changement de clé admin → les anciens commits deviennent
+  illisibles côté serveur, les hash restent vérifiables.
+- **V-ARC-5** — Le client chiffre chaque bloc avec la clé dérivée de l'URL + identifiants
+  (la clé serveur reste côté serveur pour le backup ; le client utilise sa propre dérivation
+  pour la synchro chiffrée de bout en bout). *Vérifié par* : test — un bloc stocké sur le
+  serveur ne contient aucune donnée comptable en clair.
 
 ## 4. Règles de gestion et cas limites
 
