@@ -31,6 +31,7 @@
 | 2.1 | 2026-12-13 | Flow | Ajout EF-20 : champ lien document/écriture (table documents + ecritures.document_id) ; la validation renvoie tous les éléments du même fournisseur et l'écriture liée (recherche serveur), à défaut le LLM interprète la facture |
 | 2.2 | 2026-12-13 | Flow | Ajout EF-21 : pièce jointe enrichie par écriture — piece_ref = nom de fichier, PDF réduit NB taille écran, JSON OCR, hash SHA-256 ; rejet duplicata (hash) et flag doublon (date+montant+fournisseur) |
 | 2.3 | 2026-12-13 | Flow | Ajout EF-22 : tableau des propositions — colonne état (doublon/duplicata/erroné/brouillon/valide), lien PJ transformée, bouton validé/brouillon, combo type de document pour le LLM ; un document peut générer plusieurs écritures |
+| 2.4 | 2026-12-13 | Flow | Correction EF-21/EF-22 : le duplicata n'est plus un rejet HTTP 409 mais une réponse 200 avec `duplicata: true`, statut `duplicata`, aucune écriture créée |
 
 ## 1. Contexte
 
@@ -372,7 +373,9 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   le **PDF réduit en noir et blanc, taille écran**, `piece_json` = le **JSON OCRisé** des lignes,
   `piece_hash` = **SHA-256 du fichier** (schéma v7).
 - **Duplicata** : si l'opérateur remet une pièce dont le hash existe déjà dans `ecritures.piece_hash`
-  → rejet (HTTP 409 « duplicata »). *Vérifié par* : test backend — 2e validation du même PDF → 409.
+  → réponse HTTP 200 avec `duplicata: true`, la ligne passe en statut `duplicata`, **aucune écriture
+  n'est créée** (modifié en v2.3/EF-22 : plus de rejet 409). *Vérifié par* : test backend — 2e
+  validation du même PDF → 200, `duplicata: true`, aucune écriture insérée.
 - **Doublon** : si l'écriture générée est très similaire à une écriture déjà validée (même date,
   même montant, même fournisseur/client) → la réponse contient `doublon: true` (indiqué, non
   rejeté). *Vérifié par* : test backend.
