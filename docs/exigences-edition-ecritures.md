@@ -37,6 +37,8 @@
 | 2.7 | 2026-12-13 | Flow | EF-24 implémentation démarrée : socle Electron (electron/main.js, ui-server local, store local avec sync_log hashé + clés d'idempotence persistantes), serveur MCP HTTP 127.0.0.1 (electron/mcp-server.js, 11 outils, contrôle par rôle) ; 12 nouveaux tests vitest (mcp-server.test.js) |
 | 2.8 | 2026-12-13 | Flow | EF-24 V-ARC-6 : UI web Flask et UI Electron en parallèle, mêmes templates/statiques sans divergence (règle des 2 variables Jinja) |
 | 2.9 | 2026-12-13 | Flow | EF-24 V-ARC-7 : débogage du Python embarqué dans Electron (hors Electron, logs sous-processus FLOW_LOG, --inspect main process, MCP testable en HTTP local, mode FLOW_DEBUG=1) |
+| 2.10 | 2026-12-13 | Flow | Ajout EF-25 : poids LLM/OCR téléchargés à la 1re exécution, état d'avancement exposé (GET /api/models) et visible dans l'IHM (panneau Modèles avec barre de progression) |
+| 2.11 | 2026-12-13 | Flow | Corrections de cohérence : V-MCP-6 aligné sur V-ARC-2 (HTTP local, plus de stdio), V-ARC-3 chiffres de tests à jour, V-ARC-1 précise « hors ligne après 1er téléchargement des poids (EF-25) », précision chiffrement (base serveur jamais en clair) |
 
 ## 1. Contexte
 
@@ -418,7 +420,7 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
 - **V-MCP-5** — Un outil de **vérification** permet de contrôler la cohérence de la base
   (ex. : écritures hors bornes d'exercice, doublons FEC, pièces sans hash) et renvoie un rapport
   structuré. *Vérifié par* : test — rapport contient les anomalies attendues sur base de test.
-- **V-MCP-6** — Le transport MCP (stdio ou HTTP local) n'est **jamais exposé publiquement** ;
+- **V-MCP-6** — Le transport MCP est **HTTP sur boucle locale uniquement** (127.0.0.1, cf. V-ARC-2 : jamais de stdio, jamais de port public) ;
   seules les interfaces d'administration autorisées peuvent le configurer. *Vérifié par* :
   revue de configuration — aucun port MCP ouvert hors boucle locale.
 
@@ -429,18 +431,24 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   par blocs hashés existant), **backup**, **mise à jour** (version du schéma), et **passerelle
   liasse fiscale / EDI Teledec** (seul point de sortie vers l'administration fiscale).
 - **V-ARC-1** — L'app Electron fonctionne **entièrement hors ligne** (aucune requête vers le
-  serveur tant qu'aucune synchro n'est demandée). *Vérifié par* : test — démarrage sans réseau,
+  serveur tant qu'aucune synchro n'est demandée), **après le premier téléchargement des poids**
+  (EF-25, unique connexion réseau initiale). *Vérifié par* : test — démarrage sans réseau,
   édition d'écritures, génération de traitements OK.
 - **V-ARC-2** — L'interface MCP (EF-23) est exposée en **HTTP sur un port local** (boucle
   localhost uniquement, ex. 127.0.0.1), jamais en stdio ni sur une interface publique.
   *Vérifié par* : test — le port MCP n'écoute que sur 127.0.0.1 ; `tools/list` répond en HTTP.
 - **V-ARC-3** — La stratégie de test est conservée à l'identique (voir
   `docs/strategie-tests.md`) : pytest pour la logique métier, vitest + méta-test EF-16 pour
-  l'IHM, smoke local. *Vérifié par* : les 83 tests pytest + 90 tests vitest de référence
-  passent après migration.
+  l'IHM, smoke local. *Vérifié par* : les tests de référence (92 pytest + 104 vitest,
+  cf. `docs/strategie-tests.md`) passent après migration.
 - **Chiffrement des commits côté serveur** : les blocs de synchro ("commits") sont chiffrés
   **AES** avant stockage sur le serveur ; **les hash (SHA-1 chaînés) restent en clair** pour
   permettre la reprise de synchro (`GET /api/sync/pull?since=<hash>`) sans détenir la clé.
+  **Précision (cohérence)** : dans le rôle réduit du serveur (EF-24), le serveur stocke les
+  commits chiffrés (relais/backup) et **ne matérialise pas la base client en clair** : la base
+  déchiffrée n'existe que côté client. Si une base serveur en clair est conservée pour un
+  traitement, elle doit elle-même être chiffrée au repos, sinon le chiffrement des commits
+  n'a pas de sens.
 - **V-ARC-4** — La **clé AES est définie dans les réglages d'administration du serveur,
   associée à l'URL** du serveur ; elle n'est jamais transmise au client ni embarquée dans
   l'app. *Vérifié par* : test — changement de clé admin → les anciens commits deviennent
@@ -466,6 +474,25 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   (commande, ports, chemins) et active `ELECTRON_ENABLE_LOGGING`.
   *Vérifié par* : test — `electron/main.js` contient le branchement `FLOW_DEBUG` et le lancement
   du sous-processus Python journalisé ; procédure documentée dans `docs/strategie-tests.md`.
+
+### EF-25 — Téléchargement des poids LLM/OCR à la première exécution, avec avancement visible
+- Les poids des modèles locaux (LLM GGUF, OCR PaddleOCR) sont **téléchargés à la première
+  exécution** (aucun poids embarqué dans le binaire) depuis le dépôt Hugging Face indiqué.
+- **V-MDL-1** — Un état par modèle est exposé (`GET /api/models`) : `not_downloaded`,
+  `downloading` (avec **pourcentage 0–100**), `ready`, `error` (avec message).
+  *Vérifié par* : test backend — état initial `not_downloaded`, puis `ready` après téléchargement.
+- **V-MDL-2** — Le téléchargement se lance via `POST /api/models/<nom>/download` et progresse
+  par paliers (octets reçus / octets totaux) ; un double lancement simultané est ignoré.
+  *Vérifié par* : test backend — progression observée (0 < p < 100 pendant, 100 à la fin),
+  second POST pendant le téléchargement → ignoré.
+- **V-MDL-3** — L'**avancement est visible dans l'IHM** : un panneau « Modèles » liste chaque
+  modèle avec une barre de progression et un statut ; la page interroge l'API pendant le
+  téléchargement. *Vérifié par* : méta-test EF-16 (éléments avec id) + test backend de l'API.
+- **V-MDL-4** — En cas d'échec réseau, l'état passe à `error` avec le message et le
+  téléchargement peut être relancé. *Vérifié par* : test backend — fetch simulé en échec.
+- **V-MDL-5** — Hors ligne, si le poids n'est pas téléchargé, les fonctions LLM/OCR
+  répondent 501 avec un message indiquant de télécharger le modèle (comportement existant
+  renforcé). *Vérifié par* : test backend.
 
 ## 4. Règles de gestion et cas limites
 
