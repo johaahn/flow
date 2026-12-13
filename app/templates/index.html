@@ -16,43 +16,115 @@
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-ecritures" class="tab active" aria-selected="true">Écritures</button>
+    <button role="tab" id="tab-comptes" class="tab" aria-selected="false">Comptes</button>
+    <button role="tab" id="tab-exercices" class="tab" aria-selected="false">Exercices</button>
     <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
   </nav>
 
   <main>
     <section id="panel-ecritures" role="tabpanel" aria-labelledby="tab-ecritures">
+      <h2>Filtrer les écritures</h2>
+      <div class="filter-bar">
+        <label for="flt-journal">Journal</label>
+        <input id="flt-journal" type="text" placeholder="Tous" />
+        <label for="flt-compte">Compte</label>
+        <input id="flt-compte" type="text" placeholder="Tous" />
+        <label for="flt-montant-min">Montant min</label>
+        <input id="flt-montant-min" type="number" step="0.01" min="0" />
+        <label for="flt-montant-max">Montant max</label>
+        <input id="flt-montant-max" type="number" step="0.01" min="0" />
+        <label for="flt-etat">État</label>
+        <select id="flt-etat">
+          <option value="">Tous</option>
+          <option value="brouillon">Brouillon</option>
+          <option value="valide">Validé</option>
+          <option value="erreur">Erreur</option>
+        </select>
+        <button id="btn-flt-reset" type="button">Réinitialiser</button>
+      </div>
+
       <h2>Nouvelle écriture</h2>
       <form id="ecriture-form">
         <div class="form-row">
           <label for="f-date">Date</label>
           <input id="f-date" type="date" required />
+          <label for="f-exercice">Exercice</label>
+          <select id="f-exercice"></select>
         </div>
         <div class="form-row">
           <label for="f-journal">Journal</label>
-          <select id="f-journal" required></select>
+          <input id="f-journal" type="text" required placeholder="Code ou libellé du journal" />
         </div>
         <div class="form-row">
           <label for="f-compte">Compte</label>
-          <select id="f-compte" required></select>
+          <input id="f-compte" type="text" required placeholder="Numéro ou libellé du compte" />
         </div>
         <div class="form-row">
           <label for="f-libelle">Libellé</label>
-          <input id="f-libelle" type="text" required maxlength="200" />
+          <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" />
+          <datalist id="libelle-history"></datalist>
         </div>
         <div class="form-row">
           <label for="f-debit">Débit</label>
           <input id="f-debit" type="number" step="0.01" min="0" value="0" />
           <label for="f-credit">Crédit</label>
           <input id="f-credit" type="number" step="0.01" min="0" value="0" />
+          <label for="f-etat">État</label>
+          <select id="f-etat">
+            <option value="brouillon">Brouillon</option>
+            <option value="valide">Validé</option>
+            <option value="erreur">Erreur</option>
+          </select>
         </div>
+        <p id="form-error" class="form-error" role="alert"></p>
         <button type="submit">Ajouter l'écriture</button>
       </form>
 
       <h2>Écritures enregistrées</h2>
-      <table id="ecritures-table">
+      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule.</p>
+      <table id="ecritures-table" tabindex="0">
         <thead>
-          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th></th></tr>
+          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-comptes" role="tabpanel" aria-labelledby="tab-comptes" hidden>
+      <h2>Comptes</h2>
+      <form id="compte-form">
+        <div class="form-row">
+          <label for="c-numero">Numéro</label>
+          <input id="c-numero" type="text" required maxlength="20" />
+          <label for="c-libelle">Libellé</label>
+          <input id="c-libelle" type="text" required maxlength="200" />
+          <button type="submit">Ajouter le compte</button>
+        </div>
+      </form>
+      <table id="comptes-table" tabindex="0">
+        <thead>
+          <tr><th>Numéro</th><th>Libellé</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-exercices" role="tabpanel" aria-labelledby="tab-exercices" hidden>
+      <h2>Exercices</h2>
+      <p class="hint">Un exercice est défini par une date de début et de fin. Les écritures d'un exercice ne peuvent pas dépasser ces bornes.</p>
+      <form id="exercice-form">
+        <div class="form-row">
+          <label for="x-debut">Date de début</label>
+          <input id="x-debut" type="date" required />
+          <label for="x-fin">Date de fin</label>
+          <input id="x-fin" type="date" required />
+          <button type="submit">Ajouter l'exercice</button>
+        </div>
+      </form>
+      <table id="exercices-table" tabindex="0">
+        <thead>
+          <tr><th>Date de début</th><th>Date de fin</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -60,7 +132,7 @@
 
     <section id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
       <h2>Blocs de changement en attente</h2>
-      <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion.</p>
+      <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion. Chaque bloc porte une clé d'idempotence : jamais deux fois le même ordre.</p>
       <button id="btn-sync" type="button">Synchroniser maintenant</button>
       <ul id="changes-list"></ul>
     </section>

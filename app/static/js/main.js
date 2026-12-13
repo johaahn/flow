@@ -1,16 +1,37 @@
-// Application principale : saisie des écritures, blocs de changement, historique.
+// Application principale : écritures éditables (grille), comptes, exercices,
+// filtres, recherche progressive, synchro multi-fenêtres, blocs de changement, historique.
 
 import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
 } from './db-local.js';
 import { syncNow, setupAutoSync } from './sync.js';
+import { createAutocomplete } from './autocomplete.js';
+import { renderEditableGrid } from './grid.js';
+import { notifyChanged, onRemoteChange } from './bus.js';
 
 const $ = (id) => document.getElementById(id);
+
+const ETATS = [
+  { value: 'brouillon', label: 'Brouillon' },
+  { value: 'valide', label: 'Validé' },
+  { value: 'erreur', label: 'Erreur' },
+];
 
 const state = {
   comptes: [],
   journaux: [],
+  exercices: [],
   ecritures: [],
+  filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' },
+};
+
+const journalText = (j) => `${j.code} — ${j.libelle}`;
+const compteText = (c) => `${c.numero} — ${c.libelle}`;
+const journalName = (id) => state.journaux.find((j) => j.id === id)?.code || id;
+const compteName = (id) => state.comptes.find((c) => c.id === id)?.numero || id;
+const exerciceLabel = (id) => {
+  const x = state.exercices.find((e) => e.id === id);
+  return x ? `${x.date_debut} → ${x.date_fin}` : 'Aucun';
 };
 
 function setConnStatus(online, extra) {
@@ -27,13 +48,19 @@ async function refreshChangesCount() {
   $('changes-count').textContent = String(changes.length);
 }
 
+// ---------- Données ----------
+
 async function loadLocal() {
   state.comptes = await getAll('comptes');
   state.journaux = await getAll('journaux');
+  state.exercices = await getAll('exercices');
   state.ecritures = await getAll('ecritures');
-  renderSelects();
-  renderTable();
+  renderFilters();
+  renderEcritures();
+  renderComptes();
+  renderExercices();
   renderChanges();
+  renderExerciceSelect();
   await refreshChangesCount();
 }
 
@@ -45,6 +72,7 @@ async function loadFromServer() {
     if (body.ok) {
       await replaceAll('comptes', body.data.comptes);
       await replaceAll('journaux', body.data.journaux);
+      await replaceAll('exercices', body.data.exercices || []);
       await replaceAll('ecritures', body.data.ecritures);
       await loadLocal();
       return true;
@@ -55,50 +83,358 @@ async function loadFromServer() {
   return false;
 }
 
-function renderSelects() {
-  const js = $('f-journal');
-  const cs = $('f-compte');
-  js.innerHTML = '';
-  cs.innerHTML = '';
-  for (const j of state.journaux) {
-    const opt = document.createElement('option');
-    opt.value = j.id;
-    opt.textContent = `${j.code} — ${j.libelle}`;
-    js.appendChild(opt);
-  }
-  for (const c of state.comptes) {
-    const opt = document.createElement('option');
-    opt.value = c.id;
-    opt.textContent = `${c.numero} — ${c.libelle}`;
-    cs.appendChild(opt);
+// ---------- Onglet Écritures ----------
+
+function filteredEcritures() {
+  const f = state.filters;
+  return state.ecritures.filter((e) => {
+    if (f.journal_id != null && e.journal_id !== f.journal_id) return false;
+    if (f.compte_id != null && e.compte_id !== f.compte_id) return false;
+    if (f.etat && e.etat !== f.etat) return false;
+    if (f.montantMin != null || f.montantMax != null) {
+      const amount = Number(e.debit) > 0 ? Number(e.debit) : Number(e.credit);
+      if (f.montantMin != null && amount < f.montantMin) return false;
+      if (f.montantMax != null && amount > f.montantMax) return false;
+    }
+    return true;
+  });
+}
+
+function renderFilters() {
+  if (!renderFilters._done) {
+    const fj = $('flt-journal');
+    createAutocomplete({
+      input: fj,
+      getItems: () => state.journaux,
+      getText: journalText,
+      onSelect: (j) => {
+        state.filters.journal_id = j.id;
+        renderEcritures();
+      },
+    });
+    fj.addEventListener('input', () => {
+      if (!fj.value.trim()) {
+        state.filters.journal_id = null;
+        renderEcritures();
+      }
+    });
+    const fc = $('flt-compte');
+    createAutocomplete({
+      input: fc,
+      getItems: () => state.comptes,
+      getText: compteText,
+      onSelect: (c) => {
+        state.filters.compte_id = c.id;
+        renderEcritures();
+      },
+    });
+    fc.addEventListener('input', () => {
+      if (!fc.value.trim()) {
+        state.filters.compte_id = null;
+        renderEcritures();
+      }
+    });
+    $('flt-montant-min').addEventListener('input', (ev) => {
+      const v = ev.target.value;
+      state.filters.montantMin = v === '' ? null : Number(v);
+      renderEcritures();
+    });
+    $('flt-montant-max').addEventListener('input', (ev) => {
+      const v = ev.target.value;
+      state.filters.montantMax = v === '' ? null : Number(v);
+      renderEcritures();
+    });
+    $('flt-etat').addEventListener('change', (ev) => {
+      state.filters.etat = ev.target.value;
+      renderEcritures();
+    });
+    $('btn-flt-reset').addEventListener('click', () => {
+      state.filters = { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' };
+      fj.value = '';
+      fc.value = '';
+      $('flt-montant-min').value = '';
+      $('flt-montant-max').value = '';
+      $('flt-etat').value = '';
+      renderEcritures();
+    });
+    renderFilters._done = true;
   }
 }
 
-function renderTable() {
-  const tbody = document.querySelector('#ecritures-table tbody');
-  tbody.innerHTML = '';
-  const journalName = (id) => state.journaux.find((j) => j.id === id)?.code || id;
-  const compteName = (id) => state.comptes.find((c) => c.id === id)?.numero || id;
-  for (const e of [...state.ecritures].sort((a, b) => (a.date < b.date ? 1 : -1))) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${e.date}</td>
-      <td>${journalName(e.journal_id)}</td>
-      <td>${compteName(e.compte_id)}</td>
-      <td>${e.libelle}</td>
-      <td>${Number(e.debit).toFixed(2)}</td>
-      <td>${Number(e.credit).toFixed(2)}</td>
-    `;
-    const td = document.createElement('td');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = 'Supprimer';
-    btn.addEventListener('click', () => deleteEcriture(e.id));
-    td.appendChild(btn);
-    tr.appendChild(td);
-    tbody.appendChild(tr);
+function renderExerciceSelect() {
+  const sel = $('f-exercice');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Aucun</option>';
+  for (const x of state.exercices) {
+    const opt = document.createElement('option');
+    opt.value = x.id;
+    opt.textContent = `${x.date_debut} → ${x.date_fin}`;
+    sel.appendChild(opt);
   }
+  sel.value = current;
 }
+
+function autoSelectExercice(dateStr) {
+  const x = state.exercices.find(
+    (e) => dateStr && e.date_debut <= dateStr && dateStr <= e.date_fin,
+  );
+  $('f-exercice').value = x ? String(x.id) : '';
+}
+
+function ecritureColumns() {
+  return [
+    { key: 'date', label: 'Date', type: 'date', editable: true },
+    {
+      key: 'journal_id', label: 'Journal', type: 'autocomplete', editable: true,
+      items: () => state.journaux,
+      getText: journalText,
+      format: (v) => journalName(v),
+    },
+    {
+      key: 'compte_id', label: 'Compte', type: 'autocomplete', editable: true,
+      items: () => state.comptes,
+      getText: compteText,
+      format: (v) => compteName(v),
+    },
+    { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
+    { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => Number(v).toFixed(2) },
+    { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => Number(v).toFixed(2) },
+    {
+      key: 'etat', label: 'État', type: 'select', editable: true,
+      options: () => ETATS,
+      format: (v) => (ETATS.find((e) => e.value === (v || 'brouillon')) || {}).label || v,
+    },
+    {
+      key: 'exercice_id', label: 'Exercice', type: 'select', editable: true,
+      options: () => [{ value: '', label: 'Aucun' }, ...state.exercices.map((x) => ({ value: x.id, label: `${x.date_debut} → ${x.date_fin}` }))],
+      format: (v) => exerciceLabel(v),
+      validate: (v, row) => {
+        const x = state.exercices.find((e) => e.id === v);
+        if (x && row.date && !(x.date_debut <= row.date <= x.date_fin)) {
+          return `date ${row.date} hors exercice (${x.date_debut}..${x.date_fin})`;
+        }
+        return null;
+      },
+    },
+    { key: 'delete', label: '', type: 'delete' },
+  ];
+}
+
+function renderEcritures() {
+  const tbody = document.querySelector('#ecritures-table tbody');
+  const rows = [...filteredEcritures()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  renderEditableGrid(tbody, ecritureColumns(), rows, {
+    onCommit: async (row, key, value) => {
+      const updated = { ...row, [key]: value };
+      if (key === 'date' && row.exercice_id != null) {
+        const x = state.exercices.find((e) => e.id === row.exercice_id);
+        if (x && !(x.date_debut <= value <= x.date_fin)) return; // refusé par validate, garde-fou
+      }
+      await put('ecritures', updated);
+      await enqueueChange({
+        op: 'update_ecriture',
+        key: `upd:ecriture:${row.id}`,
+        data: {
+          id: row.id,
+          date: updated.date,
+          journal_id: updated.journal_id,
+          compte_id: updated.compte_id,
+          libelle: updated.libelle,
+          debit: updated.debit,
+          credit: updated.credit,
+          etat: updated.etat || 'brouillon',
+          exercice_id: updated.exercice_id ?? null,
+        },
+      });
+      notifyChanged();
+      await loadLocal();
+    },
+    onDelete: async (row) => {
+      await del('ecritures', row.id);
+      await enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${row.id}`, data: { id: row.id } });
+      notifyChanged();
+      await loadLocal();
+    },
+  });
+}
+
+function setupEcritureForm() {
+  const fj = $('f-journal');
+  const fc = $('f-compte');
+  createAutocomplete({
+    input: fj,
+    getItems: () => state.journaux,
+    getText: journalText,
+    onSelect: (j) => { fj.dataset.id = j.id; },
+  });
+  createAutocomplete({
+    input: fc,
+    getItems: () => state.comptes,
+    getText: compteText,
+    onSelect: (c) => { fc.dataset.id = c.id; },
+  });
+  $('f-date').addEventListener('change', (ev) => autoSelectExercice(ev.target.value));
+
+  $('ecriture-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const errEl = $('form-error');
+    errEl.textContent = '';
+    const date = $('f-date').value;
+    let journal = state.journaux.find((j) => j.id === Number(fj.dataset.id))
+      || state.journaux.find((j) => j.code === fj.value.trim());
+    let compte = state.comptes.find((c) => c.id === Number(fc.dataset.id))
+      || state.comptes.find((c) => c.numero === fc.value.trim());
+    if (!journal) {
+      const id = Date.now();
+      journal = { id, code: fj.value.trim().toUpperCase().slice(0, 10), libelle: fj.value.trim() };
+      await put('journaux', journal);
+      await enqueueChange({ op: 'insert_journal', key: `ins:journal:${id}`, data: { code: journal.code, libelle: journal.libelle } });
+    }
+    if (!compte) {
+      const id = Date.now() + 1;
+      compte = { id, numero: fc.value.trim(), libelle: fc.value.trim() };
+      await put('comptes', compte);
+      await enqueueChange({ op: 'insert_compte', key: `ins:compte:${id}`, data: { numero: compte.numero, libelle: compte.libelle } });
+    }
+    const exerciceId = $('f-exercice').value ? Number($('f-exercice').value) : null;
+    const ex = state.exercices.find((e) => e.id === exerciceId);
+    if (ex && date && !(ex.date_debut <= date <= ex.date_fin)) {
+      errEl.textContent = `La date ${date} dépasse les bornes de l'exercice (${ex.date_debut} → ${ex.date_fin}).`;
+      return;
+    }
+    const data = {
+      date,
+      journal_id: journal.id,
+      compte_id: compte.id,
+      libelle: $('f-libelle').value.trim(),
+      debit: Number($('f-debit').value) || 0,
+      credit: Number($('f-credit').value) || 0,
+      etat: $('f-etat').value,
+      exercice_id: exerciceId,
+    };
+    if (!data.libelle) return;
+    const localId = Date.now() + Math.floor(Math.random() * 1000);
+    await put('ecritures', { ...data, id: localId });
+    await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${localId}`, data });
+    notifyChanged();
+    $('f-libelle').value = '';
+    $('f-debit').value = '0';
+    $('f-credit').value = '0';
+    await loadLocal();
+  });
+}
+
+// ---------- Onglet Comptes ----------
+
+function renderComptes() {
+  const tbody = document.querySelector('#comptes-table tbody');
+  renderEditableGrid(
+    tbody,
+    [
+      { key: 'numero', label: 'Numéro', type: 'text', editable: true },
+      { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
+      { key: 'delete', label: '', type: 'delete' },
+    ],
+    state.comptes,
+    {
+      onCommit: async (row, key, value) => {
+        const updated = { ...row, [key]: value };
+        await put('comptes', updated);
+        await enqueueChange({
+          op: 'update_compte',
+          key: `upd:compte:${row.id}`,
+          data: { id: row.id, numero: updated.numero, libelle: updated.libelle },
+        });
+        notifyChanged();
+        await loadLocal();
+      },
+      onDelete: async (row) => {
+        await del('comptes', row.id);
+        await enqueueChange({ op: 'delete_compte', key: `del:compte:${row.id}`, data: { id: row.id } });
+        notifyChanged();
+        await loadLocal();
+      },
+    },
+  );
+}
+
+function setupCompteForm() {
+  $('compte-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const id = Date.now();
+    const data = { numero: $('c-numero').value.trim(), libelle: $('c-libelle').value.trim() };
+    if (!data.numero || !data.libelle) return;
+    await put('comptes', { id, ...data });
+    await enqueueChange({ op: 'insert_compte', key: `ins:compte:${id}`, data });
+    notifyChanged();
+    $('c-numero').value = '';
+    $('c-libelle').value = '';
+    await loadLocal();
+  });
+}
+
+// ---------- Onglet Exercices ----------
+
+function renderExercices() {
+  const tbody = document.querySelector('#exercices-table tbody');
+  const validateBornes = (v, row) => {
+    const debut = row.date_debut;
+    const fin = row.date_fin;
+    if (debut && fin && debut > fin) return `date_debut (${debut}) postérieure à date_fin (${fin})`;
+    return null;
+  };
+  renderEditableGrid(
+    tbody,
+    [
+      { key: 'date_debut', label: 'Date de début', type: 'date', editable: true, validate: validateBornes },
+      { key: 'date_fin', label: 'Date de fin', type: 'date', editable: true, validate: validateBornes },
+      { key: 'delete', label: '', type: 'delete' },
+    ],
+    state.exercices,
+    {
+      onCommit: async (row, key, value) => {
+        const updated = { ...row, [key]: value };
+        if (updated.date_debut && updated.date_fin && updated.date_debut > updated.date_fin) return;
+        await put('exercices', updated);
+        await enqueueChange({
+          op: 'update_exercice',
+          key: `upd:exercice:${row.id}`,
+          data: { id: row.id, date_debut: updated.date_debut, date_fin: updated.date_fin },
+        });
+        notifyChanged();
+        await loadLocal();
+      },
+      onDelete: async (row) => {
+        await del('exercices', row.id);
+        await enqueueChange({ op: 'delete_exercice', key: `del:exercice:${row.id}`, data: { id: row.id } });
+        notifyChanged();
+        await loadLocal();
+      },
+    },
+  );
+}
+
+function setupExerciceForm() {
+  $('exercice-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = { date_debut: $('x-debut').value, date_fin: $('x-fin').value };
+    if (!data.date_debut || !data.date_fin) return;
+    if (data.date_debut > data.date_fin) {
+      $('x-fin').classList.add('cell-error');
+      return;
+    }
+    $('x-fin').classList.remove('cell-error');
+    const id = Date.now();
+    await put('exercices', { id, ...data });
+    await enqueueChange({ op: 'insert_exercice', key: `ins:exercice:${id}`, data });
+    notifyChanged();
+    $('x-debut').value = '';
+    $('x-fin').value = '';
+    await loadLocal();
+  });
+}
+
+// ---------- Blocs de changement / Historique ----------
 
 async function renderChanges() {
   const list = $('changes-list');
@@ -111,23 +447,8 @@ async function renderChanges() {
     list.appendChild(li);
   }
   if (changes.length === 0) {
-    const li = document.createElement('li');
-    li.innerHTML = '<span>Aucun changement en attente.</span>';
-    list.appendChild(li);
+    list.innerHTML = '<li><span>Aucun changement en attente.</span></li>';
   }
-}
-
-async function addEcriture(data) {
-  const local = { ...data, id: Date.now() };
-  await put('ecritures', local);
-  await enqueueChange({ op: 'insert_ecriture', data });
-  await loadLocal();
-}
-
-async function deleteEcriture(id) {
-  await del('ecritures', id);
-  await enqueueChange({ op: 'delete_ecriture', data: { id } });
-  await loadLocal();
 }
 
 async function renderHistory() {
@@ -163,14 +484,20 @@ async function restoreState(historyId) {
   if (body.ok) {
     await replaceAll('comptes', body.data.comptes);
     await replaceAll('journaux', body.data.journaux);
+    await replaceAll('exercices', body.data.exercices || []);
     await replaceAll('ecritures', body.data.ecritures);
+    notifyChanged();
     await loadLocal();
   }
 }
 
+// ---------- Onglets ----------
+
 function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
+    ['tab-comptes', 'panel-comptes'],
+    ['tab-exercices', 'panel-exercices'],
     ['tab-changes', 'panel-changes'],
     ['tab-history', 'panel-history'],
   ];
@@ -187,7 +514,10 @@ function setupTabs() {
   }
 }
 
+// ---------- Amorçage ----------
+
 function seedDefaults() {
+  const year = new Date().getFullYear();
   return Promise.all([
     put('journaux', { code: 'ACH', libelle: 'Achats' }),
     put('journaux', { code: 'VTE', libelle: 'Ventes' }),
@@ -195,6 +525,7 @@ function seedDefaults() {
     put('comptes', { numero: '601', libelle: 'Achats de marchandises' }),
     put('comptes', { numero: '707', libelle: 'Ventes de marchandises' }),
     put('comptes', { numero: '512', libelle: 'Banque' }),
+    put('exercices', { date_debut: `${year}-01-01`, date_fin: `${year}-12-31` }),
   ]);
 }
 
@@ -208,8 +539,12 @@ async function init() {
     if (existing.length === 0) await seedDefaults();
     await loadLocal();
   }
+  autoSelectExercice($('f-date').value);
 
   setupTabs();
+  setupEcritureForm();
+  setupCompteForm();
+  setupExerciceForm();
   setConnStatus(navigator.onLine);
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);
@@ -219,28 +554,15 @@ async function init() {
     refreshChangesCount();
   });
 
-  $('ecriture-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const data = {
-      date: $('f-date').value,
-      journal_id: Number($('f-journal').value),
-      compte_id: Number($('f-compte').value),
-      libelle: $('f-libelle').value.trim(),
-      debit: Number($('f-debit').value) || 0,
-      credit: Number($('f-credit').value) || 0,
-    };
-    if (!data.libelle) return;
-    await addEcriture(data);
-    $('f-libelle').value = '';
-    $('f-debit').value = '0';
-    $('f-credit').value = '0';
-  });
+  // EF-2 : une modification dans une autre fenêtre/onglet re-rend l'interface ici.
+  onRemoteChange(() => loadLocal());
 
   $('btn-sync').addEventListener('click', async () => {
     const r = await syncNow();
     if (r.ok && r.data) {
       await replaceAll('comptes', r.data.comptes);
       await replaceAll('journaux', r.data.journaux);
+      await replaceAll('exercices', r.data.exercices || []);
       await replaceAll('ecritures', r.data.ecritures);
       await loadLocal();
     }

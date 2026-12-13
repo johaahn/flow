@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -12,6 +12,7 @@ function openDb() {
       if (!db.objectStoreNames.contains('comptes')) db.createObjectStore('comptes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('journaux')) db.createObjectStore('journaux', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('ecritures')) db.createObjectStore('ecritures', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('exercices')) db.createObjectStore('exercices', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('change_blocks')) db.createObjectStore('change_blocks', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
@@ -65,8 +66,16 @@ export async function replaceAll(store, items) {
 
 // --- Blocs de changement (file d'attente hors ligne) ---
 
+// EF-3 : anti-duplication multi-fenêtres. Un bloc portant une clé d'idempotence
+// déjà présente en file n'est pas remis en file (IndexedDB étant partagé entre
+// fenêtres, la vérification est fiable même avec plusieurs onglets ouverts).
 export async function enqueueChange(block) {
   const db = await openDb();
+  if (block.key) {
+    const existing = await getAll('change_blocks');
+    const found = existing.find((c) => c.key === block.key);
+    if (found) return found.id;
+  }
   const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({ ...block, created_at: new Date().toISOString() }));
   return id;
 }

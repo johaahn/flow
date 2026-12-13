@@ -7,7 +7,7 @@ export async function syncNow() {
   if (changes.length === 0) {
     return { ok: true, sent: 0, message: 'Aucun changement à synchroniser' };
   }
-  const blocks = changes.map(({ op, data }) => ({ op, data }));
+  const blocks = changes.map(({ op, data, key }) => ({ op, data, key }));
   const res = await fetch('/api/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
