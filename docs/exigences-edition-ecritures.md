@@ -27,6 +27,7 @@
 | 1.7 | 2026-12-13 | Flow | EF-17 : moteur OCR hors ligne PaddleOCR (self-hosted, optionnel) en fallback des PDF scannés ; couche texte prioritaire |
 | 1.8 | 2026-12-13 | Flow | EF-17 : post-traitement LLM optionnel après OCR (regex d'abord, LLM en raffinage si parsing insuffisant) |
 | 1.9 | 2026-12-13 | Flow | EF-17 : LLM 100 % hors ligne — poids téléchargés une fois via huggingface_hub (repo HF) puis cache local, inférence via llama.cpp embarqué |
+| 2.0 | 2026-12-13 | Flow | Ajout EF-19 : sous-section Documents dans Traitement — dépose multi-documents (drag & drop / multi-fichiers / répertoire), pipeline OCR -> LLM avec tools (ocr, proposer_compte depuis l'apprentissage) -> brouillons à valider |
 
 ## 1. Contexte
 
@@ -339,6 +340,17 @@ Détail : [docs/traitements/banque.md](traitements/banque.md). (Plus de Drive ni
 - **V-SYNC-3** — Merge LWW : update avec `ts` plus ancien ignoré, plus récent appliqué.
   *Vérifié par* : test backend + test unitaire client (`merge.js`).
 - **V-SYNC-4** — Double suppression = no-op ; double ajout = deux insertions. *Vérifié par* : tests.
+
+### EF-19 — Sous-section « Documents » : pipeline OCR → LLM (tools) → brouillons
+Détail : [docs/traitements/documents.md](traitements/documents.md).
+- L'utilisateur dépose **tous les documents comptables** (drag & drop, sélection multi-fichiers
+  ou sélection de répertoire) dans la sous-section « Documents » de la vue Traitement.
+- Pipeline serveur (`app/pipeline.py`) : **OCR** du document (couche texte, puis PaddleOCR
+  hors ligne), puis **LLM** qui pilote via des **tools** : `ocr_pdf(nom)` (l'OCR est un tool du
+  LLM) et `proposer_compte(label)` qui interroge l'**apprentissage** (validations passées du client :
+  fournisseur → compte, avec confiance).
+- Sortie : des **écritures en brouillon** (statut `propose`), aucune insertion en compta avant
+  validation opérateur (comme EF-17).
 
 ## 4. Règles de gestion et cas limites
 
