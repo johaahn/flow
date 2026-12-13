@@ -27,6 +27,10 @@ point-in-time restore.
   `insert_journal`) and pushed to `/api/sync` when connectivity returns.
   A Service Worker caches the app shell for offline use.
 
+## Documentation
+
+- [Document d'exigences — Édition des écritures](docs/exigences-edition-ecritures.md) (document vivant)
+
 ## Run
 
 ```bash
