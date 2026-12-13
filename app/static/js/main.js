@@ -3,6 +3,7 @@
 
 import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
+  getSchemaVersion, applySchemaMigrations,
 } from './db-local.js';
 import { syncNow, setupAutoSync } from './sync.js';
 import { createAutocomplete } from './autocomplete.js';
@@ -70,6 +71,15 @@ async function loadFromServer() {
     if (!res.ok) return false;
     const body = await res.json();
     if (body.ok) {
+      // EF-10 : client connecté -> on applique la mise à jour de schéma si nécessaire
+      const serverVersion = body.data.schema_version;
+      if (serverVersion && serverVersion > getSchemaVersion()) {
+        const schemaRes = await fetch('/api/schema');
+        if (schemaRes.ok) {
+          const schema = await schemaRes.json();
+          if (schema.ok) await applySchemaMigrations(getSchemaVersion(), schema.migrations);
+        }
+      }
       await replaceAll('comptes', body.data.comptes);
       await replaceAll('journaux', body.data.journaux);
       await replaceAll('exercices', body.data.exercices || []);

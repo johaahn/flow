@@ -3,7 +3,7 @@ anti-duplication des blocs (clé d'idempotence)."""
 
 
 def _sync(client, blocks, label="test"):
-    return client.post("/api/sync", json={"blocks": blocks, "label": label}).get_json()
+    return client.post("/api/sync", json={"schema_version": 2, "blocks": blocks, "label": label}).get_json()
 
 
 def _seed_journal_compte(client):

@@ -1,6 +1,19 @@
 // Synchronisation : envoie les blocs de changement au serveur quand la connexion revient.
 
-import { getChanges, clearChanges } from './db-local.js';
+import {
+  getChanges, clearChanges, getSchemaVersion, applySchemaMigrations,
+} from './db-local.js';
+
+// EF-10 : si le serveur refuse la version du client (409 upgrade_required),
+// le client applique d'abord la mise à jour de schéma localement, puis réessaie.
+async function upgradeLocalSchema() {
+  const res = await fetch('/api/schema');
+  if (!res.ok) return false;
+  const body = await res.json();
+  if (!body.ok) return false;
+  await applySchemaMigrations(getSchemaVersion(), body.migrations);
+  return true;
+}
 
 export async function syncNow() {
   const changes = await getChanges();
@@ -8,13 +21,31 @@ export async function syncNow() {
     return { ok: true, sent: 0, message: 'Aucun changement à synchroniser' };
   }
   const blocks = changes.map(({ op, data, key }) => ({ op, data, key }));
-  const res = await fetch('/api/sync', {
+  const doSync = () => fetch('/api/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ blocks, label: `Sync de ${blocks.length} changement(s)` }),
+    body: JSON.stringify({
+      schema_version: getSchemaVersion(),
+      blocks,
+      label: `Sync de ${blocks.length} changement(s)`,
+    }),
   });
+  let res = await doSync();
+  if (res.status === 409) {
+    const body = await res.json();
+    if (body.upgrade_required) {
+      const upgraded = await upgradeLocalSchema();
+      if (upgraded) res = await doSync();
+    }
+  }
   if (!res.ok) {
-    return { ok: false, sent: 0, message: `Erreur serveur (${res.status})` };
+    const body = await res.json().catch(() => ({}));
+    return {
+      ok: false,
+      sent: 0,
+      message: body.error || `Erreur serveur (${res.status})`,
+      upgrade_required: body.upgrade_required || false,
+    };
   }
   const body = await res.json();
   if (body.ok) {

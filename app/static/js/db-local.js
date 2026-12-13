@@ -91,3 +91,37 @@ export async function clearChanges() {
 export async function removeChange(id) {
   return del('change_blocks', id);
 }
+
+// --- EF-10 : version de schéma de la copie locale (miroir du PRAGMA user_version) ---
+
+const SCHEMA_KEY = 'flow-schema-version';
+
+export function getSchemaVersion() {
+  const v = Number(localStorage.getItem(SCHEMA_KEY));
+  return Number.isFinite(v) && v >= 1 ? v : 1;
+}
+
+export function setSchemaVersion(v) {
+  localStorage.setItem(SCHEMA_KEY, String(v));
+}
+
+// Applique localement les migrations publiées par le serveur (GET /api/schema).
+// Règles identiques au serveur : etat -> 'brouillon', exercice_id -> null.
+export async function applySchemaMigrations(fromVersion, migrations) {
+  let target = fromVersion;
+  for (const m of migrations) {
+    if (m.version <= fromVersion) continue;
+    target = Math.max(target, m.version);
+    if (m.version === 2) {
+      const ecritures = await getAll('ecritures');
+      for (const e of ecritures) {
+        let changed = false;
+        if (e.etat === undefined) { e.etat = 'brouillon'; changed = true; }
+        if (e.exercice_id === undefined) { e.exercice_id = null; changed = true; }
+        if (changed) await put('ecritures', e);
+      }
+    }
+  }
+  setSchemaVersion(target);
+  return target;
+}

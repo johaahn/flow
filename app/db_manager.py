@@ -54,8 +54,31 @@ def client_db_path(data_dir: str, username: str) -> str:
     return os.path.join(data_dir, f"client_{safe}.db")
 
 
+# EF-10 : versionnage du schéma des bases client.
+SCHEMA_VERSION = 2
+MIN_SUPPORTED_VERSION = 1
+
+# Règles de migration : chaque nouveau champ déclare comment le construire
+# depuis l'ancienne base (valeur par défaut / NULL / calcul).
+MIGRATIONS = [
+    {
+        "version": 2,
+        "name": "etat_exercice",
+        "description": (
+            "Ajoute ecritures.etat (règle : 'brouillon' par défaut), "
+            "ecritures.exercice_id (règle : NULL) et la table exercices."
+        ),
+        "fields": {
+            "ecritures.etat": "DEFAULT 'brouillon'",
+            "ecritures.exercice_id": "NULL",
+            "exercices": "table vide",
+        },
+    },
+]
+
+
 def _migrate(conn: sqlite3.Connection) -> None:
-    """Ajoute les colonnes récentes aux bases créées avant leur introduction."""
+    """Applique les migrations manquantes (bases d'anciennes versions)."""
     cols = {r[1] for r in conn.execute("PRAGMA table_info(ecritures)")}
     if "etat" not in cols:
         conn.execute(
@@ -69,8 +92,19 @@ def ensure_schema(path: str) -> None:
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
     _migrate(conn)
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version < SCHEMA_VERSION:
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     conn.commit()
     conn.close()
+
+
+def get_schema_version(path: str) -> int:
+    """Version de schéma d'une base client (les bases d'avant le versionnage = v1)."""
+    conn = sqlite3.connect(path)
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    conn.close()
+    return version if version >= MIN_SUPPORTED_VERSION else MIN_SUPPORTED_VERSION
 
 
 def init_client_db(path: str) -> None:
@@ -318,6 +352,7 @@ def dump_db(path: str) -> list[dict]:
     ]
     conn.close()
     return {
+        "schema_version": get_schema_version(path),
         "comptes": comptes,
         "journaux": journaux,
         "exercices": exercices,
