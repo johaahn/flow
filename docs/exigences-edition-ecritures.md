@@ -29,6 +29,7 @@
 | 1.9 | 2026-12-13 | Flow | EF-17 : LLM 100 % hors ligne — poids téléchargés une fois via huggingface_hub (repo HF) puis cache local, inférence via llama.cpp embarqué |
 | 2.0 | 2026-12-13 | Flow | Ajout EF-19 : sous-section Documents dans Traitement — dépose multi-documents (drag & drop / multi-fichiers / répertoire), pipeline OCR -> LLM avec tools (ocr, proposer_compte depuis l'apprentissage) -> brouillons à valider |
 | 2.1 | 2026-12-13 | Flow | Ajout EF-20 : champ lien document/écriture (table documents + ecritures.document_id) ; la validation renvoie tous les éléments du même fournisseur et l'écriture liée (recherche serveur), à défaut le LLM interprète la facture |
+| 2.2 | 2026-12-13 | Flow | Ajout EF-21 : pièce jointe enrichie par écriture — piece_ref = nom de fichier, PDF réduit NB taille écran, JSON OCR, hash SHA-256 ; rejet duplicata (hash) et flag doublon (date+montant+fournisseur) |
 
 ## 1. Contexte
 
@@ -364,6 +365,16 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
 - **V-LIEN-1** — `ecritures.document_id` existe et est renseigné à la validation. *Vérifié par* :
   test backend — après validation, l'écriture a un `document_id` et la réponse contient
   `documents_fournisseur` et `ecritures_liees`.
+
+### EF-21 — Pièce jointe enrichie et anti-doublons (écritures issues des documents)
+- Chaque écriture issue d'un document porte : `piece_ref` = **nom du fichier**, `piece_binaire` =
+  le **PDF réduit en noir et blanc, taille écran**, `piece_json` = le **JSON OCRisé** des lignes,
+  `piece_hash` = **SHA-256 du fichier** (schéma v7).
+- **Duplicata** : si l'opérateur remet une pièce dont le hash existe déjà dans `ecritures.piece_hash`
+  → rejet (HTTP 409 « duplicata »). *Vérifié par* : test backend — 2e validation du même PDF → 409.
+- **Doublon** : si l'écriture générée est très similaire à une écriture déjà validée (même date,
+  même montant, même fournisseur/client) → la réponse contient `doublon: true` (indiqué, non
+  rejeté). *Vérifié par* : test backend.
 
 ## 4. Règles de gestion et cas limites
 
