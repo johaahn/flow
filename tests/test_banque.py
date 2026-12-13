@@ -173,3 +173,69 @@ def test_parse_releve_auto_sans_llm(monkeypatch):
 
     monkeypatch.delenv("FLOW_LLM_ENDPOINT", raising=False)
     assert parse_releve_auto("texte illisible sans date") == []
+
+
+def test_llm_mode_local_sans_modele(monkeypatch):
+    import app.llm as llm_mod
+
+    monkeypatch.setenv("FLOW_LLM_MODE", "local")
+    monkeypatch.delenv("FLOW_LLM_MODEL", raising=False)
+    try:
+        llm_mod.refine_with_llm("texte")
+        assert False, "devait lever LlmUnavailable"
+    except llm_mod.LlmUnavailable as exc:
+        assert "FLOW_LLM_MODEL" in str(exc)
+
+
+def test_llm_mode_local_avec_modele_simule(monkeypatch, tmp_path):
+    import app.llm as llm_mod
+
+    # faux fichier modèle + faux runtime llama.cpp embarqué
+    modele = tmp_path / "modele.gguf"
+    modele.write_bytes(b"GGUF")
+    monkeypatch.setenv("FLOW_LLM_MODE", "local")
+    monkeypatch.setenv("FLOW_LLM_MODEL", str(modele))
+
+    class FakeLlama:
+        def __init__(self, model_path, verbose=False):
+            assert model_path == str(modele)
+
+        def __call__(self, prompt, max_tokens, temperature):
+            return {"choices": [{"text": '[{"date": "2026-03-15", "libelle": "FOURNISSEUR X", "montant": -240.0}]'}]}
+
+    import sys, types
+    fake_mod = types.ModuleType("llama_cpp")
+    fake_mod.Llama = FakeLlama
+    monkeypatch.setitem(sys.modules, "llama_cpp", fake_mod)
+
+    out = llm_mod.refine_with_llm("texte OCR bruité")
+    assert out == [{"date": "2026-03-15", "libelle": "FOURNISSEUR X", "montant": -240.0}]
+
+
+def test_llm_modele_depuis_repo_hf(monkeypatch, tmp_path):
+    """FLOW_LLM_MODEL = repo HF -> huggingface_hub télécharge les poids (puis cache local)."""
+    import sys, types
+    import app.llm as llm_mod
+
+    telechargements = []
+    fake_hub = types.ModuleType("huggingface_hub")
+    fake_hub.hf_hub_download = lambda repo_id, filename: telechargements.append((repo_id, filename)) or str(tmp_path / filename)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", fake_hub)
+
+    fake_mod = types.ModuleType("llama_cpp")
+
+    class FakeLlama:
+        def __init__(self, model_path, verbose=False):
+            self.model_path = model_path
+
+        def __call__(self, prompt, max_tokens, temperature):
+            return {"choices": [{"text": '[{"date": "2026-03-15", "libelle": "X", "montant": 1.0}]'}]}
+
+    fake_mod.Llama = FakeLlama
+    monkeypatch.setitem(sys.modules, "llama_cpp", fake_mod)
+
+    monkeypatch.setenv("FLOW_LLM_MODE", "local")
+    monkeypatch.setenv("FLOW_LLM_MODEL", "Qwen/Qwen2.5-1.5B-Instruct-GGUF")
+    out = llm_mod.refine_with_llm("texte OCR")
+    assert telechargements == [("Qwen/Qwen2.5-1.5B-Instruct-GGUF", "qwen2.5-1.5b-instruct-q4_k_m.gguf")]
+    assert out[0]["libelle"] == "X"

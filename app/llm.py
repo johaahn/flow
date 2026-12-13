@@ -1,9 +1,12 @@
-"""Post-traitement LLM optionnel après OCR (BQ-7).
+"""Post-traitement LLM optionnel après OCR (BQ-7), deux modes sans API externe :
 
-Le parsing regex (`app/releve.py`) reste la voie principale. Si le texte OCR est trop
-bruité, un appel LLM (endpoint configurable via FLOW_LLM_ENDPOINT — API compatible Ollama
-`/api/generate` ou tout endpoint acceptant {prompt, text} en JSON) extrait les lignes
-structurées. Sans configuration, le LLM est indisponible et le regex suffit.
+- mode "local" (par défaut si FLOW_LLM_MODEL est défini) : runtime llama.cpp embarqué
+  (llama-cpp-python, import paresseux) + fichier modèle local (GGUF, ex. Qwen2.5-1.5B
+  quantifié) — 100 % hors ligne, aucune donnée ne sort ;
+- mode "endpoint" : FLOW_LLM_ENDPOINT (Ollama, etc.).
+
+Un vrai modèle LLM ne tient pas dans un .py (ce sont des Go de poids) : il est chargé
+depuis un fichier à côté du script.
 """
 
 import json
@@ -15,6 +18,43 @@ class LlmUnavailable(Exception):
     pass
 
 
+def _resolve_model_path(model_spec: str) -> str:
+    """Chemin local, ou téléchargement des poids via huggingface_hub si c'est un repo HF."""
+    if os.path.exists(model_spec):
+        return model_spec
+    if "/" in model_spec:  # repo Hugging Face, ex. Qwen/Qwen2.5-1.5B-Instruct-GGUF
+        try:
+            from huggingface_hub import hf_hub_download
+        except ImportError as exc:
+            raise LlmUnavailable(
+                "Téléchargement des poids : pip install huggingface_hub"
+            ) from exc
+        filename = os.environ.get("FLOW_LLM_MODEL_FILE", "qwen2.5-1.5b-instruct-q4_k_m.gguf")
+        return hf_hub_download(repo_id=model_spec, filename=filename)
+    raise LlmUnavailable(
+        "Modèle introuvable (définir FLOW_LLM_MODEL=/chemin/modele.gguf ou un repo HF "
+        "type Qwen/Qwen2.5-1.5B-Instruct-GGUF)"
+    )
+
+
+def _refine_local(text: str) -> str:
+    model_spec = os.environ.get("FLOW_LLM_MODEL")
+    if not model_spec:
+        raise LlmUnavailable(
+            "Modèle local non défini (FLOW_LLM_MODEL=/chemin/modele.gguf ou repo HF)"
+        )
+    model_path = _resolve_model_path(model_spec)
+    try:
+        from llama_cpp import Llama
+    except ImportError as exc:
+        raise LlmUnavailable(
+            "Runtime local non installé : pip install llama-cpp-python"
+        ) from exc
+    llm = Llama(model_path=model_path, verbose=False)
+    out = llm(PROMPT + text, max_tokens=2048, temperature=0)
+    return out["choices"][0]["text"]
+
+
 PROMPT = (
     "Voici le texte brut d'un relevé bancaire après OCR. Extrais CHAQUE ligne d'opération "
     "et réponds UNIQUEMENT un tableau JSON : [{\"date\": \"AAAA-MM-JJ\", \"libelle\": \"...\", "
@@ -23,16 +63,20 @@ PROMPT = (
 
 
 def refine_with_llm(text: str) -> list[dict]:
-    endpoint = os.environ.get("FLOW_LLM_ENDPOINT")
-    if not endpoint:
-        raise LlmUnavailable("LLM non configuré (variable FLOW_LLM_ENDPOINT)")
-    payload = json.dumps({"prompt": PROMPT + text, "text": text}).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint, data=payload, headers={"Content-Type": "application/json"}
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
-    raw = body.get("response") or body.get("text") or ""
+    mode = os.environ.get("FLOW_LLM_MODE", "local" if os.environ.get("FLOW_LLM_MODEL") else "endpoint")
+    if mode == "local":
+        raw = _refine_local(text)
+    else:
+        endpoint = os.environ.get("FLOW_LLM_ENDPOINT")
+        if not endpoint:
+            raise LlmUnavailable("LLM non configuré (FLOW_LLM_ENDPOINT ou FLOW_LLM_MODEL)")
+        payload = json.dumps({"prompt": PROMPT + text, "text": text}).encode("utf-8")
+        req = urllib.request.Request(
+            endpoint, data=payload, headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        raw = body.get("response") or body.get("text") or ""
     start = raw.find("[")
     end = raw.rfind("]")
     if start == -1 or end == -1:
