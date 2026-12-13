@@ -9,6 +9,7 @@
 | Version | Date | Auteur | Changements |
 |---|---|---|---|
 | 0.1 | 2026-12-13 | Flow | Amorce : périmètre, EF-1 à EF-5, règles de gestion, critères d'acceptation |
+| 0.2 | 2026-12-13 | Flow | Détail de EF-5 : règles de matching, tri, clavier, composant, critères d'acceptation |
 
 ## 1. Contexte
 
@@ -47,11 +48,51 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
 - Les filtres sont **cumulatifs** (ET) et s'appliquent en temps réel, sans rechargement.
 
 ### EF-5 — Recherche progressive (autocomplétion)
-- Dans tous les champs de saisie concernés (journal, compte, libellé, filtres), dès que l'utilisateur tape, l'UI propose la valeur **la plus vraisemblable** :
-  - correspondance d'abord sur le **début** de la chaîne, puis sur une sous-chaîne ;
-  - tri par pertinence puis par fréquence d'utilisation récente ;
-  - navigation au clavier (↑/↓, `Entrée` pour valider, `Échap` pour fermer).
-- Implémentation prévue : composant d'autocomplétion maison (champ + liste de suggestions), réutilisable pour les filtres et le formulaire.
+
+**Principe** : dès que l'utilisateur tape dans un champ concerné, l'UI propose la valeur
+**la plus vraisemblable**, sans attendre la validation.
+
+**5.1 Champs concernés**
+- Formulaire de saisie : sélecteurs **journal** et **compte** (remplacés par des champs avec
+  autocomplétion), champ **libellé** (suggestions issues de l'historique des libellés déjà saisis).
+- Barre de filtres (EF-4) : filtres **journal** et **compte** avec autocomplétion + option « Tous ».
+- L'édition inline (EF-1) réutilise le même composant pour journal/compte.
+
+**5.2 Règles de matching**
+- Normalisation avant comparaison : insensible à la casse et **aux accents** (é→e), espaces normalisés.
+- Une valeur correspond si la requête est un **préfixe** de la valeur (ex. « ve » → « VTE — Ventes »)
+  ou une **sous-chaîne** (ex. « ente » → « Ventes »). Les valeurs sans correspondance sont exclues.
+- Recherche sur le texte affiché complet (code + libellé), ex. « 707 » ou « banque » trouvent
+  « 512 — Banque ».
+
+**5.3 Tri des propositions (du plus au moins vraisemblable)**
+1. Correspondance par préfixe, triée alphabétiquement ;
+2. Correspondance par sous-chaîne, triée alphabétiquement ;
+3. À égalité de pertinence : **fréquence d'utilisation récente** (dernier usage d'abord), puis ordre alphabétique.
+- La partie de la suggestion qui correspond à la requête est **mise en évidence** (gras).
+
+**5.4 Interaction**
+- Déclenchement dès le **1er caractère** ; liste vide masquée si aucune correspondance.
+- Clavier : `↑`/`↓` naviguent dans la liste, `Entrée` valide la suggestion surlignée,
+  `Échap` ferme la liste sans changer la valeur, `Tab` valide la suggestion surlignée si elle existe.
+- Souris : clic sur une suggestion la valide ; clic ailleurs ferme la liste.
+- Si aucune suggestion : le champ accepte la **saisie libre** (utile pour le libellé) ;
+  pour les filtres journal/compte, afficher « Aucun résultat » et conserver le filtre « Tous ».
+- La liste déroulante ne dépasse pas ~8 lignes visibles (ascenseur au-delà).
+
+**5.5 Composant et accessibilité**
+- Composant maison réutilisable `AutocompleteInput` (champ texte + liste déroulante) :
+  pattern ARIA **combobox** (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant` ;
+  liste `role="listbox"`, suggestions `role="option"` avec `aria-selected`).
+- Filtrage côté client en O(n) sur les données locales (journaux, comptes, libellés récents) ;
+  aucune requête réseau. Debounce facultatif (~100 ms) si la liste dépasse 10 000 entrées.
+
+**5.6 Critères d'acceptation EF-5**
+- Taper « ve » dans le champ journal propose « VTE — Ventes » en première position.
+- Taper « 512 » ou « banque » propose « 512 — Banque ».
+- Les accents sont ignorés : « cheq » trouve « Chèque émis ».
+- Navigation clavier complète (↑/↓/Entrée/Échap) testable en E2E.
+- Un libellé saisi librement reste accepté quand aucune suggestion ne correspond.
 
 ## 4. Règles de gestion et cas limites
 
@@ -68,7 +109,7 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
 
 ## 6. Critères d'acceptation et tests prévus
 
-- Tests unitaires : filtrage (journal/compte/montant, cumulatifs), matching de la recherche progressive, clé d'idempotence (pas de doublon en file).
+- Tests unitaires : filtrage (journal/compte/montant, cumulatifs), **matching/tri EF-5** (préfixe > sous-chaîne > fréquence, normalisation accents/casse), clé d'idempotence (pas de doublon en file).
 - Tests E2E (Playwright) : deux pages ouvertes sur le même compte — modifier une écriture dans la page A, vérifier l'affichage dans la page B ; vérifier qu'un seul bloc est envoyé au serveur avec deux fenêtres ouvertes.
 - Tests backend : `update_ecriture` idempotent (deux blocs identiques → un seul état final).
 
