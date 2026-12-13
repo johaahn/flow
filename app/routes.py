@@ -34,10 +34,46 @@ from app.db_manager import (
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 
+def _api_keys(data_dir: str) -> dict:
+    """EF-26 : annuaire des api_key acceptées (fichier JSON serveur, api_key -> features)."""
+    path = os.path.join(data_dir, "api_keys.json")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return _json.load(f).get("keys", {})
+    return {}
+
+
+def _api_key_features(data_dir: str, key: str) -> list[str] | None:
+    entry = _api_keys(data_dir).get(key)
+    if not entry:
+        return None
+    return entry.get("features", [])
+
+
 def _require_user():
+    # EF-26 : identification par flow_api_key (header X-Flow-Api-Key)
+    api_key = request.headers.get("X-Flow-Api-Key", "")
+    if api_key:
+        features = _api_key_features(current_app.config["DATA_DIR"], api_key)
+        if features is None:
+            return None, (jsonify({"ok": False, "error": "api_key invalide"}), 401)
+        session["user"] = f"api:{api_key[:8]}…"
+        session["features"] = features
+        return session["user"], None
     if "user" not in session:
         return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
     return session["user"], None
+
+
+def _require_feature(feature: str):
+    """EF-26 V-API-2 : vérifie la feature métier autorisée pour l'api_key courante."""
+    user, err = _require_user()
+    if err:
+        return err
+    features = session.get("features")
+    if features is not None and feature not in features:
+        return jsonify({"ok": False, "error": f"feature non autorisée : {feature}"}), 403
+    return None
 
 
 def _require_role(*roles):
@@ -158,6 +194,30 @@ def sync():
     else:
         result = {"applied": 0, "errors": []}
     return jsonify({"ok": True, "result": result, "data": dump_db(path)})
+
+
+@api_bp.route("/sync/events")
+def sync_events():
+    """EF-28 V-SSE-1 : flux SSE — émet le nouveau head à chaque commit (hash uniquement)."""
+    user, err = _require_user()
+    if err:
+        return err
+    since = request.args.get("since", "")
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+
+    def stream():
+        last = since
+        import time as _time
+
+        yield ": connected\n\n"  # heartbeat immédiat pour ouvrir le flux
+        while True:
+            body = pull_actions(path, last)
+            if body["head"] and body["head"] != last:
+                last = body["head"]
+                yield f"event: commit\ndata: {_json.dumps({'head': last})}\n\n"
+            _time.sleep(1)
+
+    return Response(stream(), mimetype="text/event-stream")
 
 
 @api_bp.route("/sync/pull")
@@ -497,6 +557,9 @@ def traitement_documents():
 @api_bp.route("/admin/encryption", methods=["GET"])
 def admin_encryption_get():
     """V-ARC-4 : état du chiffrement serveur (url + key_set) — jamais la clé (admin)."""
+    ferr = _require_feature("admin")
+    if ferr:
+        return ferr
     user, err = _require_role("administrateur")
     if err:
         return err
@@ -506,6 +569,9 @@ def admin_encryption_get():
 @api_bp.route("/admin/encryption", methods=["POST"])
 def admin_encryption_set():
     """V-ARC-4 : définit la clé AES associée à l'URL du serveur (admin uniquement)."""
+    ferr = _require_feature("admin")
+    if ferr:
+        return ferr
     user, err = _require_role("administrateur")
     if err:
         return err

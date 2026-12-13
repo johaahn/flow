@@ -49,6 +49,13 @@ function setConnStatus(online, extra) {
 async function refreshChangesCount() {
   const changes = await getChanges();
   $('changes-count').textContent = String(changes.length);
+  // EF-29 : nb d'opérations depuis la dernière synchro, visible à côté du statut
+  const el = $('sync-status');
+  if (el) {
+    el.textContent = changes.length === 0
+      ? 'Synchronisé — 0 opération en attente'
+      : `${changes.length} opération(s) en attente de synchro`;
+  }
 }
 
 // ---------- Données ----------

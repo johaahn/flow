@@ -44,6 +44,7 @@
 | 2.14 | 2026-12-13 | Flow | Ajout EF-27 : modèle de données clarifié (users -> clients -> écritures) + outils d'analyse serveur /api/admin/analyze (admin) avec clé fournie en variable d'environnement FLOW_ANALYZE_KEY, jamais persistée |
 | 2.15 | 2026-12-13 | Flow | EF-27 corrigé : l'analyse est un script autonome (tools/analyze.py) à côté du serveur, pas une API ; clé en variable FLOW_ANALYZE_KEY, jamais persistée |
 | 2.16 | 2026-12-13 | Flow | Ajout EF-28 : notification quasi temps réel entre postes — flux SSE GET /api/sync/events?since=<head> (hash uniquement), pull+merge auto à réception, repli polling <= 5 s |
+| 2.17 | 2026-12-13 | Flow | Ajout EF-29 : visualisation connexion (conn-status) + nb d'opérations en attente de synchro (sync-status) ; EF-26/27/28 implémentés (api_key, tools/analyze.py, SSE /api/sync/events) |
 
 ## 1. Contexte
 
@@ -564,6 +565,14 @@ utilisateur a **plusieurs clients** ; chaque client a ses **écritures comptable
 - **V-SSE-4** — Le flux SSE est authentifié comme les autres endpoints (session ou
   `X-Flow-Api-Key`) et ne fuie aucune donnée en clair (seuls les hash transitent).
   *Vérifié par* : test — connexion SSE sans auth → 401.
+
+### EF-29 — Visualisation de l'état de connexion et des opérations en attente de synchro
+- **V-STA-1** — L'IHM affiche en permanence si l'application est **connectée ou non**
+  (badge `conn-status` : « En ligne » / « Hors ligne »). *Vérifié par* : méta-test EF-16.
+- **V-STA-2** — L'IHM affiche le **nombre d'opérations depuis la dernière synchro réussie**
+  (badge `sync-status` : « Synchronisé — 0 opération en attente » ou « N opération(s) en
+  attente de synchro »), mis à jour à chaque changement local et après chaque sync.
+  *Vérifié par* : méta-test EF-16 + test — après ajout local hors ligne, le badge passe à 1.
 
 ## 4. Règles de gestion et cas limites
 

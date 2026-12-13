@@ -106,8 +106,23 @@ export function setupAutoSync(onStatus) {
   window.addEventListener('online', update);
   window.addEventListener('offline', update);
   update();
+
+  // EF-28 : notification quasi temps réel — SSE /api/sync/events (hash uniquement),
+  // repli polling <= 5 s si EventSource indisponible. À réception : pull+merge auto.
+  let es = null;
+  let pollTimer = null;
+  if (typeof EventSource !== 'undefined') {
+    es = new EventSource('/api/sync/events?since=' + encodeURIComponent(getSyncHead()));
+    es.addEventListener('commit', () => { pullAndMerge().then(() => { if (onStatus) onStatus(true); }); });
+    es.onerror = () => { /* le navigateur retente la connexion SSE */ };
+  } else {
+    pollTimer = setInterval(() => { if (navigator.onLine) pullAndMerge(); }, 5000);
+  }
+
   return () => {
     window.removeEventListener('online', update);
     window.removeEventListener('offline', update);
+    if (es) es.close();
+    if (pollTimer) clearInterval(pollTimer);
   };
 }
