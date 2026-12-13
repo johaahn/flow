@@ -31,7 +31,7 @@ def test_pipeline_llm_avec_tool_proposer_compte(auth_client, monkeypatch):
     # apprentissage : FOURNISSEUR X -> compte 607 (id 1), validé 3 fois via l'API banque
     auth_client.post(
         "/api/banque/ocr",
-        data={"files": [(io.BytesIO(_pdf("r", ["15/03/2026 FOURNISSEUR X SAS -240,00 EUR"])), "r.pdf")]},
+        data={"files": [(io.BytesIO(_pdf("r-mars", ["15/03/2026 FOURNISSEUR X SAS -240,00 EUR"])), "r.pdf")]},
         content_type="multipart/form-data",
     )
     ligne = auth_client.get("/api/banque/lignes").get_json()["lignes"][0]
@@ -39,7 +39,7 @@ def test_pipeline_llm_avec_tool_proposer_compte(auth_client, monkeypatch):
         auth_client.post(f"/api/banque/lignes/{ligne['id']}/valider", json={"compte_id": 1})
         auth_client.post(
             "/api/banque/ocr",
-            data={"files": [(io.BytesIO(_pdf("r", ["15/03/2026 FOURNISSEUR X SAS -1,00 EUR"])), "r.pdf")]},
+            data={"files": [(io.BytesIO(_pdf("r-avril", ["15/03/2026 FOURNISSEUR X SAS -1,00 EUR"])), "r.pdf")]},
             content_type="multipart/form-data",
         )
         ligne = auth_client.get("/api/banque/lignes").get_json()["lignes"][-1]

@@ -92,7 +92,7 @@ def test_validation_insere_ecriture_et_apprend(auth_client):
     assert len(ecritures) == 2
     assert all(e["etat"] == "brouillon" and e["compte_id"] == 1 for e in ecritures)
     # nouvel OCR : compte 607 proposé avec confiance 1.0 (apprentissage)
-    _ocr(auth_client, [("r2.pdf", _pdf_releve("Relevé avril"))])
+    _ocr(auth_client, [("r2.pdf", _pdf_releve("Relevé avril 2026"))])
     lignes = auth_client.get("/api/banque/lignes").get_json()["lignes"]
     prop = next(l for l in lignes if l["source"] == "r2.pdf" and label_norm(l["libelle"]) == "fournisseur x sas")
     assert prop["compte_id"] == 1
@@ -268,3 +268,72 @@ def test_validation_lien_document_et_recherche_fournisseur(auth_client):
     res2 = auth_client.post(f"/api/banque/lignes/{l2['id']}/valider", json={"compte_id": 1})
     assert len(res2.get_json()["documents_fournisseur"]) == 2
     assert len(res2.get_json()["ecritures_liees"]) == 2
+
+
+def test_piece_enrichie_et_duplicata(auth_client):
+    import hashlib
+
+    _seed_comptes(auth_client)
+    pdf = _pdf_releve("Facture F1")
+    auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [(io.BytesIO(pdf), "facture1.pdf")]},
+        content_type="multipart/form-data",
+    )
+    ligne = auth_client.get("/api/banque/lignes").get_json()["lignes"][0]
+    res = auth_client.post(f"/api/banque/lignes/{ligne['id']}/valider", json={"compte_id": 1})
+    body = res.get_json()
+    assert body["ok"]
+    e = body["ecriture"]
+    # EF-21 : piece_ref = nom du fichier, hash renseigné, JSON OCR présent
+    assert e["piece_ref"] == "facture1.pdf"
+    assert e["piece_hash"] == hashlib.sha256(pdf).hexdigest()
+    assert "FOURNISSEUR" in e["piece_json"]
+
+    # même pièce remise sous un autre nom, même ligne -> duplicata 409
+    auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [(io.BytesIO(pdf), "facture1-copie.pdf")]},
+        content_type="multipart/form-data",
+    )
+    ligne2 = next(
+        l for l in auth_client.get("/api/banque/lignes").get_json()["lignes"]
+        if l["source"] == "facture1-copie.pdf" and l["montant"] == ligne["montant"]
+    )
+    res2 = auth_client.post(f"/api/banque/lignes/{ligne2['id']}/valider", json={"compte_id": 1})
+    assert res2.status_code == 409
+    assert res2.get_json()["duplicata"] is True
+
+
+def test_doublon_simulaire_indique(auth_client):
+    _seed_comptes(auth_client)
+    # une écriture déjà validée (via sync) : même date/montant/libellé
+    auth_client.post(
+        "/api/sync",
+        json={
+            "schema_version": SCHEMA_VERSION,
+            "blocks": [
+                {
+                    "op": "insert_ecriture",
+                    "data": {
+                        "date": "2026-03-15", "journal_id": 1, "compte_id": 1,
+                        "libelle": "FOURNISSEUR X SAS", "debit": 240, "credit": 0,
+                        "etat": "valide",
+                    },
+                }
+            ],
+        },
+    )
+    auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [(io.BytesIO(_pdf_releve("Facture F2")), "f2.pdf")]},
+        content_type="multipart/form-data",
+    )
+    ligne = next(
+        l for l in auth_client.get("/api/banque/lignes").get_json()["lignes"]
+        if l["libelle"] == "FOURNISSEUR X SAS"
+    )
+    res = auth_client.post(f"/api/banque/lignes/{ligne['id']}/valider", json={"compte_id": 1})
+    body = res.get_json()
+    assert body["ok"]
+    assert body["doublon"] is True  # indiqué, non rejeté

@@ -3,7 +3,10 @@ import sqlite3
 
 from flask import Blueprint, Response, current_app, jsonify, request, send_file, session
 
-from app import impot_societes, liasse, ocr, pipeline, releve, teledec
+import hashlib
+import json as _json
+
+from app import image, impot_societes, liasse, ocr, pipeline, releve, teledec
 from app import tva as tva_mod
 from app.auth import (
     ROLES,
@@ -578,20 +581,57 @@ def banque_ligne_valider(ligne_id: int):
         return jsonify({"ok": False, "error": "Aucun compte proposé : choisissez un compte"}), 400
     journal_id = _journal_banque(conn)
     doc = conn.execute(
-        "SELECT id FROM documents WHERE filename = ?", (row["source"],)
+        "SELECT id, contenu FROM documents WHERE filename = ?", (row["source"],)
     ).fetchone()
     document_id = doc["id"] if doc else None
+    contenu = doc["contenu"] if doc else b""
+    piece_hash = hashlib.sha256(contenu).hexdigest() if contenu else None
+    if piece_hash:
+        deja = conn.execute(
+            """SELECT id FROM ecritures WHERE piece_hash = ? AND date = ?
+               AND ABS(debit - ?) < 0.005 AND ABS(credit - ?) < 0.005""",
+            (piece_hash, row["date"], max(0.0, row["montant"]), max(0.0, -row["montant"])),
+        ).fetchone()
+        if deja:
+            conn.close()
+            return jsonify({
+                "ok": False,
+                "error": f"Duplicata : pièce déjà enregistrée (écriture #{deja['id']})",
+                "duplicata": True,
+            }), 409
+    # doublon : écriture validée très similaire (même date, montant, fournisseur)
+    fournisseur = releve.label_norm(row["libelle"])
+    doublon = conn.execute(
+        """SELECT id FROM ecritures
+           WHERE date = ? AND ABS(debit - ?) < 0.005 AND ABS(credit - ?) < 0.005
+             AND etat = 'valide'
+           LIMIT 1""",
+        (row["date"], max(0.0, row["montant"]), max(0.0, -row["montant"])),
+    ).fetchone()
+    # fournisseur/client : même label dans le libellé
+    if not doublon:
+        doublon = conn.execute(
+            "SELECT id FROM ecritures WHERE etat='valide' AND libelle LIKE ? LIMIT 1",
+            (f"%{row['libelle'][:20]}%",),
+        ).fetchone()
     if document_id:
         conn.execute(
             "UPDATE documents SET fournisseur = ? WHERE id = ?",
             (releve.label_norm(row["libelle"]), document_id),
         )
+    lignes_doc = conn.execute(
+        "SELECT date, libelle, montant FROM releve_lignes WHERE source = ?", (row["source"],)
+    ).fetchall()
+    piece_json = _json.dumps([dict(l) for l in lignes_doc], ensure_ascii=False)
+    piece_binaire = image.reduce_pdf_bw(contenu) if contenu else None
     cur = conn.execute(
-        """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat, document_id)
-           VALUES (?, ?, ?, ?, ?, ?, 'brouillon', ?)""",
+        """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat,
+           document_id, piece_ref, piece_binaire, piece_json, piece_hash)
+           VALUES (?, ?, ?, ?, ?, ?, 'brouillon', ?, ?, ?, ?, ?)""",
         (
             row["date"], journal_id, compte_id, row["libelle"],
             max(0.0, row["montant"]), max(0.0, -row["montant"]), document_id,
+            row["source"], piece_binaire, piece_json, piece_hash,
         ),
     )
     ecriture_id = cur.lastrowid
@@ -601,7 +641,6 @@ def banque_ligne_valider(ligne_id: int):
         (compte_id, ecriture_id, ligne_id),
     )
     # EF-20 : recherche serveur des éléments du même fournisseur et des écritures liées
-    fournisseur = releve.label_norm(row["libelle"])
     docs_fournisseur = conn.execute(
         "SELECT id, filename, fournisseur, created_at FROM documents WHERE fournisseur = ? ORDER BY id",
         (fournisseur,),
@@ -620,7 +659,8 @@ def banque_ligne_valider(ligne_id: int):
     return jsonify({
         "ok": True,
         "ligne": dict(row),
-        "ecriture": dict(ecriture),
+        "ecriture": {**dict(ecriture), "piece_binaire": None, "piece_json": piece_json},
+        "doublon": bool(doublon),
         "documents_fournisseur": [dict(d) for d in docs_fournisseur],
         "ecritures_liees": [dict(e) for e in ecritures_liees],
     })

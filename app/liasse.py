@@ -54,7 +54,7 @@ def grand_livre(data: dict) -> list[dict]:
                     {
                         "date": e["date"],
                         "journal": journaux.get(e["journal_id"], {}).get("code", ""),
-                        "ecriture_num": e.get("ecriture_num", ""),
+                        "ecriture_num": e.get("ecriture_num") or "",
                         "libelle": e["libelle"],
                         "piece_ref": e.get("piece_ref", ""),
                         "debit": float(e["debit"]),
@@ -142,7 +142,7 @@ def grand_livre_xml(data: dict) -> str:
         for e in c["ecritures"]:
             ET.SubElement(
                 el, "ecriture", date=e["date"], journal=e["journal"],
-                libelle=e["libelle"], pieceRef=e["piece_ref"],
+                libelle=e["libelle"], pieceRef=e.get("piece_ref") or "",
                 debit=_fmt(e["debit"]), credit=_fmt(e["credit"]),
             )
     return ET.tostring(root, encoding="unicode")

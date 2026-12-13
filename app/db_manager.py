@@ -36,6 +36,10 @@ CREATE TABLE IF NOT EXISTS ecritures (
     exercice_id INTEGER REFERENCES exercices(id),
     hash TEXT,
     document_id INTEGER REFERENCES documents(id),
+    piece_ref TEXT,
+    piece_binaire BLOB,
+    piece_json TEXT,
+    piece_hash TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS exercices (
@@ -103,12 +107,26 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 7,
+        "name": "piece_enrichie",
+        "description": (
+            "Ajoute ecritures.piece_binaire (PDF NB réduit), piece_json (JSON OCR) "
+            "et piece_hash (SHA-256, index unique partiel anti-duplicata)."
+        ),
+        "fields": {
+            "ecritures.piece_ref": "NULL (nom du fichier)",
+            "ecritures.piece_binaire": "NULL",
+            "ecritures.piece_json": "NULL",
+            "ecritures.piece_hash": "NULL (dédup par contrôle explicite hash+date+montant)",
+        },
+    },
     {
         "version": 6,
         "name": "documents_lien",
@@ -171,6 +189,14 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE ecritures ADD COLUMN hash TEXT")
     if "document_id" not in cols:
         conn.execute("ALTER TABLE ecritures ADD COLUMN document_id INTEGER")
+    for col, decl in (
+        ("piece_ref", "TEXT"),
+        ("piece_binaire", "BLOB"),
+        ("piece_json", "TEXT"),
+        ("piece_hash", "TEXT"),
+    ):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} {decl}")
 
 
 def ensure_schema(path: str) -> None:
@@ -514,9 +540,11 @@ def dump_db(path: str) -> list[dict]:
     exercices = [
         dict(r) for r in conn.execute("SELECT * FROM exercices ORDER BY date_debut, id")
     ]
-    ecritures = [
-        dict(r) for r in conn.execute("SELECT * FROM ecritures ORDER BY date, id")
-    ]
+    ecritures = []
+    for r in conn.execute("SELECT * FROM ecritures ORDER BY date, id"):
+        d = dict(r)
+        d["piece_binaire"] = None  # BLOB non sérialisable en JSON ; dispo via la pièce
+        ecritures.append(d)
     conn.close()
     return {
         "schema_version": get_schema_version(path),
