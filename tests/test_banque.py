@@ -239,3 +239,32 @@ def test_llm_modele_depuis_repo_hf(monkeypatch, tmp_path):
     out = llm_mod.refine_with_llm("texte OCR")
     assert telechargements == [("Qwen/Qwen2.5-1.5B-Instruct-GGUF", "qwen2.5-1.5b-instruct-q4_k_m.gguf")]
     assert out[0]["libelle"] == "X"
+
+
+def test_validation_lien_document_et_recherche_fournisseur(auth_client):
+    _seed_comptes(auth_client)
+    # deux PDF du même fournisseur
+    auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [
+            (io.BytesIO(_pdf_releve("Relevé mars")), "releve-mars.pdf"),
+            (io.BytesIO(_pdf_releve("Relevé avril")), "releve-avril.pdf"),
+        ]},
+        content_type="multipart/form-data",
+    )
+    lignes = auth_client.get("/api/banque/lignes").get_json()["lignes"]
+    # valide une ligne FOURNISSEUR X du premier relevé
+    l1 = next(l for l in lignes if l["source"] == "releve-mars.pdf" and "FOURNISSEUR X" in l["libelle"])
+    res = auth_client.post(f"/api/banque/lignes/{l1['id']}/valider", json={"compte_id": 1})
+    body = res.get_json()
+    assert body["ok"]
+    # EF-20 : l'écriture est liée au document, la réponse contient fournisseur + liés
+    assert body["ecriture"]["document_id"] is not None
+    assert body["documents_fournisseur"]  # au moins le document du fournisseur
+    assert any(d["filename"] == "releve-mars.pdf" for d in body["documents_fournisseur"])
+    assert body["ecritures_liees"][0]["id"] == body["ecriture"]["id"]
+    # second document même fournisseur non encore lié -> visible dans documents_fournisseur après 2e validation
+    l2 = next(l for l in lignes if l["source"] == "releve-avril.pdf" and "FOURNISSEUR X" in l["libelle"])
+    res2 = auth_client.post(f"/api/banque/lignes/{l2['id']}/valider", json={"compte_id": 1})
+    assert len(res2.get_json()["documents_fournisseur"]) == 2
+    assert len(res2.get_json()["ecritures_liees"]) == 2

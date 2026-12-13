@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS ecritures (
     etat TEXT NOT NULL DEFAULT 'brouillon',
     exercice_id INTEGER REFERENCES exercices(id),
     hash TEXT,
+    document_id INTEGER REFERENCES documents(id),
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS exercices (
@@ -43,6 +44,13 @@ CREATE TABLE IF NOT EXISTS exercices (
     date_fin TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (date_debut <= date_fin)
+);
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT NOT NULL UNIQUE,
+    fournisseur TEXT NOT NULL DEFAULT '',
+    contenu BLOB,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS sync_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -95,12 +103,21 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 6,
+        "name": "documents_lien",
+        "description": (
+            "Ajoute la table documents (pièces jointes, fournisseur) et "
+            "ecritures.document_id (lien écriture -> document)."
+        ),
+        "fields": {"documents": "table vide", "ecritures.document_id": "NULL"},
+    },
     {
         "version": 5,
         "name": "hash_sync_log",
@@ -152,6 +169,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE ecritures ADD COLUMN exercice_id INTEGER")
     if "hash" not in cols:
         conn.execute("ALTER TABLE ecritures ADD COLUMN hash TEXT")
+    if "document_id" not in cols:
+        conn.execute("ALTER TABLE ecritures ADD COLUMN document_id INTEGER")
 
 
 def ensure_schema(path: str) -> None:

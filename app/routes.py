@@ -440,6 +440,10 @@ def traitement_documents():
     path = get_client_db(current_app.config["DATA_DIR"], user)
     conn = sqlite3.connect(path)
     fichiers = [(u.filename, u.read()) for u in uploads]
+    for nom, contenu in fichiers:
+        conn.execute(
+            "INSERT OR IGNORE INTO documents (filename, contenu) VALUES (?, ?)", (nom, contenu)
+        )
     try:
         lignes = pipeline.run_pipeline(conn, fichiers)
         conn.commit()
@@ -471,8 +475,13 @@ def banque_ocr():
     compte_defaut = _compte_banque(conn)
     out = []
     for upload in uploads:
+        contenu = upload.read()
+        conn.execute(
+            "INSERT OR IGNORE INTO documents (filename, contenu) VALUES (?, ?)",
+            (upload.filename, contenu),
+        )
         try:
-            texte = ocr.extract_text_from_pdf(upload.read())
+            texte = ocr.extract_text_from_pdf(contenu)
         except ocr.OcrEngineUnavailable as exc:
             conn.close()
             return jsonify({"ok": False, "error": str(exc)}), 501
@@ -568,22 +577,53 @@ def banque_ligne_valider(ligne_id: int):
         conn.close()
         return jsonify({"ok": False, "error": "Aucun compte proposé : choisissez un compte"}), 400
     journal_id = _journal_banque(conn)
+    doc = conn.execute(
+        "SELECT id FROM documents WHERE filename = ?", (row["source"],)
+    ).fetchone()
+    document_id = doc["id"] if doc else None
+    if document_id:
+        conn.execute(
+            "UPDATE documents SET fournisseur = ? WHERE id = ?",
+            (releve.label_norm(row["libelle"]), document_id),
+        )
     cur = conn.execute(
-        """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat)
-           VALUES (?, ?, ?, ?, ?, ?, 'brouillon')""",
+        """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat, document_id)
+           VALUES (?, ?, ?, ?, ?, ?, 'brouillon', ?)""",
         (
             row["date"], journal_id, compte_id, row["libelle"],
-            max(0.0, row["montant"]), max(0.0, -row["montant"]),
+            max(0.0, row["montant"]), max(0.0, -row["montant"]), document_id,
         ),
     )
+    ecriture_id = cur.lastrowid
     releve.enregistrer_apprentissage(conn, row["libelle"], compte_id)
     conn.execute(
         "UPDATE releve_lignes SET statut='valide', compte_id=?, confiance=1.0, ecriture_id=? WHERE id=?",
-        (compte_id, cur.lastrowid, ligne_id),
+        (compte_id, ecriture_id, ligne_id),
     )
+    # EF-20 : recherche serveur des éléments du même fournisseur et des écritures liées
+    fournisseur = releve.label_norm(row["libelle"])
+    docs_fournisseur = conn.execute(
+        "SELECT id, filename, fournisseur, created_at FROM documents WHERE fournisseur = ? ORDER BY id",
+        (fournisseur,),
+    ).fetchall()
+    ecritures_liees = conn.execute(
+        """SELECT e.id, e.date, e.libelle, e.debit, e.credit, e.etat, e.document_id
+           FROM ecritures e JOIN documents d ON d.id = e.document_id
+           WHERE d.fournisseur = ? ORDER BY e.date, e.id""",
+        (fournisseur,),
+    ).fetchall()
+    ecriture = conn.execute(
+        "SELECT * FROM ecritures WHERE id = ?", (ecriture_id,)
+    ).fetchone()
     conn.commit()
     conn.close()
-    return banque_lignes()
+    return jsonify({
+        "ok": True,
+        "ligne": dict(row),
+        "ecriture": dict(ecriture),
+        "documents_fournisseur": [dict(d) for d in docs_fournisseur],
+        "ecritures_liees": [dict(e) for e in ecritures_liees],
+    })
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])
