@@ -14,6 +14,9 @@ def _users_db_path(data_dir: str) -> str:
     return os.path.join(data_dir, "users.db")
 
 
+ROLES = ("administrateur", "expert-comptable", "comptable")
+
+
 def _init_users_db(data_dir: str) -> None:
     os.makedirs(data_dir, exist_ok=True)
     conn = sqlite3.connect(_users_db_path(data_dir))
@@ -23,10 +26,21 @@ def _init_users_db(data_dir: str) -> None:
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
             salt TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'comptable',
+            societe TEXT NOT NULL DEFAULT '',
+            siren TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
         """
     )
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(users)")}
+    for col, decl in (
+        ("role", "TEXT NOT NULL DEFAULT 'comptable'"),
+        ("societe", "TEXT NOT NULL DEFAULT ''"),
+        ("siren", "TEXT NOT NULL DEFAULT ''"),
+    ):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
     conn.commit()
     conn.close()
 
@@ -37,7 +51,9 @@ def hash_password(password: str, salt: str) -> str:
     ).hex()
 
 
-def register_user(data_dir: str, username: str, password: str) -> tuple[bool, str]:
+def register_user(
+    data_dir: str, username: str, password: str, role: str = "comptable"
+) -> tuple[bool, str]:
     _init_users_db(data_dir)
     if not username or len(username) < 3:
         return False, "Nom d'utilisateur trop court (3 caractères min.)"
@@ -45,12 +61,17 @@ def register_user(data_dir: str, username: str, password: str) -> tuple[bool, st
         return False, "Le nom d'utilisateur doit être un email valide"
     if not password or len(password) < 8:
         return False, "Mot de passe trop court (8 caractères min.)"
-    salt = os.urandom(16).hex()
+    if role not in ROLES:
+        return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})"
     conn = sqlite3.connect(_users_db_path(data_dir))
+    count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    if count == 0:
+        role = "administrateur"  # le premier inscrit est administrateur
+    salt = os.urandom(16).hex()
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt) VALUES (?, ?, ?)",
-            (username, hash_password(password, salt), salt),
+            "INSERT INTO users (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
+            (username, hash_password(password, salt), salt, role),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -60,16 +81,103 @@ def register_user(data_dir: str, username: str, password: str) -> tuple[bool, st
     return True, ""
 
 
-def verify_user(data_dir: str, username: str, password: str) -> bool:
+def _user_count(data_dir: str) -> int:
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    conn.close()
+    return count
+
+
+def list_users(data_dir: str) -> list[dict]:
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT username, role, societe, siren, created_at FROM users ORDER BY username"
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def update_user(
+    data_dir: str,
+    username: str,
+    role: str | None = None,
+    password: str | None = None,
+    societe: str | None = None,
+    siren: str | None = None,
+) -> str | None:
+    """Modifie un utilisateur. Retourne une erreur ou None si OK."""
+    _init_users_db(data_dir)
+    if role is not None and role not in ROLES:
+        return f"Rôle invalide (attendu : {'/'.join(ROLES)})"
+    if password is not None and len(password) < 8:
+        return "Mot de passe trop court (8 caractères min.)"
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    row = conn.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
+    if not row:
+        conn.close()
+        return "Utilisateur introuvable"
+    if role is not None and row[0] == "administrateur" and role != "administrateur":
+        admins = conn.execute(
+            "SELECT COUNT(*) FROM users WHERE role = 'administrateur'"
+        ).fetchone()[0]
+        if admins <= 1:
+            conn.close()
+            return "Impossible de rétrograder le dernier administrateur"
+    if role is not None:
+        conn.execute("UPDATE users SET role = ? WHERE username = ?", (role, username))
+    if password is not None:
+        salt = os.urandom(16).hex()
+        conn.execute(
+            "UPDATE users SET password_hash = ?, salt = ? WHERE username = ?",
+            (hash_password(password, salt), salt, username),
+        )
+    if societe is not None:
+        conn.execute("UPDATE users SET societe = ? WHERE username = ?", (societe, username))
+    if siren is not None:
+        conn.execute("UPDATE users SET siren = ? WHERE username = ?", (siren, username))
+    conn.commit()
+    conn.close()
+    return None
+
+
+def delete_user(data_dir: str, username: str, current: str) -> str | None:
+    _init_users_db(data_dir)
+    if username == current:
+        return "Impossible de supprimer son propre compte"
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    row = conn.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
+    if not row:
+        conn.close()
+        return "Utilisateur introuvable"
+    if row[0] == "administrateur":
+        admins = conn.execute(
+            "SELECT COUNT(*) FROM users WHERE role = 'administrateur'"
+        ).fetchone()[0]
+        if admins <= 1:
+            conn.close()
+            return "Impossible de supprimer le dernier administrateur"
+    conn.execute("DELETE FROM users WHERE username = ?", (username,))
+    conn.commit()
+    conn.close()
+    return None
+
+
+def verify_user(data_dir: str, username: str, password: str) -> str | None:
+    """Retourne le rôle de l'utilisateur si les identifiants sont valides, sinon None."""
     _init_users_db(data_dir)
     conn = sqlite3.connect(_users_db_path(data_dir))
     row = conn.execute(
-        "SELECT password_hash, salt FROM users WHERE username = ?", (username,)
+        "SELECT password_hash, salt, role FROM users WHERE username = ?", (username,)
     ).fetchone()
     conn.close()
     if not row:
-        return False
-    return hash_password(password, row[1]) == row[0]
+        return None
+    if hash_password(password, row[1]) != row[0]:
+        return None
+    return row[2] or "comptable"
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -80,11 +188,13 @@ def login():
         data = request.get_json(silent=True) or request.form
         username = (data.get("username") or "").strip()
         password = data.get("password") or ""
-        if verify_user(current_app.config["DATA_DIR"], username, password):
+        role = verify_user(current_app.config["DATA_DIR"], username, password)
+        if role:
             session.clear()
             session["user"] = username
+            session["role"] = role
             if request.is_json:
-                return jsonify({"ok": True, "user": username})
+                return jsonify({"ok": True, "user": username, "role": role})
             return redirect(url_for("index"))
         if request.is_json:
             return jsonify({"ok": False, "error": "Identifiants invalides"}), 401
@@ -108,6 +218,7 @@ def register():
         return render_template("login.html", error=error), 400
     session.clear()
     session["user"] = username
+    session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
     if request.is_json:
         return jsonify({"ok": True, "user": username})
     return redirect(url_for("index"))
@@ -125,4 +236,4 @@ def logout():
 def me():
     if "user" not in session:
         return jsonify({"ok": False, "error": "Non authentifié"}), 401
-    return jsonify({"ok": True, "user": session["user"]})
+    return jsonify({"ok": True, "user": session["user"], "role": session.get("role", "comptable")})

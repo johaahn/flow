@@ -1,6 +1,15 @@
 import os
+import sqlite3
 
 from flask import Blueprint, current_app, jsonify, request, send_file, session
+
+from app.auth import (
+    ROLES,
+    delete_user,
+    list_users,
+    register_user,
+    update_user,
+)
 
 from app.db_manager import (
     MIGRATIONS,
@@ -22,6 +31,16 @@ def _require_user():
     if "user" not in session:
         return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
     return session["user"], None
+
+
+def _require_role(*roles):
+    """EF-11 : vérifie le rôle de l'utilisateur connecté."""
+    user, err = _require_user()
+    if err:
+        return None, err
+    if session.get("role", "comptable") not in roles:
+        return None, (jsonify({"ok": False, "error": "Accès réservé au rôle : " + "/".join(roles)}), 403)
+    return user, None
 
 
 @api_bp.route("/db")
@@ -140,6 +159,113 @@ def history():
         return err
     path = get_client_db(current_app.config["DATA_DIR"], user)
     return jsonify({"ok": True, "history": list_history(path)})
+
+
+# --- EF-11 : gestion des utilisateurs (administrateur) et des clients ---
+
+
+@api_bp.route("/users")
+def get_users():
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"])})
+
+
+@api_bp.route("/users", methods=["POST"])
+def create_user():
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    ok, error = register_user(
+        current_app.config["DATA_DIR"],
+        (data.get("username") or "").strip(),
+        data.get("password") or "",
+        data.get("role") or "comptable",
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"])})
+
+
+@api_bp.route("/users/<username>/update", methods=["POST"])
+def update_user_route(username: str):
+    """Administrateur : modifie tout. Expert-comptable : infos légales du client uniquement."""
+    user, err = _require_user()
+    if err:
+        return err
+    role = session.get("role", "comptable")
+    data = request.get_json(silent=True) or {}
+    if role == "administrateur":
+        error = update_user(
+            current_app.config["DATA_DIR"],
+            username,
+            role=data.get("role"),
+            password=data.get("password"),
+            societe=data.get("societe"),
+            siren=data.get("siren"),
+        )
+    elif role == "expert-comptable":
+        if "role" in data or "password" in data:
+            return jsonify({"ok": False, "error": "L'expert-comptable ne peut modifier que les informations légales"}), 403
+        error = update_user(
+            current_app.config["DATA_DIR"],
+            username,
+            societe=data.get("societe"),
+            siren=data.get("siren"),
+        )
+    else:
+        return jsonify({"ok": False, "error": "Accès réservé à l'administrateur ou à l'expert-comptable"}), 403
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"])})
+
+
+@api_bp.route("/users/<username>/delete", methods=["POST"])
+def delete_user_route(username: str):
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    error = delete_user(current_app.config["DATA_DIR"], username, user)
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"])})
+
+
+@api_bp.route("/clients")
+def get_clients():
+    """Liste des clients avec informations légales et état de leur base (admin + expert-comptable)."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    data_dir = current_app.config["DATA_DIR"]
+    clients = []
+    for u in list_users(data_dir):
+        db_path = get_client_db(data_dir, u["username"])
+        size = os.path.getsize(db_path) if os.path.exists(db_path) else 0
+        conn = sqlite3.connect(db_path)
+        nb_ecritures = conn.execute("SELECT COUNT(*) FROM ecritures").fetchone()[0]
+        version = conn.execute("PRAGMA user_version").fetchone()[0] or 1
+        last_hist = conn.execute(
+            "SELECT created_at FROM history ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        conn.close()
+        clients.append(
+            {
+                "username": u["username"],
+                "role": u["role"],
+                "societe": u["societe"],
+                "siren": u["siren"],
+                "db": {
+                    "size_bytes": size,
+                    "nb_ecritures": nb_ecritures,
+                    "schema_version": version,
+                    "last_snapshot": last_hist[0] if last_hist else None,
+                },
+            }
+        )
+    return jsonify({"ok": True, "clients": clients})
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])

@@ -23,6 +23,7 @@ const state = {
   journaux: [],
   exercices: [],
   ecritures: [],
+  role: 'comptable',
   filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' },
 };
 
@@ -503,6 +504,152 @@ async function restoreState(historyId) {
 
 // ---------- Onglets ----------
 
+// ---------- EF-11 : onglets selon le rôle ----------
+
+const ROLE_LABELS = {
+  'administrateur': 'Administrateur',
+  'expert-comptable': 'Expert-comptable',
+  'comptable': 'Comptable',
+};
+
+async function renderUsers() {
+  const tbody = document.querySelector('#users-table tbody');
+  tbody.innerHTML = '';
+  const res = await fetch('/api/users');
+  if (!res.ok) {
+    tbody.innerHTML = '<tr><td colspan="4">Accès réservé à l\'administrateur.</td></tr>';
+    return;
+  }
+  const body = await res.json();
+  for (const u of body.users) {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td');
+    tdName.textContent = u.username;
+    const tdRole = document.createElement('td');
+    const sel = document.createElement('select');
+    for (const r of Object.keys(ROLE_LABELS)) {
+      const opt = document.createElement('option');
+      opt.value = r;
+      opt.textContent = ROLE_LABELS[r];
+      if (r === u.role) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    tdRole.appendChild(sel);
+    const tdPwd = document.createElement('td');
+    const pwd = document.createElement('input');
+    pwd.type = 'password';
+    pwd.placeholder = '(inchangé)';
+    pwd.minLength = 8;
+    tdPwd.appendChild(pwd);
+    const tdActions = document.createElement('td');
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.textContent = 'Enregistrer';
+    save.addEventListener('click', async () => {
+      const data = { role: sel.value };
+      if (pwd.value) data.password = pwd.value;
+      await fetch(`/api/users/${encodeURIComponent(u.username)}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      renderUsers();
+    });
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = 'Supprimer';
+    delBtn.addEventListener('click', async () => {
+      await fetch(`/api/users/${encodeURIComponent(u.username)}/delete`, { method: 'POST' });
+      renderUsers();
+    });
+    tdActions.appendChild(save);
+    tdActions.appendChild(delBtn);
+    tr.appendChild(tdName);
+    tr.appendChild(tdRole);
+    tr.appendChild(tdPwd);
+    tr.appendChild(tdActions);
+    tbody.appendChild(tr);
+  }
+}
+
+function setupUserForm() {
+  $('user-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const res = await fetch('/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: $('u-username').value.trim(),
+        password: $('u-password').value,
+        role: $('u-role').value,
+      }),
+    });
+    if (res.ok) {
+      $('u-username').value = '';
+      $('u-password').value = '';
+      renderUsers();
+    }
+  });
+}
+
+async function renderClients() {
+  const tbody = document.querySelector('#clients-table tbody');
+  tbody.innerHTML = '';
+  const res = await fetch('/api/clients');
+  if (!res.ok) {
+    tbody.innerHTML = '<tr><td colspan="8">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
+    return;
+  }
+  const body = await res.json();
+  const canEditLegal = state.role === 'administrateur' || state.role === 'expert-comptable';
+  for (const c of body.clients) {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td');
+    tdName.textContent = c.username;
+    const tdRole = document.createElement('td');
+    tdRole.textContent = ROLE_LABELS[c.role] || c.role;
+    const tdSociete = document.createElement('td');
+    const tdSiren = document.createElement('td');
+    if (canEditLegal) {
+      const s = document.createElement('input');
+      s.type = 'text';
+      s.value = c.societe || '';
+      s.placeholder = 'Société';
+      const n = document.createElement('input');
+      n.type = 'text';
+      n.value = c.siren || '';
+      n.placeholder = 'SIREN';
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = 'Enregistrer';
+      save.addEventListener('click', async () => {
+        await fetch(`/api/users/${encodeURIComponent(c.username)}/update`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ societe: s.value, siren: n.value }),
+        });
+        renderClients();
+      });
+      tdSociete.appendChild(s);
+      tdSiren.appendChild(n);
+      tdSiren.appendChild(save);
+    } else {
+      tdSociete.textContent = c.societe || '';
+      tdSiren.textContent = c.siren || '';
+    }
+    const tdSize = document.createElement('td');
+    tdSize.textContent = `${(c.db.size_bytes / 1024).toFixed(1)} Ko`;
+    const tdNb = document.createElement('td');
+    tdNb.textContent = String(c.db.nb_ecritures);
+    const tdVer = document.createElement('td');
+    tdVer.textContent = `v${c.db.schema_version}`;
+    const tdHist = document.createElement('td');
+    tdHist.textContent = c.db.last_snapshot || '—';
+    for (const td of [tdName, tdRole, tdSociete, tdSiren, tdSize, tdNb, tdVer, tdHist]) tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+}
+
 function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
@@ -510,6 +657,8 @@ function setupTabs() {
     ['tab-exercices', 'panel-exercices'],
     ['tab-changes', 'panel-changes'],
     ['tab-history', 'panel-history'],
+    ['tab-clients', 'panel-clients'],
+    ['tab-users', 'panel-users'],
   ];
   for (const [tabId, panelId] of tabs) {
     $(tabId).addEventListener('click', () => {
@@ -520,8 +669,17 @@ function setupTabs() {
       }
       if (panelId === 'panel-history') renderHistory();
       if (panelId === 'panel-changes') renderChanges();
+      if (panelId === 'panel-users') renderUsers();
+      if (panelId === 'panel-clients') renderClients();
     });
   }
+}
+
+function applyRoleVisibility() {
+  const isAdmin = state.role === 'administrateur';
+  const isExpert = state.role === 'expert-comptable';
+  $('tab-users').hidden = !isAdmin;
+  $('tab-clients').hidden = !(isAdmin || isExpert);
 }
 
 // ---------- Amorçage ----------
@@ -542,6 +700,12 @@ function seedDefaults() {
 async function init() {
   $('f-date').valueAsDate = new Date();
 
+  try {
+    const me = await (await fetch('/api/me')).json();
+    if (me.ok) state.role = me.role || 'comptable';
+  } catch (e) { /* hors ligne : rôle par défaut */ }
+  applyRoleVisibility();
+
   const loaded = await loadFromServer();
   if (!loaded) {
     await loadLocal();
@@ -555,6 +719,7 @@ async function init() {
   setupEcritureForm();
   setupCompteForm();
   setupExerciceForm();
+  setupUserForm();
   setConnStatus(navigator.onLine);
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);

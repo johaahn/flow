@@ -20,6 +20,8 @@
     <button role="tab" id="tab-exercices" class="tab" aria-selected="false">Exercices</button>
     <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
+    <button role="tab" id="tab-clients" class="tab" aria-selected="false" hidden>Clients</button>
+    <button role="tab" id="tab-users" class="tab" aria-selected="false" hidden>Utilisateurs</button>
   </nav>
 
   <main>
@@ -135,6 +137,42 @@
       <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion. Chaque bloc porte une clé d'idempotence : jamais deux fois le même ordre.</p>
       <button id="btn-sync" type="button">Synchroniser maintenant</button>
       <ul id="changes-list"></ul>
+    </section>
+
+    <section id="panel-clients" role="tabpanel" aria-labelledby="tab-clients" hidden>
+      <h2>Clients</h2>
+      <p class="hint">Informations légales et état de la base de données de chaque client.</p>
+      <table id="clients-table">
+        <thead>
+          <tr><th>Utilisateur</th><th>Rôle</th><th>Société</th><th>SIREN</th><th>Taille base</th><th>Écritures</th><th>Version schéma</th><th>Dernier snapshot</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <h2>Utilisateurs</h2>
+      <form id="user-form">
+        <div class="form-row">
+          <label for="u-username">Email</label>
+          <input id="u-username" type="email" required />
+          <label for="u-password">Mot de passe</label>
+          <input id="u-password" type="password" required minlength="8" />
+          <label for="u-role">Rôle</label>
+          <select id="u-role">
+            <option value="comptable">Comptable</option>
+            <option value="expert-comptable">Expert-comptable</option>
+            <option value="administrateur">Administrateur</option>
+          </select>
+          <button type="submit">Créer l'utilisateur</button>
+        </div>
+      </form>
+      <table id="users-table">
+        <thead>
+          <tr><th>Utilisateur</th><th>Rôle</th><th>Nouveau mot de passe</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
 
     <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
