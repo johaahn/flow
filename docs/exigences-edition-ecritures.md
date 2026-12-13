@@ -23,6 +23,7 @@
 | 1.3 | 2026-12-13 | Flow | Ajout EF-16 : tout champ/bouton/sélecteur de l'IHM a un id unique et fait l'objet d'un test unitaire (méta-test de couverture) |
 | 1.4 | 2026-12-13 | Flow | Ajout EF-17 : section Banque dans Traitement (import API à définir / OCR de PDF du partage Google Drive, conversion en brouillons par apprentissage) |
 | 1.5 | 2026-12-13 | Flow | Ajout EF-18 : le protocole de stockage = protocole client/serveur — liste d'actions datées sur les écritures, hash chaîné par action (style git), sync bidirectionnel par pull, règles de merge simples |
+| 1.6 | 2026-12-13 | Flow | EF-17 revu : plus de Drive — vue de transformation de PDF uploadés (multi-fichiers, drag & drop) en liste d'écritures à valider par l'opérateur avant insertion compta |
 
 ## 1. Contexte
 
@@ -304,20 +305,17 @@ testables, vérifiables, avec références officielles) :
   d'autocomplétion EF-5) sont couverts par les tests unitaires des modules `grid.js` /
   `autocomplete.js`. *Vérifié par* : tests Vitest existants.
 
-### EF-17 — Section « Banque » dans la vue Traitement
-Détail et références : [docs/traitements/banque.md](traitements/banque.md).
-- La sous-section **Banque** de la vue Traitement permet d'alimenter la comptabilité depuis un
-  **relevé bancaire** : soit par **import via API** (API à définir ultérieurement → endpoint en
-  501 tant qu'elle n'est pas fournie), soit par **analyse OCR de PDF** situés sur un **partage
-  Google Drive** (un PDF par mois).
-- L'**OCR est fait côté serveur** ; l'analyse produit une **liste de lignes du relevé proposées
-  comme écritures en mode brouillon** (`etat='brouillon'`).
-- La **conversion est apprise** : à chaque validation d'une ligne, le couple
-  (libellé normalisé → compte) est enregistré ; la **liste des comptes proposés est
-  probabiliste** (compte le plus fréquent pour le libellé, avec son niveau de confiance).
-- Les écritures proposées sont **éditables dans cette vue** (grille EF-9, comme la vue Comptes).
-- **Méthodologie d'accès au Drive à trancher** : partage du client ou de l'expert-comptable —
-  le module `app/drive.py` isole l'accès (stub 501 tant que la méthodologie/API n'est pas définie).
+### EF-17 — Section « Banque » : transformation de PDF en écritures à valider
+Détail : [docs/traitements/banque.md](traitements/banque.md). (Plus de Drive ni d'import API.)
+- La sous-section **Banque** de la vue Traitement permet à l'utilisateur d'**insérer un ou
+  plusieurs PDF de relevé** (sélection multiple **ou drag & drop** sur une zone dédiée).
+- L'**OCR/extraction est fait côté serveur** (`app/ocr.py`) : chaque PDF produit une **liste de
+  lignes proposées**, présentées comme **écritures à valider par l'opérateur avant insertion
+  en comptabilité** (aucune écriture n'est créée à l'OCR).
+- La **conversion est apprise** : à chaque validation, le couple (libellé normalisé → compte) est
+  enregistré ; la **liste des comptes proposés est probabiliste** (plus fréquent, avec confiance).
+- Les lignes proposées sont **éditables dans cette vue** (grille EF-9) ; la **validation** insère
+  l'écriture en comptabilité (`etat='brouillon'`, éditable ensuite comme les autres).
 
 ### EF-18 — Protocole de stockage = protocole client/serveur (style git)
 - Le stockage est une **liste d'actions datées sur les écritures** (op + data + `ts`), côté client
