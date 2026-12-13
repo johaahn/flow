@@ -181,3 +181,17 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 .sub-panel h3 { margin-top: 0.5rem; }
 .doc-list li a { margin-right: 0.5rem; color: var(--accent); }
 .cerfa-msg { font-size: 0.85rem; color: var(--ok); }
+
+/* EF-17 : zone de dépôt de PDF */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 1.2rem;
+  text-align: center;
+  color: #555;
+  margin: 0.8rem 0;
+  background: var(--card);
+}
+[data-theme='sombre'] .dropzone { color: #aab2c5; }
+.dropzone.dragover { border-color: var(--accent); background: #e7f0ff; }
+[data-theme='sombre'] .dropzone.dragover { background: #2a3350; }

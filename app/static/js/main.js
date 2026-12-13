@@ -671,40 +671,35 @@ function setupTraitementSubTabs() {
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
 
-  $('banque-upload-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const file = $('banque-file').files[0];
-    if (!file) return;
+  async function uploadPdfFiles(files) {
+    const pdfs = [...files].filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+    if (pdfs.length === 0) return;
     const fd = new FormData();
-    fd.append('file', file);
+    for (const f of pdfs) fd.append('files', f);
     const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
     const body = await res.json();
     $('banque-msg').textContent = body.ok
-      ? `${body.lignes.length} ligne(s) proposées depuis ${body.source}.`
+      ? `${body.lignes.length} ligne(s) proposées depuis ${pdfs.length} PDF.`
       : (body.error || `Erreur (${res.status})`);
     renderBanque();
+  }
+
+  $('banque-upload-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await uploadPdfFiles($('banque-file').files);
+    $('banque-file').value = '';
   });
-  $('btn-banque-import').addEventListener('click', async () => {
-    const res = await fetch('/api/banque/importer', { method: 'POST' });
-    const body = await res.json();
-    $('banque-msg').textContent = body.error || `Erreur (${res.status})`;
+
+  const dz = $('banque-dropzone');
+  dz.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    dz.classList.add('dragover');
   });
-  $('btn-banque-releves').addEventListener('click', async () => {
-    const res = await fetch('/api/banque/releves');
-    const body = await res.json();
-    const list = $('banque-releves');
-    list.innerHTML = '';
-    if (body.ok) {
-      for (const r of body.releves) {
-        const li = document.createElement('li');
-        li.innerHTML = `<span>${r.name}</span>`;
-        list.appendChild(li);
-      }
-    } else {
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${body.error}</span>`;
-      list.appendChild(li);
-    }
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dz.classList.remove('dragover');
+    await uploadPdfFiles(ev.dataTransfer.files);
   });
 }
 
