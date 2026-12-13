@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flow — Connexion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <main class="login-main">
+    <h1>Flow — Comptabilité hors ligne</h1>
+    <form id="login-form" aria-label="Formulaire de connexion">
+      <label for="username">Email</label>
+      <input id="username" name="username" type="email" autocomplete="username" required />
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <div class="login-actions">
+        <button type="submit" id="btn-login">Se connecter</button>
+        <button type="button" id="btn-register">Créer un compte</button>
+      </div>
+    </form>
+    <p id="message" role="status" aria-live="polite">{{ error or '' }}</p>
+  </main>
+  <script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

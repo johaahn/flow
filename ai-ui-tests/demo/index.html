@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Démo Connexion — Flow</title>
+</head>
+<body>
+  <main>
+    <h1>Connexion</h1>
+    <form id="login-form" aria-label="Formulaire de connexion">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required />
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <button type="submit">Se connecter</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module">
+    import { validateCredentials, showMessage } from '../src/auth.js';
+    document.getElementById('login-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const result = validateCredentials(email, password);
+      showMessage(
+        document.getElementById('message'),
+        result.ok ? 'Connexion réussie' : result.error,
+        result.ok
+      );
+    });
+  </script>
+</body>
+</html>

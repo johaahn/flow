@@ -1,0 +1,12 @@
+{
+  "name": "ai-ui-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "agent:check": "node scripts/agent-check.mjs",
+    "demo": "http-server demo -p 5173"
+  }
+}
