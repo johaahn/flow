@@ -5,10 +5,13 @@ modification (sync), l'état précédent est archivé dans une table
 d'historique afin de pouvoir restaurer un état passé.
 """
 
+import hashlib
+import json
 import os
 import shutil
 import sqlite3
 import time
+from datetime import datetime, timezone
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS comptes (
@@ -30,8 +33,65 @@ CREATE TABLE IF NOT EXISTS ecritures (
     debit REAL NOT NULL DEFAULT 0,
     credit REAL NOT NULL DEFAULT 0,
     ecriture_num TEXT,
+    etat TEXT NOT NULL DEFAULT 'brouillon',
+    exercice_id INTEGER REFERENCES exercices(id),
+    hash TEXT,
+    document_id INTEGER REFERENCES documents(id),
     piece_ref TEXT,
+    piece_binaire BLOB,
+    piece_json TEXT,
+    piece_hash TEXT,
     fec_key TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS exercices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date_debut TEXT NOT NULL,
+    date_fin TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    CHECK (date_debut <= date_fin)
+);
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT NOT NULL UNIQUE,
+    fournisseur TEXT NOT NULL DEFAULT '',
+    contenu BLOB,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sync_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    op TEXT NOT NULL,
+    ecriture_id INTEGER,
+    data TEXT NOT NULL,
+    hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS releve_lignes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source TEXT NOT NULL DEFAULT '',
+    date TEXT NOT NULL,
+    libelle TEXT NOT NULL,
+    montant REAL NOT NULL DEFAULT 0,
+    compte_id INTEGER,
+    confiance REAL NOT NULL DEFAULT 0,
+    ecriture_id INTEGER,
+    statut TEXT NOT NULL DEFAULT 'propose',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS apprentissage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    label_norm TEXT NOT NULL,
+    compte_id INTEGER NOT NULL,
+    nb INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(label_norm, compte_id)
+);
+CREATE TABLE IF NOT EXISTS transmissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cerfa TEXT NOT NULL,
+    id_transmission TEXT NOT NULL,
+    statut TEXT NOT NULL,
+    payload TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS history (
@@ -56,12 +116,99 @@ def client_db_path(data_dir: str, username: str) -> str:
     return os.path.join(data_dir, f"client_{safe}.db")
 
 
+# EF-10 : versionnage du schéma des bases client.
+SCHEMA_VERSION = 7
+MIN_SUPPORTED_VERSION = 1
+
+# Règles de migration : chaque nouveau champ déclare comment le construire
+# depuis l'ancienne base (valeur par défaut / NULL / calcul).
+MIGRATIONS = [
+    {
+        "version": 7,
+        "name": "piece_enrichie",
+        "description": (
+            "Ajoute ecritures.piece_binaire (PDF NB réduit), piece_json (JSON OCR) "
+            "et piece_hash (SHA-256, index unique partiel anti-duplicata)."
+        ),
+        "fields": {
+            "ecritures.piece_ref": "NULL (nom du fichier)",
+            "ecritures.piece_binaire": "NULL",
+            "ecritures.piece_json": "NULL",
+            "ecritures.piece_hash": "NULL (dédup par contrôle explicite hash+date+montant)",
+        },
+    },
+    {
+        "version": 6,
+        "name": "documents_lien",
+        "description": (
+            "Ajoute la table documents (pièces jointes, fournisseur) et "
+            "ecritures.document_id (lien écriture -> document)."
+        ),
+        "fields": {"documents": "table vide", "ecritures.document_id": "NULL"},
+    },
+    {
+        "version": 5,
+        "name": "hash_sync_log",
+        "description": (
+            "Ajoute ecritures.hash (hash chaîné par action, style git) et la table "
+            "sync_log (journal d'actions datées pour la synchro bidirectionnelle)."
+        ),
+        "fields": {"ecritures.hash": "NULL", "sync_log": "table vide"},
+    },
+    {
+        "version": 4,
+        "name": "banque_releve",
+        "description": (
+            "Ajoute releve_lignes (lignes de relevé proposées) et apprentissage "
+            "(libellé normalisé -> compte, compteur de validations)."
+        ),
+        "fields": {"releve_lignes": "table vide", "apprentissage": "table vide"},
+    },
+    {
+        "version": 3,
+        "name": "transmissions_edi",
+        "description": "Ajoute la table transmissions (accusés de réception EDI Teledec).",
+        "fields": {"transmissions": "table vide"},
+    },
+    {
+        "version": 2,
+        "name": "etat_exercice",
+        "description": (
+            "Ajoute ecritures.etat (règle : 'brouillon' par défaut), "
+            "ecritures.exercice_id (règle : NULL) et la table exercices."
+        ),
+        "fields": {
+            "ecritures.etat": "DEFAULT 'brouillon'",
+            "ecritures.exercice_id": "NULL",
+            "exercices": "table vide",
+        },
+    },
+]
+
+
 def _migrate(conn: sqlite3.Connection) -> None:
-    """Ajoute les colonnes FEC aux bases créées avant leur introduction."""
+    """Applique les migrations manquantes (bases d'anciennes versions)."""
     cols = {r[1] for r in conn.execute("PRAGMA table_info(ecritures)")}
-    for col in ("ecriture_num", "piece_ref", "fec_key"):
+    if "etat" not in cols:
+        conn.execute(
+            "ALTER TABLE ecritures ADD COLUMN etat TEXT NOT NULL DEFAULT 'brouillon'"
+        )
+    if "exercice_id" not in cols:
+        conn.execute("ALTER TABLE ecritures ADD COLUMN exercice_id INTEGER")
+    if "hash" not in cols:
+        conn.execute("ALTER TABLE ecritures ADD COLUMN hash TEXT")
+    if "document_id" not in cols:
+        conn.execute("ALTER TABLE ecritures ADD COLUMN document_id INTEGER")
+    for col, decl in (
+        ("ecriture_num", "TEXT"),
+        ("piece_ref", "TEXT"),
+        ("piece_binaire", "BLOB"),
+        ("piece_json", "TEXT"),
+        ("piece_hash", "TEXT"),
+        ("fec_key", "TEXT"),
+    ):
         if col not in cols:
-            conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} TEXT")
+            conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} {decl}")
 
 
 def ensure_schema(path: str) -> None:
@@ -72,8 +219,19 @@ def ensure_schema(path: str) -> None:
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_ecritures_fec_key "
         "ON ecritures(fec_key) WHERE fec_key IS NOT NULL"
     )
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version < SCHEMA_VERSION:
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     conn.commit()
     conn.close()
+
+
+def get_schema_version(path: str) -> int:
+    """Version de schéma d'une base client (les bases d'avant le versionnage = v1)."""
+    conn = sqlite3.connect(path)
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    conn.close()
+    return version if version >= MIN_SUPPORTED_VERSION else MIN_SUPPORTED_VERSION
 
 
 def init_client_db(path: str) -> None:
@@ -135,83 +293,279 @@ def restore_history(path: str, history_id: int) -> bool:
     return True
 
 
+ETATS_ECRITURE = ("brouillon", "valide", "erreur", "doublon", "duplicata")
+
+
+def _validate_ecriture(conn: sqlite3.Connection, data: dict) -> str | None:
+    """Valide l'état et la cohérence date/exercice d'une écriture."""
+    etat = data.get("etat") or "brouillon"
+    if etat not in ETATS_ECRITURE:
+        return f"état invalide : {etat} (attendu : {'/'.join(ETATS_ECRITURE)})"
+    exercice_id = data.get("exercice_id")
+    if exercice_id is not None:
+        row = conn.execute(
+            "SELECT date_debut, date_fin FROM exercices WHERE id = ?", (exercice_id,)
+        ).fetchone()
+        if not row:
+            return f"exercice #{exercice_id} introuvable"
+        date = data.get("date", "")
+        if date and not (row["date_debut"] <= date <= row["date_fin"]):
+            return (
+                f"date {date} hors des bornes de l'exercice "
+                f"({row['date_debut']}..{row['date_fin']})"
+            )
+    return None
+
+
+def _validate_exercice(data: dict) -> str | None:
+    debut = (data.get("date_debut") or "").strip()
+    fin = (data.get("date_fin") or "").strip()
+    if not debut or not fin:
+        return "date_debut et date_fin sont obligatoires"
+    if debut > fin:
+        return f"date_debut ({debut}) postérieure à date_fin ({fin})"
+    return None
+
+
+def _head_hash(conn: sqlite3.Connection) -> str:
+    row = conn.execute("SELECT hash FROM sync_log ORDER BY id DESC LIMIT 1").fetchone()
+    return row[0] if row else ""
+
+
+def _log_action(
+    conn: sqlite3.Connection, op: str, ecriture_id, data: dict, ts: str, prev_hash: str
+) -> str:
+    """Journalise une action et renvoie son hash chaîné (style git)."""
+    canonical = json.dumps(data, sort_keys=True, ensure_ascii=False)
+    h = hashlib.sha1(
+        f"{prev_hash}|{op}|{ecriture_id}|{canonical}|{ts}".encode("utf-8")
+    ).hexdigest()
+    conn.execute(
+        "INSERT INTO sync_log (ts, op, ecriture_id, data, hash) VALUES (?, ?, ?, ?, ?)",
+        (ts, op, ecriture_id, canonical, h),
+    )
+    return h
+
+
+def _last_ts_for(conn: sqlite3.Connection, ecriture_id) -> str:
+    row = conn.execute(
+        "SELECT ts FROM sync_log WHERE ecriture_id = ? ORDER BY id DESC LIMIT 1",
+        (ecriture_id,),
+    ).fetchone()
+    return row[0] if row else ""
+
+
+def pull_actions(path: str, since: str = "") -> dict:
+    """EF-18 : renvoie les actions postérieures au hash `since` (vide = tout) + le head.
+
+    Permet une synchro bidirectionnelle : client↔serveur ou serveur↔serveur.
+    """
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    if since:
+        row = conn.execute("SELECT id FROM sync_log WHERE hash = ?", (since,)).fetchone()
+        after = row["id"] if row else 0
+        rows = conn.execute(
+            "SELECT ts, op, ecriture_id, data, hash FROM sync_log WHERE id > ? ORDER BY id",
+            (after,),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT ts, op, ecriture_id, data, hash FROM sync_log ORDER BY id"
+        ).fetchall()
+    head = _head_hash(conn)
+    conn.close()
+    return {"actions": [dict(r) for r in rows], "head": head}
+
+
 def apply_change_blocks(path: str, blocks: list[dict]) -> dict:
     """Applique une liste de blocs de changement sur la base client.
 
-    Chaque bloc : {"op": "insert_ecriture"|"delete_ecriture"|"update_ecriture",
-                   "data": {...}}
-    Retourne un résumé {"applied": n, "errors": [...]}.
+    Chaque bloc : {"op": ..., "data": {...}, "key": ... (optionnel), "ts": ...}.
+    - dédup par « key » dans le lot (anti-duplication multi-fenêtres) ;
+    - chaque action appliquée est journalisée (sync_log) avec un hash chaîné ;
+    - règles de merge (EF-18) : update LWW par ts, double suppression = no-op,
+      double ajout = inséré deux fois.
+    Retourne {"applied", "skipped", "errors", "head"}.
     """
     applied = 0
+    skipped = 0
     errors = []
+    seen_keys = set()
+    head = ""
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     try:
+        head = _head_hash(conn)
         for block in blocks:
             op = block.get("op")
             data = block.get("data") or {}
+            key = block.get("key")
+            if key is not None:
+                if key in seen_keys:
+                    skipped += 1
+                    continue
+                seen_keys.add(key)
+            ts = block.get("ts") or data.get("ts") or datetime.now(timezone.utc).isoformat()
             try:
-                if op == "insert_ecriture":
+                if op in ("insert_ecriture", "update_ecriture"):
+                    err = _validate_ecriture(conn, data)
+                    if err:
+                        errors.append(f"{op}: {err}")
+                        continue
+                    etat = data.get("etat") or "brouillon"
+                    exercice_id = data.get("exercice_id")
+                    if op == "insert_ecriture":
+                        # double ajout : on insère (deux ajouts identiques = deux lignes)
+                        cur = conn.execute(
+                            """INSERT INTO ecritures (date, journal_id, compte_id, libelle,
+                               debit, credit, etat, exercice_id)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                            (
+                                data.get("date", ""),
+                                data.get("journal_id"),
+                                data.get("compte_id"),
+                                data.get("libelle", ""),
+                                float(data.get("debit", 0) or 0),
+                                float(data.get("credit", 0) or 0),
+                                etat,
+                                exercice_id,
+                            ),
+                        )
+                        ecriture_id = cur.lastrowid
+                    else:
+                        ecriture_id = data.get("id")
+                        row = conn.execute(
+                            "SELECT id FROM ecritures WHERE id = ?", (ecriture_id,)
+                        ).fetchone()
+                        if not row:
+                            skipped += 1  # update d'une écriture supprimée = no-op
+                            continue
+                        last_ts = _last_ts_for(conn, ecriture_id)
+                        if last_ts and ts < last_ts:
+                            skipped += 1  # merge LWW : on garde la plus récente
+                            continue
+                        conn.execute(
+                            """UPDATE ecritures SET date=?, journal_id=?, compte_id=?,
+                               libelle=?, debit=?, credit=?, etat=?, exercice_id=?
+                               WHERE id=?""",
+                            (
+                                data.get("date", ""),
+                                data.get("journal_id"),
+                                data.get("compte_id"),
+                                data.get("libelle", ""),
+                                float(data.get("debit", 0) or 0),
+                                float(data.get("credit", 0) or 0),
+                                etat,
+                                exercice_id,
+                                ecriture_id,
+                            ),
+                        )
+                    logged = {**data, "id": ecriture_id} if op == "insert_ecriture" else data
+                    head = _log_action(conn, op, ecriture_id, logged, ts, head)
                     conn.execute(
-                        """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit)
-                           VALUES (?, ?, ?, ?, ?, ?)""",
-                        (
-                            data.get("date", ""),
-                            data.get("journal_id"),
-                            data.get("compte_id"),
-                            data.get("libelle", ""),
-                            float(data.get("debit", 0) or 0),
-                            float(data.get("credit", 0) or 0),
-                        ),
-                    )
-                elif op == "update_ecriture":
-                    conn.execute(
-                        """UPDATE ecritures SET date=?, journal_id=?, compte_id=?,
-                           libelle=?, debit=?, credit=? WHERE id=?""",
-                        (
-                            data.get("date", ""),
-                            data.get("journal_id"),
-                            data.get("compte_id"),
-                            data.get("libelle", ""),
-                            float(data.get("debit", 0) or 0),
-                            float(data.get("credit", 0) or 0),
-                            data.get("id"),
-                        ),
+                        "UPDATE ecritures SET hash = ? WHERE id = ?", (head, ecriture_id)
                     )
                 elif op == "delete_ecriture":
-                    conn.execute(
-                        "DELETE FROM ecritures WHERE id = ?", (data.get("id"),)
-                    )
+                    ecriture_id = data.get("id")
+                    row = conn.execute(
+                        "SELECT id FROM ecritures WHERE id = ?", (ecriture_id,)
+                    ).fetchone()
+                    if not row:
+                        skipped += 1  # double suppression : no-op
+                        continue
+                    conn.execute("DELETE FROM ecritures WHERE id = ?", (ecriture_id,))
+                    head = _log_action(conn, op, ecriture_id, data, ts, head)
                 elif op == "insert_compte":
                     conn.execute(
                         "INSERT OR IGNORE INTO comptes (numero, libelle) VALUES (?, ?)",
                         (data.get("numero", ""), data.get("libelle", "")),
                     )
+                elif op == "update_compte":
+                    conn.execute(
+                        "UPDATE comptes SET numero=?, libelle=? WHERE id=?",
+                        (data.get("numero", ""), data.get("libelle", ""), data.get("id")),
+                    )
+                elif op == "delete_compte":
+                    n = conn.execute(
+                        "SELECT COUNT(*) AS n FROM ecritures WHERE compte_id = ?",
+                        (data.get("id"),),
+                    ).fetchone()["n"]
+                    if n:
+                        errors.append(
+                            f"delete_compte: compte #{data.get('id')} référencé "
+                            f"par {n} écriture(s)"
+                        )
+                        continue
+                    conn.execute("DELETE FROM comptes WHERE id = ?", (data.get("id"),))
                 elif op == "insert_journal":
                     conn.execute(
                         "INSERT OR IGNORE INTO journaux (code, libelle) VALUES (?, ?)",
                         (data.get("code", ""), data.get("libelle", "")),
                     )
+                elif op == "insert_exercice":
+                    err = _validate_exercice(data)
+                    if err:
+                        errors.append(f"insert_exercice: {err}")
+                        continue
+                    conn.execute(
+                        "INSERT INTO exercices (date_debut, date_fin) VALUES (?, ?)",
+                        (data["date_debut"].strip(), data["date_fin"].strip()),
+                    )
+                elif op == "update_exercice":
+                    err = _validate_exercice(data)
+                    if err:
+                        errors.append(f"update_exercice: {err}")
+                        continue
+                    conn.execute(
+                        "UPDATE exercices SET date_debut=?, date_fin=? WHERE id=?",
+                        (data["date_debut"].strip(), data["date_fin"].strip(), data.get("id")),
+                    )
+                elif op == "delete_exercice":
+                    n = conn.execute(
+                        "SELECT COUNT(*) AS n FROM ecritures WHERE exercice_id = ?",
+                        (data.get("id"),),
+                    ).fetchone()["n"]
+                    if n:
+                        errors.append(
+                            f"delete_exercice: exercice #{data.get('id')} référencé "
+                            f"par {n} écriture(s)"
+                        )
+                        continue
+                    conn.execute("DELETE FROM exercices WHERE id = ?", (data.get("id"),))
                 else:
                     errors.append(f"Opération inconnue: {op}")
                     continue
+                if op not in ("insert_ecriture", "update_ecriture", "delete_ecriture"):
+                    head = _log_action(conn, op, None, data, ts, head)
                 applied += 1
             except Exception as exc:
                 errors.append(f"{op}: {exc}")
         conn.commit()
     finally:
         conn.close()
-    return {"applied": applied, "errors": errors}
+    return {"applied": applied, "skipped": skipped, "errors": errors, "head": head}
 
 
 def dump_db(path: str) -> list[dict]:
-    """Exporte le contenu de la base client en JSON (comptes, journaux, écritures)."""
+    """Exporte le contenu de la base client en JSON (comptes, journaux, exercices, écritures)."""
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     comptes = [dict(r) for r in conn.execute("SELECT * FROM comptes ORDER BY numero")]
     journaux = [dict(r) for r in conn.execute("SELECT * FROM journaux ORDER BY code")]
-    ecritures = [
-        dict(r) for r in conn.execute("SELECT * FROM ecritures ORDER BY date, id")
+    exercices = [
+        dict(r) for r in conn.execute("SELECT * FROM exercices ORDER BY date_debut, id")
     ]
+    ecritures = []
+    for r in conn.execute("SELECT * FROM ecritures ORDER BY date, id"):
+        d = dict(r)
+        d["piece_binaire"] = None  # BLOB non sérialisable en JSON ; dispo via la pièce
+        ecritures.append(d)
     conn.close()
-    return {"comptes": comptes, "journaux": journaux, "ecritures": ecritures}
+    return {
+        "schema_version": get_schema_version(path),
+        "comptes": comptes,
+        "journaux": journaux,
+        "exercices": exercices,
+        "ecritures": ecritures,
+    }

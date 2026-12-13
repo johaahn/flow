@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -12,6 +12,7 @@ function openDb() {
       if (!db.objectStoreNames.contains('comptes')) db.createObjectStore('comptes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('journaux')) db.createObjectStore('journaux', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('ecritures')) db.createObjectStore('ecritures', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('exercices')) db.createObjectStore('exercices', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('change_blocks')) db.createObjectStore('change_blocks', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
@@ -65,9 +66,21 @@ export async function replaceAll(store, items) {
 
 // --- Blocs de changement (file d'attente hors ligne) ---
 
+// EF-3 : anti-duplication multi-fenêtres. Un bloc portant une clé d'idempotence
+// déjà présente en file n'est pas remis en file (IndexedDB étant partagé entre
+// fenêtres, la vérification est fiable même avec plusieurs onglets ouverts).
 export async function enqueueChange(block) {
   const db = await openDb();
-  const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({ ...block, created_at: new Date().toISOString() }));
+  if (block.key) {
+    const existing = await getAll('change_blocks');
+    const found = existing.find((c) => c.key === block.key);
+    if (found) return found.id;
+  }
+  const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({
+    ...block,
+    ts: block.ts || new Date().toISOString(),
+    created_at: new Date().toISOString(),
+  }));
   return id;
 }
 
@@ -81,4 +94,38 @@ export async function clearChanges() {
 
 export async function removeChange(id) {
   return del('change_blocks', id);
+}
+
+// --- EF-10 : version de schéma de la copie locale (miroir du PRAGMA user_version) ---
+
+const SCHEMA_KEY = 'flow-schema-version';
+
+export function getSchemaVersion() {
+  const v = Number(localStorage.getItem(SCHEMA_KEY));
+  return Number.isFinite(v) && v >= 1 ? v : 1;
+}
+
+export function setSchemaVersion(v) {
+  localStorage.setItem(SCHEMA_KEY, String(v));
+}
+
+// Applique localement les migrations publiées par le serveur (GET /api/schema).
+// Règles identiques au serveur : etat -> 'brouillon', exercice_id -> null.
+export async function applySchemaMigrations(fromVersion, migrations) {
+  let target = fromVersion;
+  for (const m of migrations) {
+    if (m.version <= fromVersion) continue;
+    target = Math.max(target, m.version);
+    if (m.version === 2) {
+      const ecritures = await getAll('ecritures');
+      for (const e of ecritures) {
+        let changed = false;
+        if (e.etat === undefined) { e.etat = 'brouillon'; changed = true; }
+        if (e.exercice_id === undefined) { e.exercice_id = null; changed = true; }
+        if (changed) await put('ecritures', e);
+      }
+    }
+  }
+  setSchemaVersion(target);
+  return target;
 }

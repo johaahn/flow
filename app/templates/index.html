@@ -11,49 +11,126 @@
     <h1>Flow</h1>
     <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
     <span class="user-label">{{ user }}</span>
+    <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
     <button id="btn-logout" type="button">Déconnexion</button>
   </header>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-ecritures" class="tab active" aria-selected="true">Écritures</button>
+    <button role="tab" id="tab-comptes" class="tab" aria-selected="false">Comptes</button>
+    <button role="tab" id="tab-exercices" class="tab" aria-selected="false">Exercices</button>
+    <button role="tab" id="tab-traitement" class="tab" aria-selected="false">Traitement</button>
+    <button role="tab" id="tab-cerfa" class="tab" aria-selected="false">Cerfa &amp; EDI</button>
     <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
-    <button role="tab" id="tab-fec" class="tab" aria-selected="false">Import FEC</button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
+    <button role="tab" id="tab-fec" class="tab" aria-selected="false">Import FEC</button>
+    <button role="tab" id="tab-clients" class="tab" aria-selected="false" hidden>Clients</button>
+    <button role="tab" id="tab-users" class="tab" aria-selected="false" hidden>Utilisateurs</button>
   </nav>
 
   <main>
     <section id="panel-ecritures" role="tabpanel" aria-labelledby="tab-ecritures">
+      <h2>Filtrer les écritures</h2>
+      <div class="filter-bar">
+        <label for="flt-journal">Journal</label>
+        <input id="flt-journal" type="text" placeholder="Tous" />
+        <label for="flt-compte">Compte</label>
+        <input id="flt-compte" type="text" placeholder="Tous" />
+        <label for="flt-montant-min">Montant min</label>
+        <input id="flt-montant-min" type="number" step="0.01" min="0" />
+        <label for="flt-montant-max">Montant max</label>
+        <input id="flt-montant-max" type="number" step="0.01" min="0" />
+        <label for="flt-etat">État</label>
+        <select id="flt-etat">
+          <option value="">Tous</option>
+          <option value="brouillon">Brouillon</option>
+          <option value="valide">Validé</option>
+          <option value="erreur">Erreur</option>
+        </select>
+        <button id="btn-flt-reset" type="button">Réinitialiser</button>
+      </div>
+
       <h2>Nouvelle écriture</h2>
       <form id="ecriture-form">
         <div class="form-row">
           <label for="f-date">Date</label>
           <input id="f-date" type="date" required />
+          <label for="f-exercice">Exercice</label>
+          <select id="f-exercice"></select>
         </div>
         <div class="form-row">
           <label for="f-journal">Journal</label>
-          <select id="f-journal" required></select>
+          <input id="f-journal" type="text" required placeholder="Code ou libellé du journal" />
         </div>
         <div class="form-row">
           <label for="f-compte">Compte</label>
-          <select id="f-compte" required></select>
+          <input id="f-compte" type="text" required placeholder="Numéro ou libellé du compte" />
         </div>
         <div class="form-row">
           <label for="f-libelle">Libellé</label>
-          <input id="f-libelle" type="text" required maxlength="200" />
+          <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" />
+          <datalist id="libelle-history"></datalist>
         </div>
         <div class="form-row">
           <label for="f-debit">Débit</label>
           <input id="f-debit" type="number" step="0.01" min="0" value="0" />
           <label for="f-credit">Crédit</label>
           <input id="f-credit" type="number" step="0.01" min="0" value="0" />
+          <label for="f-etat">État</label>
+          <select id="f-etat">
+            <option value="brouillon">Brouillon</option>
+            <option value="valide">Validé</option>
+            <option value="erreur">Erreur</option>
+          </select>
         </div>
-        <button type="submit">Ajouter l'écriture</button>
+        <p id="form-error" class="form-error" role="alert"></p>
+        <button type="submit" id="btn-submit-ecriture">Ajouter l'écriture</button>
       </form>
 
       <h2>Écritures enregistrées</h2>
-      <table id="ecritures-table">
+      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule.</p>
+      <table id="ecritures-table" tabindex="0">
         <thead>
-          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th></th></tr>
+          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-comptes" role="tabpanel" aria-labelledby="tab-comptes" hidden>
+      <h2>Comptes</h2>
+      <form id="compte-form">
+        <div class="form-row">
+          <label for="c-numero">Numéro</label>
+          <input id="c-numero" type="text" required maxlength="20" />
+          <label for="c-libelle">Libellé</label>
+          <input id="c-libelle" type="text" required maxlength="200" />
+          <button type="submit" id="btn-submit-compte">Ajouter le compte</button>
+        </div>
+      </form>
+      <table id="comptes-table" tabindex="0">
+        <thead>
+          <tr><th>Numéro</th><th>Libellé</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-exercices" role="tabpanel" aria-labelledby="tab-exercices" hidden>
+      <h2>Exercices</h2>
+      <p class="hint">Un exercice est défini par une date de début et de fin. Les écritures d'un exercice ne peuvent pas dépasser ces bornes.</p>
+      <form id="exercice-form">
+        <div class="form-row">
+          <label for="x-debut">Date de début</label>
+          <input id="x-debut" type="date" required />
+          <label for="x-fin">Date de fin</label>
+          <input id="x-fin" type="date" required />
+          <button type="submit" id="btn-submit-exercice">Ajouter l'exercice</button>
+        </div>
+      </form>
+      <table id="exercices-table" tabindex="0">
+        <thead>
+          <tr><th>Date de début</th><th>Date de fin</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -61,9 +138,150 @@
 
     <section id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
       <h2>Blocs de changement en attente</h2>
-      <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion.</p>
+      <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion. Chaque bloc porte une clé d'idempotence : jamais deux fois le même ordre.</p>
       <button id="btn-sync" type="button">Synchroniser maintenant</button>
       <ul id="changes-list"></ul>
+    </section>
+
+    <section id="panel-traitement" role="tabpanel" aria-labelledby="tab-traitement" hidden>
+      <h2>Traitement</h2>
+      <nav class="tabs sub-tabs">
+        <button type="button" id="subtab-bilan" class="tab sub-tab active" data-sub="bilan">Bilan</button>
+        <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
+        <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
+        <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
+        <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
+      </nav>
+      <div id="sub-bilan" class="sub-panel">
+        <h3>Bilan</h3>
+        <ul class="doc-list">
+          <li><span>Grand livre</span><span>
+            <a id="dl-grand-livre-xml" href="/api/traitement/grand-livre?format=xml" download>XML</a>
+            <a id="dl-grand-livre-pdf" href="/api/traitement/grand-livre?format=pdf" download>PDF</a>
+          </span></li>
+          <li><span>Compte de résultat</span><span>
+            <a id="dl-cr-xml" href="/api/traitement/compte-resultat?format=xml" download>XML</a>
+            <a id="dl-cr-pdf" href="/api/traitement/compte-resultat?format=pdf" download>PDF</a>
+          </span></li>
+          <li><span>Plaquette (actif, passif, compte de résultat)</span><span>
+            <a id="dl-plaquette-xml" href="/api/traitement/plaquette?format=xml" download>XML</a>
+            <a id="dl-plaquette-pdf" href="/api/traitement/plaquette?format=pdf" download>PDF</a>
+          </span></li>
+        </ul>
+        <p><button id="btn-go-cerfa" type="button">Ouvrir la vue Cerfa &amp; EDI</button></p>
+      </div>
+      <div id="sub-is" class="sub-panel" hidden>
+        <h3>Impôt sur les sociétés</h3>
+        <div id="is-result">Chargement…</div>
+      </div>
+      <div id="sub-tva" class="sub-panel" hidden>
+        <h3>TVA</h3>
+        <div id="tva-result">Chargement…</div>
+      </div>
+      <div id="sub-banque" class="sub-panel" hidden>
+        <h3>Banque — transformer des PDF de relevé en écritures</h3>
+        <form id="banque-upload-form">
+          <div class="form-row">
+            <label for="banque-file">PDF du relevé (multiple)</label>
+            <input id="banque-file" type="file" accept="application/pdf" multiple required />
+            <label for="banque-type-doc">Type de document</label>
+            <select id="banque-type-doc">
+              <option value="releve_bancaire" selected>Relevé bancaire</option>
+              <option value="facture_vente">Facture vente</option>
+              <option value="facture_achat">Facture achat</option>
+              <option value="note_de_frais">Note de frais</option>
+            </select>
+            <button type="submit" id="btn-banque-ocr">Analyser (OCR serveur)</button>
+          </div>
+        </form>
+        <div id="banque-dropzone" class="dropzone" tabindex="0">
+          Glissez-déposez vos PDF de relevé ici
+        </div>
+        <p id="banque-msg" class="hint"></p>
+        <h4>Lignes proposées — à valider par l'opérateur avant insertion en compta</h4>
+        <table id="banque-table" tabindex="0">
+          <thead>
+            <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="sub-documents" class="sub-panel" hidden>
+        <h3>Documents comptables — pipeline OCR → LLM → brouillons</h3>
+        <form id="doc-upload-form">
+          <div class="form-row">
+            <label for="doc-files">Documents (multi-fichiers)</label>
+            <input id="doc-files" type="file" multiple />
+            <label for="doc-dir">Ou un répertoire</label>
+            <input id="doc-dir" type="file" webkitdirectory directory multiple />
+            <label for="doc-type-doc">Type de document</label>
+            <select id="doc-type-doc">
+              <option value="releve_bancaire">Relevé bancaire</option>
+              <option value="facture_vente">Facture vente</option>
+              <option value="facture_achat" selected>Facture achat</option>
+              <option value="note_de_frais">Note de frais</option>
+            </select>
+            <button type="submit" id="btn-doc-analyser">Analyser (OCR → LLM)</button>
+          </div>
+        </form>
+        <div id="doc-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos documents ici</div>
+        <p id="doc-msg" class="hint"></p>
+        <h4>Lignes proposées (brouillons) — à valider avant insertion en compta</h4>
+        <table id="doc-table" tabindex="0">
+          <thead>
+            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-cerfa" role="tabpanel" aria-labelledby="tab-cerfa" hidden>
+      <h2>Cerfa &amp; transmission EDI (Teledec)</h2>
+      <table id="cerfa-table">
+        <thead>
+          <tr><th>Cerfa</th><th>Télécharger</th><th>Transmission EDI</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h3>Accusés de réception</h3>
+      <ul id="transmissions-list"></ul>
+    </section>
+
+    <section id="panel-clients" role="tabpanel" aria-labelledby="tab-clients" hidden>
+      <h2>Clients</h2>
+      <p class="hint">Informations légales et état de la base de données de chaque client.</p>
+      <table id="clients-table">
+        <thead>
+          <tr><th>Utilisateur</th><th>Rôle</th><th>Société</th><th>SIREN</th><th>Taille base</th><th>Écritures</th><th>Version schéma</th><th>Dernier snapshot</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <h2>Utilisateurs</h2>
+      <form id="user-form">
+        <div class="form-row">
+          <label for="u-username">Email</label>
+          <input id="u-username" type="email" required />
+          <label for="u-password">Mot de passe</label>
+          <input id="u-password" type="password" required minlength="8" />
+          <label for="u-role">Rôle</label>
+          <select id="u-role">
+            <option value="comptable">Comptable</option>
+            <option value="expert-comptable">Expert-comptable</option>
+            <option value="administrateur">Administrateur</option>
+          </select>
+          <button type="submit" id="btn-submit-user">Créer l'utilisateur</button>
+        </div>
+      </form>
+      <table id="users-table">
+        <thead>
+          <tr><th>Utilisateur</th><th>Rôle</th><th>Nouveau mot de passe</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
 
     <section id="panel-fec" role="tabpanel" aria-labelledby="tab-fec" hidden>
@@ -80,7 +298,7 @@
           <label for="fec-file">Fichier FEC</label>
           <input id="fec-file" type="file" accept=".txt,.csv,.tsv,.fec,.xml,text/plain,text/xml,application/xml" required />
         </div>
-        <button type="submit">Importer et sauvegarder</button>
+        <button type="submit" id="btn-fec-import">Importer et sauvegarder</button>
       </form>
       <div id="fec-result" role="status"></div>
 
