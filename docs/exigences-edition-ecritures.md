@@ -34,6 +34,7 @@
 | 2.4 | 2026-12-13 | Flow | Correction EF-21/EF-22 : le duplicata n'est plus un rejet HTTP 409 mais une réponse 200 avec `duplicata: true`, statut `duplicata`, aucune écriture créée |
 | 2.5 | 2026-12-13 | Flow | Ajout EF-23 : interface MCP de contrôle de l'application par un LLM externe (saisie/vérification/traitement de toutes les fonctions, mêmes contrôles d'accès et pipeline d'idempotence) |
 | 2.6 | 2026-12-13 | Flow | Ajout EF-24 : architecture cible — app locale Electron, serveur réduit (connexion/sync/backup/mise à jour/EDI), MCP en HTTP local, chiffrement AES des commits côté serveur (hash en clair), clé admin associée à l'URL ; stratégie de test figée dans docs/strategie-tests.md |
+| 2.7 | 2026-12-13 | Flow | EF-24 implémentation démarrée : socle Electron (electron/main.js, ui-server local, store local avec sync_log hashé + clés d'idempotence persistantes), serveur MCP HTTP 127.0.0.1 (electron/mcp-server.js, 11 outils, contrôle par rôle) ; 12 nouveaux tests vitest (mcp-server.test.js) |
 
 ## 1. Contexte
 
