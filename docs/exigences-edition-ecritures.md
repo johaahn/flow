@@ -11,6 +11,7 @@
 | 0.1 | 2026-12-13 | Flow | Amorce : périmètre, EF-1 à EF-5, règles de gestion, critères d'acceptation |
 | 0.2 | 2026-12-13 | Flow | Détail de EF-5 : règles de matching, tri, clavier, composant, critères d'acceptation |
 | 0.3 | 2026-12-13 | Flow | Ajout EF-6 (CRUD comptes), EF-7 (onglet exercices avec bornes de dates), EF-8 (état brouillon/validé/erreur), EF-9 (grille éditable + navigation clavier) |
+| 0.4 | 2026-12-13 | Flow | Ajout EF-10 : versionnage du schéma des bases client, négociation synchrone client/serveur, refus des incréments d'ancienne version, règles de migration des nouveaux champs |
 
 ## 1. Contexte
 
@@ -123,6 +124,26 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
   - `Échap` annule l'édition en cours ;
   - flèches `↑`/`↓`/`←`/`→` déplacent la sélection quand la cellule n'est pas en édition.
 - Validation par cellule : `Entrée` ou perte de focus valident ; invalide → cellule marquée en erreur, valeur conservée, message affiché.
+
+### EF-10 — Versionnage du schéma des bases client
+- Chaque base client — fichier SQLite sur le serveur **et** copie IndexedDB du navigateur —
+  porte un **numéro de version de schéma** (`SCHEMA_VERSION`), stocké via `PRAGMA user_version`
+  côté serveur et dans les métadonnées locales côté client.
+- Le serveur publie sa version courante et la **liste des migrations** via `GET /api/schema`
+  (version, nom, champs ajoutés, règle de construction de chaque nouveau champ).
+- **Négociation synchrone à la connexion** : le client envoie sa `schema_version` dans chaque
+  `POST /api/sync`. Tant que les versions client et serveur diffèrent, le serveur **refuse les
+  blocs de changement** (HTTP 409, `upgrade_required: true`, `server_version`, `client_version`) :
+  un client hors ligne ancien qui a accumulé des ordres de l'ancienne version ne peut pas les
+  pousser — c'est au client, une fois connecté, de décider de passer à la mise à jour.
+- **Mise à jour déclenchée par le client connecté** : le client récupère `/api/schema`, applique
+  les migrations sur sa copie locale (IndexedDB), bump sa version, puis resynchronise.
+- **Règle de construction d'un nouveau champ** : définie dans la migration et appliquée
+  identiquement des deux côtés. Exemples : `ecritures.etat` → `'brouillon'` par défaut ;
+  `ecritures.exercice_id` → `NULL` ; nouvelle table `exercices` → vide.
+- **Antériorité supportée par le serveur** : les bases de version ≥ `MIN_SUPPORTED_VERSION`
+  sont acceptées ; à l'ouverture, le serveur applique les migrations manquantes et estampille
+  la base avec la version courante.
 
 ## 4. Règles de gestion et cas limites
 
