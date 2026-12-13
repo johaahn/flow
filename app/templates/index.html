@@ -149,6 +149,7 @@
         <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
+        <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
@@ -196,6 +197,20 @@
           </thead>
           <tbody></tbody>
         </table>
+      </div>
+      <div id="sub-documents" class="sub-panel" hidden>
+        <h3>Documents comptables — pipeline OCR → LLM → brouillons</h3>
+        <form id="doc-upload-form">
+          <div class="form-row">
+            <label for="doc-files">Documents (multi-fichiers)</label>
+            <input id="doc-files" type="file" multiple />
+            <label for="doc-dir">Ou un répertoire</label>
+            <input id="doc-dir" type="file" webkitdirectory directory multiple />
+            <button type="submit" id="btn-doc-analyser">Analyser (OCR → LLM)</button>
+          </div>
+        </form>
+        <div id="doc-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos documents ici</div>
+        <p id="doc-msg" class="hint"></p>
       </div>
     </section>
 

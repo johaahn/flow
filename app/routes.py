@@ -3,7 +3,7 @@ import sqlite3
 
 from flask import Blueprint, Response, current_app, jsonify, request, send_file, session
 
-from app import impot_societes, liasse, ocr, releve, teledec
+from app import impot_societes, liasse, ocr, pipeline, releve, teledec
 from app import tva as tva_mod
 from app.auth import (
     ROLES,
@@ -426,6 +426,28 @@ def _compte_banque(conn: sqlite3.Connection) -> int:
         return row[0]
     cur = conn.execute("INSERT INTO comptes (numero, libelle) VALUES ('512', 'Banque')")
     return cur.lastrowid
+
+
+@api_bp.route("/traitement/documents", methods=["POST"])
+def traitement_documents():
+    """EF-19 : dépose multi-documents -> pipeline OCR -> LLM (tools) -> lignes proposées (brouillons)."""
+    user, err = _require_user()
+    if err:
+        return err
+    uploads = [u for u in request.files.getlist("files") if u and u.filename]
+    if not uploads:
+        return jsonify({"ok": False, "error": "Aucun fichier fourni (champ 'files')"}), 400
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    fichiers = [(u.filename, u.read()) for u in uploads]
+    try:
+        lignes = pipeline.run_pipeline(conn, fichiers)
+        conn.commit()
+    except Exception as exc:
+        conn.close()
+        return jsonify({"ok": False, "error": str(exc)}), 500
+    conn.close()
+    return jsonify({"ok": True, "lignes": lignes})
 
 
 @api_bp.route("/banque/ocr", methods=["POST"])

@@ -701,6 +701,42 @@ function setupTraitementSubTabs() {
     dz.classList.remove('dragover');
     await uploadPdfFiles(ev.dataTransfer.files);
   });
+
+  // EF-19 : documents comptables -> pipeline OCR -> LLM (tools) -> brouillons
+  async function uploadDocuments(files) {
+    if (!files || files.length === 0) return;
+    const fd = new FormData();
+    for (const f of files) fd.append('files', f);
+    const res = await fetch('/api/traitement/documents', { method: 'POST', body: fd });
+    const body = await res.json();
+    $('doc-msg').textContent = body.ok
+      ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s). Validation dans l'onglet Banque.`
+      : (body.error || `Erreur (${res.status})`);
+    if (body.ok) {
+      $('subtab-banque').click();
+      renderBanque();
+    }
+  }
+
+  $('doc-upload-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const files = [...$('doc-files').files, ...$('doc-dir').files];
+    await uploadDocuments(files);
+    $('doc-files').value = '';
+    $('doc-dir').value = '';
+  });
+
+  const dz2 = $('doc-dropzone');
+  dz2.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    dz2.classList.add('dragover');
+  });
+  dz2.addEventListener('dragleave', () => dz2.classList.remove('dragover'));
+  dz2.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dz2.classList.remove('dragover');
+    await uploadDocuments(ev.dataTransfer.files);
+  });
 }
 
 // --- EF-17 : lignes de relevé proposées (brouillons éditables + validation/apprentissage) ---

@@ -62,21 +62,25 @@ PROMPT = (
 )
 
 
-def refine_with_llm(text: str) -> list[dict]:
+def generate(prompt: str) -> str:
+    """Appel brut au LLM (local embarqué ou endpoint) : renvoie le texte généré."""
     mode = os.environ.get("FLOW_LLM_MODE", "local" if os.environ.get("FLOW_LLM_MODEL") else "endpoint")
     if mode == "local":
-        raw = _refine_local(text)
-    else:
-        endpoint = os.environ.get("FLOW_LLM_ENDPOINT")
-        if not endpoint:
-            raise LlmUnavailable("LLM non configuré (FLOW_LLM_ENDPOINT ou FLOW_LLM_MODEL)")
-        payload = json.dumps({"prompt": PROMPT + text, "text": text}).encode("utf-8")
-        req = urllib.request.Request(
-            endpoint, data=payload, headers={"Content-Type": "application/json"}
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        raw = body.get("response") or body.get("text") or ""
+        return _refine_local(prompt)
+    endpoint = os.environ.get("FLOW_LLM_ENDPOINT")
+    if not endpoint:
+        raise LlmUnavailable("LLM non configuré (FLOW_LLM_ENDPOINT ou FLOW_LLM_MODEL)")
+    payload = json.dumps({"prompt": prompt, "text": prompt}).encode("utf-8")
+    req = urllib.request.Request(
+        endpoint, data=payload, headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    return body.get("response") or body.get("text") or ""
+
+
+def refine_with_llm(text: str) -> list[dict]:
+    raw = generate(PROMPT + text)
     start = raw.find("[")
     end = raw.rfind("]")
     if start == -1 or end == -1:
