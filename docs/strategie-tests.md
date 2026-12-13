@@ -12,12 +12,14 @@ s'inscrire dans l'une de ces couches.
 | IHM (unitaire, sans navigateur) | Vitest | `cd ai-ui-tests && npx vitest run` | logique JS (grille éditable, filtres, autocomplétion, merge, thème) + **méta-test EF-16** : chaque élément interactif du template a un id unique et un test unitaire |
 | Smoke local | client de test Flask | script inline (voir §4) | l'app démarre, register/login, pages, endpoints clés répondent |
 | Intégration app local ↔ serveur | pytest | `tests/test_integration_applocal_serveur.py` | 2 postes locaux synchronisés via le serveur (push/pull, merge LWW, idempotence, handshake v7, convergence, hash en clair) |
+| App Electron (MCP HTTP local, store, rendu UI) | Vitest | `cd ai-ui-tests && npx vitest run` (fichier `mcp-server.test.js`) | serveur MCP 127.0.0.1 : tools/list, schémas, rôles, idempotence, rapport cohérence, rendu templates |
 | E2E navigateur (prévu) | Playwright/MCP piloté par IA | à définir | parcours complet multi-fenêtres |
 
 Règles :
-- **86 tests pytest + 90 tests vitest** doivent rester verts à chaque commit (état de référence
-  à la migration Electron, 2026-12-13 ; 83 + 3 tests d'intégration app local x2 postes ↔ serveur
-  dans `tests/test_integration_applocal_serveur.py`).
+- **86 tests pytest + 102 tests vitest** doivent rester verts à chaque commit (2026-12-13 :
+  83 + 3 tests d'intégration app local x2 postes ↔ serveur dans
+  `tests/test_integration_applocal_serveur.py`, + 12 tests du serveur MCP Electron
+  dans `tests/unit/mcp-server.test.js`).
 - `ai-ui-tests/package-lock.json` généré par `npm install --no-save vitest` reste **non versionné**.
 - Chaque exigence EF-xx du document d'exigences cite son test de vérification.
 
