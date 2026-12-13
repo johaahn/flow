@@ -17,6 +17,7 @@
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-ecritures" class="tab active" aria-selected="true">Écritures</button>
     <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
+    <button role="tab" id="tab-fec" class="tab" aria-selected="false">Import FEC</button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
   </nav>
 
@@ -63,6 +64,28 @@
       <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion.</p>
       <button id="btn-sync" type="button">Synchroniser maintenant</button>
       <ul id="changes-list"></ul>
+    </section>
+
+    <section id="panel-fec" role="tabpanel" aria-labelledby="tab-fec" hidden>
+      <h2>Importer un fichier FEC</h2>
+      <p>
+        Fichier des écritures comptables conforme à l'article A.47 A-1 du LPF, au choix :
+        fichier texte (UTF-8, séparateur tabulation ou « | », 18 champs obligatoires
+        JournalCode…Idevise, dates AAAAMMJJ, montants à virgule décimale) ou fichier XML
+        conforme aux schémas XSD publiés sur impots.gouv.fr.
+        Les lignes déjà présentes (même journal, n° d'écriture, compte et montant) sont ignorées.
+      </p>
+      <form id="fec-form">
+        <div class="form-row">
+          <label for="fec-file">Fichier FEC</label>
+          <input id="fec-file" type="file" accept=".txt,.csv,.tsv,.fec,.xml,text/plain,text/xml,application/xml" required />
+        </div>
+        <button type="submit">Importer et sauvegarder</button>
+      </form>
+      <div id="fec-result" role="status"></div>
+
+      <h2>Fichiers FEC importés</h2>
+      <ul id="fec-imports-list"></ul>
     </section>
 
     <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>

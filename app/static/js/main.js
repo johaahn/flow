@@ -130,6 +130,77 @@ async function deleteEcriture(id) {
   await loadLocal();
 }
 
+async function renderFecImports() {
+  const list = $('fec-imports-list');
+  list.innerHTML = '';
+  try {
+    const res = await fetch('/api/fec/imports');
+    if (!res.ok) throw new Error('offline');
+    const body = await res.json();
+    if (!body.ok) throw new Error('err');
+    for (const imp of body.imports) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${imp.filename} — ${imp.nb_inserees} insérée(s), ${imp.nb_doublons} doublon(s) ignoré(s) <em>(${imp.created_at})</em></span>`;
+      list.appendChild(li);
+    }
+    if (body.imports.length === 0) {
+      list.innerHTML = '<li><span>Aucun fichier FEC importé.</span></li>';
+    }
+  } catch (e) {
+    list.innerHTML = '<li><span>Liste indisponible hors ligne.</span></li>';
+  }
+}
+
+function renderFecResult(result) {
+  const el = $('fec-result');
+  const parts = [
+    `${result.lignes} ligne(s) lue(s)`,
+    `${result.inserees} insérée(s)`,
+    `${result.doublons} doublon(s) ignoré(s)`,
+  ];
+  if (result.journaux_crees > 0) parts.push(`${result.journaux_crees} journal(x) créé(s)`);
+  if (result.comptes_crees > 0) parts.push(`${result.comptes_crees} compte(s) créé(s)`);
+  el.textContent = parts.join(' — ');
+  el.dataset.state = result.erreurs.length > 0 ? 'error' : 'ok';
+  if (result.erreurs.length > 0) {
+    const ul = document.createElement('ul');
+    for (const err of result.erreurs.slice(0, 20)) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${err}</span>`;
+      ul.appendChild(li);
+    }
+    el.appendChild(ul);
+  }
+}
+
+async function importFec(file) {
+  const el = $('fec-result');
+  el.textContent = 'Import en cours…';
+  el.dataset.state = '';
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const res = await fetch('/api/fec/import', { method: 'POST', body: formData });
+    const body = await res.json();
+    if (!res.ok || !body.ok) {
+      el.textContent = body.error || `Erreur serveur (${res.status})`;
+      el.dataset.state = 'error';
+      return;
+    }
+    renderFecResult(body.result);
+    if (body.data) {
+      await replaceAll('comptes', body.data.comptes);
+      await replaceAll('journaux', body.data.journaux);
+      await replaceAll('ecritures', body.data.ecritures);
+      await loadLocal();
+    }
+    await renderFecImports();
+  } catch (e) {
+    el.textContent = 'Import impossible hors ligne.';
+    el.dataset.state = 'error';
+  }
+}
+
 async function renderHistory() {
   const list = $('history-list');
   list.innerHTML = '';
@@ -172,6 +243,7 @@ function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
     ['tab-changes', 'panel-changes'],
+    ['tab-fec', 'panel-fec'],
     ['tab-history', 'panel-history'],
   ];
   for (const [tabId, panelId] of tabs) {
@@ -183,6 +255,7 @@ function setupTabs() {
       }
       if (panelId === 'panel-history') renderHistory();
       if (panelId === 'panel-changes') renderChanges();
+      if (panelId === 'panel-fec') renderFecImports();
     });
   }
 }
@@ -234,6 +307,14 @@ async function init() {
     $('f-libelle').value = '';
     $('f-debit').value = '0';
     $('f-credit').value = '0';
+  });
+
+  $('fec-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = $('fec-file').files[0];
+    if (!file) return;
+    await importFec(file);
+    $('fec-file').value = '';
   });
 
   $('btn-sync').addEventListener('click', async () => {
