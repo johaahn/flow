@@ -16,6 +16,7 @@
 | 0.6 | 2026-12-13 | Flow | Ajout EF-12 : exigences de chaque visualisation et du menu de navigation entre les vues |
 | 0.7 | 2026-12-13 | Flow | Restructuration : une section par visualisation, exigences uniques (V-xxx) avec critère de vérification pour chacune |
 | 0.8 | 2026-12-13 | Flow | Ajout EF-13 : vue « Traitement » avec sous-sections Bilan (grand livre, compte de résultat, plaquette en XML/PDF), IS et TVA |
+| 0.9 | 2026-12-13 | Flow | EF-13 éclatée en fichiers fils d'exigences par document (docs/traitements/) avec références officielles gouvernementales |
 
 ## 1. Contexte
 
@@ -218,6 +219,14 @@ générales transverses restent en EF-1 à EF-11 et sont référencées, jamais 
 ### EF-13 — Vue « Traitement » (sous-sections Bilan, IS, TVA)
 Nouvel onglet « Traitement » découpé en trois sous-sections. Les documents sont générés
 côté serveur à partir de la base du client connecté, au format **XML ou PDF**.
+Chaque document fait l'objet d'un **fichier fils d'exigences** dédié (exigences uniques,
+testables, vérifiables, avec références officielles) :
+
+- [Grand livre](traitements/grand-livre.md) (V-BIL-1)
+- [Compte de résultat](traitements/compte-de-resultat.md) (V-BIL-2)
+- [Plaquette — bilan actif/passif + compte de résultat](traitements/plaquette-bilan.md) (V-BIL-3)
+- [IS](traitements/is.md) (V-IS-1)
+- [TVA](traitements/tva.md) (V-TVA-1)
 
 #### Sous-section Bilan (V-BIL)
 - **V-BIL-1** — Génération du **grand livre** (XML ou PDF) : toutes les écritures regroupées
