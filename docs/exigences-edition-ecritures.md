@@ -1,0 +1,414 @@
+# Document d'exigences — Édition des écritures (Flow)
+
+- **Statut** : amorcé (v0.1) — document vivant, à mettre à jour à chaque évolution du projet
+- **Date de création** : 2026-12-13
+- **Périmètre** : onglet « Écritures » de l'interface web (édition, multi-fenêtres, filtres, recherche progressive)
+
+## Historique des versions
+
+| Version | Date | Auteur | Changements |
+|---|---|---|---|
+| 0.1 | 2026-12-13 | Flow | Amorce : périmètre, EF-1 à EF-5, règles de gestion, critères d'acceptation |
+| 0.2 | 2026-12-13 | Flow | Détail de EF-5 : règles de matching, tri, clavier, composant, critères d'acceptation |
+| 0.3 | 2026-12-13 | Flow | Ajout EF-6 (CRUD comptes), EF-7 (onglet exercices avec bornes de dates), EF-8 (état brouillon/validé/erreur), EF-9 (grille éditable + navigation clavier) |
+| 0.4 | 2026-12-13 | Flow | Ajout EF-10 : versionnage du schéma des bases client, négociation synchrone client/serveur, refus des incréments d'ancienne version, règles de migration des nouveaux champs |
+| 0.5 | 2026-12-13 | Flow | Ajout EF-11 : rôles utilisateurs (administrateur, expert-comptable, comptable) et droits d'accès associés |
+| 0.6 | 2026-12-13 | Flow | Ajout EF-12 : exigences de chaque visualisation et du menu de navigation entre les vues |
+| 0.7 | 2026-12-13 | Flow | Restructuration : une section par visualisation, exigences uniques (V-xxx) avec critère de vérification pour chacune |
+| 0.8 | 2026-12-13 | Flow | Ajout EF-13 : vue « Traitement » avec sous-sections Bilan (grand livre, compte de résultat, plaquette en XML/PDF), IS et TVA |
+| 0.9 | 2026-12-13 | Flow | EF-13 éclatée en fichiers fils d'exigences par document (docs/traitements/) avec références officielles gouvernementales |
+| 1.0 | 2026-12-13 | Flow | Ajout EF-14 : vue dédiée « Cerfa & EDI » accessible depuis la vue Traitement ; modules Python dédiés (liasse, IS, TVA) ; génération des cerfa et transmission EDI |
+| 1.1 | 2026-12-13 | Flow | EF-14 : la transmission EDI se fera via Teledec (partenaire EDI agréé) ; API fournie ultérieurement, module client dédié app/teledec.py |
+| 1.2 | 2026-12-13 | Flow | Ajout EF-15 : gestion de thème (clair/sombre), contraste conforme WCAG 2.2 / RGAA, persistance du choix |
+| 1.3 | 2026-12-13 | Flow | Ajout EF-16 : tout champ/bouton/sélecteur de l'IHM a un id unique et fait l'objet d'un test unitaire (méta-test de couverture) |
+| 1.4 | 2026-12-13 | Flow | Ajout EF-17 : section Banque dans Traitement (import API à définir / OCR de PDF du partage Google Drive, conversion en brouillons par apprentissage) |
+| 1.5 | 2026-12-13 | Flow | Ajout EF-18 : le protocole de stockage = protocole client/serveur — liste d'actions datées sur les écritures, hash chaîné par action (style git), sync bidirectionnel par pull, règles de merge simples |
+| 1.6 | 2026-12-13 | Flow | EF-17 revu : plus de Drive — vue de transformation de PDF uploadés (multi-fichiers, drag & drop) en liste d'écritures à valider par l'opérateur avant insertion compta |
+| 1.7 | 2026-12-13 | Flow | EF-17 : moteur OCR hors ligne PaddleOCR (self-hosted, optionnel) en fallback des PDF scannés ; couche texte prioritaire |
+| 1.8 | 2026-12-13 | Flow | EF-17 : post-traitement LLM optionnel après OCR (regex d'abord, LLM en raffinage si parsing insuffisant) |
+| 1.9 | 2026-12-13 | Flow | EF-17 : LLM 100 % hors ligne — poids téléchargés une fois via huggingface_hub (repo HF) puis cache local, inférence via llama.cpp embarqué |
+| 2.0 | 2026-12-13 | Flow | Ajout EF-19 : sous-section Documents dans Traitement — dépose multi-documents (drag & drop / multi-fichiers / répertoire), pipeline OCR -> LLM avec tools (ocr, proposer_compte depuis l'apprentissage) -> brouillons à valider |
+| 2.1 | 2026-12-13 | Flow | Ajout EF-20 : champ lien document/écriture (table documents + ecritures.document_id) ; la validation renvoie tous les éléments du même fournisseur et l'écriture liée (recherche serveur), à défaut le LLM interprète la facture |
+| 2.2 | 2026-12-13 | Flow | Ajout EF-21 : pièce jointe enrichie par écriture — piece_ref = nom de fichier, PDF réduit NB taille écran, JSON OCR, hash SHA-256 ; rejet duplicata (hash) et flag doublon (date+montant+fournisseur) |
+| 2.3 | 2026-12-13 | Flow | Ajout EF-22 : tableau des propositions — colonne état (doublon/duplicata/erroné/brouillon/valide), lien PJ transformée, bouton validé/brouillon, combo type de document pour le LLM ; un document peut générer plusieurs écritures |
+
+## 1. Contexte
+
+Flow est une application comptable Flask « offline-first » : les écritures sont saisies
+localement (IndexedDB), mises en file sous forme de **blocs de changement** et synchronisées
+vers le serveur (`POST /api/sync`) à la reconnexion. Aujourd'hui, l'onglet « Écritures »
+permet seulement d'ajouter et de supprimer des écritures.
+
+## 2. Objectifs
+
+Rendre l'onglet « Écritures » pleinement éditable et utilisable simultanément depuis
+plusieurs fenêtres/onglets, avec filtres et recherche progressive.
+
+## 3. Exigences fonctionnelles
+
+### EF-1 — Tous les champs des écritures sont éditables
+- Chaque cellule de la liste des écritures est éditable : **date, journal, compte, libellé, débit, crédit**.
+- L'édition se déclenche au clic (ou double-clic) sur la cellule ; la validation se fait par `Entrée` ou perte de focus, l'annulation par `Échap`.
+- Validation à la saisie : date valide, débit/crédit numériques ≥ 0, libellé non vide.
+- Une édition validée produit un bloc de changement `update_ecriture` mis en file locale puis synchronisé (comportement existant du pipeline de sync).
+
+### EF-2 — Synchronisation multi-fenêtres
+- Toute modification effectuée dans une fenêtre/onglet doit être **reçue et affichée** dans toutes les autres fenêtres ouvertes sur le même compte (même navigateur, même profil).
+- Mécanisme prévu : `BroadcastChannel` (API web) avec repli sur l'événement `storage` ; les mises à jour reçues rafraîchissent l'état local sans recharger la page.
+- La propagation ne doit pas boucler (une fenêtre qui applique une modification reçue ne la re-propage pas).
+
+### EF-3 — Pas de duplication des ordres vers le serveur en multi-fenêtre
+- Si plusieurs fenêtres sont ouvertes, une modification ne doit générer **qu'un seul** bloc de changement envoyé au serveur.
+- Règle : chaque bloc porte une **clé d'idempotence** (type d'opération + identifiant d'écriture + empreinte du contenu). La file `change_blocks` ignore un bloc dont la clé est déjà présente ; `POST /api/sync` ne pousse chaque bloc qu'une fois.
+- Côté serveur, les opérations restent idempotentes (`update_ecriture` par id, `insert_ecriture` avec clé FEC quand applicable).
+
+### EF-4 — Filtres de la liste des écritures
+- Filtre par **journal** (liste des journaux existants).
+- Filtre par **compte** (liste des comptes existants).
+- Filtre par **montant** (plage min/max sur débit ou crédit).
+- Les filtres sont **cumulatifs** (ET) et s'appliquent en temps réel, sans rechargement.
+
+### EF-5 — Recherche progressive (autocomplétion)
+
+**Principe** : dès que l'utilisateur tape dans un champ concerné, l'UI propose la valeur
+**la plus vraisemblable**, sans attendre la validation.
+
+**5.1 Champs concernés**
+- Formulaire de saisie : sélecteurs **journal** et **compte** (remplacés par des champs avec
+  autocomplétion), champ **libellé** (suggestions issues de l'historique des libellés déjà saisis).
+- Barre de filtres (EF-4) : filtres **journal** et **compte** avec autocomplétion + option « Tous ».
+- L'édition inline (EF-1) réutilise le même composant pour journal/compte.
+
+**5.2 Règles de matching**
+- Normalisation avant comparaison : insensible à la casse et **aux accents** (é→e), espaces normalisés.
+- Une valeur correspond si la requête est un **préfixe** de la valeur (ex. « ve » → « VTE — Ventes »)
+  ou une **sous-chaîne** (ex. « ente » → « Ventes »). Les valeurs sans correspondance sont exclues.
+- Recherche sur le texte affiché complet (code + libellé), ex. « 707 » ou « banque » trouvent
+  « 512 — Banque ».
+
+**5.3 Tri des propositions (du plus au moins vraisemblable)**
+1. Correspondance par préfixe, triée alphabétiquement ;
+2. Correspondance par sous-chaîne, triée alphabétiquement ;
+3. À égalité de pertinence : **fréquence d'utilisation récente** (dernier usage d'abord), puis ordre alphabétique.
+- La partie de la suggestion qui correspond à la requête est **mise en évidence** (gras).
+
+**5.4 Interaction**
+- Déclenchement dès le **1er caractère** ; liste vide masquée si aucune correspondance.
+- Clavier : `↑`/`↓` naviguent dans la liste, `Entrée` valide la suggestion surlignée,
+  `Échap` ferme la liste sans changer la valeur, `Tab` valide la suggestion surlignée si elle existe.
+- Souris : clic sur une suggestion la valide ; clic ailleurs ferme la liste.
+- Si aucune suggestion : le champ accepte la **saisie libre** (utile pour le libellé) ;
+  pour les filtres journal/compte, afficher « Aucun résultat » et conserver le filtre « Tous ».
+- La liste déroulante ne dépasse pas ~8 lignes visibles (ascenseur au-delà).
+
+**5.5 Composant et accessibilité**
+- Composant maison réutilisable `AutocompleteInput` (champ texte + liste déroulante) :
+  pattern ARIA **combobox** (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant` ;
+  liste `role="listbox"`, suggestions `role="option"` avec `aria-selected`).
+- Filtrage côté client en O(n) sur les données locales (journaux, comptes, libellés récents) ;
+  aucune requête réseau. Debounce facultatif (~100 ms) si la liste dépasse 10 000 entrées.
+
+**5.6 Critères d'acceptation EF-5**
+- Taper « ve » dans le champ journal propose « VTE — Ventes » en première position.
+- Taper « 512 » ou « banque » propose « 512 — Banque ».
+- Les accents sont ignorés : « cheq » trouve « Chèque émis ».
+- Navigation clavier complète (↑/↓/Entrée/Échap) testable en E2E.
+- Un libellé saisi librement reste accepté quand aucune suggestion ne correspond.
+
+### EF-6 — Visualisation et gestion des comptes
+- Onglet dédié listant tous les **comptes** (numéro, libellé) sous forme de tableau éditable (EF-9).
+- **Création** d'un compte (numéro unique, libellé) ; **suppression** d'un compte autorisé
+  uniquement s'il n'est référencé par aucune écriture (sinon erreur explicite).
+- Édition inline du libellé (le numéro reste la clé d'identification ; édition du numéro possible si non référencé).
+
+### EF-7 — Onglet exercices
+- Onglet dédié listant les **exercices**, chacun défini par une **date de début** et une **date de fin** (validation : début ≤ fin).
+- Création / édition / suppression d'un exercice (tableau éditable EF-9).
+- Chaque écriture est **associée à un exercice** (`exercice_id`) ; à la saisie, l'exercice dont les bornes
+  contiennent la date de l'écriture est proposé automatiquement.
+- **Règle bloquante** : une écriture ne peut pas avoir une date hors des bornes de son exercice
+  (validation côté client et côté serveur à la sync ; l'écriture en erreur est rejetée avec un message explicite).
+
+### EF-8 — État de l'écriture (brouillon / validé / erreur)
+- Toute écriture porte un champ **état** : `brouillon` (défaut), `validé` ou `erreur`.
+- L'état est éditable inline (liste déroulante) et peut aussi être posé automatiquement :
+  `erreur` si la validation des bornes d'exercice échoue, `validé` sur choix explicite de l'utilisateur.
+- L'état est stocké côté serveur, synchronisé comme les autres champs, et filtrable dans la liste (EF-4).
+
+### EF-9 — Tableau éditable avec navigation rapide
+- Les tableaux (écritures, comptes, exercices) sont des **grilles éditables** : clic sur une cellule → édition.
+- Navigation rapide au clavier pour la saisie manuelle à la chaîne :
+  - `Entrée` valide la cellule et passe à la cellule suivante (vers le bas, ou colonne suivante en fin de ligne selon préférence) ;
+  - `Tab` / `Maj+Tab` déplacent d'une cellule à l'autre (cellule suivante / précédente) ;
+  - `Échap` annule l'édition en cours ;
+  - flèches `↑`/`↓`/`←`/`→` déplacent la sélection quand la cellule n'est pas en édition.
+- Validation par cellule : `Entrée` ou perte de focus valident ; invalide → cellule marquée en erreur, valeur conservée, message affiché.
+
+### EF-10 — Versionnage du schéma des bases client
+- Chaque base client — fichier SQLite sur le serveur **et** copie IndexedDB du navigateur —
+  porte un **numéro de version de schéma** (`SCHEMA_VERSION`), stocké via `PRAGMA user_version`
+  côté serveur et dans les métadonnées locales côté client.
+- Le serveur publie sa version courante et la **liste des migrations** via `GET /api/schema`
+  (version, nom, champs ajoutés, règle de construction de chaque nouveau champ).
+- **Négociation synchrone à la connexion** : le client envoie sa `schema_version` dans chaque
+  `POST /api/sync`. Tant que les versions client et serveur diffèrent, le serveur **refuse les
+  blocs de changement** (HTTP 409, `upgrade_required: true`, `server_version`, `client_version`) :
+  un client hors ligne ancien qui a accumulé des ordres de l'ancienne version ne peut pas les
+  pousser — c'est au client, une fois connecté, de décider de passer à la mise à jour.
+- **Mise à jour déclenchée par le client connecté** : le client récupère `/api/schema`, applique
+  les migrations sur sa copie locale (IndexedDB), bump sa version, puis resynchronise.
+- **Règle de construction d'un nouveau champ** : définie dans la migration et appliquée
+  identiquement des deux côtés. Exemples : `ecritures.etat` → `'brouillon'` par défaut ;
+  `ecritures.exercice_id` → `NULL` ; nouvelle table `exercices` → vide.
+- **Antériorité supportée par le serveur** : les bases de version ≥ `MIN_SUPPORTED_VERSION`
+  sont acceptées ; à l'ouverture, le serveur applique les migrations manquantes et estampille
+  la base avec la version courante.
+
+### EF-11 — Rôles utilisateurs et droits d'accès
+- Chaque utilisateur a un **rôle** : `administrateur`, `expert-comptable` ou `comptable`.
+  Le **premier utilisateur inscrit devient administrateur** ; les suivants sont `comptable` par défaut.
+- **Administrateur** : accès à tout, dont une interface de **gestion des utilisateurs**
+  (création, modification du rôle/mot de passe, suppression — avec garde-fous :
+  pas de suppression de soi-même ni du dernier administrateur).
+- **Expert-comptable** : **pas d'accès à la liste des utilisateurs**, mais accès à la
+  **gestion de la liste des clients** (informations légales : société, SIREN — éditables ;
+  informations sur la base de données : taille, nombre d'écritures, version de schéma,
+  dernier snapshot) et à la comptabilité.
+- **Comptable** : accès **uniquement à la comptabilité** (ses écritures, comptes, exercices,
+  blocs, historique) — aucun accès aux endpoints utilisateurs/clients.
+- Le rôle est stocké avec l'utilisateur, exposé par `GET /api/me`, vérifié côté serveur
+  sur chaque endpoint sensible (`403` si rôle insuffisant) et utilisé côté interface
+  pour n'afficher que les onglets autorisés.
+- API : `GET/POST /api/users`, `POST /api/users/<username>/update`,
+  `POST /api/users/<username>/delete` (administrateur) ; `GET /api/clients`
+  (administrateur + expert-comptable).
+
+### EF-12 — Vues de l'application et menu de navigation
+L'application est structurée en **vues** (onglets) accessibles via un **menu de navigation**.
+Chaque vue fait l'objet d'une **section d'exigences dédiée** ci-dessous (V-xxx) ; les exigences
+générales transverses restent en EF-1 à EF-11 et sont référencées, jamais répétées.
+
+#### Vue « Écritures » (rôles : tous)
+- **V-ECR-1** — La vue affiche la grille de toutes les écritures avec les colonnes date, journal, compte, libellé, débit, crédit, état, exercice et action (supprimer). *Vérifié par* : `GET /api/db` renvoie les champs `etat`/`exercice_id` ; test E2E Playwright sur les 9 en-têtes de colonnes.
+- **V-ECR-2** — La barre de filtres (journal, compte, montant min/max, état) est cumulative et s'applique sans rechargement (détail en EF-4). *Vérifié par* : tests unitaires de `filteredEcritures` (journal + montant + état combinés).
+- **V-ECR-3** — Le formulaire de saisie autocomplète journal/compte/libellé dès la frappe (détail en EF-5) et bloque la soumission si la date dépasse les bornes de l'exercice sélectionné (EF-7). *Vérifié par* : tests Vitest du matching ; test E2E de soumission hors bornes (message affiché, aucun bloc en file).
+- **V-ECR-4** — Toute édition inline validée produit un bloc `update_ecriture` porteur d'une clé d'idempotence (EF-3/EF-9). *Vérifié par* : test backend — deux blocs de même clé dans un lot → `applied: 1`, `skipped: 1`.
+
+#### Vue « Comptes » (rôles : tous)
+- **V-CPT-1** — Grille éditable des comptes (numéro, libellé) + action supprimer (détail EF-6/EF-9). *Vérifié par* : `GET /api/db` renvoie `comptes` ; test E2E édition d'un libellé.
+- **V-CPT-2** — Création d'un compte via formulaire ; le numéro est unique (doublon ignoré). *Vérifié par* : test backend `insert_compte` (INSERT OR IGNORE, `applied` inchangé au 2e envoi).
+- **V-CPT-3** — La suppression d'un compte référencé par des écritures est refusée avec un message explicite. *Vérifié par* : `test_delete_compte_guard` (erreur « référencé », `applied: 0`).
+- **V-CPT-4** — L'édition inline d'un compte produit un bloc `update_compte`. *Vérifié par* : test backend `update_compte`.
+
+#### Vue « Exercices » (rôles : tous)
+- **V-EXE-1** — Grille éditable des exercices (date_debut, date_fin) + création/suppression. *Vérifié par* : `GET /api/db` renvoie `exercices`.
+- **V-EXE-2** — La création/édition valide `date_debut ≤ date_fin`. *Vérifié par* : `test_exercice_crud_and_bornes` (erreur « postérieure »).
+- **V-EXE-3** — La suppression d'un exercice référencé par des écritures est refusée. *Vérifié par* : même test (erreur « référencé »).
+- **V-EXE-4** — À la saisie d'une date d'écriture, l'exercice couvrant cette date est proposé automatiquement dans le formulaire. *Vérifié par* : test E2E (changement de date → valeur du sélecteur exercice).
+
+#### Vue « Blocs de changement » (rôles : tous)
+- **V-BLC-1** — La vue liste les blocs en attente (opération, libellé/id, date) et le bouton « Synchroniser maintenant » pousse les blocs vers `/api/sync`. *Vérifié par* : test backend `test_sync_*`.
+- **V-BLC-2** — Le compteur de blocs en attente est affiché dans l'onglet du menu et mis à jour après chaque opération locale. *Vérifié par* : test E2E (ajout d'une écriture → compteur 1).
+- **V-BLC-3** — Si le serveur répond 409 `upgrade_required` (EF-10), le client applique la mise à jour de schéma puis resynchronise automatiquement. *Vérifié par* : `test_sync_refuses_old_client_version` (409) + test du flux d'upgrade local.
+
+#### Vue « Historique » (rôles : tous)
+- **V-HIS-1** — La vue liste les snapshots (id, libellé, date) avec un bouton « Restaurer » par snapshot. *Vérifié par* : `test_history_and_restore` (restauration ramène l'état antérieur).
+
+#### Vue « Clients » (rôles : administrateur, expert-comptable)
+- **V-CLI-1** — La vue est interdite au rôle comptable (403) et aux autres rôles. *Vérifié par* : `test_expert_comptable_clients_but_not_users` et `test_comptable_has_only_accounting_access`.
+- **V-CLI-2** — Chaque client affiche ses informations légales (société, SIREN) et les infos de sa base : taille en octets, nombre d'écritures, version de schéma, date du dernier snapshot. *Vérifié par* : assertions sur `db.*` dans `test_expert_comptable_clients_but_not_users`.
+- **V-CLI-3** — L'expert-comptable et l'administrateur peuvent modifier société/SIREN d'un client, mais ni rôle ni mot de passe (403). *Vérifié par* : test d'update 403 sur `role`.
+
+#### Vue « Utilisateurs » (rôle : administrateur)
+- **V-UTI-1** — La vue est interdite aux rôles non administrateur (403). *Vérifié par* : `test_comptable_has_only_accounting_access` (`GET /api/users` → 403).
+- **V-UTI-2** — Création d'un utilisateur (email, mot de passe ≥ 8, rôle parmi EF-11). *Vérifié par* : `test_admin_manages_users`.
+- **V-UTI-3** — Modification du rôle/mot de passe avec garde-fous : pas de rétrogradation du dernier administrateur. *Vérifié par* : `test_admin_cannot_delete_self_or_last_admin` + test d'update.
+- **V-UTI-4** — Suppression d'un utilisateur interdite pour son propre compte et pour le dernier administrateur. *Vérifié par* : `test_admin_cannot_delete_self_or_last_admin`.
+
+#### Menu de navigation (tous rôles)
+- **V-MENU-1** — Le menu est une barre d'onglets (`role="tablist"`) ; une seule vue est visible à la fois et l'onglet actif est marqué (`aria-selected="true"`, classe `active`). *Vérifié par* : test E2E Playwright (clic onglet → panneau visible, autres cachés).
+- **V-MENU-2** — Les onglets « Clients » et « Utilisateurs » sont masqués selon le rôle (EF-11), au chargement via `GET /api/me`. *Vérifié par* : test E2E par rôle (attribut `hidden`).
+- **V-MENU-3** — L'en-tête commun (titre, statut connexion, nom d'utilisateur + rôle, bouton déconnexion) est présent sur toutes les vues. *Vérifié par* : test E2E (présence de `#conn-status`, `.user-label`, `#btn-logout`).
+
+### EF-13 — Vue « Traitement » (sous-sections Bilan, IS, TVA)
+Nouvel onglet « Traitement » découpé en trois sous-sections. Les documents sont générés
+côté serveur à partir de la base du client connecté, au format **XML ou PDF**.
+Chaque document fait l'objet d'un **fichier fils d'exigences** dédié (exigences uniques,
+testables, vérifiables, avec références officielles) :
+
+- [Grand livre](traitements/grand-livre.md) (V-BIL-1)
+- [Compte de résultat](traitements/compte-de-resultat.md) (V-BIL-2)
+- [Plaquette — bilan actif/passif + compte de résultat](traitements/plaquette-bilan.md) (V-BIL-3)
+- [IS](traitements/is.md) (V-IS-1)
+- [TVA](traitements/tva.md) (V-TVA-1)
+
+#### Sous-section Bilan (V-BIL)
+- **V-BIL-1** — Génération du **grand livre** (XML ou PDF) : toutes les écritures regroupées
+  par compte, avec solde par compte. *Vérifié par* : `GET /api/traitement/grand-livre?format=xml`
+  renvoie un XML valide contenant chaque écriture ; `?format=pdf` renvoie un contenu commençant
+  par `%PDF`.
+- **V-BIL-2** — Génération du **compte de résultat** (XML ou PDF) : charges (classe 6),
+  produits (classe 7), total charges, total produits, résultat (produits − charges).
+  *Vérifié par* : test backend avec écritures 607/707 → `resultat` = produits − charges exact.
+- **V-BIL-3** — Génération de la **plaquette** (XML ou PDF) : document unique contenant
+  l'actif, le passif et le compte de résultat. *Vérifié par* : test backend — la plaquette
+  contient les trois blocs (actif classe 2/4/5, passif classe 1, compte de résultat).
+
+#### Sous-section IS (V-IS)
+- **V-IS-1** — Calcul de l'**impôt sur les sociétés** à partir du résultat comptable
+  (taux normal 25 %, IS = 0 si perte) affiché dans la vue et exposé en JSON.
+  *Vérifié par* : `GET /api/traitement/is` renvoie `{benefice, taux, is}` exacts.
+
+#### Sous-section TVA (V-TVA)
+- **V-TVA-1** — Calcul de la **TVA** : collectée (comptes 4457), déductible (comptes 4456),
+  TVA à payer = collectée − déductible. *Vérifié par* : `GET /api/traitement/tva` renvoie
+  `{collectee, deductible, a_payer}` exacts.
+
+#### Vue « Traitement » (V-TRT)
+- **V-TRT-1** — L'onglet « Traitement » présente les trois sous-sections Bilan / IS / TVA,
+  accessibles à tous les rôles connectés. *Vérifié par* : test E2E (présence des 3 sous-sections,
+  onglet visible pour un comptable).
+- **V-TRT-2** — Chaque document proposé au téléchargement offre le choix XML ou PDF.
+  *Vérifié par* : test E2E (liens `format=xml` et `format=pdf` présents) + tests backend des deux formats.
+
+### EF-14 — Vue dédiée « Cerfa & EDI » (accessible depuis la vue Traitement)
+- La génération des **cerfa** (bilan 2050/2051, compte de résultat 2052, IS 2065, TVA 3310-CA3)
+  et la **transmission EDI** se font sur une **vue dédiée « Cerfa & EDI »**, accessible depuis la
+  vue Traitement (bouton/lien dédié). Détail : [docs/traitements/cerfa-edi.md](traitements/cerfa-edi.md).
+- **Modules Python dédiés** côté serveur : `app/liasse.py` (liasse : bilan actif/passif, compte de
+  résultat, plaquette, grand livre), `app/impot_societes.py` (IS, cerfa 2065) et `app/tva.py`
+  (TVA, cerfa 3310-CA3). Aucun module ne mélange deux responsabilités.
+- La transmission EDI se fait via **Teledec** (partenaire EDI agréé impots.gouv.fr) : un module
+  client dédié `app/teledec.py` encapsule l'API Teledec (**API fournie ultérieurement** — tant
+  que l'API n'est pas fournie, l'endpoint répond « Teledec non configuré » et aucun accusé
+  n'est émis). Une fois l'API fournie, la transmission émet un **accusé de réception**
+  (identifiant de transmission, date, statut) ; l'historique des transmissions est consultable.
+
+### EF-15 — Gestion de thème (ergonomie, contraste)
+- L'application propose au minimum un thème **clair** et un thème **sombre**, commutables via un
+  bouton dans l'en-tête (V-MENU-3), avec persistance du choix (localStorage) et thème par défaut
+  selon `prefers-color-scheme` du système.
+- **Normes de contraste** : [WCAG 2.2 (W3C)](https://www.w3.org/TR/WCAG22/) — SC 1.4.3 : ratio ≥ **4,5:1**
+  pour le texte normal, ≥ **3:1** pour le texte large ; SC 1.4.11 : ≥ **3:1** pour les composants
+  d'interface ; [RGAA 4.1](https://accessibilite.numerique.gouv.fr/) (thème 10 — couleurs) côté français.
+- Le thème s'applique via des **variables CSS** (`data-theme="clair|sombre"` sur `<html>`) ; toutes
+  les vues (EF-12) utilisent ces variables, aucune couleur en dur.
+- **V-THEME-1** — Le bouton d'en-tête commute clair/sombre et le choix persiste au rechargement.
+  *Vérifié par* : test E2E (attribut `data-theme` sur `<html>`, localStorage relu au chargement) +
+  test unitaire de la fonction de résolution de thème.
+- **V-THEME-2** — Dans chaque thème, le contraste texte/fond respecte WCAG 2.2 SC 1.4.3 (≥ 4,5:1).
+  *Vérifié par* : test unitaire calculant le ratio de contraste des paires de variables de chaque thème.
+
+### EF-16 — Couverture de test de chaque élément d'IHM
+- **V-UI-1** — Tout champ (`input`), bouton (`button`), sélecteur (`select`) et lien d'action (`a[href]`)
+  des vues a un **identifiant unique** (`id`), nécessaire à son test. *Vérifié par* : méta-test
+  `ai-ui-tests/tests/unit/ihm-coverage.test.js` qui parse les templates et échoue si un élément
+  interactif n'a pas d'id ou si un id est dupliqué.
+- **V-UI-2** — Chaque élément interactif fait l'objet d'un **test unitaire dédié** : le méta-test
+  génère un `it(...)` par élément qui vérifie sa présence dans le template et son câblage
+  (référence dans `main.js` pour les contrôles, `href` correct pour les liens). *Vérifié par* :
+  exécution de `npm run test:unit` — chaque élément produit un test vert.
+- **V-UI-3** — Les éléments générés dynamiquement (lignes des grilles éditables EF-9, suggestions
+  d'autocomplétion EF-5) sont couverts par les tests unitaires des modules `grid.js` /
+  `autocomplete.js`. *Vérifié par* : tests Vitest existants.
+
+### EF-17 — Section « Banque » : transformation de PDF en écritures à valider
+Détail : [docs/traitements/banque.md](traitements/banque.md). (Plus de Drive ni d'import API.)
+- La sous-section **Banque** de la vue Traitement permet à l'utilisateur d'**insérer un ou
+  plusieurs PDF de relevé** (sélection multiple **ou drag & drop** sur une zone dédiée).
+- L'**OCR/extraction est fait côté serveur** (`app/ocr.py`) : chaque PDF produit une **liste de
+  lignes proposées**, présentées comme **écritures à valider par l'opérateur avant insertion
+  en comptabilité** (aucune écriture n'est créée à l'OCR).
+- La **conversion est apprise** : à chaque validation, le couple (libellé normalisé → compte) est
+  enregistré ; la **liste des comptes proposés est probabiliste** (plus fréquent, avec confiance).
+- Les lignes proposées sont **éditables dans cette vue** (grille EF-9) ; la **validation** insère
+  l'écriture en comptabilité (`etat='brouillon'`, éditable ensuite comme les autres).
+
+### EF-18 — Protocole de stockage = protocole client/serveur (style git)
+- Le stockage est une **liste d'actions datées sur les écritures** (op + data + `ts`), côté client
+  (file `change_blocks`) **et** côté serveur (journal `sync_log`) : le serveur peut donc se
+  synchroniser avec un autre serveur exactement comme un client.
+- **Hash chaîné par action** (comme les ids de commit git) : chaque action appliquée reçoit
+  `hash = SHA1(hash_précédent | op | data_canonique | ts)` ; le serveur expose son `head`.
+  La synchronisation se fait par **`GET /api/sync/pull?since=<hash>`** : on ne remonte que les
+  actions postérieures au hash connu — dans les deux sens (client↔serveur, serveur↔serveur).
+- **Règles de merge simples** :
+  - modification d'une même écriture → on prend la **dernière** (last-write-wins par `ts`) ;
+  - double suppression → **no-op** (rien à faire) ;
+  - double ajout → on **insère deux fois** (indétectable, on ajoute).
+- **V-SYNC-1** — Chaque écriture/action a un hash chaîné vérifiable. *Vérifié par* : test backend —
+  recompute de la chaîne sur `sync_log`, `head` = dernier hash.
+- **V-SYNC-2** — `GET /api/sync/pull?since=<hash>` ne renvoie que les actions après ce hash.
+  *Vérifié par* : test backend.
+- **V-SYNC-3** — Merge LWW : update avec `ts` plus ancien ignoré, plus récent appliqué.
+  *Vérifié par* : test backend + test unitaire client (`merge.js`).
+- **V-SYNC-4** — Double suppression = no-op ; double ajout = deux insertions. *Vérifié par* : tests.
+
+### EF-19 — Sous-section « Documents » : pipeline OCR → LLM (tools) → brouillons
+Détail : [docs/traitements/documents.md](traitements/documents.md).
+- L'utilisateur dépose **tous les documents comptables** (drag & drop, sélection multi-fichiers
+  ou sélection de répertoire) dans la sous-section « Documents » de la vue Traitement.
+- Pipeline serveur (`app/pipeline.py`) : **OCR** du document (couche texte, puis PaddleOCR
+  hors ligne), puis **LLM** qui pilote via des **tools** : `ocr_pdf(nom)` (l'OCR est un tool du
+  LLM) et `proposer_compte(label)` qui interroge l'**apprentissage** (validations passées du client :
+  fournisseur → compte, avec confiance).
+- Sortie : des **écritures en brouillon** (statut `propose`), aucune insertion en compta avant
+  validation opérateur (comme EF-17).
+
+### EF-20 — Lien document ↔ écriture et retour de validation enrichi
+- **Champ de lien** : table `documents` (id, filename, fournisseur, contenu) + colonne
+  `ecritures.document_id` (schéma v6, migration déclarée EF-10). (`piece_ref` reste un texte
+  libre FEC, ce n'est pas un lien.)
+- **Retour de validation** (`POST /api/banque/lignes/<id>/valider`) : contient la ligne validée,
+  l'écriture créée, **tous les éléments (documents) du même fournisseur** et les **écritures
+  liées** (compte fournisseur avec `document_id` renseigné) — recherche faite par le serveur.
+- **À défaut d'éléments**, le LLM interprète la facture (pipeline EF-19) pour produire les lignes.
+- **V-LIEN-1** — `ecritures.document_id` existe et est renseigné à la validation. *Vérifié par* :
+  test backend — après validation, l'écriture a un `document_id` et la réponse contient
+  `documents_fournisseur` et `ecritures_liees`.
+
+### EF-21 — Pièce jointe enrichie et anti-doublons (écritures issues des documents)
+- Chaque écriture issue d'un document porte : `piece_ref` = **nom du fichier**, `piece_binaire` =
+  le **PDF réduit en noir et blanc, taille écran**, `piece_json` = le **JSON OCRisé** des lignes,
+  `piece_hash` = **SHA-256 du fichier** (schéma v7).
+- **Duplicata** : si l'opérateur remet une pièce dont le hash existe déjà dans `ecritures.piece_hash`
+  → rejet (HTTP 409 « duplicata »). *Vérifié par* : test backend — 2e validation du même PDF → 409.
+- **Doublon** : si l'écriture générée est très similaire à une écriture déjà validée (même date,
+  même montant, même fournisseur/client) → la réponse contient `doublon: true` (indiqué, non
+  rejeté). *Vérifié par* : test backend.
+
+### EF-22 — Tableau des écritures proposées (vues Banque/Documents)
+- Colonne **état** à 5 valeurs : `brouillon` (proposé), `valide`, `erroné`, `doublon`, `duplicata`.
+- **Lien PJ** par ligne : affiche la pièce transformée (PDF NB réduit) — `GET /api/banque/lignes/<id>/piece`.
+- **Bouton** pour passer l'écriture en `valide` ou la remettre en `brouillon`
+  (`POST /api/banque/lignes/<id>/etat`). La validation marque `duplicata` (pas d'écriture créée)
+  ou `doublon` (écriture créée avec cet état) selon EF-21.
+- Relevé bancaire, facture vente/achat, note de frais : **même interface**, une **combo box**
+  indique le type de document au LLM (champ `type_document` transmis au pipeline).
+- Un document peut générer **plusieurs écritures** (ex. TVA) : une par ligne proposée.
+- **V-ETA-1** … *Vérifié par* : tests backend (états, endpoint etat, endpoint piece, type_document transmis).
+
+## 4. Règles de gestion et cas limites
+
+- **Édition concurrente** (deux fenêtres modifient la même écriture) : règle « dernier écrivain gagne » (last-write-wins) avec horodatage ; la modification la plus récente est propagée à toutes les fenêtres.
+- La suppression d'une écriture existante reste possible et suit le même pipeline (bloc `delete_ecriture`, clé d'idempotence incluse).
+- Hors ligne : l'édition fonctionne localement, la modification est en file jusqu'à la reconnexion (comportement existant).
+
+## 5. Exigences non fonctionnelles
+
+- Conserver le fonctionnement **offline-first** (aucune dépendance réseau pour éditer/filtrer).
+- Accessibilité clavier complète pour l'édition inline et l'autocomplétion (ARIA combobox/grid selon le pattern retenu).
+- Performance : filtres et autocomplétion en temps réel jusqu'à plusieurs milliers d'écritures (liste virtualisée si nécessaire).
+- Aucune régression des tests existants (pytest backend, Vitest/Playwright UI).
+
+## 6. Critères d'acceptation et tests prévus
+
+- Tests unitaires : filtrage (journal/compte/montant, cumulatifs), **matching/tri EF-5** (préfixe > sous-chaîne > fréquence, normalisation accents/casse), clé d'idempotence (pas de doublon en file).
+- Tests E2E (Playwright) : deux pages ouvertes sur le même compte — modifier une écriture dans la page A, vérifier l'affichage dans la page B ; vérifier qu'un seul bloc est envoyé au serveur avec deux fenêtres ouvertes.
+- Tests backend : `update_ecriture` idempotent (deux blocs identiques → un seul état final).
+
+## 7. Hors périmètre (pour l'instant)
+
+- Édition en masse / copier-coller de plusieurs écritures.
+- Lettrage, pointage, pièces jointes.
+- Gestion de conflits avancée (édition simultanée avec fusion) — LWW suffit à ce stade.

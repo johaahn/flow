@@ -36,6 +36,10 @@ point-in-time restore.
   montant + libellé, shared across both formats), and each imported file is
   archived in `fec_imports`.
 
+## Documentation
+
+- [Document d'exigences — Édition des écritures](docs/exigences-edition-ecritures.md) (document vivant)
+
 ## Run
 
 ```bash
