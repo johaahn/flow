@@ -43,6 +43,7 @@
 | 2.13 | 2026-12-13 | Flow | Ajout EF-26 : base utilisateurs = base client chiffrée (même clé AES côté client, jamais au serveur) + identification par flow_api_key (fichier JSON serveur api_key -> features métier) |
 | 2.14 | 2026-12-13 | Flow | Ajout EF-27 : modèle de données clarifié (users -> clients -> écritures) + outils d'analyse serveur /api/admin/analyze (admin) avec clé fournie en variable d'environnement FLOW_ANALYZE_KEY, jamais persistée |
 | 2.15 | 2026-12-13 | Flow | EF-27 corrigé : l'analyse est un script autonome (tools/analyze.py) à côté du serveur, pas une API ; clé en variable FLOW_ANALYZE_KEY, jamais persistée |
+| 2.16 | 2026-12-13 | Flow | Ajout EF-28 : notification quasi temps réel entre postes — flux SSE GET /api/sync/events?since=<head> (hash uniquement), pull+merge auto à réception, repli polling <= 5 s |
 
 ## 1. Contexte
 
@@ -546,6 +547,23 @@ utilisateur a **plusieurs clients** ; chaque client a ses **écritures comptable
   ou un client précis (`--client <siren>`), en lisant directement les fichiers de `DATA_DIR` ;
   il ne lit jamais la base users en clair. *Vérifié par* : test — filtre par client + agrégation
   multi-clients.
+
+### EF-28 — Notification quasi temps réel entre postes (sync bidirectionnelle)
+- Actuellement, un poste n'apprend le commit d'un autre poste qu'au prochain **pull** (reconnexion,
+  push local, démarrage). EF-28 ajoute une **notification quasi temps réel**.
+- **V-SSE-1** — Le serveur expose un flux **`GET /api/sync/events?since=<head>`** (SSE,
+  Server-Sent Events) : à chaque nouveau commit, tous les postes abonnés reçoivent l'événement
+  avec le nouveau `head` (les blocs eux-mêmes restent tirés par `pull`, le flux ne transporte
+  que les hash — cohërent avec le chiffrement V-ARC-4). *Vérifié par* : test — poste B abonné
+  reçoit l'événement < 2 s après le POST de A.
+- **V-SSE-2** — Côté client, à la réception de l'événement, le poste lance automatiquement
+  `pullAndMerge` et re-rend l'UI **sans action manuelle**. *Vérifié par* : test d'intégration —
+  2 postes, B voit l'écriture de A sans clic.
+- **V-SSE-3** — En l'absence de SSE disponible (navigateur ancien), repli sur un **polling
+  ≤ 5 s** de `pull?since=<head>`. *Vérifié par* : test — repli activé si `EventSource` indisponible.
+- **V-SSE-4** — Le flux SSE est authentifié comme les autres endpoints (session ou
+  `X-Flow-Api-Key`) et ne fuie aucune donnée en clair (seuls les hash transitent).
+  *Vérifié par* : test — connexion SSE sans auth → 401.
 
 ## 4. Règles de gestion et cas limites
 
