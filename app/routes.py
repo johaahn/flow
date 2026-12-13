@@ -3,7 +3,7 @@ import sqlite3
 
 from flask import Blueprint, Response, current_app, jsonify, request, send_file, session
 
-from app import impot_societes, liasse, teledec
+from app import drive, impot_societes, liasse, ocr, releve, teledec
 from app import tva as tva_mod
 from app.auth import (
     ROLES,
@@ -396,6 +396,202 @@ def cerfa_transmissions():
     ).fetchall()
     conn.close()
     return jsonify({"ok": True, "transmissions": [dict(r) for r in rows]})
+
+
+# --- EF-17 : section Banque (relevé bancaire, OCR, apprentissage) ---
+
+
+def _journal_banque(conn: sqlite3.Connection) -> int:
+    row = conn.execute("SELECT id FROM journaux WHERE code = 'BQ'").fetchone()
+    if row:
+        return row[0]
+    cur = conn.execute("INSERT INTO journaux (code, libelle) VALUES ('BQ', 'Banque')")
+    return cur.lastrowid
+
+
+def _compte_banque(conn: sqlite3.Connection) -> int:
+    row = conn.execute("SELECT id FROM comptes WHERE numero = '512'").fetchone()
+    if row:
+        return row[0]
+    cur = conn.execute("INSERT INTO comptes (numero, libelle) VALUES ('512', 'Banque')")
+    return cur.lastrowid
+
+
+@api_bp.route("/banque/releves")
+def banque_releves():
+    """Liste les PDF du partage Google Drive (méthodologie client/expert à définir)."""
+    user, err = _require_user()
+    if err:
+        return err
+    try:
+        return jsonify({"ok": True, "releves": drive.DriveClient().list_pdfs()})
+    except drive.DriveNotConfigured as exc:
+        return jsonify({"ok": False, "error": str(exc), "drive_configured": False}), 501
+    except NotImplementedError as exc:
+        return jsonify({"ok": False, "error": str(exc), "drive_configured": True}), 501
+
+
+@api_bp.route("/banque/importer", methods=["POST"])
+def banque_importer():
+    """Import du relevé par API (API à définir ultérieurement)."""
+    user, err = _require_user()
+    if err:
+        return err
+    return jsonify({"ok": False, "error": "API d'import bancaire à définir ultérieurement"}), 501
+
+
+@api_bp.route("/banque/ocr", methods=["POST"])
+def banque_ocr():
+    """OCR serveur d'un relevé PDF (upload 'file' ou {releve: nom} via le partage Drive).
+
+    Produit des lignes de relevé proposées comme écritures brouillon, avec compte
+    proposé par apprentissage (probabiliste selon le libellé).
+    """
+    user, err = _require_user()
+    if err:
+        return err
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    upload = request.files.get("file")
+    source = ""
+    if upload is not None and upload.filename:
+        pdf_bytes = upload.read()
+        source = upload.filename
+    else:
+        payload = request.get_json(silent=True) or {}
+        name = payload.get("releve", "")
+        if not name:
+            return jsonify({"ok": False, "error": "Fournir un fichier 'file' ou un 'releve'"}), 400
+        try:
+            pdf_bytes = drive.DriveClient().download(name)
+        except drive.DriveNotConfigured as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 501
+        except NotImplementedError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 501
+        source = name
+    texte = ocr.extract_text_from_pdf(pdf_bytes)
+    lignes = releve.parse_releve(texte)
+    if not lignes:
+        return jsonify({"ok": False, "error": "Aucune ligne de relevé reconnue dans le PDF"}), 422
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    journal_id = _journal_banque(conn)
+    compte_defaut = _compte_banque(conn)
+    out = []
+    for ln in lignes:
+        compte_id, confiance = releve.proposer_compte(conn, ln["libelle"])
+        if compte_id is None:
+            compte_id, confiance = compte_defaut, 0.0
+        cur = conn.execute(
+            """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat)
+               VALUES (?, ?, ?, ?, ?, ?, 'brouillon')""",
+            (
+                ln["date"],
+                journal_id,
+                compte_id,
+                ln["libelle"],
+                max(0.0, ln["montant"]),
+                max(0.0, -ln["montant"]),
+            ),
+        )
+        ecriture_id = cur.lastrowid
+        conn.execute(
+            """INSERT INTO releve_lignes (source, date, libelle, montant, compte_id, confiance, ecriture_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (source, ln["date"], ln["libelle"], ln["montant"], compte_id, confiance, ecriture_id),
+        )
+        out.append({**ln, "id": ecriture_id, "compte_id": compte_id, "confiance": confiance})
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True, "source": source, "lignes": out})
+
+
+@api_bp.route("/banque/lignes")
+def banque_lignes():
+    user, err = _require_user()
+    if err:
+        return err
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        """SELECT r.id, r.source, r.date, r.libelle, r.montant, r.compte_id, r.confiance,
+                  r.statut, r.ecriture_id, e.etat, c.numero AS compte_numero
+           FROM releve_lignes r
+           LEFT JOIN ecritures e ON e.id = r.ecriture_id
+           LEFT JOIN comptes c ON c.id = r.compte_id
+           ORDER BY r.id"""
+    ).fetchall()
+    conn.close()
+    return jsonify({"ok": True, "lignes": [dict(r) for r in rows]})
+
+
+@api_bp.route("/banque/lignes/<int:ligne_id>/update", methods=["POST"])
+def banque_ligne_update(ligne_id: int):
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT * FROM releve_lignes WHERE id = ?", (ligne_id,)
+    ).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"ok": False, "error": "Ligne introuvable"}), 404
+    date = data.get("date", row["date"])
+    libelle = data.get("libelle", row["libelle"])
+    montant = float(data.get("montant", row["montant"]))
+    compte_id = data.get("compte_id", row["compte_id"])
+    confiance = row["confiance"]
+    if "compte_id" in data:
+        _, confiance = releve.proposer_compte(conn, libelle)
+    conn.execute(
+        "UPDATE releve_lignes SET date=?, libelle=?, montant=?, compte_id=?, confiance=? WHERE id=?",
+        (date, libelle, montant, compte_id, confiance, ligne_id),
+    )
+    if row["ecriture_id"]:
+        conn.execute(
+            """UPDATE ecritures SET date=?, libelle=?, compte_id=?, debit=?, credit=?
+               WHERE id=? AND etat='brouillon'""",
+            (date, libelle, compte_id, max(0.0, montant), max(0.0, -montant), row["ecriture_id"]),
+        )
+    conn.commit()
+    conn.close()
+    return banque_lignes()
+
+
+@api_bp.route("/banque/lignes/<int:ligne_id>/valider", methods=["POST"])
+def banque_ligne_valider(ligne_id: int):
+    """Valide une ligne : écriture passée en 'valide' + apprentissage du libellé -> compte."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM releve_lignes WHERE id = ?", (ligne_id,)).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"ok": False, "error": "Ligne introuvable"}), 404
+    compte_id = data.get("compte_id", row["compte_id"])
+    if not compte_id:
+        conn.close()
+        return jsonify({"ok": False, "error": "Aucun compte proposé : choisissez un compte"}), 400
+    releve.enregistrer_apprentissage(conn, row["libelle"], compte_id)
+    conn.execute(
+        "UPDATE releve_lignes SET statut='valide', compte_id=?, confiance=1.0 WHERE id=?",
+        (compte_id, ligne_id),
+    )
+    if row["ecriture_id"]:
+        conn.execute(
+            "UPDATE ecritures SET etat='valide', compte_id=? WHERE id=?",
+            (compte_id, row["ecriture_id"]),
+        )
+    conn.commit()
+    conn.close()
+    return banque_lignes()
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])

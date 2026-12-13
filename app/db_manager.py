@@ -40,6 +40,26 @@ CREATE TABLE IF NOT EXISTS exercices (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (date_debut <= date_fin)
 );
+CREATE TABLE IF NOT EXISTS releve_lignes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source TEXT NOT NULL DEFAULT '',
+    date TEXT NOT NULL,
+    libelle TEXT NOT NULL,
+    montant REAL NOT NULL DEFAULT 0,
+    compte_id INTEGER,
+    confiance REAL NOT NULL DEFAULT 0,
+    ecriture_id INTEGER,
+    statut TEXT NOT NULL DEFAULT 'propose',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS apprentissage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    label_norm TEXT NOT NULL,
+    compte_id INTEGER NOT NULL,
+    nb INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(label_norm, compte_id)
+);
 CREATE TABLE IF NOT EXISTS transmissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cerfa TEXT NOT NULL,
@@ -63,12 +83,21 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 4,
+        "name": "banque_releve",
+        "description": (
+            "Ajoute releve_lignes (lignes de relevé proposées) et apprentissage "
+            "(libellé normalisé -> compte, compteur de validations)."
+        ),
+        "fields": {"releve_lignes": "table vide", "apprentissage": "table vide"},
+    },
     {
         "version": 3,
         "name": "transmissions_edi",

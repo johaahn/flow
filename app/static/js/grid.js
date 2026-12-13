@@ -138,6 +138,12 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
           btn.textContent = 'Supprimer';
           btn.addEventListener('click', () => opts.onDelete && opts.onDelete(row));
           td.appendChild(btn);
+        } else if (col.type === 'action') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = col.actionLabel || 'Valider';
+          btn.addEventListener('click', () => opts.onAction && opts.onAction(row));
+          td.appendChild(btn);
         } else {
           td.textContent = cellText(col, row);
           td.dataset.col = col.key;

@@ -148,6 +148,7 @@
         <button type="button" id="subtab-bilan" class="tab sub-tab active" data-sub="bilan">Bilan</button>
         <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
+        <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
@@ -174,6 +175,29 @@
       <div id="sub-tva" class="sub-panel" hidden>
         <h3>TVA</h3>
         <div id="tva-result">Chargement…</div>
+      </div>
+      <div id="sub-banque" class="sub-panel" hidden>
+        <h3>Banque — relevé bancaire</h3>
+        <form id="banque-upload-form">
+          <div class="form-row">
+            <label for="banque-file">PDF du relevé</label>
+            <input id="banque-file" type="file" accept="application/pdf" required />
+            <button type="submit" id="btn-banque-ocr">Analyser (OCR serveur)</button>
+          </div>
+        </form>
+        <div class="form-row">
+          <button type="button" id="btn-banque-import">Import par API</button>
+          <button type="button" id="btn-banque-releves">Lister les PDF du partage Drive</button>
+        </div>
+        <p id="banque-msg" class="hint"></p>
+        <ul id="banque-releves"></ul>
+        <h4>Lignes proposées (brouillons) — éditables, compte proposé par apprentissage</h4>
+        <table id="banque-table" tabindex="0">
+          <thead>
+            <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
 

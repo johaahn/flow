@@ -666,9 +666,96 @@ function setupTraitementSubTabs() {
       document.querySelectorAll('.sub-panel').forEach((p) => { p.hidden = p.id !== `sub-${btn.dataset.sub}`; });
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
+      if (btn.dataset.sub === 'banque') renderBanque();
     });
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
+
+  $('banque-upload-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = $('banque-file').files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+    const body = await res.json();
+    $('banque-msg').textContent = body.ok
+      ? `${body.lignes.length} ligne(s) proposées depuis ${body.source}.`
+      : (body.error || `Erreur (${res.status})`);
+    renderBanque();
+  });
+  $('btn-banque-import').addEventListener('click', async () => {
+    const res = await fetch('/api/banque/importer', { method: 'POST' });
+    const body = await res.json();
+    $('banque-msg').textContent = body.error || `Erreur (${res.status})`;
+  });
+  $('btn-banque-releves').addEventListener('click', async () => {
+    const res = await fetch('/api/banque/releves');
+    const body = await res.json();
+    const list = $('banque-releves');
+    list.innerHTML = '';
+    if (body.ok) {
+      for (const r of body.releves) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${r.name}</span>`;
+        list.appendChild(li);
+      }
+    } else {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${body.error}</span>`;
+      list.appendChild(li);
+    }
+  });
+}
+
+// --- EF-17 : lignes de relevé proposées (brouillons éditables + validation/apprentissage) ---
+
+async function renderBanque() {
+  const tbody = document.querySelector('#banque-table tbody');
+  let lignes = [];
+  try {
+    const body = await (await fetch('/api/banque/lignes')).json();
+    if (body.ok) lignes = body.lignes;
+  } catch (e) { /* hors ligne */ }
+  const rows = lignes.map((l) => ({
+    ...l,
+    compte_label: l.compte_numero
+      ? `${l.compte_numero} (conf. ${(l.confiance * 100).toFixed(0)}%)`
+      : '—',
+  }));
+  renderEditableGrid(tbody, [
+    { key: 'date', label: 'Date', type: 'date', editable: true },
+    { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
+    { key: 'montant', label: 'Montant', type: 'number', editable: true },
+    {
+      key: 'compte_id', label: 'Compte', type: 'select', editable: true,
+      options: () => [
+        { value: '', label: '—' },
+        ...state.comptes.map((c) => ({ value: c.id, label: `${c.numero} — ${c.libelle}` })),
+      ],
+      format: (v, row) => row.compte_label || '—',
+    },
+    { key: 'etat', label: 'État', type: 'text', editable: false, format: (v) => v || 'brouillon' },
+    { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
+  ], rows, {
+    onCommit: async (row, key, value) => {
+      const data = { [key]: value };
+      await fetch(`/api/banque/lignes/${row.id}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      renderBanque();
+    },
+    onAction: async (row) => {
+      await fetch(`/api/banque/lignes/${row.id}/valider`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ compte_id: row.compte_id }),
+      });
+      renderBanque();
+    },
+  });
 }
 
 async function renderIS() {
