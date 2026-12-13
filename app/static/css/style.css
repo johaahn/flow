@@ -146,6 +146,33 @@ td.editing input, td.editing select { width: 100%; padding: 0.3rem 0.4rem; }
 td.cell-focus { outline: 2px solid var(--accent); outline-offset: -2px; }
 input.cell-error, select.cell-error { border-color: var(--err); outline: 2px solid var(--err); }
 
+/* EF-15 : thème sombre (contraste conforme WCAG 2.2 SC 1.4.3) */
+[data-theme='sombre'] {
+  --bg: #14161c;
+  --fg: #e8eaf0;
+  --accent: #7aa2ff;
+  --ok: #4ade80;
+  --err: #f87171;
+  --card: #1e2230;
+  --border: #333a4d;
+}
+[data-theme='sombre'] input,
+[data-theme='sombre'] select {
+  background: #262b3a;
+  color: var(--fg);
+  border-color: var(--border);
+}
+[data-theme='sombre'] th { background: #262b3a; }
+[data-theme='sombre'] .user-label,
+[data-theme='sombre'] .hint { color: #aab2c5; }
+[data-theme='sombre'] .badge-online { background: #14532d; color: #4ade80; }
+[data-theme='sombre'] .badge-offline { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .login-actions button[type="button"] { background: #4b5568; }
+[data-theme='sombre'] button { color: #14161c; }
+[data-theme='sombre'] td.editable:hover { background: #2a3350; }
+[data-theme='sombre'] .autocomplete-list li.active,
+[data-theme='sombre'] .autocomplete-list li:hover { background: #2a3350; }
+
 .form-error { color: var(--err); min-height: 1.2em; margin: 0.2rem 0; font-size: 0.9rem; }
 .hint { color: #555; font-size: 0.85rem; }
 

@@ -9,6 +9,7 @@ import { syncNow, setupAutoSync } from './sync.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
+import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -817,8 +818,23 @@ function seedDefaults() {
   ]);
 }
 
+function setupTheme() {
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = resolveTheme(getSavedTheme(), systemDark);
+  applyTheme(theme);
+  const label = () => {
+    $('btn-theme').textContent = document.documentElement.dataset.theme === 'sombre' ? '☀️ Clair' : '🌙 Sombre';
+  };
+  label();
+  $('btn-theme').addEventListener('click', () => {
+    toggleTheme();
+    label();
+  });
+}
+
 async function init() {
   $('f-date').valueAsDate = new Date();
+  setupTheme();
 
   try {
     const me = await (await fetch('/api/me')).json();
