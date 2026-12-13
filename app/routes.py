@@ -10,6 +10,7 @@ from app.db_manager import (
     restore_history,
     save_history_snapshot,
 )
+from app.fec import apply_fec, list_fec_imports, parse_fec
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -68,6 +69,40 @@ def history():
         return err
     path = get_client_db(current_app.config["DATA_DIR"], user)
     return jsonify({"ok": True, "history": list_history(path)})
+
+
+@api_bp.route("/fec/import", methods=["POST"])
+def fec_import():
+    """Importe un fichier FEC (multipart, champ « file") dans la base client.
+
+    Le fichier est parsé selon l'article A.47 A-1 du LPF (18 champs, séparateur
+    tabulation ou « | », dates AAAAMMJJ, montants à virgule décimale).
+    L'insertion ignore les doublons (même JournalCode + EcritureNum + CompteNum
+    + montant + libellé) et le fichier est archivé dans fec_imports.
+    """
+    user, err = _require_user()
+    if err:
+        return err
+    upload = request.files.get("file")
+    if upload is None or upload.filename == "":
+        return jsonify({"ok": False, "error": "Aucun fichier fourni"}), 400
+    raw = upload.read()
+    rows, parse_error = parse_fec(raw)
+    if parse_error:
+        return jsonify({"ok": False, "error": parse_error}), 400
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    save_history_snapshot(path, f"Import FEC — {upload.filename}")
+    result = apply_fec(path, rows, upload.filename)
+    return jsonify({"ok": True, "result": result, "data": dump_db(path)})
+
+
+@api_bp.route("/fec/imports")
+def fec_imports():
+    user, err = _require_user()
+    if err:
+        return err
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    return jsonify({"ok": True, "imports": list_fec_imports(path)})
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])

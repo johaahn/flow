@@ -29,12 +29,23 @@ CREATE TABLE IF NOT EXISTS ecritures (
     libelle TEXT NOT NULL,
     debit REAL NOT NULL DEFAULT 0,
     credit REAL NOT NULL DEFAULT 0,
+    ecriture_num TEXT,
+    piece_ref TEXT,
+    fec_key TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     label TEXT NOT NULL,
     snapshot BLOB NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS fec_imports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT NOT NULL,
+    nb_lignes INTEGER NOT NULL DEFAULT 0,
+    nb_inserees INTEGER NOT NULL DEFAULT 0,
+    nb_doublons INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 """
@@ -45,17 +56,36 @@ def client_db_path(data_dir: str, username: str) -> str:
     return os.path.join(data_dir, f"client_{safe}.db")
 
 
-def init_client_db(path: str) -> None:
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Ajoute les colonnes FEC aux bases créées avant leur introduction."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(ecritures)")}
+    for col in ("ecriture_num", "piece_ref", "fec_key"):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} TEXT")
+
+
+def ensure_schema(path: str) -> None:
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
+    _migrate(conn)
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_ecritures_fec_key "
+        "ON ecritures(fec_key) WHERE fec_key IS NOT NULL"
+    )
     conn.commit()
     conn.close()
+
+
+def init_client_db(path: str) -> None:
+    ensure_schema(path)
 
 
 def get_client_db(data_dir: str, username: str) -> str:
     path = client_db_path(data_dir, username)
     if not os.path.exists(path):
         init_client_db(path)
+    else:
+        ensure_schema(path)
     return path
 
 

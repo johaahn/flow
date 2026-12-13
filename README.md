@@ -12,7 +12,8 @@ point-in-time restore.
 │  Navigateur  │ ◄────────► │  Flask                       │
 │  (offline)   │  sync API  │  ├─ auth (session)            │
 │  IndexedDB   │            │  ├─ /api/db, /api/sync      │
-│  Service SW  │            │  ├─ /api/history, /api/restore│
+│  Service SW  │            │  ├─ /api/fec/import         │
+│               │            │  ├─ /api/history, /api/restore│
 └──────────────┘            │  └─ data/client_<user>.db    │
                             │       (une base SQLite / client)│
                             └──────────────────────────────┘
@@ -26,6 +27,11 @@ point-in-time restore.
   (`insert_ecriture`, `update_ecriture`, `delete_ecriture`, `insert_compte`,
   `insert_journal`) and pushed to `/api/sync` when connectivity returns.
   A Service Worker caches the app shell for offline use.
+- **FEC import**: `/api/fec/import` accepts a *Fichier des Écritures Comptables*
+  (article A.47 A-1 du LPF : UTF-8, séparateur tabulation ou `|`, 18 champs,
+  dates AAAAMMJJ, montants à virgule décimale). Lines are inserted without
+  duplicates (unique key on journal + écriture number + compte + montant +
+  libellé), and each imported file is archived in `fec_imports`.
 
 ## Run
 

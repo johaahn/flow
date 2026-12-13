@@ -51,6 +51,11 @@ button:hover { filter: brightness(1.1); }
 #message[data-state="ok"] { color: var(--ok); }
 #message[data-state="error"] { color: var(--err); }
 
+#fec-result { margin-top: 1rem; }
+#fec-result[data-state="ok"] { color: var(--ok); }
+#fec-result[data-state="error"] { color: var(--err); }
+#fec-result ul { margin-top: 0.5rem; }
+
 .app-header {
   display: flex;
   align-items: center;
