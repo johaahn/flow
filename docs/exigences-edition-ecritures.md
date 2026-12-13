@@ -32,6 +32,7 @@
 | 2.2 | 2026-12-13 | Flow | Ajout EF-21 : pièce jointe enrichie par écriture — piece_ref = nom de fichier, PDF réduit NB taille écran, JSON OCR, hash SHA-256 ; rejet duplicata (hash) et flag doublon (date+montant+fournisseur) |
 | 2.3 | 2026-12-13 | Flow | Ajout EF-22 : tableau des propositions — colonne état (doublon/duplicata/erroné/brouillon/valide), lien PJ transformée, bouton validé/brouillon, combo type de document pour le LLM ; un document peut générer plusieurs écritures |
 | 2.4 | 2026-12-13 | Flow | Correction EF-21/EF-22 : le duplicata n'est plus un rejet HTTP 409 mais une réponse 200 avec `duplicata: true`, statut `duplicata`, aucune écriture créée |
+| 2.5 | 2026-12-13 | Flow | Ajout EF-23 : interface MCP de contrôle de l'application par un LLM externe (saisie/vérification/traitement de toutes les fonctions, mêmes contrôles d'accès et pipeline d'idempotence) |
 
 ## 1. Contexte
 
@@ -390,6 +391,32 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   indique le type de document au LLM (champ `type_document` transmis au pipeline).
 - Un document peut générer **plusieurs écritures** (ex. TVA) : une par ligne proposée.
 - **V-ETA-1** … *Vérifié par* : tests backend (états, endpoint etat, endpoint piece, type_document transmis).
+
+### EF-23 — Interface MCP de contrôle de l'application par un LLM externe
+- L'application expose un **serveur MCP** (Model Context Protocol) permettant à un LLM externe
+  de **saisir, vérifier et traiter** les données comptables de l'application.
+- **V-MCP-1** — Le serveur MCP annonce ses capacités (`tools/list`) couvrant **toutes les
+  fonctions** de l'application : écritures (créer/modifier/supprimer/lister), comptes, exercices,
+  journaux, utilisateurs, clients, imports FEC, pipeline documents (OCR → LLM → validation),
+  traitements (grand livre, compte de résultat, liasse, IS, TVA), cerfa/EDI, thèmes, sync.
+  *Vérifié par* : test — chaque endpoint `/api/*` public est mappé à au moins un outil MCP.
+- **V-MCP-2** — Chaque outil déclare un **schéma JSON d'entrée** (arguments typés, obligatoires
+  renseignés) et un schéma de sortie ; un appel avec arguments invalides est rejeté avec une
+  erreur structurée. *Vérifié par* : test — appel avec argument manquant/invalide → erreur MCP.
+- **V-MCP-3** — Les appels MCP sont **soumis aux mêmes contrôles d'accès** que l'IHM
+  (authentification + rôle : administrateur / expert-comptable / comptable) ; un outil interdit
+  pour le rôle renvoie une erreur d'autorisation. *Vérifié par* : test — compte « comptable »
+  appelant l'outil de gestion des utilisateurs → refus.
+- **V-MCP-4** — Les écritures créées/modifiées via MCP passent par le **même pipeline** que
+  l'IHM : idempotence (clé de déduplication), journal `sync_log` avec hash chaîné, propagation
+  multi-fenêtres. *Vérifié par* : test — double appel avec la même clé d'idempotence → une seule
+  écriture ; `sync_log` contient l'action hashée.
+- **V-MCP-5** — Un outil de **vérification** permet de contrôler la cohérence de la base
+  (ex. : écritures hors bornes d'exercice, doublons FEC, pièces sans hash) et renvoie un rapport
+  structuré. *Vérifié par* : test — rapport contient les anomalies attendues sur base de test.
+- **V-MCP-6** — Le transport MCP (stdio ou HTTP local) n'est **jamais exposé publiquement** ;
+  seules les interfaces d'administration autorisées peuvent le configurer. *Vérifié par* :
+  revue de configuration — aucun port MCP ouvert hors boucle locale.
 
 ## 4. Règles de gestion et cas limites
 
