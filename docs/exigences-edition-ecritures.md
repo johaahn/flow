@@ -17,6 +17,7 @@
 | 0.7 | 2026-12-13 | Flow | Restructuration : une section par visualisation, exigences uniques (V-xxx) avec critère de vérification pour chacune |
 | 0.8 | 2026-12-13 | Flow | Ajout EF-13 : vue « Traitement » avec sous-sections Bilan (grand livre, compte de résultat, plaquette en XML/PDF), IS et TVA |
 | 0.9 | 2026-12-13 | Flow | EF-13 éclatée en fichiers fils d'exigences par document (docs/traitements/) avec références officielles gouvernementales |
+| 1.0 | 2026-12-13 | Flow | Ajout EF-14 : vue dédiée « Cerfa & EDI » accessible depuis la vue Traitement ; modules Python dédiés (liasse, IS, TVA) ; génération des cerfa et transmission EDI |
 
 ## 1. Contexte
 
@@ -256,6 +257,16 @@ testables, vérifiables, avec références officielles) :
   onglet visible pour un comptable).
 - **V-TRT-2** — Chaque document proposé au téléchargement offre le choix XML ou PDF.
   *Vérifié par* : test E2E (liens `format=xml` et `format=pdf` présents) + tests backend des deux formats.
+
+### EF-14 — Vue dédiée « Cerfa & EDI » (accessible depuis la vue Traitement)
+- La génération des **cerfa** (bilan 2050/2051, compte de résultat 2052, IS 2065, TVA 3310-CA3)
+  et la **transmission EDI** se font sur une **vue dédiée « Cerfa & EDI »**, accessible depuis la
+  vue Traitement (bouton/lien dédié). Détail : [docs/traitements/cerfa-edi.md](traitements/cerfa-edi.md).
+- **Modules Python dédiés** côté serveur : `app/liasse.py` (liasse : bilan actif/passif, compte de
+  résultat, plaquette, grand livre), `app/impot_societes.py` (IS, cerfa 2065) et `app/tva.py`
+  (TVA, cerfa 3310-CA3). Aucun module ne mélange deux responsabilités.
+- La transmission EDI génère le message XML du cerfa et émet un **accusé de réception**
+  (identifiant de transmission, date, statut) ; l'historique des transmissions est consultable.
 
 ## 4. Règles de gestion et cas limites
 
