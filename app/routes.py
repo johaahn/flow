@@ -1,8 +1,10 @@
 import os
 import sqlite3
 
-from flask import Blueprint, current_app, jsonify, request, send_file, session
+from flask import Blueprint, Response, current_app, jsonify, request, send_file, session
 
+from app import impot_societes, liasse, teledec
+from app import tva as tva_mod
 from app.auth import (
     ROLES,
     delete_user,
@@ -266,6 +268,134 @@ def get_clients():
             }
         )
     return jsonify({"ok": True, "clients": clients})
+
+
+# --- EF-13 / EF-14 : vue Traitement et vue Cerfa & EDI ---
+
+CERFA_BUILDERS = {
+    "liasse": (liasse.liasse_cerfa_xml, liasse.liasse_pdf),
+    "is": (impot_societes.cerfa_2065_xml, impot_societes.cerfa_2065_pdf),
+    "tva": (tva_mod.cerfa_3310_xml, tva_mod.cerfa_3310_pdf),
+}
+
+
+def _serve_doc(xml_str: str, pdf_bytes: bytes, fmt: str, filename_base: str):
+    if fmt == "pdf":
+        return Response(
+            pdf_bytes,
+            mimetype="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename={filename_base}.pdf"},
+        )
+    return Response(
+        xml_str,
+        mimetype="application/xml",
+        headers={"Content-Disposition": f"attachment; filename={filename_base}.xml"},
+    )
+
+
+@api_bp.route("/traitement/grand-livre")
+def traitement_grand_livre():
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    fmt = request.args.get("format", "xml")
+    return _serve_doc(liasse.grand_livre_xml(data), liasse.grand_livre_pdf(data), fmt, "grand-livre")
+
+
+@api_bp.route("/traitement/compte-resultat")
+def traitement_compte_resultat():
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    cr = liasse.compte_resultat(data)
+    fmt = request.args.get("format", "xml")
+    return _serve_doc(liasse.compte_resultat_xml(cr), liasse.compte_resultat_pdf(cr), fmt, "compte-de-resultat")
+
+
+@api_bp.route("/traitement/plaquette")
+def traitement_plaquette():
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    pl = liasse.plaquette(data)
+    fmt = request.args.get("format", "xml")
+    return _serve_doc(liasse.plaquette_xml(pl), liasse.plaquette_pdf(pl), fmt, "plaquette")
+
+
+@api_bp.route("/traitement/is")
+def traitement_is():
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    return jsonify({"ok": True, "is": impot_societes.calcul_is(data)})
+
+
+@api_bp.route("/traitement/tva")
+def traitement_tva():
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    return jsonify({"ok": True, "tva": tva_mod.calcul_tva(data)})
+
+
+@api_bp.route("/cerfa/<cerfa_type>")
+def cerfa_download(cerfa_type: str):
+    user, err = _require_user()
+    if err:
+        return err
+    if cerfa_type not in CERFA_BUILDERS:
+        return jsonify({"ok": False, "error": "Type de cerfa inconnu"}), 404
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    xml_str, pdf_fn = CERFA_BUILDERS[cerfa_type]
+    fmt = request.args.get("format", "xml")
+    return _serve_doc(xml_str(data), pdf_fn(data), fmt, f"cerfa-{cerfa_type}")
+
+
+@api_bp.route("/cerfa/<cerfa_type>/transmettre", methods=["POST"])
+def cerfa_transmettre(cerfa_type: str):
+    """Transmission EDI du cerfa via Teledec (API fournie ultérieurement)."""
+    user, err = _require_user()
+    if err:
+        return err
+    if cerfa_type not in CERFA_BUILDERS:
+        return jsonify({"ok": False, "error": "Type de cerfa inconnu"}), 404
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    data = dump_db(path)
+    xml_msg = CERFA_BUILDERS[cerfa_type][0](data)
+    client = teledec.TeledecClient()
+    try:
+        accuse = client.transmettre(cerfa_type, xml_msg)
+    except teledec.TeledecNotConfigured as exc:
+        return jsonify({"ok": False, "error": str(exc), "teledec_configured": False}), 502
+    except NotImplementedError as exc:
+        return jsonify({"ok": False, "error": str(exc), "teledec_configured": True}), 502
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "INSERT INTO transmissions (cerfa, id_transmission, statut, payload) VALUES (?, ?, ?, ?)",
+        (cerfa_type, accuse.get("id_transmission", ""), accuse.get("statut", ""), xml_msg),
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True, "accuse": accuse})
+
+
+@api_bp.route("/cerfa/transmissions")
+def cerfa_transmissions():
+    user, err = _require_user()
+    if err:
+        return err
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT id, cerfa, id_transmission, statut, created_at FROM transmissions ORDER BY id DESC"
+    ).fetchall()
+    conn.close()
+    return jsonify({"ok": True, "transmissions": [dict(r) for r in rows]})
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])

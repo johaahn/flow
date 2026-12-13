@@ -40,6 +40,14 @@ CREATE TABLE IF NOT EXISTS exercices (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (date_debut <= date_fin)
 );
+CREATE TABLE IF NOT EXISTS transmissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cerfa TEXT NOT NULL,
+    id_transmission TEXT NOT NULL,
+    statut TEXT NOT NULL,
+    payload TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     label TEXT NOT NULL,
@@ -55,12 +63,18 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 3,
+        "name": "transmissions_edi",
+        "description": "Ajoute la table transmissions (accusés de réception EDI Teledec).",
+        "fields": {"transmissions": "table vide"},
+    },
     {
         "version": 2,
         "name": "etat_exercice",

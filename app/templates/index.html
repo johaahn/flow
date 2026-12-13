@@ -18,6 +18,8 @@
     <button role="tab" id="tab-ecritures" class="tab active" aria-selected="true">Écritures</button>
     <button role="tab" id="tab-comptes" class="tab" aria-selected="false">Comptes</button>
     <button role="tab" id="tab-exercices" class="tab" aria-selected="false">Exercices</button>
+    <button role="tab" id="tab-traitement" class="tab" aria-selected="false">Traitement</button>
+    <button role="tab" id="tab-cerfa" class="tab" aria-selected="false">Cerfa &amp; EDI</button>
     <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
     <button role="tab" id="tab-clients" class="tab" aria-selected="false" hidden>Clients</button>
@@ -137,6 +139,53 @@
       <p>Ces modifications sont stockées localement et seront envoyées au serveur à la reconnexion. Chaque bloc porte une clé d'idempotence : jamais deux fois le même ordre.</p>
       <button id="btn-sync" type="button">Synchroniser maintenant</button>
       <ul id="changes-list"></ul>
+    </section>
+
+    <section id="panel-traitement" role="tabpanel" aria-labelledby="tab-traitement" hidden>
+      <h2>Traitement</h2>
+      <nav class="tabs sub-tabs">
+        <button type="button" class="tab sub-tab active" data-sub="bilan">Bilan</button>
+        <button type="button" class="tab sub-tab" data-sub="is">IS</button>
+        <button type="button" class="tab sub-tab" data-sub="tva">TVA</button>
+      </nav>
+      <div id="sub-bilan" class="sub-panel">
+        <h3>Bilan</h3>
+        <ul class="doc-list">
+          <li><span>Grand livre</span><span>
+            <a href="/api/traitement/grand-livre?format=xml" download>XML</a>
+            <a href="/api/traitement/grand-livre?format=pdf" download>PDF</a>
+          </span></li>
+          <li><span>Compte de résultat</span><span>
+            <a href="/api/traitement/compte-resultat?format=xml" download>XML</a>
+            <a href="/api/traitement/compte-resultat?format=pdf" download>PDF</a>
+          </span></li>
+          <li><span>Plaquette (actif, passif, compte de résultat)</span><span>
+            <a href="/api/traitement/plaquette?format=xml" download>XML</a>
+            <a href="/api/traitement/plaquette?format=pdf" download>PDF</a>
+          </span></li>
+        </ul>
+        <p><button id="btn-go-cerfa" type="button">Ouvrir la vue Cerfa &amp; EDI</button></p>
+      </div>
+      <div id="sub-is" class="sub-panel" hidden>
+        <h3>Impôt sur les sociétés</h3>
+        <div id="is-result">Chargement…</div>
+      </div>
+      <div id="sub-tva" class="sub-panel" hidden>
+        <h3>TVA</h3>
+        <div id="tva-result">Chargement…</div>
+      </div>
+    </section>
+
+    <section id="panel-cerfa" role="tabpanel" aria-labelledby="tab-cerfa" hidden>
+      <h2>Cerfa &amp; transmission EDI (Teledec)</h2>
+      <table id="cerfa-table">
+        <thead>
+          <tr><th>Cerfa</th><th>Télécharger</th><th>Transmission EDI</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h3>Accusés de réception</h3>
+      <ul id="transmissions-list"></ul>
     </section>
 
     <section id="panel-clients" role="tabpanel" aria-labelledby="tab-clients" hidden>

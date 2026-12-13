@@ -650,11 +650,130 @@ async function renderClients() {
   }
 }
 
+// ---------- EF-13 / EF-14 : vue Traitement et vue Cerfa & EDI ----------
+
+const CERFA_LIST = [
+  { type: 'liasse', label: 'Liasse (2050/2051/2052)' },
+  { type: 'is', label: 'IS (2065)' },
+  { type: 'tva', label: 'TVA (3310-CA3)' },
+];
+
+function setupTraitementSubTabs() {
+  document.querySelectorAll('.sub-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sub-tab').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.sub-panel').forEach((p) => { p.hidden = p.id !== `sub-${btn.dataset.sub}`; });
+      if (btn.dataset.sub === 'is') renderIS();
+      if (btn.dataset.sub === 'tva') renderTVA();
+    });
+  });
+  $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
+}
+
+async function renderIS() {
+  const el = $('is-result');
+  try {
+    const body = await (await fetch('/api/traitement/is')).json();
+    if (body.ok) {
+      el.innerHTML = `<p>Bénéfice comptable : <strong>${body.is.benefice.toFixed(2)} €</strong><br>`
+        + `Taux normal ${(body.is.taux_normal * 100).toFixed(0)} % — taux réduit PME ${(body.is.taux_reduit * 100).toFixed(0)} % jusqu'à ${body.is.seuil_taux_reduit.toFixed(2)} €<br>`
+        + `<strong>IS dû : ${body.is.is.toFixed(2)} €</strong></p>`;
+    }
+  } catch (e) {
+    el.textContent = 'Calcul IS indisponible hors ligne.';
+  }
+}
+
+async function renderTVA() {
+  const el = $('tva-result');
+  try {
+    const body = await (await fetch('/api/traitement/tva')).json();
+    if (body.ok) {
+      el.innerHTML = `<p>TVA collectée (4457) : <strong>${body.tva.collectee.toFixed(2)} €</strong><br>`
+        + `TVA déductible (4456) : ${body.tva.deductible.toFixed(2)} €<br>`
+        + `<strong>TVA à payer : ${body.tva.a_payer.toFixed(2)} €</strong> — Crédit de TVA : ${body.tva.credit_tva.toFixed(2)} €</p>`;
+    }
+  } catch (e) {
+    el.textContent = 'Calcul TVA indisponible hors ligne.';
+  }
+}
+
+function renderCerfa() {
+  const tbody = document.querySelector('#cerfa-table tbody');
+  tbody.innerHTML = '';
+  for (const c of CERFA_LIST) {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td');
+    tdName.textContent = c.label;
+    const tdDl = document.createElement('td');
+    for (const fmt of ['xml', 'pdf']) {
+      const a = document.createElement('a');
+      a.href = `/api/cerfa/${c.type}?format=${fmt}`;
+      a.textContent = fmt.toUpperCase();
+      a.setAttribute('download', '');
+      a.style.marginRight = '0.5rem';
+      tdDl.appendChild(a);
+    }
+    const tdSend = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Transmettre (EDI Teledec)';
+    btn.addEventListener('click', () => transmettreCerfa(c.type, btn));
+    tdSend.appendChild(btn);
+    const tdMsg = document.createElement('td');
+    tdMsg.className = 'cerfa-msg';
+    tr.appendChild(tdName);
+    tr.appendChild(tdDl);
+    tr.appendChild(tdSend);
+    tr.appendChild(tdMsg);
+    tbody.appendChild(tr);
+  }
+}
+
+async function transmettreCerfa(type, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/api/cerfa/${type}/transmettre`, { method: 'POST' });
+    const body = await res.json();
+    const msg = btn.closest('tr').querySelector('.cerfa-msg');
+    if (body.ok) {
+      msg.textContent = `Accusé ${body.accuse.id_transmission} (${body.accuse.statut})`;
+    } else {
+      msg.textContent = body.error || `Erreur (${res.status})`;
+    }
+    renderTransmissions();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function renderTransmissions() {
+  const list = $('transmissions-list');
+  list.innerHTML = '';
+  try {
+    const body = await (await fetch('/api/cerfa/transmissions')).json();
+    if (body.ok) {
+      for (const t of body.transmissions) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${t.cerfa} — ${t.id_transmission} (${t.statut}) <em>${t.created_at}</em></span>`;
+        list.appendChild(li);
+      }
+      if (body.transmissions.length === 0) {
+        list.innerHTML = '<li><span>Aucune transmission EDI.</span></li>';
+      }
+    }
+  } catch (e) {
+    list.innerHTML = '<li><span>Historique indisponible hors ligne.</span></li>';
+  }
+}
+
 function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
     ['tab-comptes', 'panel-comptes'],
     ['tab-exercices', 'panel-exercices'],
+    ['tab-traitement', 'panel-traitement'],
+    ['tab-cerfa', 'panel-cerfa'],
     ['tab-changes', 'panel-changes'],
     ['tab-history', 'panel-history'],
     ['tab-clients', 'panel-clients'],
@@ -671,6 +790,7 @@ function setupTabs() {
       if (panelId === 'panel-changes') renderChanges();
       if (panelId === 'panel-users') renderUsers();
       if (panelId === 'panel-clients') renderClients();
+      if (panelId === 'panel-cerfa') { renderCerfa(); renderTransmissions(); }
     });
   }
 }
@@ -716,6 +836,7 @@ async function init() {
   autoSelectExercice($('f-date').value);
 
   setupTabs();
+  setupTraitementSubTabs();
   setupEcritureForm();
   setupCompteForm();
   setupExerciceForm();

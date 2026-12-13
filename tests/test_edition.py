@@ -1,9 +1,11 @@
+from app.db_manager import SCHEMA_VERSION
+
 """Tests des exigences EF-6 à EF-9 : exercices, état des écritures, CRUD comptes,
 anti-duplication des blocs (clé d'idempotence)."""
 
 
 def _sync(client, blocks, label="test"):
-    return client.post("/api/sync", json={"schema_version": 2, "blocks": blocks, "label": label}).get_json()
+    return client.post("/api/sync", json={"schema_version": SCHEMA_VERSION, "blocks": blocks, "label": label}).get_json()
 
 
 def _seed_journal_compte(client):

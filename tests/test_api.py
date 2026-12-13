@@ -1,3 +1,5 @@
+from app.db_manager import SCHEMA_VERSION
+
 def test_db_requires_auth(client):
     res = client.get("/api/db")
     assert res.status_code == 401
@@ -7,7 +9,7 @@ def test_sync_insert_and_dump(auth_client):
     auth_client.post(
         "/api/sync",
         json={
-            "schema_version": 2,
+            "schema_version": SCHEMA_VERSION,
             "blocks": [
                 {"op": "insert_journal", "data": {"code": "VTE", "libelle": "Ventes"}},
                 {"op": "insert_compte", "data": {"numero": "707", "libelle": "Ventes"}},
@@ -23,7 +25,7 @@ def test_sync_insert_and_dump(auth_client):
     res = auth_client.post(
         "/api/sync",
         json={
-            "schema_version": 2,
+            "schema_version": SCHEMA_VERSION,
             "blocks": [
                 {
                     "op": "insert_ecriture",
@@ -51,7 +53,7 @@ def test_history_and_restore(auth_client):
     auth_client.post(
         "/api/sync",
         json={
-            "schema_version": 2,
+            "schema_version": SCHEMA_VERSION,
             "blocks": [
                 {
                     "op": "insert_ecriture",
@@ -75,7 +77,7 @@ def test_history_and_restore(auth_client):
     auth_client.post(
         "/api/sync",
         json={
-            "schema_version": 2,
+            "schema_version": SCHEMA_VERSION,
             "blocks": [
                 {
                     "op": "insert_ecriture",
@@ -111,14 +113,14 @@ def test_restore_unknown_id(auth_client):
 
 
 def test_sync_empty_blocks(auth_client):
-    res = auth_client.post("/api/sync", json={"schema_version": 2, "blocks": []})
+    res = auth_client.post("/api/sync", json={"schema_version": SCHEMA_VERSION, "blocks": []})
     body = res.get_json()
     assert body["ok"]
     assert body["result"]["applied"] == 0
 
 
 def test_sync_bad_payload(auth_client):
-    res = auth_client.post("/api/sync", json={"schema_version": 2, "blocks": "not-a-list"})
+    res = auth_client.post("/api/sync", json={"schema_version": SCHEMA_VERSION, "blocks": "not-a-list"})
     assert res.status_code == 400
 
 
@@ -129,7 +131,7 @@ def test_isolated_dbs_per_user(client):
     client.post(
         "/api/sync",
         json={
-            "schema_version": 2,
+            "schema_version": SCHEMA_VERSION,
             "blocks": [
                 {"op": "insert_journal", "data": {"code": "AAA", "libelle": "A"}}
             ]
