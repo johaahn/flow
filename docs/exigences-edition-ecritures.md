@@ -10,6 +10,7 @@
 |---|---|---|---|
 | 0.1 | 2026-12-13 | Flow | Amorce : périmètre, EF-1 à EF-5, règles de gestion, critères d'acceptation |
 | 0.2 | 2026-12-13 | Flow | Détail de EF-5 : règles de matching, tri, clavier, composant, critères d'acceptation |
+| 0.3 | 2026-12-13 | Flow | Ajout EF-6 (CRUD comptes), EF-7 (onglet exercices avec bornes de dates), EF-8 (état brouillon/validé/erreur), EF-9 (grille éditable + navigation clavier) |
 
 ## 1. Contexte
 
@@ -93,6 +94,35 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
 - Les accents sont ignorés : « cheq » trouve « Chèque émis ».
 - Navigation clavier complète (↑/↓/Entrée/Échap) testable en E2E.
 - Un libellé saisi librement reste accepté quand aucune suggestion ne correspond.
+
+### EF-6 — Visualisation et gestion des comptes
+- Onglet dédié listant tous les **comptes** (numéro, libellé) sous forme de tableau éditable (EF-9).
+- **Création** d'un compte (numéro unique, libellé) ; **suppression** d'un compte autorisé
+  uniquement s'il n'est référencé par aucune écriture (sinon erreur explicite).
+- Édition inline du libellé (le numéro reste la clé d'identification ; édition du numéro possible si non référencé).
+
+### EF-7 — Onglet exercices
+- Onglet dédié listant les **exercices**, chacun défini par une **date de début** et une **date de fin** (validation : début ≤ fin).
+- Création / édition / suppression d'un exercice (tableau éditable EF-9).
+- Chaque écriture est **associée à un exercice** (`exercice_id`) ; à la saisie, l'exercice dont les bornes
+  contiennent la date de l'écriture est proposé automatiquement.
+- **Règle bloquante** : une écriture ne peut pas avoir une date hors des bornes de son exercice
+  (validation côté client et côté serveur à la sync ; l'écriture en erreur est rejetée avec un message explicite).
+
+### EF-8 — État de l'écriture (brouillon / validé / erreur)
+- Toute écriture porte un champ **état** : `brouillon` (défaut), `validé` ou `erreur`.
+- L'état est éditable inline (liste déroulante) et peut aussi être posé automatiquement :
+  `erreur` si la validation des bornes d'exercice échoue, `validé` sur choix explicite de l'utilisateur.
+- L'état est stocké côté serveur, synchronisé comme les autres champs, et filtrable dans la liste (EF-4).
+
+### EF-9 — Tableau éditable avec navigation rapide
+- Les tableaux (écritures, comptes, exercices) sont des **grilles éditables** : clic sur une cellule → édition.
+- Navigation rapide au clavier pour la saisie manuelle à la chaîne :
+  - `Entrée` valide la cellule et passe à la cellule suivante (vers le bas, ou colonne suivante en fin de ligne selon préférence) ;
+  - `Tab` / `Maj+Tab` déplacent d'une cellule à l'autre (cellule suivante / précédente) ;
+  - `Échap` annule l'édition en cours ;
+  - flèches `↑`/`↓`/`←`/`→` déplacent la sélection quand la cellule n'est pas en édition.
+- Validation par cellule : `Entrée` ou perte de focus valident ; invalide → cellule marquée en erreur, valeur conservée, message affiché.
 
 ## 4. Règles de gestion et cas limites
 
