@@ -13,6 +13,7 @@
 | 0.3 | 2026-12-13 | Flow | Ajout EF-6 (CRUD comptes), EF-7 (onglet exercices avec bornes de dates), EF-8 (état brouillon/validé/erreur), EF-9 (grille éditable + navigation clavier) |
 | 0.4 | 2026-12-13 | Flow | Ajout EF-10 : versionnage du schéma des bases client, négociation synchrone client/serveur, refus des incréments d'ancienne version, règles de migration des nouveaux champs |
 | 0.5 | 2026-12-13 | Flow | Ajout EF-11 : rôles utilisateurs (administrateur, expert-comptable, comptable) et droits d'accès associés |
+| 0.6 | 2026-12-13 | Flow | Ajout EF-12 : exigences de chaque visualisation (écritures, comptes, exercices, clients, utilisateurs, blocs, historique) et du menu de navigation entre les vues |
 
 ## 1. Contexte
 
@@ -164,6 +165,30 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
 - API : `GET/POST /api/users`, `POST /api/users/<username>/update`,
   `POST /api/users/<username>/delete` (administrateur) ; `GET /api/clients`
   (administrateur + expert-comptable).
+
+### EF-12 — Vues de l'application et menu de navigation
+L'application est structurée en **vues** (onglets), accessibles via un **menu de navigation**
+(barre d'onglets en haut de page, `role="tablist"`). Une seule vue est visible à la fois ;
+le menu indique la vue active (`aria-selected`, classe `active`).
+
+**12.1 Vues et contenu exigé**
+| Vue | Contenu | Rôle autorisé |
+|---|---|---|
+| **Écritures** | barre de filtres (EF-4), formulaire de saisie (EF-5), grille éditable des écritures (EF-1/EF-9) avec état (EF-8) et exercice (EF-7) | tous |
+| **Comptes** | grille éditable des comptes + création/suppression (EF-6) | tous |
+| **Exercices** | grille éditable des exercices (date début/fin) + création/suppression (EF-7) | tous |
+| **Blocs de changement** | liste des blocs en attente de sync + bouton « Synchroniser maintenant » + compteur dans le menu | tous |
+| **Historique** | liste des snapshots avec restauration | tous |
+| **Clients** | liste des clients : infos légales éditables (société, SIREN) + infos base (taille, nb écritures, version schéma, dernier snapshot) | administrateur, expert-comptable |
+| **Utilisateurs** | création/modification/suppression des utilisateurs (rôle, mot de passe) | administrateur |
+
+**12.2 Règles du menu**
+- Les onglets « Clients » et « Utilisateurs » sont **masqués selon le rôle** (EF-11) ; la visibilité
+  est appliquée au chargement (rôle lu via `GET /api/me`) et à chaque changement de rôle.
+- Le compteur de blocs en attente est affiché dans l'onglet « Blocs de changement ».
+- La navigation clavier entre onglets suit le pattern ARIA tabs (flèches gauche/droite optionnelles,
+  onglet actif annoncé via `aria-selected`).
+- L'en-tête commun (logo, statut connexion, utilisateur + rôle affiché, déconnexion) est présent sur toutes les vues.
 
 ## 4. Règles de gestion et cas limites
 
