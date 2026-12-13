@@ -667,6 +667,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
       if (btn.dataset.sub === 'banque') renderBanque();
+      if (btn.dataset.sub === 'documents') renderDocLignes();
     });
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
@@ -710,12 +711,9 @@ function setupTraitementSubTabs() {
     const res = await fetch('/api/traitement/documents', { method: 'POST', body: fd });
     const body = await res.json();
     $('doc-msg').textContent = body.ok
-      ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s). Validation dans l'onglet Banque.`
+      ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s).`
       : (body.error || `Erreur (${res.status})`);
-    if (body.ok) {
-      $('subtab-banque').click();
-      renderBanque();
-    }
+    if (body.ok) await renderDocLignes();
   }
 
   $('doc-upload-form').addEventListener('submit', async (event) => {
@@ -739,22 +737,27 @@ function setupTraitementSubTabs() {
   });
 }
 
-// --- EF-17 : lignes de relevé proposées (brouillons éditables + validation/apprentissage) ---
+// --- EF-17 / EF-19 : lignes proposées (brouillons éditables + validation/apprentissage) ---
 
-async function renderBanque() {
-  const tbody = document.querySelector('#banque-table tbody');
-  let lignes = [];
+async function fetchLignes() {
   try {
     const body = await (await fetch('/api/banque/lignes')).json();
-    if (body.ok) lignes = body.lignes;
-  } catch (e) { /* hors ligne */ }
+    return body.ok ? body.lignes : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function renderLignes(tbody, lignes, withSource) {
   const rows = lignes.map((l) => ({
     ...l,
     compte_label: l.compte_numero
       ? `${l.compte_numero} (conf. ${(l.confiance * 100).toFixed(0)}%)`
       : '—',
   }));
-  renderEditableGrid(tbody, [
+  const columns = [];
+  if (withSource) columns.push({ key: 'source', label: 'Source', type: 'text', editable: false });
+  columns.push(
     { key: 'date', label: 'Date', type: 'date', editable: true },
     { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
     { key: 'montant', label: 'Montant', type: 'number', editable: true },
@@ -768,15 +771,16 @@ async function renderBanque() {
     },
     { key: 'etat', label: 'État', type: 'text', editable: false, format: (v) => v || 'brouillon' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
-  ], rows, {
+  );
+  renderEditableGrid(tbody, columns, rows, {
     onCommit: async (row, key, value) => {
-      const data = { [key]: value };
       await fetch(`/api/banque/lignes/${row.id}/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ [key]: value }),
       });
       renderBanque();
+      renderDocLignes();
     },
     onAction: async (row) => {
       await fetch(`/api/banque/lignes/${row.id}/valider`, {
@@ -785,8 +789,17 @@ async function renderBanque() {
         body: JSON.stringify({ compte_id: row.compte_id }),
       });
       renderBanque();
+      renderDocLignes();
     },
   });
+}
+
+async function renderBanque() {
+  renderLignes(document.querySelector('#banque-table tbody'), await fetchLignes(), false);
+}
+
+async function renderDocLignes() {
+  renderLignes(document.querySelector('#doc-table tbody'), await fetchLignes(), true);
 }
 
 async function renderIS() {
