@@ -28,6 +28,7 @@
 | 1.8 | 2026-12-13 | Flow | EF-17 : post-traitement LLM optionnel après OCR (regex d'abord, LLM en raffinage si parsing insuffisant) |
 | 1.9 | 2026-12-13 | Flow | EF-17 : LLM 100 % hors ligne — poids téléchargés une fois via huggingface_hub (repo HF) puis cache local, inférence via llama.cpp embarqué |
 | 2.0 | 2026-12-13 | Flow | Ajout EF-19 : sous-section Documents dans Traitement — dépose multi-documents (drag & drop / multi-fichiers / répertoire), pipeline OCR -> LLM avec tools (ocr, proposer_compte depuis l'apprentissage) -> brouillons à valider |
+| 2.1 | 2026-12-13 | Flow | Ajout EF-20 : champ lien document/écriture (table documents + ecritures.document_id) ; la validation renvoie tous les éléments du même fournisseur et l'écriture liée (recherche serveur), à défaut le LLM interprète la facture |
 
 ## 1. Contexte
 
@@ -351,6 +352,18 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   fournisseur → compte, avec confiance).
 - Sortie : des **écritures en brouillon** (statut `propose`), aucune insertion en compta avant
   validation opérateur (comme EF-17).
+
+### EF-20 — Lien document ↔ écriture et retour de validation enrichi
+- **Champ de lien** : table `documents` (id, filename, fournisseur, contenu) + colonne
+  `ecritures.document_id` (schéma v6, migration déclarée EF-10). (`piece_ref` reste un texte
+  libre FEC, ce n'est pas un lien.)
+- **Retour de validation** (`POST /api/banque/lignes/<id>/valider`) : contient la ligne validée,
+  l'écriture créée, **tous les éléments (documents) du même fournisseur** et les **écritures
+  liées** (compte fournisseur avec `document_id` renseigné) — recherche faite par le serveur.
+- **À défaut d'éléments**, le LLM interprète la facture (pipeline EF-19) pour produire les lignes.
+- **V-LIEN-1** — `ecritures.document_id` existe et est renseigné à la validation. *Vérifié par* :
+  test backend — après validation, l'écriture a un `document_id` et la réponse contient
+  `documents_fournisseur` et `ecritures_liees`.
 
 ## 4. Règles de gestion et cas limites
 
