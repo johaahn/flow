@@ -13,7 +13,8 @@
 | 0.3 | 2026-12-13 | Flow | Ajout EF-6 (CRUD comptes), EF-7 (onglet exercices avec bornes de dates), EF-8 (état brouillon/validé/erreur), EF-9 (grille éditable + navigation clavier) |
 | 0.4 | 2026-12-13 | Flow | Ajout EF-10 : versionnage du schéma des bases client, négociation synchrone client/serveur, refus des incréments d'ancienne version, règles de migration des nouveaux champs |
 | 0.5 | 2026-12-13 | Flow | Ajout EF-11 : rôles utilisateurs (administrateur, expert-comptable, comptable) et droits d'accès associés |
-| 0.6 | 2026-12-13 | Flow | Ajout EF-12 : exigences de chaque visualisation (écritures, comptes, exercices, clients, utilisateurs, blocs, historique) et du menu de navigation entre les vues |
+| 0.6 | 2026-12-13 | Flow | Ajout EF-12 : exigences de chaque visualisation et du menu de navigation entre les vues |
+| 0.7 | 2026-12-13 | Flow | Restructuration : une section par visualisation, exigences uniques (V-xxx) avec critère de vérification pour chacune |
 
 ## 1. Contexte
 
@@ -167,28 +168,51 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
   (administrateur + expert-comptable).
 
 ### EF-12 — Vues de l'application et menu de navigation
-L'application est structurée en **vues** (onglets), accessibles via un **menu de navigation**
-(barre d'onglets en haut de page, `role="tablist"`). Une seule vue est visible à la fois ;
-le menu indique la vue active (`aria-selected`, classe `active`).
+L'application est structurée en **vues** (onglets) accessibles via un **menu de navigation**.
+Chaque vue fait l'objet d'une **section d'exigences dédiée** ci-dessous (V-xxx) ; les exigences
+générales transverses restent en EF-1 à EF-11 et sont référencées, jamais répétées.
 
-**12.1 Vues et contenu exigé**
-| Vue | Contenu | Rôle autorisé |
-|---|---|---|
-| **Écritures** | barre de filtres (EF-4), formulaire de saisie (EF-5), grille éditable des écritures (EF-1/EF-9) avec état (EF-8) et exercice (EF-7) | tous |
-| **Comptes** | grille éditable des comptes + création/suppression (EF-6) | tous |
-| **Exercices** | grille éditable des exercices (date début/fin) + création/suppression (EF-7) | tous |
-| **Blocs de changement** | liste des blocs en attente de sync + bouton « Synchroniser maintenant » + compteur dans le menu | tous |
-| **Historique** | liste des snapshots avec restauration | tous |
-| **Clients** | liste des clients : infos légales éditables (société, SIREN) + infos base (taille, nb écritures, version schéma, dernier snapshot) | administrateur, expert-comptable |
-| **Utilisateurs** | création/modification/suppression des utilisateurs (rôle, mot de passe) | administrateur |
+#### Vue « Écritures » (rôles : tous)
+- **V-ECR-1** — La vue affiche la grille de toutes les écritures avec les colonnes date, journal, compte, libellé, débit, crédit, état, exercice et action (supprimer). *Vérifié par* : `GET /api/db` renvoie les champs `etat`/`exercice_id` ; test E2E Playwright sur les 9 en-têtes de colonnes.
+- **V-ECR-2** — La barre de filtres (journal, compte, montant min/max, état) est cumulative et s'applique sans rechargement (détail en EF-4). *Vérifié par* : tests unitaires de `filteredEcritures` (journal + montant + état combinés).
+- **V-ECR-3** — Le formulaire de saisie autocomplète journal/compte/libellé dès la frappe (détail en EF-5) et bloque la soumission si la date dépasse les bornes de l'exercice sélectionné (EF-7). *Vérifié par* : tests Vitest du matching ; test E2E de soumission hors bornes (message affiché, aucun bloc en file).
+- **V-ECR-4** — Toute édition inline validée produit un bloc `update_ecriture` porteur d'une clé d'idempotence (EF-3/EF-9). *Vérifié par* : test backend — deux blocs de même clé dans un lot → `applied: 1`, `skipped: 1`.
 
-**12.2 Règles du menu**
-- Les onglets « Clients » et « Utilisateurs » sont **masqués selon le rôle** (EF-11) ; la visibilité
-  est appliquée au chargement (rôle lu via `GET /api/me`) et à chaque changement de rôle.
-- Le compteur de blocs en attente est affiché dans l'onglet « Blocs de changement ».
-- La navigation clavier entre onglets suit le pattern ARIA tabs (flèches gauche/droite optionnelles,
-  onglet actif annoncé via `aria-selected`).
-- L'en-tête commun (logo, statut connexion, utilisateur + rôle affiché, déconnexion) est présent sur toutes les vues.
+#### Vue « Comptes » (rôles : tous)
+- **V-CPT-1** — Grille éditable des comptes (numéro, libellé) + action supprimer (détail EF-6/EF-9). *Vérifié par* : `GET /api/db` renvoie `comptes` ; test E2E édition d'un libellé.
+- **V-CPT-2** — Création d'un compte via formulaire ; le numéro est unique (doublon ignoré). *Vérifié par* : test backend `insert_compte` (INSERT OR IGNORE, `applied` inchangé au 2e envoi).
+- **V-CPT-3** — La suppression d'un compte référencé par des écritures est refusée avec un message explicite. *Vérifié par* : `test_delete_compte_guard` (erreur « référencé », `applied: 0`).
+- **V-CPT-4** — L'édition inline d'un compte produit un bloc `update_compte`. *Vérifié par* : test backend `update_compte`.
+
+#### Vue « Exercices » (rôles : tous)
+- **V-EXE-1** — Grille éditable des exercices (date_debut, date_fin) + création/suppression. *Vérifié par* : `GET /api/db` renvoie `exercices`.
+- **V-EXE-2** — La création/édition valide `date_debut ≤ date_fin`. *Vérifié par* : `test_exercice_crud_and_bornes` (erreur « postérieure »).
+- **V-EXE-3** — La suppression d'un exercice référencé par des écritures est refusée. *Vérifié par* : même test (erreur « référencé »).
+- **V-EXE-4** — À la saisie d'une date d'écriture, l'exercice couvrant cette date est proposé automatiquement dans le formulaire. *Vérifié par* : test E2E (changement de date → valeur du sélecteur exercice).
+
+#### Vue « Blocs de changement » (rôles : tous)
+- **V-BLC-1** — La vue liste les blocs en attente (opération, libellé/id, date) et le bouton « Synchroniser maintenant » pousse les blocs vers `/api/sync`. *Vérifié par* : test backend `test_sync_*`.
+- **V-BLC-2** — Le compteur de blocs en attente est affiché dans l'onglet du menu et mis à jour après chaque opération locale. *Vérifié par* : test E2E (ajout d'une écriture → compteur 1).
+- **V-BLC-3** — Si le serveur répond 409 `upgrade_required` (EF-10), le client applique la mise à jour de schéma puis resynchronise automatiquement. *Vérifié par* : `test_sync_refuses_old_client_version` (409) + test du flux d'upgrade local.
+
+#### Vue « Historique » (rôles : tous)
+- **V-HIS-1** — La vue liste les snapshots (id, libellé, date) avec un bouton « Restaurer » par snapshot. *Vérifié par* : `test_history_and_restore` (restauration ramène l'état antérieur).
+
+#### Vue « Clients » (rôles : administrateur, expert-comptable)
+- **V-CLI-1** — La vue est interdite au rôle comptable (403) et aux autres rôles. *Vérifié par* : `test_expert_comptable_clients_but_not_users` et `test_comptable_has_only_accounting_access`.
+- **V-CLI-2** — Chaque client affiche ses informations légales (société, SIREN) et les infos de sa base : taille en octets, nombre d'écritures, version de schéma, date du dernier snapshot. *Vérifié par* : assertions sur `db.*` dans `test_expert_comptable_clients_but_not_users`.
+- **V-CLI-3** — L'expert-comptable et l'administrateur peuvent modifier société/SIREN d'un client, mais ni rôle ni mot de passe (403). *Vérifié par* : test d'update 403 sur `role`.
+
+#### Vue « Utilisateurs » (rôle : administrateur)
+- **V-UTI-1** — La vue est interdite aux rôles non administrateur (403). *Vérifié par* : `test_comptable_has_only_accounting_access` (`GET /api/users` → 403).
+- **V-UTI-2** — Création d'un utilisateur (email, mot de passe ≥ 8, rôle parmi EF-11). *Vérifié par* : `test_admin_manages_users`.
+- **V-UTI-3** — Modification du rôle/mot de passe avec garde-fous : pas de rétrogradation du dernier administrateur. *Vérifié par* : `test_admin_cannot_delete_self_or_last_admin` + test d'update.
+- **V-UTI-4** — Suppression d'un utilisateur interdite pour son propre compte et pour le dernier administrateur. *Vérifié par* : `test_admin_cannot_delete_self_or_last_admin`.
+
+#### Menu de navigation (tous rôles)
+- **V-MENU-1** — Le menu est une barre d'onglets (`role="tablist"`) ; une seule vue est visible à la fois et l'onglet actif est marqué (`aria-selected="true"`, classe `active`). *Vérifié par* : test E2E Playwright (clic onglet → panneau visible, autres cachés).
+- **V-MENU-2** — Les onglets « Clients » et « Utilisateurs » sont masqués selon le rôle (EF-11), au chargement via `GET /api/me`. *Vérifié par* : test E2E par rôle (attribut `hidden`).
+- **V-MENU-3** — L'en-tête commun (titre, statut connexion, nom d'utilisateur + rôle, bouton déconnexion) est présent sur toutes les vues. *Vérifié par* : test E2E (présence de `#conn-status`, `.user-label`, `#btn-logout`).
 
 ## 4. Règles de gestion et cas limites
 
