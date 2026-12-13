@@ -119,3 +119,33 @@ def test_update_ligne_proposee(auth_client):
 def test_ocr_sans_fichier(auth_client):
     res = auth_client.post("/api/banque/ocr", data={}, content_type="multipart/form-data")
     assert res.status_code == 400
+
+
+def test_ocr_pdf_sans_couche_texte_sans_moteur(auth_client, monkeypatch):
+    """PDF scanné (aucune couche texte) + PaddleOCR non installé -> 501 explicite."""
+    import app.ocr as ocr_mod
+
+    monkeypatch.setattr(ocr_mod, "_ocr_paddle_pdf", ocr_mod._ocr_paddle_pdf)
+    # simule l'absence du moteur : tout PDF sans couche texte lève OcrEngineUnavailable
+    def fake_paddle(data):
+        raise ocr_mod.OcrEngineUnavailable(
+            "Moteur OCR hors ligne non installé : pip install paddleocr pymupdf"
+        )
+
+    monkeypatch.setattr(ocr_mod, "_ocr_paddle_pdf", fake_paddle)
+    # PDF sans texte : un PDF minimal valide mais sans opérateurs Tj
+    pdf_vide = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF"
+    res = auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [(io.BytesIO(pdf_vide), "scan.pdf")]},
+        content_type="multipart/form-data",
+    )
+    assert res.status_code == 501
+    assert "paddleocr" in res.get_json()["error"]
+
+
+def test_needs_ocr():
+    from app.ocr import needs_ocr
+
+    assert needs_ocr("\n".join(RELEVE_LINES)) is False
+    assert needs_ocr("page scannée sans texte") is True

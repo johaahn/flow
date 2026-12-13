@@ -1,12 +1,45 @@
-"""Extraction de texte de PDF côté serveur, sans dépendance externe.
+"""Extraction de texte de PDF côté serveur.
 
-Extrait la couche texte des PDF (flux compressés FlateDecode ou bruts, opérateurs Tj/TJ).
-Les PDF purement scannés (image sans couche texte) nécessiteront le moteur OCR de l'API
-à définir ultérieurement.
+Deux moteurs en cascade :
+1. couche texte du PDF (flux FlateDecode ou bruts, opérateurs Tj/TJ) — sans dépendance ;
+2. PaddleOCR **hors ligne** (self-hosted, optionnel : `pip install paddleocr pymupdf`)
+   pour les PDF scannés, en rasterisant les pages via pymupdf.
 """
 
 import re
 import zlib
+
+
+class OcrEngineUnavailable(Exception):
+    pass
+
+
+def _ocr_paddle_pdf(data: bytes) -> str:
+    """OCR hors ligne d'un PDF scanné via PaddleOCR + pymupdf (imports paresseux)."""
+    try:
+        import fitz  # pymupdf
+        from paddleocr import PaddleOCR
+    except ImportError as exc:
+        raise OcrEngineUnavailable(
+            "Moteur OCR hors ligne non installé : pip install paddleocr pymupdf"
+        ) from exc
+    engine = PaddleOCR(lang="fr", use_angle_cls=False, show_log=False)
+    doc = fitz.open(stream=data, filetype="pdf")
+    texts = []
+    for page in doc:
+        pix = page.get_pixmap(dpi=200)
+        result = engine.predict(pix.tobytes("png")) if hasattr(engine, "predict") else engine.ocr(pix.tobytes("png"), cls=False)
+        for page_res in result or []:
+            for line in page_res or []:
+                texts.append(line[1][0])
+    return "\n".join(texts)
+
+
+def needs_ocr(text: str) -> bool:
+    """True si le texte extrait ne contient aucune ligne de relevé reconnue."""
+    from app.releve import parse_releve
+
+    return len(parse_releve(text)) == 0
 
 _ESCAPES = {ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("("): 40, ord(")"): 41, ord("\\"): 92}
 
@@ -38,7 +71,7 @@ def _decode_pdf_string(s: bytes) -> str:
     return out.decode("latin-1", errors="replace")
 
 
-def extract_text_from_pdf(data: bytes) -> str:
+def extract_text_from_pdf(data: bytes, allow_ocr: bool = True) -> str:
     texts = []
     for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
         raw = m.group(1)
@@ -52,4 +85,7 @@ def extract_text_from_pdf(data: bytes) -> str:
         for tm in re.finditer(rb"\[((?:[^\[\]]|\\.)*)\]\s*TJ", content):
             for sm in re.finditer(rb"\((?:[^()\\]|\\.)*\)", tm.group(1)):
                 texts.append(_decode_pdf_string(sm.group(0)[1:-1]))
-    return "\n".join(texts)
+    text = "\n".join(texts)
+    if allow_ocr and needs_ocr(text):
+        text = _ocr_paddle_pdf(data)
+    return text

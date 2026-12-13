@@ -449,7 +449,11 @@ def banque_ocr():
     compte_defaut = _compte_banque(conn)
     out = []
     for upload in uploads:
-        texte = ocr.extract_text_from_pdf(upload.read())
+        try:
+            texte = ocr.extract_text_from_pdf(upload.read())
+        except ocr.OcrEngineUnavailable as exc:
+            conn.close()
+            return jsonify({"ok": False, "error": str(exc)}), 501
         lignes = releve.parse_releve(texte)
         if not lignes:
             out.append({"source": upload.filename, "lignes": [], "erreur": "Aucune ligne reconnue"})
