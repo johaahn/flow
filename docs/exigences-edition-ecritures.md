@@ -22,6 +22,7 @@
 | 1.2 | 2026-12-13 | Flow | Ajout EF-15 : gestion de thème (clair/sombre), contraste conforme WCAG 2.2 / RGAA, persistance du choix |
 | 1.3 | 2026-12-13 | Flow | Ajout EF-16 : tout champ/bouton/sélecteur de l'IHM a un id unique et fait l'objet d'un test unitaire (méta-test de couverture) |
 | 1.4 | 2026-12-13 | Flow | Ajout EF-17 : section Banque dans Traitement (import API à définir / OCR de PDF du partage Google Drive, conversion en brouillons par apprentissage) |
+| 1.5 | 2026-12-13 | Flow | Ajout EF-18 : le protocole de stockage = protocole client/serveur — liste d'actions datées sur les écritures, hash chaîné par action (style git), sync bidirectionnel par pull, règles de merge simples |
 
 ## 1. Contexte
 
@@ -317,6 +318,26 @@ Détail et références : [docs/traitements/banque.md](traitements/banque.md).
 - Les écritures proposées sont **éditables dans cette vue** (grille EF-9, comme la vue Comptes).
 - **Méthodologie d'accès au Drive à trancher** : partage du client ou de l'expert-comptable —
   le module `app/drive.py` isole l'accès (stub 501 tant que la méthodologie/API n'est pas définie).
+
+### EF-18 — Protocole de stockage = protocole client/serveur (style git)
+- Le stockage est une **liste d'actions datées sur les écritures** (op + data + `ts`), côté client
+  (file `change_blocks`) **et** côté serveur (journal `sync_log`) : le serveur peut donc se
+  synchroniser avec un autre serveur exactement comme un client.
+- **Hash chaîné par action** (comme les ids de commit git) : chaque action appliquée reçoit
+  `hash = SHA1(hash_précédent | op | data_canonique | ts)` ; le serveur expose son `head`.
+  La synchronisation se fait par **`GET /api/sync/pull?since=<hash>`** : on ne remonte que les
+  actions postérieures au hash connu — dans les deux sens (client↔serveur, serveur↔serveur).
+- **Règles de merge simples** :
+  - modification d'une même écriture → on prend la **dernière** (last-write-wins par `ts`) ;
+  - double suppression → **no-op** (rien à faire) ;
+  - double ajout → on **insère deux fois** (indétectable, on ajoute).
+- **V-SYNC-1** — Chaque écriture/action a un hash chaîné vérifiable. *Vérifié par* : test backend —
+  recompute de la chaîne sur `sync_log`, `head` = dernier hash.
+- **V-SYNC-2** — `GET /api/sync/pull?since=<hash>` ne renvoie que les actions après ce hash.
+  *Vérifié par* : test backend.
+- **V-SYNC-3** — Merge LWW : update avec `ts` plus ancien ignoré, plus récent appliqué.
+  *Vérifié par* : test backend + test unitaire client (`merge.js`).
+- **V-SYNC-4** — Double suppression = no-op ; double ajout = deux insertions. *Vérifié par* : tests.
 
 ## 4. Règles de gestion et cas limites
 
