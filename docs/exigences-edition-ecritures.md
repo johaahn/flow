@@ -26,6 +26,7 @@
 | 1.6 | 2026-12-13 | Flow | EF-17 revu : plus de Drive — vue de transformation de PDF uploadés (multi-fichiers, drag & drop) en liste d'écritures à valider par l'opérateur avant insertion compta |
 | 1.7 | 2026-12-13 | Flow | EF-17 : moteur OCR hors ligne PaddleOCR (self-hosted, optionnel) en fallback des PDF scannés ; couche texte prioritaire |
 | 1.8 | 2026-12-13 | Flow | EF-17 : post-traitement LLM optionnel après OCR (regex d'abord, LLM en raffinage si parsing insuffisant) |
+| 1.9 | 2026-12-13 | Flow | EF-17 : LLM 100 % hors ligne — poids téléchargés une fois via huggingface_hub (repo HF) puis cache local, inférence via llama.cpp embarqué |
 
 ## 1. Contexte
 

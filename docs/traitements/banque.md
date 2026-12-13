@@ -29,7 +29,10 @@ en comptabilité**. OCR/extraction côté serveur.
   unitaire de `label_norm`.
 - **BQ-7** — **Post-traitement LLM optionnel** après OCR : le parsing regex reste la voie
   principale (déterministe, gratuite) ; si le texte OCR est trop bruité (aucune ligne reconnue),
-  un appel LLM (`app/llm.py`, endpoint configurable via `FLOW_LLM_ENDPOINT`, LLM local type
-  Ollama accepté) peut extraire les lignes structurées `{date, libelle, montant}` en JSON.
-  Sans LLM configuré, le comportement reste purement regex. *Vérifié par* : test backend avec
-  LLM simulé (monkeypatch) + test du fallback sans LLM.
+  un appel LLM (`app/llm.py`) peut extraire les lignes structurées `{date, libelle, montant}`
+  en JSON. Deux modes sans API externe : endpoint (`FLOW_LLM_ENDPOINT`, ex. Ollama local) ou
+  **modèle local embarqué** (`FLOW_LLM_MODE=local` + `FLOW_LLM_MODEL`) : chemin de fichier GGUF ou
+  **repo Hugging Face** (ex. `Qwen/Qwen2.5-1.5B-Instruct-GGUF`) dont les poids sont téléchargés
+  une fois par `huggingface_hub` puis mis en cache local — l'inférence reste ensuite 100 %
+  hors ligne via llama.cpp. Sans LLM configuré, le comportement reste purement regex.
+  *Vérifié par* : tests backend avec LLM simulé (monkeypatch), HF simulé et fallback sans LLM.
