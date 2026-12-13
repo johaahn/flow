@@ -20,6 +20,7 @@
 | 1.0 | 2026-12-13 | Flow | Ajout EF-14 : vue dédiée « Cerfa & EDI » accessible depuis la vue Traitement ; modules Python dédiés (liasse, IS, TVA) ; génération des cerfa et transmission EDI |
 | 1.1 | 2026-12-13 | Flow | EF-14 : la transmission EDI se fera via Teledec (partenaire EDI agréé) ; API fournie ultérieurement, module client dédié app/teledec.py |
 | 1.2 | 2026-12-13 | Flow | Ajout EF-15 : gestion de thème (clair/sombre), contraste conforme WCAG 2.2 / RGAA, persistance du choix |
+| 1.3 | 2026-12-13 | Flow | Ajout EF-16 : tout champ/bouton/sélecteur de l'IHM a un id unique et fait l'objet d'un test unitaire (méta-test de couverture) |
 
 ## 1. Contexte
 
@@ -287,6 +288,19 @@ testables, vérifiables, avec références officielles) :
   test unitaire de la fonction de résolution de thème.
 - **V-THEME-2** — Dans chaque thème, le contraste texte/fond respecte WCAG 2.2 SC 1.4.3 (≥ 4,5:1).
   *Vérifié par* : test unitaire calculant le ratio de contraste des paires de variables de chaque thème.
+
+### EF-16 — Couverture de test de chaque élément d'IHM
+- **V-UI-1** — Tout champ (`input`), bouton (`button`), sélecteur (`select`) et lien d'action (`a[href]`)
+  des vues a un **identifiant unique** (`id`), nécessaire à son test. *Vérifié par* : méta-test
+  `ai-ui-tests/tests/unit/ihm-coverage.test.js` qui parse les templates et échoue si un élément
+  interactif n'a pas d'id ou si un id est dupliqué.
+- **V-UI-2** — Chaque élément interactif fait l'objet d'un **test unitaire dédié** : le méta-test
+  génère un `it(...)` par élément qui vérifie sa présence dans le template et son câblage
+  (référence dans `main.js` pour les contrôles, `href` correct pour les liens). *Vérifié par* :
+  exécution de `npm run test:unit` — chaque élément produit un test vert.
+- **V-UI-3** — Les éléments générés dynamiquement (lignes des grilles éditables EF-9, suggestions
+  d'autocomplétion EF-5) sont couverts par les tests unitaires des modules `grid.js` /
+  `autocomplete.js`. *Vérifié par* : tests Vitest existants.
 
 ## 4. Règles de gestion et cas limites
 
