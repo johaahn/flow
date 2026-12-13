@@ -30,6 +30,7 @@
 | 2.0 | 2026-12-13 | Flow | Ajout EF-19 : sous-section Documents dans Traitement — dépose multi-documents (drag & drop / multi-fichiers / répertoire), pipeline OCR -> LLM avec tools (ocr, proposer_compte depuis l'apprentissage) -> brouillons à valider |
 | 2.1 | 2026-12-13 | Flow | Ajout EF-20 : champ lien document/écriture (table documents + ecritures.document_id) ; la validation renvoie tous les éléments du même fournisseur et l'écriture liée (recherche serveur), à défaut le LLM interprète la facture |
 | 2.2 | 2026-12-13 | Flow | Ajout EF-21 : pièce jointe enrichie par écriture — piece_ref = nom de fichier, PDF réduit NB taille écran, JSON OCR, hash SHA-256 ; rejet duplicata (hash) et flag doublon (date+montant+fournisseur) |
+| 2.3 | 2026-12-13 | Flow | Ajout EF-22 : tableau des propositions — colonne état (doublon/duplicata/erroné/brouillon/valide), lien PJ transformée, bouton validé/brouillon, combo type de document pour le LLM ; un document peut générer plusieurs écritures |
 
 ## 1. Contexte
 
@@ -375,6 +376,17 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
 - **Doublon** : si l'écriture générée est très similaire à une écriture déjà validée (même date,
   même montant, même fournisseur/client) → la réponse contient `doublon: true` (indiqué, non
   rejeté). *Vérifié par* : test backend.
+
+### EF-22 — Tableau des écritures proposées (vues Banque/Documents)
+- Colonne **état** à 5 valeurs : `brouillon` (proposé), `valide`, `erroné`, `doublon`, `duplicata`.
+- **Lien PJ** par ligne : affiche la pièce transformée (PDF NB réduit) — `GET /api/banque/lignes/<id>/piece`.
+- **Bouton** pour passer l'écriture en `valide` ou la remettre en `brouillon`
+  (`POST /api/banque/lignes/<id>/etat`). La validation marque `duplicata` (pas d'écriture créée)
+  ou `doublon` (écriture créée avec cet état) selon EF-21.
+- Relevé bancaire, facture vente/achat, note de frais : **même interface**, une **combo box**
+  indique le type de document au LLM (champ `type_document` transmis au pipeline).
+- Un document peut générer **plusieurs écritures** (ex. TVA) : une par ligne proposée.
+- **V-ETA-1** … *Vérifié par* : tests backend (états, endpoint etat, endpoint piece, type_document transmis).
 
 ## 4. Règles de gestion et cas limites
 
