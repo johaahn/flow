@@ -35,6 +35,19 @@ def parse_releve(text: str) -> list[dict]:
     return lignes
 
 
+def parse_releve_auto(text: str) -> list[dict]:
+    """Regex d'abord (déterministe) ; si le texte OCR est trop bruité, raffinage par LLM (BQ-7)."""
+    lignes = parse_releve(text)
+    if lignes:
+        return lignes
+    from app.llm import LlmUnavailable, refine_with_llm
+
+    try:
+        return refine_with_llm(text)
+    except LlmUnavailable:
+        return []
+
+
 def proposer_compte(conn: sqlite3.Connection, label: str) -> tuple[int | None, float]:
     """Compte proposé le plus vraisemblable pour un libellé, avec sa confiance (0..1).
 

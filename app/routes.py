@@ -454,7 +454,7 @@ def banque_ocr():
         except ocr.OcrEngineUnavailable as exc:
             conn.close()
             return jsonify({"ok": False, "error": str(exc)}), 501
-        lignes = releve.parse_releve(texte)
+        lignes = releve.parse_releve_auto(texte)
         if not lignes:
             out.append({"source": upload.filename, "lignes": [], "erreur": "Aucune ligne reconnue"})
             continue

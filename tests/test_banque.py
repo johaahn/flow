@@ -149,3 +149,27 @@ def test_needs_ocr():
 
     assert needs_ocr("\n".join(RELEVE_LINES)) is False
     assert needs_ocr("page scannée sans texte") is True
+
+
+def test_parse_releve_auto_llm_fallback(monkeypatch):
+    import app.llm as llm_mod
+    from app.releve import parse_releve_auto
+
+    # texte OCR bruité : aucune ligne regex
+    bruite = "15/03/26 F0URNISSEUR X -240,00"  # date sur 2 chiffres -> regex ne matche pas
+    assert parse_releve(bruite) == []
+
+    def fake_llm(text):
+        return [{"date": "2026-03-15", "libelle": "FOURNISSEUR X", "montant": -240.0}]
+
+    monkeypatch.setattr(llm_mod, "refine_with_llm", fake_llm)
+    monkeypatch.setenv("FLOW_LLM_ENDPOINT", "http://localhost:11434/api/generate")
+    out = parse_releve_auto(bruite)
+    assert out == [{"date": "2026-03-15", "libelle": "FOURNISSEUR X", "montant": -240.0}]
+
+
+def test_parse_releve_auto_sans_llm(monkeypatch):
+    from app.releve import parse_releve_auto
+
+    monkeypatch.delenv("FLOW_LLM_ENDPOINT", raising=False)
+    assert parse_releve_auto("texte illisible sans date") == []
