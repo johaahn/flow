@@ -19,6 +19,7 @@
 | 0.9 | 2026-12-13 | Flow | EF-13 éclatée en fichiers fils d'exigences par document (docs/traitements/) avec références officielles gouvernementales |
 | 1.0 | 2026-12-13 | Flow | Ajout EF-14 : vue dédiée « Cerfa & EDI » accessible depuis la vue Traitement ; modules Python dédiés (liasse, IS, TVA) ; génération des cerfa et transmission EDI |
 | 1.1 | 2026-12-13 | Flow | EF-14 : la transmission EDI se fera via Teledec (partenaire EDI agréé) ; API fournie ultérieurement, module client dédié app/teledec.py |
+| 1.2 | 2026-12-13 | Flow | Ajout EF-15 : gestion de thème (clair/sombre), contraste conforme WCAG 2.2 / RGAA, persistance du choix |
 
 ## 1. Contexte
 
@@ -271,6 +272,21 @@ testables, vérifiables, avec références officielles) :
   que l'API n'est pas fournie, l'endpoint répond « Teledec non configuré » et aucun accusé
   n'est émis). Une fois l'API fournie, la transmission émet un **accusé de réception**
   (identifiant de transmission, date, statut) ; l'historique des transmissions est consultable.
+
+### EF-15 — Gestion de thème (ergonomie, contraste)
+- L'application propose au minimum un thème **clair** et un thème **sombre**, commutables via un
+  bouton dans l'en-tête (V-MENU-3), avec persistance du choix (localStorage) et thème par défaut
+  selon `prefers-color-scheme` du système.
+- **Normes de contraste** : [WCAG 2.2 (W3C)](https://www.w3.org/TR/WCAG22/) — SC 1.4.3 : ratio ≥ **4,5:1**
+  pour le texte normal, ≥ **3:1** pour le texte large ; SC 1.4.11 : ≥ **3:1** pour les composants
+  d'interface ; [RGAA 4.1](https://accessibilite.numerique.gouv.fr/) (thème 10 — couleurs) côté français.
+- Le thème s'applique via des **variables CSS** (`data-theme="clair|sombre"` sur `<html>`) ; toutes
+  les vues (EF-12) utilisent ces variables, aucune couleur en dur.
+- **V-THEME-1** — Le bouton d'en-tête commute clair/sombre et le choix persiste au rechargement.
+  *Vérifié par* : test E2E (attribut `data-theme` sur `<html>`, localStorage relu au chargement) +
+  test unitaire de la fonction de résolution de thème.
+- **V-THEME-2** — Dans chaque thème, le contraste texte/fond respecte WCAG 2.2 SC 1.4.3 (≥ 4,5:1).
+  *Vérifié par* : test unitaire calculant le ratio de contraste des paires de variables de chaque thème.
 
 ## 4. Règles de gestion et cas limites
 
