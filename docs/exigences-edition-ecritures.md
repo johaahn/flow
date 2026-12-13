@@ -24,6 +24,7 @@
 | 1.4 | 2026-12-13 | Flow | Ajout EF-17 : section Banque dans Traitement (import API à définir / OCR de PDF du partage Google Drive, conversion en brouillons par apprentissage) |
 | 1.5 | 2026-12-13 | Flow | Ajout EF-18 : le protocole de stockage = protocole client/serveur — liste d'actions datées sur les écritures, hash chaîné par action (style git), sync bidirectionnel par pull, règles de merge simples |
 | 1.6 | 2026-12-13 | Flow | EF-17 revu : plus de Drive — vue de transformation de PDF uploadés (multi-fichiers, drag & drop) en liste d'écritures à valider par l'opérateur avant insertion compta |
+| 1.7 | 2026-12-13 | Flow | EF-17 : moteur OCR hors ligne PaddleOCR (self-hosted, optionnel) en fallback des PDF scannés ; couche texte prioritaire |
 
 ## 1. Contexte
 
