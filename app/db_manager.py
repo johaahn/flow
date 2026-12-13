@@ -277,7 +277,7 @@ def restore_history(path: str, history_id: int) -> bool:
     return True
 
 
-ETATS_ECRITURE = ("brouillon", "valide", "erreur")
+ETATS_ECRITURE = ("brouillon", "valide", "erreur", "doublon", "duplicata")
 
 
 def _validate_ecriture(conn: sqlite3.Connection, data: dict) -> str | None:

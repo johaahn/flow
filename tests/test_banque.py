@@ -86,11 +86,11 @@ def test_validation_insere_ecriture_et_apprend(auth_client):
                 f"/api/banque/lignes/{l['id']}/valider", json={"compte_id": 1}
             )
             assert res.get_json()["ok"]
-    # BQ-4 : écritures insérées en compta (brouillon) à la validation
+    # BQ-4 : écritures insérées en compta à la validation (état valide)
     data = auth_client.get("/api/db").get_json()["data"]
     ecritures = data["ecritures"]
     assert len(ecritures) == 2
-    assert all(e["etat"] == "brouillon" and e["compte_id"] == 1 for e in ecritures)
+    assert all(e["etat"] in ("valide", "doublon") and e["compte_id"] == 1 for e in ecritures)
     # nouvel OCR : compte 607 proposé avec confiance 1.0 (apprentissage)
     _ocr(auth_client, [("r2.pdf", _pdf_releve("Relevé avril 2026"))])
     lignes = auth_client.get("/api/banque/lignes").get_json()["lignes"]
@@ -159,7 +159,7 @@ def test_parse_releve_auto_llm_fallback(monkeypatch):
     bruite = "15/03/26 F0URNISSEUR X -240,00"  # date sur 2 chiffres -> regex ne matche pas
     assert parse_releve(bruite) == []
 
-    def fake_llm(text):
+    def fake_llm(text, type_document=""):
         return [{"date": "2026-03-15", "libelle": "FOURNISSEUR X", "montant": -240.0}]
 
     monkeypatch.setattr(llm_mod, "refine_with_llm", fake_llm)
@@ -301,8 +301,11 @@ def test_piece_enrichie_et_duplicata(auth_client):
         if l["source"] == "facture1-copie.pdf" and l["montant"] == ligne["montant"]
     )
     res2 = auth_client.post(f"/api/banque/lignes/{ligne2['id']}/valider", json={"compte_id": 1})
-    assert res2.status_code == 409
+    assert res2.status_code == 200
     assert res2.get_json()["duplicata"] is True
+    assert res2.get_json()["ligne"]["statut"] == "duplicata"
+    # aucune écriture créée pour le duplicata
+    assert len(auth_client.get("/api/db").get_json()["data"]["ecritures"]) == 1
 
 
 def test_doublon_simulaire_indique(auth_client):
@@ -337,3 +340,42 @@ def test_doublon_simulaire_indique(auth_client):
     body = res.get_json()
     assert body["ok"]
     assert body["doublon"] is True  # indiqué, non rejeté
+
+
+def test_ligne_etat_toggle(auth_client):
+    _seed_comptes(auth_client)
+    auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [(io.BytesIO(_pdf_releve("Relevé T1")), "t1.pdf")]},
+        content_type="multipart/form-data",
+    )
+    ligne = auth_client.get("/api/banque/lignes").get_json()["lignes"][0]
+    # la ligne doit d'abord être validée pour avoir une écriture liée
+    auth_client.post(f"/api/banque/lignes/{ligne['id']}/valider", json={"compte_id": 1})
+    def statut_courant():
+        return next(
+            l for l in auth_client.get("/api/banque/lignes").get_json()["lignes"]
+            if l["id"] == ligne["id"]
+        )["statut"]
+
+    # brouillon -> valide
+    res = auth_client.post(f"/api/banque/lignes/{ligne['id']}/etat", json={"etat": "valide"})
+    assert res.status_code == 200 and statut_courant() == "valide"
+    # valide -> brouillon
+    res = auth_client.post(f"/api/banque/lignes/{ligne['id']}/etat", json={"etat": "brouillon"})
+    assert res.status_code == 200 and statut_courant() == "brouillon"
+    # état inconnu -> 400
+    res = auth_client.post(f"/api/banque/lignes/{ligne['id']}/etat", json={"etat": "xyz"})
+    assert res.status_code == 400
+
+
+def test_ligne_piece_renvoie_pdf(auth_client):
+    auth_client.post(
+        "/api/banque/ocr",
+        data={"files": [(io.BytesIO(_pdf_releve("Relevé PJ")), "pj.pdf")]},
+        content_type="multipart/form-data",
+    )
+    ligne = auth_client.get("/api/banque/lignes").get_json()["lignes"][0]
+    res = auth_client.get(f"/api/banque/lignes/{ligne['id']}/piece")
+    assert res.status_code == 200
+    assert res.data.startswith(b"%PDF")

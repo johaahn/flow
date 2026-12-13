@@ -183,6 +183,13 @@
           <div class="form-row">
             <label for="banque-file">PDF du relevé (multiple)</label>
             <input id="banque-file" type="file" accept="application/pdf" multiple required />
+            <label for="banque-type-doc">Type de document</label>
+            <select id="banque-type-doc">
+              <option value="releve_bancaire" selected>Relevé bancaire</option>
+              <option value="facture_vente">Facture vente</option>
+              <option value="facture_achat">Facture achat</option>
+              <option value="note_de_frais">Note de frais</option>
+            </select>
             <button type="submit" id="btn-banque-ocr">Analyser (OCR serveur)</button>
           </div>
         </form>
@@ -193,7 +200,7 @@
         <h4>Lignes proposées — à valider par l'opérateur avant insertion en compta</h4>
         <table id="banque-table" tabindex="0">
           <thead>
-            <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th></th></tr>
+            <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -206,6 +213,13 @@
             <input id="doc-files" type="file" multiple />
             <label for="doc-dir">Ou un répertoire</label>
             <input id="doc-dir" type="file" webkitdirectory directory multiple />
+            <label for="doc-type-doc">Type de document</label>
+            <select id="doc-type-doc">
+              <option value="releve_bancaire">Relevé bancaire</option>
+              <option value="facture_vente">Facture vente</option>
+              <option value="facture_achat" selected>Facture achat</option>
+              <option value="note_de_frais">Note de frais</option>
+            </select>
             <button type="submit" id="btn-doc-analyser">Analyser (OCR → LLM)</button>
           </div>
         </form>
@@ -214,7 +228,7 @@
         <h4>Lignes proposées (brouillons) — à valider avant insertion en compta</h4>
         <table id="doc-table" tabindex="0">
           <thead>
-            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th></th></tr>
+            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>

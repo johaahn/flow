@@ -79,8 +79,9 @@ def generate(prompt: str) -> str:
     return body.get("response") or body.get("text") or ""
 
 
-def refine_with_llm(text: str) -> list[dict]:
-    raw = generate(PROMPT + text)
+def refine_with_llm(text: str, type_document: str = "") -> list[dict]:
+    prompt = PROMPT + (f"\nType de document : {type_document}.\n" if type_document else "") + text
+    raw = generate(prompt)
     start = raw.find("[")
     end = raw.rfind("]")
     if start == -1 or end == -1:

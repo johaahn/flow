@@ -32,10 +32,11 @@ def _extract_json(raw: str) -> dict | None:
         return None
 
 
-def run_llm_agent(conn: sqlite3.Connection, fichier: str, texte: str) -> list[dict]:
+def run_llm_agent(conn: sqlite3.Connection, fichier: str, texte: str, type_document: str = "") -> list[dict]:
     """Boucle agent LLM avec tools. Repli regex si le LLM est indisponible."""
     prompt = (
         f"Document comptable '{fichier}'. Texte déjà extrait (OCR) :\n{texte}\n\n"
+        + (f"Type de document indiqué par l'opérateur : {type_document}.\n" if type_document else "")
         + TOOLS_DESC
         + "Commence."
     )
@@ -64,14 +65,14 @@ def run_llm_agent(conn: sqlite3.Connection, fichier: str, texte: str) -> list[di
 _fichiers_cache: dict[str, bytes] = {}
 
 
-def run_pipeline(conn: sqlite3.Connection, fichiers: list[tuple[str, bytes]]) -> list[dict]:
+def run_pipeline(conn: sqlite3.Connection, fichiers: list[tuple[str, bytes]], type_document: str = "") -> list[dict]:
     """Pipeline complet : pour chaque fichier, OCR puis LLM agent -> lignes proposées."""
     out = []
     _fichiers_cache.clear()
     for nom, data in fichiers:
         _fichiers_cache[nom] = data
         texte = ocr.extract_text_from_pdf(data)
-        lignes = run_llm_agent(conn, nom, texte)
+        lignes = run_llm_agent(conn, nom, texte, type_document)
         if not lignes:
             lignes = releve.parse_releve(texte)
         for ln in lignes:

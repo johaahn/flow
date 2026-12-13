@@ -144,6 +144,13 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
           btn.textContent = col.actionLabel || 'Valider';
           btn.addEventListener('click', () => opts.onAction && opts.onAction(row));
           td.appendChild(btn);
+        } else if (col.type === 'link') {
+          const a = document.createElement('a');
+          a.href = col.href(row);
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = col.linkLabel || 'Ouvrir';
+          td.appendChild(a);
         } else {
           td.textContent = cellText(col, row);
           td.dataset.col = col.key;

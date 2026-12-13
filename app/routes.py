@@ -448,7 +448,7 @@ def traitement_documents():
             "INSERT OR IGNORE INTO documents (filename, contenu) VALUES (?, ?)", (nom, contenu)
         )
     try:
-        lignes = pipeline.run_pipeline(conn, fichiers)
+        lignes = pipeline.run_pipeline(conn, fichiers, request.form.get("type_document", ""))
         conn.commit()
     except Exception as exc:
         conn.close()
@@ -488,7 +488,7 @@ def banque_ocr():
         except ocr.OcrEngineUnavailable as exc:
             conn.close()
             return jsonify({"ok": False, "error": str(exc)}), 501
-        lignes = releve.parse_releve_auto(texte)
+        lignes = releve.parse_releve_auto(texte, request.form.get("type_document", ""))
         if not lignes:
             out.append({"source": upload.filename, "lignes": [], "erreur": "Aucune ligne reconnue"})
             continue
@@ -558,6 +558,67 @@ def banque_ligne_update(ligne_id: int):
     return banque_lignes()
 
 
+@api_bp.route("/banque/lignes/<int:ligne_id>/etat", methods=["POST"])
+def banque_ligne_etat(ligne_id: int):
+    """Passe l'écriture en validé / brouillon / erroné (EF-22)."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    etat = data.get("etat")
+    from app.db_manager import ETATS_ECRITURE
+
+    if etat not in ETATS_ECRITURE:
+        return jsonify({"ok": False, "error": f"état invalide (attendu : {'/'.join(ETATS_ECRITURE)})"}), 400
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM releve_lignes WHERE id = ?", (ligne_id,)).fetchone()
+    if not row or not row["ecriture_id"]:
+        conn.close()
+        return jsonify({"ok": False, "error": "Ligne ou écriture introuvable"}), 404
+    conn.execute("UPDATE ecritures SET etat = ? WHERE id = ?", (etat, row["ecriture_id"]))
+    conn.execute("UPDATE releve_lignes SET statut = ? WHERE id = ?", (etat, ligne_id))
+    conn.commit()
+    conn.close()
+    return banque_lignes()
+
+
+@api_bp.route("/banque/lignes/<int:ligne_id>/piece")
+def banque_ligne_piece(ligne_id: int):
+    """Renvoie la pièce jointe transformée (PDF NB réduit) de la ligne."""
+    user, err = _require_user()
+    if err:
+        return err
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM releve_lignes WHERE id = ?", (ligne_id,)).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"ok": False, "error": "Ligne introuvable"}), 404
+    contenu = None
+    if row["ecriture_id"]:
+        e = conn.execute(
+            "SELECT piece_binaire FROM ecritures WHERE id = ?", (row["ecriture_id"],)
+        ).fetchone()
+        if e and e["piece_binaire"]:
+            contenu = e["piece_binaire"]
+    if contenu is None:
+        d = conn.execute(
+            "SELECT contenu FROM documents WHERE filename = ?", (row["source"],)
+        ).fetchone()
+        contenu = d["contenu"] if d else None
+    conn.close()
+    if not contenu:
+        return jsonify({"ok": False, "error": "Aucune pièce jointe"}), 404
+    return Response(
+        contenu,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f"inline; filename={row['source']}"},
+    )
+
+
 @api_bp.route("/banque/lignes/<int:ligne_id>/valider", methods=["POST"])
 def banque_ligne_valider(ligne_id: int):
     """Validation opérateur : insère l'écriture en compta (brouillon) + apprentissage."""
@@ -593,12 +654,18 @@ def banque_ligne_valider(ligne_id: int):
             (piece_hash, row["date"], max(0.0, row["montant"]), max(0.0, -row["montant"])),
         ).fetchone()
         if deja:
+            conn.execute(
+                "UPDATE releve_lignes SET statut='duplicata' WHERE id=?", (ligne_id,)
+            )
+            conn.commit()
+            row2 = conn.execute("SELECT * FROM releve_lignes WHERE id=?", (ligne_id,)).fetchone()
             conn.close()
             return jsonify({
-                "ok": False,
-                "error": f"Duplicata : pièce déjà enregistrée (écriture #{deja['id']})",
+                "ok": True,
                 "duplicata": True,
-            }), 409
+                "error": f"Duplicata : pièce déjà enregistrée (écriture #{deja['id']})",
+                "ligne": dict(row2),
+            })
     # doublon : écriture validée très similaire (même date, montant, fournisseur)
     fournisseur = releve.label_norm(row["libelle"])
     doublon = conn.execute(
@@ -624,13 +691,14 @@ def banque_ligne_valider(ligne_id: int):
     ).fetchall()
     piece_json = _json.dumps([dict(l) for l in lignes_doc], ensure_ascii=False)
     piece_binaire = image.reduce_pdf_bw(contenu) if contenu else None
+    etat_final = "doublon" if doublon else "valide"
     cur = conn.execute(
         """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat,
            document_id, piece_ref, piece_binaire, piece_json, piece_hash)
-           VALUES (?, ?, ?, ?, ?, ?, 'brouillon', ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             row["date"], journal_id, compte_id, row["libelle"],
-            max(0.0, row["montant"]), max(0.0, -row["montant"]), document_id,
+            max(0.0, row["montant"]), max(0.0, -row["montant"]), etat_final, document_id,
             row["source"], piece_binaire, piece_json, piece_hash,
         ),
     )

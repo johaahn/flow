@@ -677,6 +677,7 @@ function setupTraitementSubTabs() {
     if (pdfs.length === 0) return;
     const fd = new FormData();
     for (const f of pdfs) fd.append('files', f);
+    fd.append('type_document', $('banque-type-doc').value);
     const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
     const body = await res.json();
     $('banque-msg').textContent = body.ok
@@ -708,6 +709,7 @@ function setupTraitementSubTabs() {
     if (!files || files.length === 0) return;
     const fd = new FormData();
     for (const f of files) fd.append('files', f);
+    fd.append('type_document', $('doc-type-doc').value);
     const res = await fetch('/api/traitement/documents', { method: 'POST', body: fd });
     const body = await res.json();
     $('doc-msg').textContent = body.ok
@@ -769,16 +771,38 @@ function renderLignes(tbody, lignes, withSource) {
       ],
       format: (v, row) => row.compte_label || '—',
     },
-    { key: 'etat', label: 'État', type: 'text', editable: false, format: (v) => v || 'brouillon' },
+    {
+      key: 'etat', label: 'État', type: 'select', editable: true,
+      options: () => [
+        { value: 'brouillon', label: 'brouillon' },
+        { value: 'valide', label: 'valide' },
+        { value: 'erreur', label: 'erreur' },
+        { value: 'doublon', label: 'doublon' },
+        { value: 'duplicata', label: 'duplicata' },
+      ],
+      format: (v) => v || 'brouillon',
+    },
+    {
+      key: 'piece', label: 'PJ', type: 'link', editable: false,
+      href: (row) => `/api/banque/lignes/${row.id}/piece`, linkLabel: 'PJ',
+    },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
     onCommit: async (row, key, value) => {
-      await fetch(`/api/banque/lignes/${row.id}/update`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ [key]: value }),
-      });
+      if (key === 'etat') {
+        await fetch(`/api/banque/lignes/${row.id}/etat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ etat: value }),
+        });
+      } else {
+        await fetch(`/api/banque/lignes/${row.id}/update`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [key]: value }),
+        });
+      }
       renderBanque();
       renderDocLignes();
     },

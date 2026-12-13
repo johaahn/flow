@@ -35,7 +35,7 @@ def parse_releve(text: str) -> list[dict]:
     return lignes
 
 
-def parse_releve_auto(text: str) -> list[dict]:
+def parse_releve_auto(text: str, type_document: str = "") -> list[dict]:
     """Regex d'abord (déterministe) ; si le texte OCR est trop bruité, raffinage par LLM (BQ-7)."""
     lignes = parse_releve(text)
     if lignes:
@@ -43,7 +43,7 @@ def parse_releve_auto(text: str) -> list[dict]:
     from app.llm import LlmUnavailable, refine_with_llm
 
     try:
-        return refine_with_llm(text)
+        return refine_with_llm(text, type_document)
     except LlmUnavailable:
         return []
 
