@@ -15,10 +15,13 @@ dédié par domaine : `app/liasse.py`, `app/impot_societes.py`, `app/tva.py`.
 - **CE-2** — Chaque cerfa est généré par **son module dédié** : liasse → `app/liasse.py`,
   IS → `app/impot_societes.py`, TVA → `app/tva.py`. *Vérifié par* : revue de code + tests
   unitaires par module (import isolé de chaque module).
-- **CE-3** — `POST /api/cerfa/<type>/transmettre` génère le message EDI (XML du cerfa) et renvoie
-  un **accusé de réception** `{id_transmission, date, cerfa, statut}` ; la transmission est
-  enregistrée et listée via `GET /api/cerfa/transmissions`. *Vérifié par* : test backend — POST
-  renvoie un accusé, GET liste la transmission.
+- **CE-3** — `POST /api/cerfa/<type>/transmettre` génère le message EDI (XML du cerfa) et le
+  transmet via **Teledec** (`app/teledec.py`) ; la réponse est un **accusé de réception**
+  `{id_transmission, date, cerfa, statut}` ; la transmission est enregistrée et listée via
+  `GET /api/cerfa/transmissions`. Tant que l'**API Teledec n'est pas fournie**, l'endpoint renvoie
+  un statut « Teledec non configuré » (HTTP 502) et rien n'est enregistré.
+  *Vérifié par* : test backend — POST sans API Teledec → 502 « non configuré » ; avec client
+  Teledec simulé (monkeypatch) → accusé renvoyé et listé par GET.
 - **CE-4** — Le message EDI transmis est le XML du cerfa (structure `<cerfa type="...">` avec les
   montants clés : bilan actif/passif, résultat, IS, TVA collectée/déductible/à payer).
   *Vérifié par* : test backend — le XML émis contient les montants attendus.
@@ -29,4 +32,5 @@ dédié par domaine : `app/liasse.py`, `app/impot_societes.py`, `app/tva.py`.
 - [Téléprocédures EFI ou EDI — impots.gouv.fr](https://www.impots.gouv.fr/professionnel/teleprocedures-efi-ou-edi) : la liasse de résultats IS (2065) des régimes réels doit être transmise par EDI ; liste des partenaires EDI agréés.
 - [Guide EDI-TVA et paiement (impots.gouv.fr)](https://www.impots.gouv.fr/sites/default/files/media/1_metier/3_partenaire/edi/cdc_edi_paye/volume_ii_commun_-_edi_-_tva_et_paiement_-_2021_-_version_1.pdf) : déclaration TVA 3310/CA3 en mode EDI.
 - [Service Public — EDI ou EFI pour les déclarations professionnelles, F23543](https://entreprendre.service-public.gouv.fr/vosdroits/F23543).
+- **Teledec** : partenaire EDI agréé impots.gouv.fr (liste des partenaires EDI sur la page téléprocédures) ; API de transmission fournie ultérieurement, encapsulée dans `app/teledec.py`.
 - Formulaires : 2050/2051 (bilan), 2052/2053 (compte de résultat), 2065 (IS), 3310-CA3-SD (TVA) — [impots.gouv.fr](https://www.impots.gouv.fr).
