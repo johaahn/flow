@@ -27,3 +27,9 @@ en comptabilité**. OCR/extraction côté serveur.
   *Vérifié par* : test backend + E2E.
 - **BQ-6** — Le libellé est normalisé (casse/accents) pour l'apprentissage. *Vérifié par* : test
   unitaire de `label_norm`.
+- **BQ-7** — **Post-traitement LLM optionnel** après OCR : le parsing regex reste la voie
+  principale (déterministe, gratuite) ; si le texte OCR est trop bruité (aucune ligne reconnue),
+  un appel LLM (`app/llm.py`, endpoint configurable via `FLOW_LLM_ENDPOINT`, LLM local type
+  Ollama accepté) peut extraire les lignes structurées `{date, libelle, montant}` en JSON.
+  Sans LLM configuré, le comportement reste purement regex. *Vérifié par* : test backend avec
+  LLM simulé (monkeypatch) + test du fallback sans LLM.
