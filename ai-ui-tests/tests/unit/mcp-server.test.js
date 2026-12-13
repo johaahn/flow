@@ -147,4 +147,11 @@ describe('UI Electron : rendu des templates existants', () => {
     expect(html).toContain('/static/js/main.js');
     expect(html).toContain('test@example.com');
   });
+
+  it('V-ARC-6 : le rendu Electron a les mêmes id interactifs que le template source', () => {
+    const src = readFileSync(path.join(root, 'app/templates/index.html'), 'utf8');
+    const html = renderTemplate(path.join(root, 'app/templates/index.html'), { user: 'u' });
+    const ids = (text) => [...text.matchAll(/<(?:button|input|select|a)\b[^>]*id="([^"]+)"/g)].map((m) => m[1]).sort();
+    expect(ids(html)).toEqual(ids(src));
+  });
 });

@@ -35,6 +35,7 @@
 | 2.5 | 2026-12-13 | Flow | Ajout EF-23 : interface MCP de contrôle de l'application par un LLM externe (saisie/vérification/traitement de toutes les fonctions, mêmes contrôles d'accès et pipeline d'idempotence) |
 | 2.6 | 2026-12-13 | Flow | Ajout EF-24 : architecture cible — app locale Electron, serveur réduit (connexion/sync/backup/mise à jour/EDI), MCP en HTTP local, chiffrement AES des commits côté serveur (hash en clair), clé admin associée à l'URL ; stratégie de test figée dans docs/strategie-tests.md |
 | 2.7 | 2026-12-13 | Flow | EF-24 implémentation démarrée : socle Electron (electron/main.js, ui-server local, store local avec sync_log hashé + clés d'idempotence persistantes), serveur MCP HTTP 127.0.0.1 (electron/mcp-server.js, 11 outils, contrôle par rôle) ; 12 nouveaux tests vitest (mcp-server.test.js) |
+| 2.8 | 2026-12-13 | Flow | EF-24 V-ARC-6 : UI web Flask et UI Electron en parallèle, mêmes templates/statiques sans divergence (règle des 2 variables Jinja) |
 
 ## 1. Contexte
 
@@ -447,6 +448,15 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   (la clé serveur reste côté serveur pour le backup ; le client utilise sa propre dérivation
   pour la synchro chiffrée de bout en bout). *Vérifié par* : test — un bloc stocké sur le
   serveur ne contient aucune donnée comptable en clair.
+- **V-ARC-6** — L'**interface web classique (Flask) et l'interface Electron coexistent en
+  parallèle** et servent **les mêmes templates et fichiers statiques** (`app/templates/`,
+  `app/static/`) sans divergence : l'UI web reste disponible via le serveur Flask
+  (admin/expert-comptable multi-clients), l'UI Electron les sert en local. Les deux partagent
+  le même protocole de sync. Règle imposée : les templates n'utilisent que les deux variables
+  Jinja `url_for('static', ...)` et `user`, que le rendu Electron remplace lui-même.
+  *Vérifié par* : test — `renderTemplate` (electron/ui-server.js) produit un HTML sans balise
+  `{{ }}` contenant les mêmes id d'éléments interactifs que le template source (méta-test
+  EF-16 applicable aux deux moteurs).
 
 ## 4. Règles de gestion et cas limites
 
