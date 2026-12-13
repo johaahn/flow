@@ -40,6 +40,7 @@
 | 2.10 | 2026-12-13 | Flow | Ajout EF-25 : poids LLM/OCR téléchargés à la 1re exécution, état d'avancement exposé (GET /api/models) et visible dans l'IHM (panneau Modèles avec barre de progression) |
 | 2.11 | 2026-12-13 | Flow | Corrections de cohérence : V-MCP-6 aligné sur V-ARC-2 (HTTP local, plus de stdio), V-ARC-3 chiffres de tests à jour, V-ARC-1 précise « hors ligne après 1er téléchargement des poids (EF-25) », précision chiffrement (base serveur jamais en clair) |
 | 2.12 | 2026-12-13 | Flow | Implémentation : V-ARC-4 chiffrement AES-GCM des commits (app/crypto.py, clé admin + URL, hash en clair, schéma v8) ; V-ARC-7 mode FLOW_DEBUG=1 + spawn journalisé du sous-processus Python dans electron/main.js ; EF-25 déjà livré (téléchargement poids + UI) |
+| 2.13 | 2026-12-13 | Flow | Ajout EF-26 : base utilisateurs = base client chiffrée (même clé AES côté client, jamais au serveur) + identification par flow_api_key (fichier JSON serveur api_key -> features métier) |
 
 ## 1. Contexte
 
@@ -494,6 +495,28 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
 - **V-MDL-5** — Hors ligne, si le poids n'est pas téléchargé, les fonctions LLM/OCR
   répondent 501 avec un message indiquant de télécharger le modèle (comportement existant
   renforcé). *Vérifié par* : test backend.
+
+### EF-26 — Base utilisateurs gérée comme une base client chiffrée + identification par `flow_api_key`
+- La base des utilisateurs/clients est gérée **comme une base client** : toutes les données
+  (utilisateurs, clients, écritures) sont **chiffrées avec la même clé AES**, détenue
+  **côté client** — **la clé n'est jamais transmise au serveur** (le serveur stocke
+  uniquement du chiffré, V-ARC-4/5 renforcé).
+- **V-API-1** — L'authentification/identification se fait par **`flow_api_key`**, saisi côté
+  client et transmis au serveur (header `X-Flow-Api-Key`) à chaque requête pour
+  identification. *Vérifié par* : test — requête sans api_key valide → 401.
+- **V-API-2** — La base des api_key acceptées est définie dans un **fichier JSON** côté serveur
+  (`api_keys.json`) : chaque entrée = api_key + **liste des fonctionnalités métier** autorisées
+  (ex. `ecritures`, `comptes`, `utilisateurs`, `edi`, `sync`). *Vérifié par* : test — une api_key
+  sans la feature `edi` appelant l'endpoint EDI → 403.
+- **V-API-3** — Le serveur ne connaît jamais la clé de chiffrement : il ne peut ni lire ni
+  modifier la base utilisateurs/clients chiffrée. *Vérifié par* : test — le fichier de base
+  côté serveur ne contient aucun contenu en clair.
+- **V-API-4** — La gestion des utilisateurs (création/modification/suppression, EF-11) se fait
+  **dans la base chiffrée côté client** ; le serveur ne sert que d'annuaire d'api_key.
+  *Vérifié par* : revue + test — aucune route serveur ne modifie la base utilisateurs chiffrée.
+- **V-API-5** — Une api_key compromise peut être révoquée en la retirant du fichier JSON ;
+  les sessions en cours sont invalidées à la prochaine requête. *Vérifié par* : test —
+  révocation puis requête avec l'ancienne clé → 401.
 
 ## 4. Règles de gestion et cas limites
 
