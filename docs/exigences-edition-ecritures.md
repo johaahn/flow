@@ -42,6 +42,7 @@
 | 2.12 | 2026-12-13 | Flow | Implémentation : V-ARC-4 chiffrement AES-GCM des commits (app/crypto.py, clé admin + URL, hash en clair, schéma v8) ; V-ARC-7 mode FLOW_DEBUG=1 + spawn journalisé du sous-processus Python dans electron/main.js ; EF-25 déjà livré (téléchargement poids + UI) |
 | 2.13 | 2026-12-13 | Flow | Ajout EF-26 : base utilisateurs = base client chiffrée (même clé AES côté client, jamais au serveur) + identification par flow_api_key (fichier JSON serveur api_key -> features métier) |
 | 2.14 | 2026-12-13 | Flow | Ajout EF-27 : modèle de données clarifié (users -> clients -> écritures) + outils d'analyse serveur /api/admin/analyze (admin) avec clé fournie en variable d'environnement FLOW_ANALYZE_KEY, jamais persistée |
+| 2.15 | 2026-12-13 | Flow | EF-27 corrigé : l'analyse est un script autonome (tools/analyze.py) à côté du serveur, pas une API ; clé en variable FLOW_ANALYZE_KEY, jamais persistée |
 
 ## 1. Contexte
 
@@ -519,7 +520,7 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   les sessions en cours sont invalidées à la prochaine requête. *Vérifié par* : test —
   révocation puis requête avec l'ancienne clé → 401.
 
-### EF-27 — Modèle de données serveur et outils d'analyse des bases clients (clé en variable)
+### EF-27 — Modèle de données serveur et script d'analyse des bases clients (clé en variable)
 
 **Modèle de données (clarifié) :** le serveur gère **plusieurs utilisateurs** ; chaque
 utilisateur a **plusieurs clients** ; chaque client a ses **écritures comptables**.
@@ -528,22 +529,23 @@ utilisateur a **plusieurs clients** ; chaque client a ses **écritures comptable
 - La **base client** (chiffrée, synchronisée par commits) ne contient **que les écritures
   comptables** (et leurs pièces jointes) — jamais la liste des utilisateurs.
 
-**Outils d'analyse côté serveur :**
-- **V-ANA-1** — Des outils d'analyse des bases clients sont exposés côté serveur
-  (`POST /api/admin/analyze`, réservé administrateur) : statistiques (nb écritures, comptes,
-  journaux, exercices par client), rapport de cohérence (équilibre débit/crédit, écritures hors
-  exercice, doublons), export agrégé. *Vérifié par* : test — rapport contient les agrégats
-  attendus sur base de test.
+**Script d'analyse (hors serveur, aucun endpoint HTTP) :**
+- **V-ANA-1** — L'analyse des bases clients se fait par un **script autonome** exécuté à côté
+  du serveur (ex. `python tools/analyze.py`), jamais via une API HTTP. Il produit : statistiques
+  (nb écritures, comptes, journaux, exercices par client), rapport de cohérence (équilibre
+  débit/crédit, écritures hors exercice, doublons), export agrégé. *Vérifié par* : test — le
+  script génère le rapport attendu sur base de test.
 - **V-ANA-2** — La **clé de déchiffrement est fournie en variable d'environnement**
-  (`FLOW_ANALYZE_KEY`) au lancement de l'outil d'analyse : elle n'est **jamais persistée**
-  côté serveur (ni dans `server_settings.json`, ni en base, ni dans les logs).
-  *Vérifié par* : test — après analyse, aucun fichier de configuration serveur ne contient la clé.
-- **V-ANA-3** — Sans `FLOW_ANALYZE_KEY` définie, les outils d'analyse répondent 412
-  (« clé d'analyse non fournie ») et ne lisent aucune base. *Vérifié par* : test — 412 sans la
-  variable, analyse OK avec.
-- **V-ANA-4** — Les analyses portent sur **tous les clients de tous les utilisateurs**
-  (vue agrégée serveur) ou sur un client précis (`client=<siren>`), jamais sur la base users
-  en clair. *Vérifié par* : test — filtre par client + agrégation multi-clients.
+  (`FLOW_ANALYZE_KEY`) au lancement du script : elle n'est **jamais persistée** côté serveur
+  (ni fichier de config, ni base, ni logs). *Vérifié par* : test — après exécution, aucun
+  fichier serveur ne contient la clé.
+- **V-ANA-3** — Sans `FLOW_ANALYZE_KEY` définie, le script refuse de lire les bases chiffrées
+  (exit non nul, message « clé d'analyse non fournie »). *Vérifié par* : test — exit != 0 sans
+  la variable, analyse OK avec.
+- **V-ANA-4** — Le script analyse **tous les clients de tous les utilisateurs** (vue agrégée)
+  ou un client précis (`--client <siren>`), en lisant directement les fichiers de `DATA_DIR` ;
+  il ne lit jamais la base users en clair. *Vérifié par* : test — filtre par client + agrégation
+  multi-clients.
 
 ## 4. Règles de gestion et cas limites
 
