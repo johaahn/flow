@@ -75,10 +75,12 @@ def history():
 def fec_import():
     """Importe un fichier FEC (multipart, champ « file") dans la base client.
 
-    Le fichier est parsé selon l'article A.47 A-1 du LPF (18 champs, séparateur
-    tabulation ou « | », dates AAAAMMJJ, montants à virgule décimale).
+    Deux formats acceptés (article A.47 A-1 du LPF) : fichier à plat (séparateur
+    tabulation ou « | », 18 champs, dates AAAAMMJJ, montants à virgule décimale)
+    ou XML conforme aux XSD officiels publiés sur impots.gouv.fr.
     L'insertion ignore les doublons (même JournalCode + EcritureNum + CompteNum
-    + montant + libellé) et le fichier est archivé dans fec_imports.
+    + montant + libellé, quel que soit le format) et le fichier est archivé
+    dans fec_imports.
     """
     user, err = _require_user()
     if err:

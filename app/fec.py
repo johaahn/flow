@@ -1,17 +1,23 @@
 """Import d'un fichier des écritures comptables (FEC) conforme à l'article
-A.47 A-1 du livre des procédures fiscales (arrêté du 29 juillet 2013) :
-fichier texte encodé en UTF-8 (ASCII ou ISO 8859-15 tolérés), zones séparées
-par une tabulation ou le caractère « | », première ligne = noms des 18 champs
-obligatoires dans l'ordre, dates au format AAAAMMJJ, montants à virgule
-décimale sans séparateur de milliers.
+A.47 A-1 du livre des procédures fiscales (arrêté du 29 juillet 2013).
+
+Deux variantes sont acceptées (VI de l'article A.47 A-1) :
+- fichier à plat : texte encodé en UTF-8 (ASCII ou ISO 8859-15 tolérés), zones
+  séparées par une tabulation ou « | », première ligne = noms des 18 champs
+  obligatoires dans l'ordre, dates AAAAMMJJ, montants à virgule décimale ;
+- fichier structuré XML conforme aux schémas XSD publiés sur impots.gouv.fr
+  (racine <comptabilite> → <exercice> → <journal> → <ecriture> → <ligne>),
+  dates AAAA-MM-JJ, montants en xs:float, ligne avec Debit ou Credit ou
+  Montant+Sens (« D »/« +1 » = débit, « C »/« -1 » = crédit).
 
 L'insertion est idempotente : une ligne est identifiée par la combinaison
 JournalCode + EcritureNum + CompteNum (+ date, montants, libellé, pièce) et
-n'est jamais insérée deux fois.
+n'est jamais insérée deux fois, quel que soit le format d'origine.
 """
 
 import hashlib
 import sqlite3
+import xml.etree.ElementTree as ET
 from datetime import datetime
 
 FEC_FIELDS = [
@@ -46,11 +52,17 @@ def _decode(raw: bytes) -> str:
 
 
 def _parse_date_fec(value: str) -> str:
+    """Normalise une date FEC (AAAAMMJJ en fichier à plat, AAAA-MM-JJ en XML)."""
     value = value.strip()
     if not value:
         return ""
-    dt = datetime.strptime(value, "%Y%m%d")
-    return dt.strftime("%Y-%m-%d")
+    v = value.split("T")[0]
+    for fmt in ("%Y%m%d", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(v, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    raise ValueError(f"date invalide « {value} » (AAAAMMJJ ou AAAA-MM-JJ attendu)")
 
 
 def _parse_montant(value: str) -> float:
@@ -60,14 +72,111 @@ def _parse_montant(value: str) -> float:
     return float(value)
 
 
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _child(elem, name: str):
+    for c in elem:
+        if _local(c.tag) == name:
+            return c
+    return None
+
+
+def _text(elem, name: str, default: str = "") -> str:
+    c = _child(elem, name)
+    if c is None or c.text is None:
+        return default
+    return c.text.strip()
+
+
+def _parse_fec_xml(raw: bytes) -> tuple[list[dict], str | None]:
+    """Parse un FEC au format XML conforme aux XSD officiels (impots.gouv.fr).
+
+    Structure : <comptabilite><exercice><journal><ecriture><ligne>…
+    Chaque ligne produit un dict aux 18 champs FEC (valeurs brutes), identique
+    à ceux du format à plat pour que le dédoublonnage soit commun.
+    """
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as exc:
+        return [], f"XML invalide : {exc}"
+    if _local(root.tag) != "comptabilite":
+        return [], "Racine XML attendue : <comptabilite>"
+    rows = []
+    for journal in root.iter():
+        if _local(journal.tag) != "journal":
+            continue
+        jcode = _text(journal, "JournalCode")
+        jlib = _text(journal, "JournalLib")
+        for ecr in journal:
+            if _local(ecr.tag) != "ecriture":
+                continue
+            base = {
+                "JournalCode": jcode,
+                "JournalLib": jlib,
+                "EcritureNum": _text(ecr, "EcritureNum"),
+                "EcritureDate": _text(ecr, "EcritureDate"),
+                "EcritureLib": _text(ecr, "EcritureLib"),
+                "PieceRef": _text(ecr, "PieceRef"),
+                "PieceDate": _text(ecr, "PieceDate"),
+                "EcritureLet": _text(ecr, "EcritureLet"),
+                "DateLet": _text(ecr, "DateLet"),
+                "ValidDate": _text(ecr, "ValidDate"),
+            }
+            for ligne in ecr:
+                if _local(ligne.tag) != "ligne":
+                    continue
+                row = dict(base)
+                row.update(
+                    {
+                        "CompteNum": _text(ligne, "CompteNum"),
+                        "CompteLib": _text(ligne, "CompteLib"),
+                        "CompAuxNum": _text(ligne, "CompAuxNum")
+                        or _text(ligne, "CompteAuxNum"),
+                        "CompAuxLib": _text(ligne, "CompAuxLib")
+                        or _text(ligne, "CompteAuxLib"),
+                        "Montantdevise": _text(ligne, "Montantdevise"),
+                        "Idevise": _text(ligne, "Idevise"),
+                    }
+                )
+                debit = _child(ligne, "Debit")
+                credit = _child(ligne, "Credit")
+                montant = _child(ligne, "Montant")
+                sens = _child(ligne, "Sens")
+                if debit is not None:
+                    row["Debit"], row["Credit"] = debit.text.strip(), "0"
+                elif credit is not None:
+                    row["Debit"], row["Credit"] = "0", credit.text.strip()
+                elif montant is not None and sens is not None:
+                    s = sens.text.strip()
+                    if s in ("D", "d", "+1"):
+                        row["Debit"], row["Credit"] = montant.text.strip(), "0"
+                    elif s in ("C", "c", "-1"):
+                        row["Debit"], row["Credit"] = "0", montant.text.strip()
+                    else:
+                        return [], f"Sens invalide « {s} » (attendu : D, C, +1 ou -1)"
+                else:
+                    return [], (
+                        f"Écriture {base['EcritureNum']} : ligne sans Debit/Credit "
+                        "ni Montant/Sens"
+                    )
+                rows.append(row)
+    if not rows:
+        return [], "Aucune écriture trouvée dans le XML"
+    return rows, None
+
+
 def parse_fec(raw: bytes) -> tuple[list[dict], str | None]:
-    """Parse le contenu d'un FEC. Retourne (lignes, erreur_fatale).
+    """Parse le contenu d'un FEC (texte à plat ou XML). Retourne (lignes, erreur_fatale).
 
     Chaque ligne est un dict dont les clés sont les noms des 18 champs FEC
     (valeurs brutes). Les erreurs de format d'une ligne (date, montant,
     champ vide) sont rapportées individuellement lors de l'insertion.
     """
     text = _decode(raw)
+    if text.lstrip().startswith("<"):
+        return _parse_fec_xml(raw)
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if not lines:
         return [], "Fichier vide"

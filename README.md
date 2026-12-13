@@ -28,10 +28,13 @@ point-in-time restore.
   `insert_journal`) and pushed to `/api/sync` when connectivity returns.
   A Service Worker caches the app shell for offline use.
 - **FEC import**: `/api/fec/import` accepts a *Fichier des Écritures Comptables*
-  (article A.47 A-1 du LPF : UTF-8, séparateur tabulation ou `|`, 18 champs,
-  dates AAAAMMJJ, montants à virgule décimale). Lines are inserted without
-  duplicates (unique key on journal + écriture number + compte + montant +
-  libellé), and each imported file is archived in `fec_imports`.
+  in either format allowed by article A.47 A-1 du LPF: flat text (UTF-8,
+  tab or `|` separator, 18 fields, dates AAAAMMJJ, comma decimals) or XML
+  conforming to the official XSD schemas published on impots.gouv.fr
+  (`<comptabilite><exercice><journal><ecriture><ligne>`). Lines are inserted
+  without duplicates (unique key on journal + écriture number + compte +
+  montant + libellé, shared across both formats), and each imported file is
+  archived in `fec_imports`.
 
 ## Run
 

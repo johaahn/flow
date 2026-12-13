@@ -69,15 +69,16 @@
     <section id="panel-fec" role="tabpanel" aria-labelledby="tab-fec" hidden>
       <h2>Importer un fichier FEC</h2>
       <p>
-        Fichier des écritures comptables conforme à l'article A.47 A-1 du LPF :
-        texte UTF-8, séparateur tabulation ou « | », 18 champs obligatoires
-        (JournalCode…Idevise), dates au format AAAAMMJJ, montants à virgule décimale.
+        Fichier des écritures comptables conforme à l'article A.47 A-1 du LPF, au choix :
+        fichier texte (UTF-8, séparateur tabulation ou « | », 18 champs obligatoires
+        JournalCode…Idevise, dates AAAAMMJJ, montants à virgule décimale) ou fichier XML
+        conforme aux schémas XSD publiés sur impots.gouv.fr.
         Les lignes déjà présentes (même journal, n° d'écriture, compte et montant) sont ignorées.
       </p>
       <form id="fec-form">
         <div class="form-row">
           <label for="fec-file">Fichier FEC</label>
-          <input id="fec-file" type="file" accept=".txt,.csv,.tsv,.fec,text/plain" required />
+          <input id="fec-file" type="file" accept=".txt,.csv,.tsv,.fec,.xml,text/plain,text/xml,application/xml" required />
         </div>
         <button type="submit">Importer et sauvegarder</button>
       </form>

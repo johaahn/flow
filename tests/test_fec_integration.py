@@ -7,6 +7,8 @@ avec chevauchement -> liste des imports -> restauration d'un snapshot.
 
 import io
 
+from tests.test_fec_xml import FEC_XML
+
 FEC_COMPLET = (
     "JournalCode|JournalLib|EcritureNum|EcritureDate|CompteNum|CompteLib|CompAuxNum|CompAuxLib|PieceRef|PieceDate|EcritureLib|Debit|Credit|EcritureLet|DateLet|ValidDate|Montantdevise|Idevise\n"
     "AN|À nouveaux|1|20240101|101300|Capital social|||AN-2024|20240101|Reprise exercice 2024|50000,00|0,00||20240102||\n"
@@ -110,3 +112,20 @@ def test_fec_integration_full_flow(client):
     res = client.post(f"/api/restore/{first_snapshot['id']}")
     assert res.get_json()["ok"]
     assert len(client.get("/api/db").get_json()["data"]["ecritures"]) == 0
+
+
+def test_fec_integration_xml_format(client):
+    client.post(
+        "/register", json={"username": "integration-xml@example.com", "password": "password1"}
+    )
+    res = _upload(client, FEC_XML, "123456789FEC20241231.xml")
+    body = res.get_json()
+    assert res.status_code == 200
+    assert body["ok"]
+    assert body["result"]["inserees"] == 2
+    assert body["result"]["doublons"] == 0
+    data = client.get("/api/db").get_json()["data"]
+    assert len(data["ecritures"]) == 2
+    assert all(e["date"] == "2024-03-15" for e in data["ecritures"])
+    imports = client.get("/api/fec/imports").get_json()["imports"]
+    assert imports[0]["filename"] == "123456789FEC20241231.xml"
