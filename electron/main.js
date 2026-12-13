@@ -5,11 +5,41 @@
 // Le serveur Flask distant n'est contacté que pour sync/backup/EDI (rôles réduits).
 
 import { app, BrowserWindow, ipcMain } from 'electron';
+import { spawn } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createStore } from './store.js';
 import { createMcpServer, MCP_HOST } from './mcp-server.js';
 import { createUiServer } from './ui-server.js';
+
+// V-ARC-7 : mode debug — FLOW_DEBUG=1 journalise le spawn du sous-processus Python
+// (commande, args, ports, chemins) dans FLOW_LOG (défaut : userData/flow-debug.log)
+// et active ELECTRON_ENABLE_LOGGING pour la console renderer.
+const DEBUG = process.env.FLOW_DEBUG === '1';
+const LOG_FILE = process.env.FLOW_LOG || join(app?.getPath?.('userData') || '.', 'flow-debug.log');
+
+function debugLog(...args) {
+  if (!DEBUG) return;
+  const line = `[${new Date().toISOString()}] ${args.join(' ')}\n`;
+  try { appendFileSync(LOG_FILE, line); } catch { /* log best-effort */ }
+  console.log('[flow-debug]', ...args);
+}
+
+// Sous-processus Python local (logique métier embarquée, option 1) : lancé sur
+// 127.0.0.1 uniquement, journalisé en mode debug.
+let pythonProc = null;
+
+function startPythonBackend(pythonBin = process.env.FLOW_PYTHON || 'python', port = 5057) {
+  const script = join(repoRoot, 'run.py');
+  const env = { ...process.env, FLOW_DATA_DIR: join(app.getPath('userData'), 'data'), FLOW_PORT: String(port) };
+  debugLog('spawn python:', pythonBin, script, 'port', port, 'dataDir', env.FLOW_DATA_DIR);
+  pythonProc = spawn(pythonBin, [script], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  pythonProc.stdout.on('data', (d) => debugLog('python stdout:', String(d).trim()));
+  pythonProc.stderr.on('data', (d) => debugLog('python stderr:', String(d).trim()));
+  pythonProc.on('exit', (code) => debugLog('python exit code:', code));
+  return pythonProc;
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..');
@@ -22,6 +52,8 @@ let uiPort = 0;
 
 async function startServers() {
   const dataDir = join(app.getPath('userData'), 'data');
+  if (DEBUG) debugLog('startServers dataDir=', dataDir);
+  if (process.env.FLOW_EMBED_PYTHON !== '0') startPythonBackend();
   const store = createStore(join(dataDir, 'flow-local.json'));
 
   mcp = createMcpServer({ store, host: MCP_HOST, port: 0 });
@@ -66,6 +98,8 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', async () => {
+  debugLog('will-quit');
+  if (pythonProc) pythonProc.kill();
   if (mcp) await mcp.close();
   if (ui) await ui.close();
 });

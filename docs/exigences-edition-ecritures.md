@@ -39,6 +39,7 @@
 | 2.9 | 2026-12-13 | Flow | EF-24 V-ARC-7 : débogage du Python embarqué dans Electron (hors Electron, logs sous-processus FLOW_LOG, --inspect main process, MCP testable en HTTP local, mode FLOW_DEBUG=1) |
 | 2.10 | 2026-12-13 | Flow | Ajout EF-25 : poids LLM/OCR téléchargés à la 1re exécution, état d'avancement exposé (GET /api/models) et visible dans l'IHM (panneau Modèles avec barre de progression) |
 | 2.11 | 2026-12-13 | Flow | Corrections de cohérence : V-MCP-6 aligné sur V-ARC-2 (HTTP local, plus de stdio), V-ARC-3 chiffres de tests à jour, V-ARC-1 précise « hors ligne après 1er téléchargement des poids (EF-25) », précision chiffrement (base serveur jamais en clair) |
+| 2.12 | 2026-12-13 | Flow | Implémentation : V-ARC-4 chiffrement AES-GCM des commits (app/crypto.py, clé admin + URL, hash en clair, schéma v8) ; V-ARC-7 mode FLOW_DEBUG=1 + spawn journalisé du sous-processus Python dans electron/main.js ; EF-25 déjà livré (téléchargement poids + UI) |
 
 ## 1. Contexte
 

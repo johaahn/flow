@@ -155,3 +155,14 @@ describe('UI Electron : rendu des templates existants', () => {
     expect(ids(html)).toEqual(ids(src));
   });
 });
+
+describe('V-ARC-7 : mode debug du Python embarqué dans Electron (FLOW_DEBUG)', () => {
+  it('electron/main.js contient le branchement FLOW_DEBUG et le spawn journalisé du sous-processus Python', () => {
+    const mainJs = readFileSync(path.join(root, 'electron/main.js'), 'utf8');
+    expect(mainJs).toContain("process.env.FLOW_DEBUG === '1'");
+    expect(mainJs).toContain('FLOW_LOG');
+    expect(mainJs).toContain('startPythonBackend');
+    expect(mainJs).toContain("spawn(");
+    expect(mainJs).toContain('debugLog');
+  });
+});

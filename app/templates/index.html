@@ -26,6 +26,7 @@
     <button role="tab" id="tab-fec" class="tab" aria-selected="false">Import FEC</button>
     <button role="tab" id="tab-clients" class="tab" aria-selected="false" hidden>Clients</button>
     <button role="tab" id="tab-users" class="tab" aria-selected="false" hidden>Utilisateurs</button>
+    <button role="tab" id="tab-modeles" class="tab" aria-selected="false">Modèles</button>
   </nav>
 
   <main>
@@ -257,6 +258,12 @@
         </thead>
         <tbody></tbody>
       </table>
+    </section>
+
+    <section id="panel-modeles" role="tabpanel" aria-labelledby="tab-modeles" hidden>
+      <h2>Modèles locaux (LLM / OCR)</h2>
+      <p>Les poids sont téléchargés à la première exécution. L'avancement est affiché ci-dessous.</p>
+      <ul id="models-list"></ul>
     </section>
 
     <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>

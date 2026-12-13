@@ -994,6 +994,45 @@ async function renderTransmissions() {
   }
 }
 
+// --- EF-25 : modèles locaux (LLM/OCR) téléchargés à la 1re exécution, avancement visible ---
+
+let modelsTimer = null;
+
+async function renderModeles() {
+  const list = $('models-list');
+  if (!list) return;
+  let body;
+  try {
+    body = await (await fetch('/api/models')).json();
+  } catch (e) {
+    list.innerHTML = '<li><span>État des modèles indisponible hors ligne.</span></li>';
+    return;
+  }
+  list.innerHTML = '';
+  let enCours = false;
+  for (const m of body.models || []) {
+    enCours = enCours || m.status === 'downloading';
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <strong>${m.label}</strong> — <span id="model-status-${m.name}">${m.status}${m.status === 'downloading' ? ` (${m.percent} %)` : ''}</span>
+      <br><progress id="model-progress-${m.name}" value="${m.percent}" max="100" style="width:320px"></progress>
+      <button type="button" id="btn-download-${m.name}" ${m.status === 'downloading' || m.status === 'ready' ? 'disabled' : ''}>Télécharger</button>
+      ${m.error ? `<br><em id="model-error-${m.name}">${m.error}</em>` : ''}
+    `;
+    list.appendChild(li);
+    li.querySelector(`#btn-download-${m.name}`).addEventListener('click', async () => {
+      await fetch(`/api/models/${m.name}/download`, { method: 'POST' });
+      renderModeles();
+    });
+  }
+  if (enCours) {
+    if (!modelsTimer) modelsTimer = setInterval(() => { renderModeles(); }, 2000);
+  } else if (modelsTimer) {
+    clearInterval(modelsTimer);
+    modelsTimer = null;
+  }
+}
+
 function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
@@ -1006,6 +1045,7 @@ function setupTabs() {
     ['tab-fec', 'panel-fec'],
     ['tab-clients', 'panel-clients'],
     ['tab-users', 'panel-users'],
+    ['tab-modeles', 'panel-modeles'],
   ];
   for (const [tabId, panelId] of tabs) {
     $(tabId).addEventListener('click', () => {
@@ -1020,6 +1060,7 @@ function setupTabs() {
       if (panelId === 'panel-users') renderUsers();
       if (panelId === 'panel-clients') renderClients();
       if (panelId === 'panel-cerfa') { renderCerfa(); renderTransmissions(); }
+      if (panelId === 'panel-modeles') renderModeles();
     });
   }
 }

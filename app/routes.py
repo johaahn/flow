@@ -6,7 +6,7 @@ from flask import Blueprint, Response, current_app, jsonify, request, send_file,
 import hashlib
 import json as _json
 
-from app import image, impot_societes, liasse, ocr, pipeline, releve, teledec
+from app import crypto, image, impot_societes, liasse, models, ocr, pipeline, releve, teledec
 from app import tva as tva_mod
 from app.auth import (
     ROLES,
@@ -153,7 +153,8 @@ def sync():
     path = get_client_db(current_app.config["DATA_DIR"], user)
     if blocks:
         save_history_snapshot(path, payload.get("label", ""))
-        result = apply_change_blocks(path, blocks)
+        key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
+        result = apply_change_blocks(path, blocks, enc_key=key)
     else:
         result = {"applied": 0, "errors": []}
     return jsonify({"ok": True, "result": result, "data": dump_db(path)})
@@ -491,6 +492,49 @@ def traitement_documents():
         return jsonify({"ok": False, "error": str(exc)}), 500
     conn.close()
     return jsonify({"ok": True, "lignes": lignes})
+
+
+@api_bp.route("/admin/encryption", methods=["GET"])
+def admin_encryption_get():
+    """V-ARC-4 : état du chiffrement serveur (url + key_set) — jamais la clé (admin)."""
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    return jsonify({"ok": True, **crypto.get_encryption(current_app.config["DATA_DIR"])})
+
+
+@api_bp.route("/admin/encryption", methods=["POST"])
+def admin_encryption_set():
+    """V-ARC-4 : définit la clé AES associée à l'URL du serveur (admin uniquement)."""
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    url = data.get("url", "")
+    key = data.get("key", "")
+    if not url or not key:
+        return jsonify({"ok": False, "error": "url et key requis"}), 400
+    crypto.set_encryption_key(current_app.config["DATA_DIR"], url, key)
+    return jsonify({"ok": True, "url": url, "key_set": True})
+
+
+@api_bp.route("/models")
+def models_status():
+    """EF-25 V-MDL-1 : état des poids LLM/OCR (not_downloaded/downloading/ready/error + %)."""
+    user, err = _require_user()
+    if err:
+        return err
+    return jsonify({"ok": True, "models": models.get_models_status(current_app.config["DATA_DIR"])})
+
+
+@api_bp.route("/models/<name>/download", methods=["POST"])
+def models_download(name: str):
+    """EF-25 V-MDL-2 : lance le téléchargement d'un poids en arrière-plan (ignoré si en cours)."""
+    user, err = _require_user()
+    if err:
+        return err
+    result = models.start_download(current_app.config["DATA_DIR"], name)
+    return jsonify(result)
 
 
 @api_bp.route("/banque/ocr", methods=["POST"])

@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS sync_log (
     op TEXT NOT NULL,
     ecriture_id INTEGER,
     data TEXT NOT NULL,
-    hash TEXT NOT NULL
+    hash TEXT NOT NULL,
+    data_chiffre TEXT
 );
 CREATE TABLE IF NOT EXISTS releve_lignes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -117,12 +118,21 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 8,
+        "name": "commits_chiffres",
+        "description": (
+            "Ajoute sync_log.data_chiffre : quand une clé AES admin est définie (associée à "
+            "l'URL du serveur), les commits sont stockés chiffrés ; les hash restent en clair."
+        ),
+        "fields": {"sync_log.data_chiffre": "NULL"},
+    },
     {
         "version": 7,
         "name": "piece_enrichie",
@@ -189,6 +199,9 @@ MIGRATIONS = [
 def _migrate(conn: sqlite3.Connection) -> None:
     """Applique les migrations manquantes (bases d'anciennes versions)."""
     cols = {r[1] for r in conn.execute("PRAGMA table_info(ecritures)")}
+    log_cols = {r[1] for r in conn.execute("PRAGMA table_info(sync_log)")}
+    if "data_chiffre" not in log_cols:
+        conn.execute("ALTER TABLE sync_log ADD COLUMN data_chiffre TEXT")
     if "etat" not in cols:
         conn.execute(
             "ALTER TABLE ecritures ADD COLUMN etat TEXT NOT NULL DEFAULT 'brouillon'"
@@ -333,17 +346,32 @@ def _head_hash(conn: sqlite3.Connection) -> str:
 
 
 def _log_action(
-    conn: sqlite3.Connection, op: str, ecriture_id, data: dict, ts: str, prev_hash: str
+    conn: sqlite3.Connection, op: str, ecriture_id, data: dict, ts: str, prev_hash: str,
+    key: str | None = None,
 ) -> str:
-    """Journalise une action et renvoie son hash chaîné (style git)."""
+    """Journalise une action et renvoie son hash chaîné (style git).
+
+    Le hash est calculé sur les données EN CLAIR (vérifiable sans clé, V-ARC-4).
+    Si une clé AES est fournie, le contenu est stocké chiffré (data_chiffre) et
+    `data` est vidé : les commits au repos sont illisibles sans la clé.
+    """
     canonical = json.dumps(data, sort_keys=True, ensure_ascii=False)
     h = hashlib.sha1(
         f"{prev_hash}|{op}|{ecriture_id}|{canonical}|{ts}".encode("utf-8")
     ).hexdigest()
-    conn.execute(
-        "INSERT INTO sync_log (ts, op, ecriture_id, data, hash) VALUES (?, ?, ?, ?, ?)",
-        (ts, op, ecriture_id, canonical, h),
-    )
+    if key:
+        from app.crypto import encrypt_b64
+
+        conn.execute(
+            "INSERT INTO sync_log (ts, op, ecriture_id, data, hash, data_chiffre) "
+            "VALUES (?, ?, ?, '', ?, ?)",
+            (ts, op, ecriture_id, h, encrypt_b64(key, canonical)),
+        )
+    else:
+        conn.execute(
+            "INSERT INTO sync_log (ts, op, ecriture_id, data, hash) VALUES (?, ?, ?, ?, ?)",
+            (ts, op, ecriture_id, canonical, h),
+        )
     return h
 
 
@@ -366,19 +394,19 @@ def pull_actions(path: str, since: str = "") -> dict:
         row = conn.execute("SELECT id FROM sync_log WHERE hash = ?", (since,)).fetchone()
         after = row["id"] if row else 0
         rows = conn.execute(
-            "SELECT ts, op, ecriture_id, data, hash FROM sync_log WHERE id > ? ORDER BY id",
+            "SELECT ts, op, ecriture_id, data, hash, data_chiffre FROM sync_log WHERE id > ? ORDER BY id",
             (after,),
         ).fetchall()
     else:
         rows = conn.execute(
-            "SELECT ts, op, ecriture_id, data, hash FROM sync_log ORDER BY id"
+            "SELECT ts, op, ecriture_id, data, hash, data_chiffre FROM sync_log ORDER BY id"
         ).fetchall()
     head = _head_hash(conn)
     conn.close()
     return {"actions": [dict(r) for r in rows], "head": head}
 
 
-def apply_change_blocks(path: str, blocks: list[dict]) -> dict:
+def apply_change_blocks(path: str, blocks: list[dict], enc_key: str | None = None) -> dict:
     """Applique une liste de blocs de changement sur la base client.
 
     Chaque bloc : {"op": ..., "data": {...}, "key": ... (optionnel), "ts": ...}.
@@ -462,7 +490,7 @@ def apply_change_blocks(path: str, blocks: list[dict]) -> dict:
                             ),
                         )
                     logged = {**data, "id": ecriture_id} if op == "insert_ecriture" else data
-                    head = _log_action(conn, op, ecriture_id, logged, ts, head)
+                    head = _log_action(conn, op, ecriture_id, logged, ts, head, enc_key)
                     conn.execute(
                         "UPDATE ecritures SET hash = ? WHERE id = ?", (head, ecriture_id)
                     )
@@ -475,7 +503,7 @@ def apply_change_blocks(path: str, blocks: list[dict]) -> dict:
                         skipped += 1  # double suppression : no-op
                         continue
                     conn.execute("DELETE FROM ecritures WHERE id = ?", (ecriture_id,))
-                    head = _log_action(conn, op, ecriture_id, data, ts, head)
+                    head = _log_action(conn, op, ecriture_id, data, ts, head, enc_key)
                 elif op == "insert_compte":
                     conn.execute(
                         "INSERT OR IGNORE INTO comptes (numero, libelle) VALUES (?, ?)",
@@ -537,7 +565,7 @@ def apply_change_blocks(path: str, blocks: list[dict]) -> dict:
                     errors.append(f"Opération inconnue: {op}")
                     continue
                 if op not in ("insert_ecriture", "update_ecriture", "delete_ecriture"):
-                    head = _log_action(conn, op, None, data, ts, head)
+                    head = _log_action(conn, op, None, data, ts, head, enc_key)
                 applied += 1
             except Exception as exc:
                 errors.append(f"{op}: {exc}")
