@@ -76,7 +76,11 @@ export async function enqueueChange(block) {
     const found = existing.find((c) => c.key === block.key);
     if (found) return found.id;
   }
-  const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({ ...block, created_at: new Date().toISOString() }));
+  const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({
+    ...block,
+    ts: block.ts || new Date().toISOString(),
+    created_at: new Date().toISOString(),
+  }));
   return id;
 }
 

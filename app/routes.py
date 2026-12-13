@@ -19,6 +19,7 @@ from app.db_manager import (
     SCHEMA_VERSION,
     apply_change_blocks,
     dump_db,
+    pull_actions,
     get_client_db,
     get_schema_version,
     list_history,
@@ -152,6 +153,16 @@ def sync():
     else:
         result = {"applied": 0, "errors": []}
     return jsonify({"ok": True, "result": result, "data": dump_db(path)})
+
+
+@api_bp.route("/sync/pull")
+def sync_pull():
+    """EF-18 : pull des actions postérieures au hash `since` + head (sync bidirectionnelle)."""
+    user, err = _require_user()
+    if err:
+        return err
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    return jsonify({"ok": True, **pull_actions(path, request.args.get("since", ""))})
 
 
 @api_bp.route("/history")
