@@ -56,3 +56,15 @@ assert c.get("/api/banque/lignes").get_json()["ok"]
 ```
 
 Lancement manuel : `FLOW_DATA_DIR=/tmp/flow python run.py` puis `http://127.0.0.1:5000`.
+
+## 5. Procédure de debug du Python embarqué dans Electron (V-ARC-7)
+
+| Symptôme | Outil de debug |
+|---|---|
+| Comportement comptable erroné | Hors Electron : `FLOW_DATA_DIR=/tmp/flow-debug python run.py` + `python -m pytest tests/ -q`, debug VS Code/debugpy sur `run.py` |
+| Lancement/affichage dans Electron | `electron --inspect=9229 .` puis `chrome://inspect` (main process) ; `ELECTRON_ENABLE_LOGGING=1` pour la console renderer |
+| Sous-processus Python lancé par Electron | `FLOW_DEBUG=1` + `FLOW_LOG=/tmp/flow-python.log` → log du spawn (commande, ports, chemins), puis `tail -f` |
+| Pont MCP (LLM ↔ app) | HTTP manuel : `curl -s http://127.0.0.1:<port>/ -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` ou tests `mcp-server.test.js` |
+
+Règle : lancer `python -m pytest tests/ -q` et `npx vitest run` avant tout debug — si vert,
+le bug est dans le pont Electron ↔ Python, pas dans la logique métier.

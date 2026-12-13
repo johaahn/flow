@@ -36,6 +36,7 @@
 | 2.6 | 2026-12-13 | Flow | Ajout EF-24 : architecture cible — app locale Electron, serveur réduit (connexion/sync/backup/mise à jour/EDI), MCP en HTTP local, chiffrement AES des commits côté serveur (hash en clair), clé admin associée à l'URL ; stratégie de test figée dans docs/strategie-tests.md |
 | 2.7 | 2026-12-13 | Flow | EF-24 implémentation démarrée : socle Electron (electron/main.js, ui-server local, store local avec sync_log hashé + clés d'idempotence persistantes), serveur MCP HTTP 127.0.0.1 (electron/mcp-server.js, 11 outils, contrôle par rôle) ; 12 nouveaux tests vitest (mcp-server.test.js) |
 | 2.8 | 2026-12-13 | Flow | EF-24 V-ARC-6 : UI web Flask et UI Electron en parallèle, mêmes templates/statiques sans divergence (règle des 2 variables Jinja) |
+| 2.9 | 2026-12-13 | Flow | EF-24 V-ARC-7 : débogage du Python embarqué dans Electron (hors Electron, logs sous-processus FLOW_LOG, --inspect main process, MCP testable en HTTP local, mode FLOW_DEBUG=1) |
 
 ## 1. Contexte
 
@@ -457,6 +458,14 @@ Détail : [docs/traitements/documents.md](traitements/documents.md).
   *Vérifié par* : test — `renderTemplate` (electron/ui-server.js) produit un HTML sans balise
   `{{ }}` contenant les mêmes id d'éléments interactifs que le template source (méta-test
   EF-16 applicable aux deux moteurs).
+- **V-ARC-7** — **Débogage du Python embarqué dans Electron** : le sous-processus Python
+  launched par Electron doit être déboguable (1) hors d'Electron via `python run.py` +
+  pytest, (2) dans Electron via les logs du sous-processus (`FLOW_LOG`) et
+  `electron --inspect=9229` pour le main process, (3) le MCP testable à la main en HTTP sur
+  127.0.0.1. Un mode debug `FLOW_DEBUG=1` dans `electron/main.js` loggue le spawn Python
+  (commande, ports, chemins) et active `ELECTRON_ENABLE_LOGGING`.
+  *Vérifié par* : test — `electron/main.js` contient le branchement `FLOW_DEBUG` et le lancement
+  du sous-processus Python journalisé ; procédure documentée dans `docs/strategie-tests.md`.
 
 ## 4. Règles de gestion et cas limites
 
