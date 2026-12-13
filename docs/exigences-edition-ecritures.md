@@ -21,6 +21,7 @@
 | 1.1 | 2026-12-13 | Flow | EF-14 : la transmission EDI se fera via Teledec (partenaire EDI agréé) ; API fournie ultérieurement, module client dédié app/teledec.py |
 | 1.2 | 2026-12-13 | Flow | Ajout EF-15 : gestion de thème (clair/sombre), contraste conforme WCAG 2.2 / RGAA, persistance du choix |
 | 1.3 | 2026-12-13 | Flow | Ajout EF-16 : tout champ/bouton/sélecteur de l'IHM a un id unique et fait l'objet d'un test unitaire (méta-test de couverture) |
+| 1.4 | 2026-12-13 | Flow | Ajout EF-17 : section Banque dans Traitement (import API à définir / OCR de PDF du partage Google Drive, conversion en brouillons par apprentissage) |
 
 ## 1. Contexte
 
@@ -301,6 +302,21 @@ testables, vérifiables, avec références officielles) :
 - **V-UI-3** — Les éléments générés dynamiquement (lignes des grilles éditables EF-9, suggestions
   d'autocomplétion EF-5) sont couverts par les tests unitaires des modules `grid.js` /
   `autocomplete.js`. *Vérifié par* : tests Vitest existants.
+
+### EF-17 — Section « Banque » dans la vue Traitement
+Détail et références : [docs/traitements/banque.md](traitements/banque.md).
+- La sous-section **Banque** de la vue Traitement permet d'alimenter la comptabilité depuis un
+  **relevé bancaire** : soit par **import via API** (API à définir ultérieurement → endpoint en
+  501 tant qu'elle n'est pas fournie), soit par **analyse OCR de PDF** situés sur un **partage
+  Google Drive** (un PDF par mois).
+- L'**OCR est fait côté serveur** ; l'analyse produit une **liste de lignes du relevé proposées
+  comme écritures en mode brouillon** (`etat='brouillon'`).
+- La **conversion est apprise** : à chaque validation d'une ligne, le couple
+  (libellé normalisé → compte) est enregistré ; la **liste des comptes proposés est
+  probabiliste** (compte le plus fréquent pour le libellé, avec son niveau de confiance).
+- Les écritures proposées sont **éditables dans cette vue** (grille EF-9, comme la vue Comptes).
+- **Méthodologie d'accès au Drive à trancher** : partage du client ou de l'expert-comptable —
+  le module `app/drive.py` isole l'accès (stub 501 tant que la méthodologie/API n'est pas définie).
 
 ## 4. Règles de gestion et cas limites
 
