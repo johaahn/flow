@@ -65,6 +65,41 @@ function pushUndo(entry) {
   if (undoStack.length > 100) undoStack.shift();
 }
 
+// Blocs de changement inverses, même clés d'idempotence que l'opération d'origine :
+// un undo resynchronisé ne crée jamais de doublon côté serveur.
+const CHANGE_FOR = {
+  ecritures: {
+    update: (r) => ({ op: 'update_ecriture', key: `upd:ecriture:${r.id}`, data: { id: r.id, date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle, debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null } }),
+    insert: (r) => ({ op: 'insert_ecriture', key: `ins:ecriture:${r.id}`, data: { date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle, debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null } }),
+    delete: (id) => ({ op: 'delete_ecriture', key: `del:ecriture:${id}`, data: { id } }),
+  },
+  comptes: {
+    update: (r) => ({ op: 'update_compte', key: `upd:compte:${r.id}`, data: { id: r.id, numero: r.numero, libelle: r.libelle } }),
+    insert: (r) => ({ op: 'insert_compte', key: `ins:compte:${r.id}`, data: { numero: r.numero, libelle: r.libelle } }),
+    delete: (id) => ({ op: 'delete_compte', key: `del:compte:${id}`, data: { id } }),
+  },
+  exercices: {
+    update: (r) => ({ op: 'update_exercice', key: `upd:exercice:${r.id}`, data: { id: r.id, date_debut: r.date_debut, date_fin: r.date_fin } }),
+    insert: (r) => ({ op: 'insert_exercice', key: `ins:exercice:${r.id}`, data: { date_debut: r.date_debut, date_fin: r.date_fin } }),
+    delete: (id) => ({ op: 'delete_exercice', key: `del:exercice:${id}`, data: { id } }),
+  },
+};
+
+async function undoLast() {
+  const entry = undoStack.pop();
+  if (!entry) return;
+  if (entry.type === 'update') {
+    await put(entry.store, entry.prev);
+  } else if (entry.type === 'delete') {
+    await put(entry.store, entry.row);
+  } else if (entry.type === 'insert') {
+    await del(entry.store, entry.id);
+  }
+  await enqueueChange(entry.inverseChange);
+  notifyChanged();
+  await loadLocal();
+}
+
 const journalText = (j) => `${j.code} — ${j.libelle}`;
 const compteText = (c) => `${c.numero} — ${c.libelle}`;
 const journalName = (id) => state.journaux.find((j) => j.id === id)?.code || id;
@@ -418,7 +453,7 @@ function renderEcritures() {
         const x = state.exercices.find((e) => e.id === row.exercice_id);
         if (x && !(x.date_debut <= value <= x.date_fin)) return; // refusé par validate, garde-fou
       }
-      pushUndo({ type: 'update', prev: row });
+      pushUndo({ store: 'ecritures', type: 'update', prev: row, inverseChange: CHANGE_FOR.ecritures.update(row) });
       await put('ecritures', updated);
       await enqueueChange({
         op: 'update_ecriture',
@@ -439,47 +474,13 @@ function renderEcritures() {
       await loadLocal();
     },
     onDelete: async (row) => {
-      pushUndo({ type: 'delete', row });
+      pushUndo({ store: 'ecritures', type: 'delete', row, inverseChange: CHANGE_FOR.ecritures.insert(row) });
       await del('ecritures', row.id);
       await enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${row.id}`, data: { id: row.id } });
       notifyChanged();
       await loadLocal();
     },
   });
-}
-
-async function undoLastEcriture() {
-  const entry = undoStack.pop();
-  if (!entry) return;
-  if (entry.type === 'update') {
-    const p = entry.prev;
-    await put('ecritures', p);
-    await enqueueChange({
-      op: 'update_ecriture',
-      key: `upd:ecriture:${p.id}`,
-      data: {
-        id: p.id, date: p.date, journal_id: p.journal_id, compte_id: p.compte_id,
-        libelle: p.libelle, debit: p.debit, credit: p.credit,
-        etat: p.etat || 'brouillon', exercice_id: p.exercice_id ?? null,
-      },
-    });
-  } else if (entry.type === 'delete') {
-    const r = entry.row;
-    await put('ecritures', r);
-    await enqueueChange({
-      op: 'insert_ecriture',
-      key: `ins:ecriture:${r.id}`,
-      data: {
-        date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle,
-        debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null,
-      },
-    });
-  } else if (entry.type === 'insert') {
-    await del('ecritures', entry.id);
-    await enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${entry.id}`, data: { id: entry.id } });
-  }
-  notifyChanged();
-  await loadLocal();
 }
 
 function setupEcritureForm() {
@@ -538,7 +539,7 @@ function setupEcritureForm() {
     };
     if (!data.libelle) return;
     const localId = Date.now() + Math.floor(Math.random() * 1000);
-    pushUndo({ type: 'insert', id: localId });
+    pushUndo({ store: 'ecritures', type: 'insert', id: localId, inverseChange: CHANGE_FOR.ecritures.delete(localId) });
     await put('ecritures', { ...data, id: localId });
     await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${localId}`, data });
     notifyChanged();
@@ -566,6 +567,7 @@ function renderComptes() {
       confirmDelete: (row) => `Supprimer le compte ${row.numero} — ${row.libelle} ?`,
       onCommit: async (row, key, value) => {
         const updated = { ...row, [key]: value };
+        pushUndo({ store: 'comptes', type: 'update', prev: row, inverseChange: CHANGE_FOR.comptes.update(row) });
         await put('comptes', updated);
         await enqueueChange({
           op: 'update_compte',
@@ -576,6 +578,7 @@ function renderComptes() {
         await loadLocal();
       },
       onDelete: async (row) => {
+        pushUndo({ store: 'comptes', type: 'delete', row, inverseChange: CHANGE_FOR.comptes.insert(row) });
         await del('comptes', row.id);
         await enqueueChange({ op: 'delete_compte', key: `del:compte:${row.id}`, data: { id: row.id } });
         notifyChanged();
@@ -591,6 +594,7 @@ function setupCompteForm() {
     const id = Date.now();
     const data = { numero: $('c-numero').value.trim(), libelle: $('c-libelle').value.trim() };
     if (!data.numero || !data.libelle) return;
+    pushUndo({ store: 'comptes', type: 'insert', id, inverseChange: CHANGE_FOR.comptes.delete(id) });
     await put('comptes', { id, ...data });
     await enqueueChange({ op: 'insert_compte', key: `ins:compte:${id}`, data });
     notifyChanged();
@@ -624,6 +628,7 @@ function renderExercicesTable() {
       onCommit: async (row, key, value) => {
         const updated = { ...row, [key]: value };
         if (updated.date_debut && updated.date_fin && updated.date_debut > updated.date_fin) return;
+        pushUndo({ store: 'exercices', type: 'update', prev: row, inverseChange: CHANGE_FOR.exercices.update(row) });
         await put('exercices', updated);
         await enqueueChange({
           op: 'update_exercice',
@@ -634,6 +639,7 @@ function renderExercicesTable() {
         await loadLocal();
       },
       onDelete: async (row) => {
+        pushUndo({ store: 'exercices', type: 'delete', row, inverseChange: CHANGE_FOR.exercices.insert(row) });
         await del('exercices', row.id);
         await enqueueChange({ op: 'delete_exercice', key: `del:exercice:${row.id}`, data: { id: row.id } });
         notifyChanged();
@@ -654,6 +660,7 @@ function setupExerciceForm() {
     }
     $('x-fin').classList.remove('cell-error');
     const id = Date.now();
+    pushUndo({ store: 'exercices', type: 'insert', id, inverseChange: CHANGE_FOR.exercices.delete(id) });
     await put('exercices', { id, ...data });
     await enqueueChange({ op: 'insert_exercice', key: `ins:exercice:${id}`, data });
     notifyChanged();
@@ -1540,7 +1547,7 @@ function setupUndo() {
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
     if (undoStack.length === 0) return;
     ev.preventDefault();
-    undoLastEcriture();
+    undoLast();
   });
 }
 

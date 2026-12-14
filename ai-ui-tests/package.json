@@ -2,6 +2,11 @@
   "name": "ai-ui-tests",
   "private": true,
   "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "http-server": "^14.1.1",
+    "vitest": "^2.1.8"
+  },
   "scripts": {
     "test:unit": "vitest run",
     "test:e2e": "playwright test",

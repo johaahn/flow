@@ -48,6 +48,7 @@
 | 2.17 | 2026-12-13 | Flow | Ajout EF-29 : visualisation connexion (conn-status) + nb d'opérations en attente de synchro (sync-status) ; EF-26/27/28 implémentés (api_key, tools/analyze.py, SSE /api/sync/events) |
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
+| 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
 
 ## 1. Contexte
 
@@ -650,10 +651,14 @@ Objectif : rendre l'interface « irréprochable » au quotidien, sans régressio
   ascendant/descendant, indicateur ▲/▼ + `aria-sort` ; l'export CSV suit le tri affiché.
 - **Pagination** de la liste des écritures : 100 lignes par page, boutons Précédent/Suivant
   désactivés aux bornes, « Page X / Y » ; les filtres remettent à la page 1.
-- **Annulation Ctrl+Z applicative** (vue Écritures) : pile des 100 dernières opérations
-  (insertion, modification, suppression) ; Ctrl+Z applique l'opération inverse en local
-  **et** enfile le bloc de changement inverse (mêmes clés d'idempotence, donc sans doublon
-  côté serveur). Ignoré dans les champs de saisie (undo natif du navigateur).
+- **Annulation Ctrl+Z applicative** (toutes les vues : Écritures, Comptes, Exercices —
+  grilles et formulaires) : pile des 100 dernières opérations (insertion, modification,
+  suppression) ; Ctrl+Z applique l'opération inverse en local **et** enfile le bloc de
+  changement inverse (mêmes clés d'idempotence, donc sans doublon côté serveur).
+  Ignoré dans les champs de saisie (undo natif du navigateur).
+- **CI GitHub Actions** : `.github/workflows/tests.yml` à la racine — job `backend`
+  (pip install + `pytest tests/`) et job `ui` (Vitest + Playwright headless) sur chaque
+  push sur `main` et chaque pull request.
 - **Formulaire de saisie en grille compacte** (2 colonnes dès que la largeur le permet) et
   **badges d'en-tête regroupés** visuellement (connexion + synchro).
 - *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés : btn-page-prev/next,

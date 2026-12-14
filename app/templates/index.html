@@ -95,7 +95,7 @@
       </form>
 
       <h2>Écritures enregistrées</h2>
-      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération. Cliquez sur un en-tête pour trier.</p>
+      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier.</p>
       <table id="ecritures-table" tabindex="0">
         <thead>
           <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
@@ -111,6 +111,7 @@
 
     <section id="panel-comptes" role="tabpanel" aria-labelledby="tab-comptes" hidden>
       <h2>Comptes</h2>
+      <p class="hint">Cliquez sur une cellule pour l'éditer ; Ctrl+Z annule la dernière opération.</p>
       <form id="compte-form">
         <div class="form-row">
           <label for="c-numero">Numéro</label>
@@ -130,7 +131,7 @@
 
     <section id="panel-exercices" role="tabpanel" aria-labelledby="tab-exercices" hidden>
       <h2>Exercices</h2>
-      <p class="hint">Un exercice est défini par une date de début et de fin. Les écritures d'un exercice ne peuvent pas dépasser ces bornes.</p>
+      <p class="hint">Un exercice est défini par une date de début et de fin. Les écritures d'un exercice ne peuvent pas dépasser ces bornes. Ctrl+Z annule la dernière opération.</p>
       <form id="exercice-form">
         <div class="form-row">
           <label for="x-debut">Date de début</label>
