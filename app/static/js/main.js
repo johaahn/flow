@@ -5,7 +5,11 @@ import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
   getSchemaVersion, applySchemaMigrations,
 } from './db-local.js';
-import { syncNow, setupAutoSync } from './sync.js';
+import { syncNow, setupAutoSync, pullAndMerge } from './sync.js';
+import { decryptJson } from './crypto-client.js';
+import { getSessionKey, isUnlocked, unlock } from './session-key.js';
+import { parseFec, importFecRows } from './fec.js';
+import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -75,30 +79,64 @@ async function loadLocal() {
 }
 
 async function loadFromServer() {
+  const key = getSessionKey();
+  if (!key) return false;
   try {
     const res = await fetch('/api/db');
     if (!res.ok) return false;
     const body = await res.json();
-    if (body.ok) {
-      // EF-10 : client connecté -> on applique la mise à jour de schéma si nécessaire
-      const serverVersion = body.data.schema_version;
-      if (serverVersion && serverVersion > getSchemaVersion()) {
-        const schemaRes = await fetch('/api/schema');
-        if (schemaRes.ok) {
-          const schema = await schemaRes.json();
-          if (schema.ok) await applySchemaMigrations(getSchemaVersion(), schema.migrations);
-        }
+    if (body.ok && body.blob) {
+      const dump = await decryptJson(key, body.blob);
+      await replaceAll('comptes', dump.comptes || []);
+      await replaceAll('journaux', dump.journaux || []);
+      await replaceAll('exercices', dump.exercices || []);
+      await replaceAll('ecritures', dump.ecritures || []);
+      if (body.hash) {
+        try { localStorage.setItem('flow-vault-hash', body.hash); } catch (e) { /* ignore */ }
       }
-      await replaceAll('comptes', body.data.comptes);
-      await replaceAll('journaux', body.data.journaux);
-      await replaceAll('exercices', body.data.exercices || []);
-      await replaceAll('ecritures', body.data.ecritures);
       await loadLocal();
       return true;
     }
+    if (body.ok && !body.blob) {
+      // première connexion : aucun blob serveur, on pousse le local
+      return false;
+    }
   } catch (e) {
-    // hors ligne : on garde les données locales
+    // hors ligne ou blob illisible : on garde les données locales
   }
+  return false;
+}
+
+// Écran de déverrouillage : la clé de chiffrement est dérivée du mot de passe
+// en mémoire vive ; au rechargement de la page elle doit être re-saisie.
+async function ensureUnlocked() {
+  if (isUnlocked()) return true;
+  const me = await (await fetch('/api/me')).json().catch(() => ({}));
+  if (!me.ok || !me.salt) return false;
+  state.role = me.role || 'comptable';
+  const overlay = document.createElement('div');
+  overlay.id = 'unlock-overlay';
+  overlay.innerHTML = `
+    <form id="unlock-form" style="max-width:320px;margin:15vh auto;padding:24px;border:1px solid #ccc;border-radius:8px">
+      <h2>Déverrouiller le coffre</h2>
+      <p>Vos données sont chiffrées localement. Saisissez votre mot de passe pour les déchiffrer.</p>
+      <input id="unlock-password" type="password" placeholder="Mot de passe" required style="width:100%;padding:8px;margin-bottom:12px" />
+      <p id="unlock-error" role="alert" style="color:#b00"></p>
+      <button type="submit">Déverrouiller</button>
+    </form>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#unlock-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const pwd = overlay.querySelector('#unlock-password').value;
+    try {
+      await unlock(pwd, me.salt, me.user);
+      overlay.remove();
+      await loadFromServer();
+      await loadLocal();
+    } catch (e) {
+      overlay.querySelector('#unlock-error').textContent = 'Mot de passe incorrect';
+    }
+  });
   return false;
 }
 
@@ -473,21 +511,14 @@ async function renderChanges() {
 async function renderFecImports() {
   const list = $('fec-imports-list');
   list.innerHTML = '';
-  try {
-    const res = await fetch('/api/fec/imports');
-    if (!res.ok) throw new Error('offline');
-    const body = await res.json();
-    if (!body.ok) throw new Error('err');
-    for (const imp of body.imports) {
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${imp.filename} — ${imp.nb_inserees} insérée(s), ${imp.nb_doublons} doublon(s) ignoré(s) <em>(${imp.created_at})</em></span>`;
-      list.appendChild(li);
-    }
-    if (body.imports.length === 0) {
-      list.innerHTML = '<li><span>Aucun fichier FEC importé.</span></li>';
-    }
-  } catch (e) {
-    list.innerHTML = '<li><span>Liste indisponible hors ligne.</span></li>';
+  const imports = await getAll('fec_imports');
+  for (const imp of imports) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${imp.filename} — ${imp.inserees} insérée(s), ${imp.doublons} doublon(s) ignoré(s) <em>(${imp.created_at})</em></span>`;
+    list.appendChild(li);
+  }
+  if (imports.length === 0) {
+    list.innerHTML = '<li><span>Aucun fichier FEC importé.</span></li>';
   }
 }
 
@@ -517,26 +548,23 @@ async function importFec(file) {
   const el = $('fec-result');
   el.textContent = 'Import en cours…';
   el.dataset.state = '';
-  const formData = new FormData();
-  formData.append('file', file);
   try {
-    const res = await fetch('/api/fec/import', { method: 'POST', body: formData });
-    const body = await res.json();
-    if (!res.ok || !body.ok) {
-      el.textContent = body.error || `Erreur serveur (${res.status})`;
+    const text = await file.text();
+    const { rows, error } = parseFec(text);
+    if (error) {
+      el.textContent = error;
       el.dataset.state = 'error';
       return;
     }
-    renderFecResult(body.result);
-    if (body.data) {
-      await replaceAll('comptes', body.data.comptes);
-      await replaceAll('journaux', body.data.journaux);
-      await replaceAll('ecritures', body.data.ecritures);
-      await loadLocal();
-    }
+    const result = await importFecRows(rows, file.name);
+    await put('fec_imports', result);
+    renderFecResult(result);
+    await loadLocal();
     await renderFecImports();
+    notifyChanged();
+    syncNow();
   } catch (e) {
-    el.textContent = 'Import impossible hors ligne.';
+    el.textContent = 'Import impossible : ' + (e.message || e);
     el.dataset.state = 'error';
   }
 }
@@ -572,10 +600,8 @@ async function restoreState(historyId) {
   if (!res.ok) return;
   const body = await res.json();
   if (body.ok) {
-    await replaceAll('comptes', body.data.comptes);
-    await replaceAll('journaux', body.data.journaux);
-    await replaceAll('exercices', body.data.exercices || []);
-    await replaceAll('ecritures', body.data.ecritures);
+    // le serveur a restauré le snapshot chiffré : on le re-tire et on le déchiffre
+    await pullAndMerge();
     notifyChanged();
     await loadLocal();
   }
@@ -767,6 +793,19 @@ function setupTraitementSubTabs() {
     fd.append('type_document', $('banque-type-doc').value);
     const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
     const body = await res.json();
+    if (body.ok) {
+      for (const ln of body.lignes) {
+        if (ln.erreur) continue;
+        await put('releve_lignes', {
+          id: Date.now() + Math.floor(Math.random() * 1e6),
+          source: ln.source, date: ln.date, libelle: ln.libelle,
+          montant: ln.montant, compte_id: null, confiance: 0,
+          statut: 'propose', ecriture_id: null,
+        });
+      }
+      notifyChanged();
+      syncNow();
+    }
     $('banque-msg').textContent = body.ok
       ? `${body.lignes.length} ligne(s) proposées depuis ${pdfs.length} PDF.`
       : (body.error || `Erreur (${res.status})`);
@@ -797,8 +836,21 @@ function setupTraitementSubTabs() {
     const fd = new FormData();
     for (const f of files) fd.append('files', f);
     fd.append('type_document', $('doc-type-doc').value);
-    const res = await fetch('/api/traitement/documents', { method: 'POST', body: fd });
+    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
     const body = await res.json();
+    if (body.ok) {
+      for (const ln of body.lignes) {
+        if (ln.erreur) continue;
+        await put('releve_lignes', {
+          id: Date.now() + Math.floor(Math.random() * 1e6),
+          source: ln.source, date: ln.date, libelle: ln.libelle,
+          montant: ln.montant, compte_id: null, confiance: 0,
+          statut: 'propose', ecriture_id: null,
+        });
+      }
+      notifyChanged();
+      syncNow();
+    }
     $('doc-msg').textContent = body.ok
       ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s).`
       : (body.error || `Erreur (${res.status})`);
@@ -829,12 +881,11 @@ function setupTraitementSubTabs() {
 // --- EF-17 / EF-19 : lignes proposées (brouillons éditables + validation/apprentissage) ---
 
 async function fetchLignes() {
-  try {
-    const body = await (await fetch('/api/banque/lignes')).json();
-    return body.ok ? body.lignes : [];
-  } catch (e) {
-    return [];
-  }
+  const lignes = await getAll('releve_lignes');
+  return lignes.map((l) => ({
+    ...l,
+    compte_numero: state.comptes.find((c) => c.id === l.compte_id)?.numero || null,
+  }));
 }
 
 function renderLignes(tbody, lignes, withSource) {
@@ -870,35 +921,42 @@ function renderLignes(tbody, lignes, withSource) {
       format: (v) => v || 'brouillon',
     },
     {
-      key: 'piece', label: 'PJ', type: 'link', editable: false,
-      href: (row) => `/api/banque/lignes/${row.id}/piece`, linkLabel: 'PJ',
+      key: 'source', label: 'PJ', type: 'text', editable: false,
+      format: (v, row) => row.source || '—',
     },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
     onCommit: async (row, key, value) => {
-      if (key === 'etat') {
-        await fetch(`/api/banque/lignes/${row.id}/etat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ etat: value }),
-        });
-      } else {
-        await fetch(`/api/banque/lignes/${row.id}/update`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ [key]: value }),
-        });
+      const stored = await getAll('releve_lignes');
+      const target = stored.find((l) => l.id === row.id) || row;
+      if (key === 'etat') target.statut = value;
+      else target[key] = value;
+      await put('releve_lignes', target);
+      if (key === 'etat' && target.ecriture_id) {
+        const ecritures = await getAll('ecritures');
+        const e = ecritures.find((x) => x.id === target.ecriture_id);
+        if (e) { e.etat = value; await put('ecritures', e); }
       }
+      notifyChanged();
+      syncNow();
       renderBanque();
       renderDocLignes();
     },
     onAction: async (row) => {
-      await fetch(`/api/banque/lignes/${row.id}/valider`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ compte_id: row.compte_id }),
-      });
+      const stored = await getAll('releve_lignes');
+      const target = stored.find((l) => l.id === row.id) || row;
+      const ecriture = {
+        id: Date.now(), date: target.date, journal_id: null, compte_id: target.compte_id,
+        libelle: target.libelle, debit: target.montant >= 0 ? target.montant : 0,
+        credit: target.montant < 0 ? -target.montant : 0, etat: 'brouillon', exercice_id: null,
+      };
+      await put('ecritures', ecriture);
+      target.ecriture_id = ecriture.id;
+      target.statut = 'brouillon';
+      await put('releve_lignes', target);
+      notifyChanged();
+      syncNow();
       renderBanque();
       renderDocLignes();
     },
@@ -915,30 +973,20 @@ async function renderDocLignes() {
 
 async function renderIS() {
   const el = $('is-result');
-  try {
-    const body = await (await fetch('/api/traitement/is')).json();
-    if (body.ok) {
-      el.innerHTML = `<p>Bénéfice comptable : <strong>${body.is.benefice.toFixed(2)} €</strong><br>`
-        + `Taux normal ${(body.is.taux_normal * 100).toFixed(0)} % — taux réduit PME ${(body.is.taux_reduit * 100).toFixed(0)} % jusqu'à ${body.is.seuil_taux_reduit.toFixed(2)} €<br>`
-        + `<strong>IS dû : ${body.is.is.toFixed(2)} €</strong></p>`;
-    }
-  } catch (e) {
-    el.textContent = 'Calcul IS indisponible hors ligne.';
-  }
+  const cr = compteResultat(state.ecritures, state.comptes);
+  const is = impotSocietes(cr.resultat);
+  el.innerHTML = `<p>Bénéfice comptable : <strong>${cr.resultat.toFixed(2)} €</strong><br>`
+    + `Taux réduit PME 15 % jusqu'à 42 500 €, puis 25 %<br>`
+    + `<strong>IS dû : ${is.is.toFixed(2)} €</strong> (taux moyen ${is.taux_moyen.toFixed(1)} %)</p>`;
 }
 
 async function renderTVA() {
   const el = $('tva-result');
-  try {
-    const body = await (await fetch('/api/traitement/tva')).json();
-    if (body.ok) {
-      el.innerHTML = `<p>TVA collectée (4457) : <strong>${body.tva.collectee.toFixed(2)} €</strong><br>`
-        + `TVA déductible (4456) : ${body.tva.deductible.toFixed(2)} €<br>`
-        + `<strong>TVA à payer : ${body.tva.a_payer.toFixed(2)} €</strong> — Crédit de TVA : ${body.tva.credit_tva.toFixed(2)} €</p>`;
-    }
-  } catch (e) {
-    el.textContent = 'Calcul TVA indisponible hors ligne.';
-  }
+  const t = tva(state.ecritures, state.comptes);
+  const credit = t.tva_a_payer < 0 ? -t.tva_a_payer : 0;
+  el.innerHTML = `<p>TVA collectée (4457) : <strong>${t.tva_collectee.toFixed(2)} €</strong><br>`
+    + `TVA déductible (4456) : ${t.tva_deductible.toFixed(2)} €<br>`
+    + `<strong>TVA à payer : ${Math.max(0, t.tva_a_payer).toFixed(2)} €</strong> — Crédit de TVA : ${credit.toFixed(2)} €</p>`;
 }
 
 // --- Liasse fiscale éditable + exercices ---
@@ -971,14 +1019,31 @@ async function renderLiasse() {
   await chargerLiasseForm();
 }
 
+function genererLiasseXmlLocal(cerfa) {
+  const cr = compteResultat(state.ecritures, state.comptes);
+  const bilan = plaquetteBilan(state.ecritures, state.comptes);
+  const cases = [];
+  if (cerfa === '2052' || cerfa === '2053') {
+    for (const d of cr.detail) cases.push({ code: d.compte, libelle: `Compte ${d.compte}`, montant: Math.abs(d.montant) });
+    cases.push({ code: 'RESULTAT', libelle: 'Résultat comptable', montant: Math.abs(cr.resultat) });
+  } else if (cerfa === '2050' || cerfa === '2051') {
+    for (const d of bilan.detail) cases.push({ code: d.compte, libelle: `Compte ${d.compte}`, montant: Math.abs(d.montant) });
+    cases.push({ code: 'TOTAL', libelle: 'Total', montant: cerfa === '2050' ? bilan.actif : bilan.passif });
+  } else {
+    cases.push({ code: 'RESULTAT', libelle: 'Résultat comptable', montant: cr.resultat });
+  }
+  const casesXml = cases.map((c) => `  <case code="${c.code}" libelle="${c.libelle.replace(/"/g, '&quot;')}" montant="${c.montant.toFixed(2)}"/>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<formulaire numero="${cerfa}">\n${casesXml}\n</formulaire>`;
+}
+
 async function chargerLiasseForm() {
   const cerfa = $('liasse-form-select').value;
   const tbody = document.querySelector('#liasse-edit-table tbody');
   tbody.innerHTML = '';
   try {
-    const res = await fetch(`/api/liasses/${cerfa}`);
-    if (!res.ok) { tbody.innerHTML = '<tr><td colspan="3">Erreur chargement</td></tr>'; return; }
-    liasseXmlCourant = await res.text();
+    const sauvegardees = await getAll('liasses');
+    const sauv = sauvegardees.find((l) => l.cerfa === cerfa);
+    liasseXmlCourant = sauv ? sauv.xml : genererLiasseXmlLocal(cerfa);
     const doc = new DOMParser().parseFromString(liasseXmlCourant, 'application/xml');
     const form = doc.querySelector(`formulaire[numero="${cerfa}"], formulaire[numero="${cerfa.split('-')[0]}"]`);
     const cases = form ? form.querySelectorAll('case') : doc.querySelectorAll('case');
@@ -1033,26 +1098,32 @@ function setupLiasseForm() {
   sel.addEventListener('change', chargerLiasseForm);
   const btnGen = $('btn-liasse-generer');
   if (btnGen) btnGen.addEventListener('click', async () => {
-    const cerfa = sel.value;
-    const res = await fetch(`/api/liasses/${cerfa}`);
-    if (res.ok) { liasseXmlCourant = await res.text(); await chargerLiasseForm(); }
+    liasseXmlCourant = genererLiasseXmlLocal(sel.value);
+    await chargerLiasseForm();
   });
   const btnSave = $('btn-liasse-sauvegarder');
   if (btnSave) btnSave.addEventListener('click', async () => {
     majXmlDepuisTable();
     const cerfa = sel.value;
-    const res = await fetch(`/api/liasses/${cerfa}/sauvegarder`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ xml: liasseXmlCourant }),
-    });
-    const body = await res.json();
-    alert(body.ok ? 'Liasse sauvegardée.' : (body.error || 'Erreur'));
+    const sauvegardees = await getAll('liasses');
+    const existant = sauvegardees.find((l) => l.cerfa === cerfa);
+    const entry = existant || { id: Date.now(), cerfa };
+    entry.xml = liasseXmlCourant;
+    entry.updated_at = new Date().toISOString();
+    await put('liasses', entry);
+    notifyChanged();
+    syncNow();
+    alert('Liasse sauvegardée localement.');
   });
   const btnSend = $('btn-liasse-transmettre');
   if (btnSend) btnSend.addEventListener('click', async () => {
     majXmlDepuisTable();
     const cerfa = sel.value;
-    const res = await fetch(`/api/cerfa/${cerfa === '2072-S' || cerfa.startsWith('2072') ? 'liasse' : cerfa === '2065' ? 'is' : 'liasse'}/transmettre`, { method: 'POST' });
+    const type = cerfa === '2065' ? 'is' : 'liasse';
+    const res = await fetch(`/api/cerfa/${type}/transmettre`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ xml: liasseXmlCourant }),
+    });
     const body = await res.json();
     alert(body.ok ? `Accusé ${body.accuse.id_transmission}` : (body.error || `Erreur (${res.status})`));
   });
@@ -1064,67 +1135,79 @@ function setupLiasseForm() {
 async function renderExercices() {
   const bandeau = $('exercice-bandeau');
   const list = $('exercices-list');
-  try {
-    const r = await (await fetch('/api/exercices/actif')).json();
-    if (bandeau) {
-      if (r.exercice) {
-        bandeau.textContent = `Exercice ouvert : du ${r.exercice.date_debut} au ${r.exercice.date_fin}`
-          + (r.nb_erreurs ? ` — ${r.nb_erreurs} écriture(s) en erreur (hors exercice)` : '');
-      } else {
-        bandeau.textContent = 'Aucun exercice ouvert. Créez un exercice pour saisir des écritures.';
-      }
-    }
-    const rl = await (await fetch('/api/exercices')).json();
-    if (list && rl.ok) {
-      list.innerHTML = rl.exercices.map(e =>
-        `<li>${e.date_debut} → ${e.date_fin} — <strong>${e.statut}</strong>${e.cloture_at ? ` (clôturé le ${e.cloture_at})` : ''}</li>`
-      ).join('') || '<li>Aucun exercice.</li>';
-    }
-    const btnReouv = $('btn-reouvrir-exercice');
-    if (btnReouv) btnReouv.hidden = state.role !== 'administrateur';
-  } catch (e) {}
+  const exercices = await getAll('exercices');
+  const actif = exercices.find((e) => e.statut === 'ouvert');
+  if (bandeau) {
+    bandeau.textContent = actif
+      ? `Exercice ouvert : du ${actif.date_debut} au ${actif.date_fin}`
+      : 'Aucun exercice ouvert. Créez un exercice pour saisir des écritures.';
+  }
+  if (list) {
+    list.innerHTML = exercices.map(e =>
+      `<li>${e.date_debut} → ${e.date_fin} — <strong>${e.statut || 'ouvert'}</strong>${e.cloture_at ? ` (clôturé le ${e.cloture_at})` : ''}</li>`
+    ).join('') || '<li>Aucun exercice.</li>';
+  }
+  const btnReouv = $('btn-reouvrir-exercice');
+  if (btnReouv) btnReouv.hidden = state.role !== 'administrateur';
 }
 
 function setupExercices() {
   const btnNew = $('btn-new-exercice');
   if (btnNew) btnNew.addEventListener('click', async () => {
-    const res = await fetch('/api/exercices/creer', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date_debut: $('ex-date-debut').value, date_fin: $('ex-date-fin').value }),
-    });
-    const body = await res.json();
-    alert(body.ok ? 'Exercice créé.' : (body.error || 'Erreur'));
+    const date_debut = $('ex-date-debut').value;
+    const date_fin = $('ex-date-fin').value;
+    if (!date_debut || !date_fin) { alert('Renseignez les deux dates.'); return; }
+    if (date_debut > date_fin) { alert('date_debut postérieure à date_fin.'); return; }
+    const exercices = await getAll('exercices');
+    for (const e of exercices) if (e.statut === 'ouvert') { e.statut = 'cloture'; e.cloture_at = new Date().toISOString(); await put('exercices', e); }
+    await put('exercices', { id: Date.now(), date_debut, date_fin, statut: 'ouvert', cloture_at: null });
+    notifyChanged();
+    syncNow();
     renderExercices();
+    await loadLocal();
   });
   const btnNext = $('btn-exercice-suivant');
   if (btnNext) btnNext.addEventListener('click', async () => {
-    const res = await fetch('/api/exercices/creer', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'suivant' }),
-    });
-    const body = await res.json();
-    alert(body.ok ? 'Exercice suivant créé avec écritures d\'ouverture.' : (body.error || 'Erreur'));
+    const exercices = await getAll('exercices');
+    const dernier = exercices.filter((e) => e.statut === 'cloture').sort((a, b) => (b.date_fin || '').localeCompare(a.date_fin || ''))[0];
+    if (!dernier) { alert('Aucun exercice clôturé.'); return; }
+    const d = new Date(dernier.date_fin + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + 1);
+    const debut = d.toISOString().slice(0, 10);
+    const fin = debut.slice(0, 4) + '-12-31';
+    for (const e of exercices) if (e.statut === 'ouvert') { e.statut = 'cloture'; e.cloture_at = new Date().toISOString(); await put('exercices', e); }
+    await put('exercices', { id: Date.now(), date_debut: debut, date_fin: fin, statut: 'ouvert', cloture_at: null });
+    notifyChanged();
+    syncNow();
     renderExercices();
+    await loadLocal();
   });
   const btnClot = $('btn-cloturer-exercice');
   if (btnClot) btnClot.addEventListener('click', async () => {
-    const r = await (await fetch('/api/exercices/actif')).json();
-    if (!r.exercice) { alert('Aucun exercice ouvert.'); return; }
-    if (!confirm(`Clôturer l'exercice du ${r.exercice.date_debut} au ${r.exercice.date_fin} ? Plus aucune modification ne sera possible.`)) return;
-    const res = await fetch(`/api/exercices/${r.exercice.id}/cloturer`, { method: 'POST' });
-    const body = await res.json();
-    alert(body.ok ? 'Exercice clôturé.' : (body.error || 'Erreur'));
+    const exercices = await getAll('exercices');
+    const actif = exercices.find((e) => e.statut === 'ouvert');
+    if (!actif) { alert('Aucun exercice ouvert.'); return; }
+    if (!confirm(`Clôturer l'exercice du ${actif.date_debut} au ${actif.date_fin} ?`)) return;
+    actif.statut = 'cloture';
+    actif.cloture_at = new Date().toISOString();
+    await put('exercices', actif);
+    notifyChanged();
+    syncNow();
     renderExercices();
+    await loadLocal();
   });
   const btnReouv = $('btn-reouvrir-exercice');
   if (btnReouv) btnReouv.addEventListener('click', async () => {
-    const rl = await (await fetch('/api/exercices')).json();
-    const clot = (rl.exercices || []).find(e => e.statut === 'cloture');
+    const exercices = await getAll('exercices');
+    const clot = exercices.find((e) => e.statut === 'cloture');
     if (!clot) { alert('Aucun exercice clôturé à ré-ouvrir.'); return; }
-    const res = await fetch(`/api/exercices/${clot.id}/reouvrir`, { method: 'POST' });
-    const body = await res.json();
-    alert(body.ok ? 'Exercice ré-ouvert.' : (body.error || 'Erreur'));
+    clot.statut = 'ouvert';
+    clot.cloture_at = null;
+    await put('exercices', clot);
+    notifyChanged();
+    syncNow();
     renderExercices();
+    await loadLocal();
   });
 }
 
@@ -1236,43 +1319,12 @@ function setupPdfToXmlForm() {
   });
 }
 
-// --- EF-25 : modèles locaux (LLM/OCR) téléchargés à la 1re exécution, avancement visible ---
-
-let modelsTimer = null;
+// --- Modèles IA : gérés automatiquement par le serveur (aucune API client) ---
 
 async function renderModeles() {
   const list = $('models-list');
   if (!list) return;
-  let body;
-  try {
-    body = await (await fetch('/api/models')).json();
-  } catch (e) {
-    list.innerHTML = '<li><span>État des modèles indisponible hors ligne.</span></li>';
-    return;
-  }
-  list.innerHTML = '';
-  let enCours = false;
-  for (const m of body.models || []) {
-    enCours = enCours || m.status === 'downloading';
-    const li = document.createElement('li');
-    li.innerHTML = `
-      <strong>${m.label}</strong> — <span id="model-status-${m.name}">${m.status}${m.status === 'downloading' ? ` (${m.percent} %)` : ''}</span>
-      <br><progress id="model-progress-${m.name}" value="${m.percent}" max="100" style="width:320px"></progress>
-      <button type="button" id="btn-download-${m.name}" ${m.status === 'downloading' || m.status === 'ready' ? 'disabled' : ''}>Télécharger</button>
-      ${m.error ? `<br><em id="model-error-${m.name}">${m.error}</em>` : ''}
-    `;
-    list.appendChild(li);
-    li.querySelector(`#btn-download-${m.name}`).addEventListener('click', async () => {
-      await fetch(`/api/models/${m.name}/download`, { method: 'POST' });
-      renderModeles();
-    });
-  }
-  if (enCours) {
-    if (!modelsTimer) modelsTimer = setInterval(() => { renderModeles(); }, 2000);
-  } else if (modelsTimer) {
-    clearInterval(modelsTimer);
-    modelsTimer = null;
-  }
+  list.innerHTML = '<li><span>Les modèles OCR/LLM sont téléchargés et gérés automatiquement par le serveur (zéro rétention).</span></li>';
 }
 
 function setupTabs() {
@@ -1353,7 +1405,8 @@ async function init() {
   } catch (e) { /* hors ligne : rôle par défaut */ }
   applyRoleVisibility();
 
-  const loaded = await loadFromServer();
+  await ensureUnlocked();
+  const loaded = isUnlocked() ? await loadFromServer() : false;
   if (!loaded) {
     await loadLocal();
     const existing = await getAll('journaux');

@@ -7,6 +7,15 @@ const ASSETS = [
   '/static/js/auth.js',
   '/static/js/db-local.js',
   '/static/js/sync.js',
+  '/static/js/crypto-client.js',
+  '/static/js/session-key.js',
+  '/static/js/fec.js',
+  '/static/js/traitements.js',
+  '/static/js/autocomplete.js',
+  '/static/js/bus.js',
+  '/static/js/grid.js',
+  '/static/js/merge.js',
+  '/static/js/theme.js',
 ];
 
 self.addEventListener('install', (event) => {

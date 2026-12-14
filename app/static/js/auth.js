@@ -1,5 +1,7 @@
 // Logique de la page de connexion (testable unitairement).
 
+import { unlock } from './session-key.js';
+
 export function validateCredentials(username, password) {
   if (!username || !username.includes('@')) {
     return { ok: false, error: 'Email invalide' };
@@ -40,6 +42,7 @@ if (typeof document !== 'undefined') {
     }
     const { status, body } = await postAuth('/login', username, password);
     if (body.ok) {
+      if (body.salt) await unlock(password, body.salt, username);
       window.location.href = '/';
     } else {
       showMessage(message, body.error || 'Identifiants invalides', false);
@@ -56,6 +59,7 @@ if (typeof document !== 'undefined') {
     }
     const { body } = await postAuth('/register', username, password);
     if (body.ok) {
+      if (body.salt) await unlock(password, body.salt, username);
       window.location.href = '/';
     } else {
       showMessage(message, body.error || 'Erreur lors de la création du compte', false);

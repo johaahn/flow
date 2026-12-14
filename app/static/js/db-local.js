@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -14,6 +14,9 @@ function openDb() {
       if (!db.objectStoreNames.contains('ecritures')) db.createObjectStore('ecritures', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('exercices')) db.createObjectStore('exercices', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('change_blocks')) db.createObjectStore('change_blocks', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('fec_imports')) db.createObjectStore('fec_imports', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('releve_lignes')) db.createObjectStore('releve_lignes', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('liasses')) db.createObjectStore('liasses', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -42,6 +45,20 @@ export async function getAll(store) {
   const db = await openDb();
   const t = db.transaction(store, 'readonly');
   return reqToPromise(t.objectStore(store).getAll());
+}
+
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices'];
+
+export async function dumpAll() {
+  const out = {};
+  for (const s of STORES) out[s] = await getAll(s);
+  return out;
+}
+
+export async function loadAll(dump) {
+  for (const s of STORES) {
+    await replaceAll(s, dump[s] || []);
+  }
 }
 
 export async function put(store, value) {
