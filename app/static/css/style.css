@@ -209,3 +209,8 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 #liasse-edit-table .montant-input { width: 9rem; text-align: right; font-variant-numeric: tabular-nums; }
 #exercice-bandeau { font-weight: 600; margin-bottom: 0.5rem; }
 #exercices-list li { margin: 0.2rem 0; }
+
+/* EF-32 : onglet Audit */
+#audit-table td { font-size: 0.85rem; }
+#audit-table tr.audit-danger td { color: var(--danger, #b00020); font-weight: 600; }
+.lettrage-bar { display: flex; gap: 0.75rem; align-items: center; margin: 0.5rem 0; padding: 0.4rem 0.6rem; background: var(--card); border-radius: 6px; }

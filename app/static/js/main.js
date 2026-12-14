@@ -17,7 +17,170 @@ const ETATS = [
   { value: 'brouillon', label: 'Brouillon' },
   { value: 'valide', label: 'Validé' },
   { value: 'erreur', label: 'Erreur' },
+  { value: 'lettree', label: 'Lettré' },
 ];
+
+const selectedIds = new Set();
+
+function updateLettrageBar() {
+  const bar = $('lettrage-bar');
+  const count = $('lettrage-count');
+  const btnDel = $('btn-delettrer');
+  if (!bar || !count) return;
+  bar.hidden = selectedIds.size === 0;
+  count.textContent = `${selectedIds.size} sélectionnée(s)`;
+  const allLettre = [...selectedIds].every((id) => {
+    const e = state.ecritures.find((x) => x.id === id);
+    return e && e.etat === 'lettree';
+  });
+  if (btnDel) btnDel.hidden = !(state.role === 'administrateur' && allLettre && selectedIds.size > 0);
+}
+
+function setupLettrage() {
+  const selAll = $('sel-all');
+  if (selAll) {
+    selAll.addEventListener('change', () => {
+      const rows = document.querySelectorAll('#ecritures-table tbody tr');
+      rows.forEach((tr) => {
+        const cb = tr.querySelector('input[type="checkbox"][data-eid]');
+        if (cb) {
+          cb.checked = selAll.checked;
+          if (selAll.checked) selectedIds.add(Number(cb.dataset.eid));
+          else selectedIds.delete(Number(cb.dataset.eid));
+        }
+      });
+      updateLettrageBar();
+    });
+  }
+  const btnLtr = $('btn-lettrer');
+  if (btnLtr) {
+    btnLtr.addEventListener('click', async () => {
+      if (selectedIds.size < 2) return;
+      const res = await fetch('/api/ecritures/lettrer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ecriture_ids: [...selectedIds] }),
+      });
+      const body = await res.json();
+      if (body.ok) {
+        selectedIds.clear();
+        if (body.data) {
+          await replaceAll('ecritures', body.data.ecritures);
+          await loadLocal();
+        }
+        updateLettrageBar();
+      } else {
+        alert(body.error || 'Erreur lettrage');
+      }
+    });
+  }
+  const btnDel = $('btn-delettrer');
+  if (btnDel) {
+    btnDel.addEventListener('click', async () => {
+      if (!selectedIds.size) return;
+      if (!confirm('Délettrer ces écritures ?')) return;
+      const res = await fetch('/api/ecritures/delettrer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ecriture_ids: [...selectedIds] }),
+      });
+      const body = await res.json();
+      if (body.ok) {
+        selectedIds.clear();
+        if (body.data) {
+          await replaceAll('ecritures', body.data.ecritures);
+          await loadLocal();
+        }
+        updateLettrageBar();
+      } else {
+        alert(body.error || 'Erreur délettrage');
+      }
+    });
+  }
+}
+
+// ---------- EF-33 : onglet Immobilisations ----------
+
+async function renderImmos() {
+  const tbody = document.querySelector('#immos-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  let immos = [];
+  try {
+    const body = await (await fetch('/api/immobilisations')).json();
+    if (body.ok) immos = body.immobilisations;
+  } catch (e) { /* hors ligne */ }
+  const compteName = (id) => state.comptes.find((c) => c.id === id)?.numero || id;
+  for (const immo of immos) {
+    const tr = document.createElement('tr');
+    const vnc = immo.valeur_origine; // VNC simplifiée : valeur - amortissements cumulés côté serveur non stocké ; affichage brut
+    const cells = [
+      compteName(immo.compte_id), immo.libelle, immo.date_mise_service,
+      Number(immo.valeur_origine).toFixed(2), '—', Number(vnc).toFixed(2),
+      `${immo.duree_mois} mois`, immo.statut,
+    ];
+    for (const c of cells) {
+      const td = document.createElement('td');
+      td.textContent = c;
+      tr.appendChild(td);
+    }
+    const tdDel = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Supprimer';
+    btn.addEventListener('click', async () => {
+      await fetch(`/api/immobilisations/${immo.id}/delete`, { method: 'POST' });
+      renderImmos();
+    });
+    tdDel.appendChild(btn);
+    tr.appendChild(tdDel);
+    tbody.appendChild(tr);
+  }
+  if (!immos.length) {
+    tbody.innerHTML = '<tr><td colspan="9">Aucune immobilisation.</td></tr>';
+  }
+}
+
+function setupImmoForm() {
+  const fCompte = $('i-compte');
+  createAutocomplete({
+    input: fCompte,
+    getItems: () => state.comptes.filter((c) => String(c.numero).startsWith('2')),
+    getText: compteText,
+    onSelect: (c) => { fCompte.dataset.id = c.id; },
+  });
+  $('immo-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const compte = state.comptes.find((c) => c.id === Number(fCompte.dataset.id))
+      || state.comptes.find((c) => c.numero === fCompte.value.trim());
+    if (!compte) { alert('Choisissez un compte de classe 2.'); return; }
+    const res = await fetch('/api/immobilisations', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        compte_id: compte.id,
+        libelle: $('i-libelle').value.trim(),
+        date_mise_service: $('i-date').value,
+        valeur_origine: Number($('i-valeur').value) || 0,
+        duree_mois: Number($('i-duree').value) || 60,
+      }),
+    });
+    const body = await res.json();
+    if (!body.ok) { alert(body.error || 'Erreur'); return; }
+    $('i-libelle').value = '';
+    $('i-valeur').value = '';
+    renderImmos();
+  });
+  const btnAmort = $('btn-amortir');
+  if (btnAmort) {
+    btnAmort.addEventListener('click', async () => {
+      const date = $('amort-date').value || new Date().toISOString().slice(0, 10);
+      const res = await fetch('/api/immobilisations/amortir', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date }),
+      });
+      const body = await res.json();
+      alert(body.ok ? `${body.nb_immos} dotation(s) générée(s).` : (body.error || 'Erreur'));
+    });
+  }
+}
 
 const state = {
   comptes: [],
@@ -224,6 +387,10 @@ function ecritureColumns() {
       format: (v) => (ETATS.find((e) => e.value === (v || 'brouillon')) || {}).label || v,
     },
     {
+      key: 'lettrage_code', label: 'Lettrage', type: 'text', editable: false,
+      format: (v) => v || '—',
+    },
+    {
       key: 'exercice_id', label: 'Exercice', type: 'select', editable: true,
       options: () => [{ value: '', label: 'Aucun' }, ...state.exercices.map((x) => ({ value: x.id, label: `${x.date_debut} → ${x.date_fin}` }))],
       format: (v) => exerciceLabel(v),
@@ -275,6 +442,22 @@ function renderEcritures() {
       await loadLocal();
     },
   });
+  tbody.querySelectorAll('tr').forEach((tr, i) => {
+    if (tr.querySelector('input[data-eid]')) return;
+    const td = document.createElement('td');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.dataset.eid = String(rows[i]?.id ?? '');
+    cb.checked = selectedIds.has(rows[i]?.id);
+    cb.addEventListener('change', () => {
+      const id = Number(cb.dataset.eid);
+      if (cb.checked) selectedIds.add(id); else selectedIds.delete(id);
+      updateLettrageBar();
+    });
+    td.appendChild(cb);
+    tr.insertBefore(td, tr.firstChild);
+  });
+  updateLettrageBar();
 }
 
 function setupEcritureForm() {
@@ -1285,6 +1468,8 @@ function setupTabs() {
     ['tab-changes', 'panel-changes'],
     ['tab-history', 'panel-history'],
     ['tab-fec', 'panel-fec'],
+    ['tab-immos', 'panel-immos'],
+    ['tab-audit', 'panel-audit'],
     ['tab-clients', 'panel-clients'],
     ['tab-users', 'panel-users'],
     ['tab-modeles', 'panel-modeles'],
@@ -1303,6 +1488,8 @@ function setupTabs() {
       if (panelId === 'panel-clients') renderClients();
       if (panelId === 'panel-cerfa') { renderCerfa(); renderTransmissions(); }
       if (panelId === 'panel-modeles') renderModeles();
+      if (panelId === 'panel-immos') renderImmos();
+      if (panelId === 'panel-audit') renderAudit();
     });
   }
 }
@@ -1312,6 +1499,55 @@ function applyRoleVisibility() {
   const isExpert = state.role === 'expert-comptable';
   $('tab-users').hidden = !isAdmin;
   $('tab-clients').hidden = !(isAdmin || isExpert);
+  $('tab-audit').hidden = !(isAdmin || isExpert);
+}
+
+// ---------- EF-32 : onglet Audit ----------
+
+async function renderAudit() {
+  const tbody = document.querySelector('#audit-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="6">Chargement…</td></tr>';
+  const params = new URLSearchParams();
+  const u = $('aud-user')?.value.trim();
+  const a = $('aud-action')?.value.trim();
+  const d = $('aud-debut')?.value;
+  const f = $('aud-fin')?.value;
+  if (u) params.set('user', u);
+  if (a) params.set('action', a);
+  if (d) params.set('date_debut', d);
+  if (f) params.set('date_fin', f);
+  const exportLink = $('btn-aud-export');
+  if (exportLink) exportLink.href = '/api/audit/export' + (params.toString() ? '?' + params.toString() : '');
+  try {
+    const res = await fetch('/api/audit?' + params.toString());
+    if (!res.ok) {
+      tbody.innerHTML = `<tr><td colspan="6">Accès refusé (${res.status}).</td></tr>`;
+      return;
+    }
+    const body = await res.json();
+    tbody.innerHTML = '';
+    const DANGEROUS = new Set(['login_failed', 'delete_ecriture', 'delettrer', 'restore', 'delete_immo', 'delete_user', 'delete_compte']);
+    for (const e of body.entries || []) {
+      const tr = document.createElement('tr');
+      if (DANGEROUS.has(e.action)) tr.classList.add('audit-danger');
+      const details = e.details ? String(e.details).slice(0, 120) : '';
+      for (const c of [e.ts, e.user, e.action, e.entity, e.entity_id ?? '', details]) {
+        const td = document.createElement('td');
+        td.textContent = c;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    if (!body.entries?.length) tbody.innerHTML = '<tr><td colspan="6">Aucune entrée.</td></tr>';
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6">Audit indisponible hors ligne.</td></tr>';
+  }
+}
+
+function setupAuditFilters() {
+  const btn = $('btn-aud-filtrer');
+  if (btn) btn.addEventListener('click', renderAudit);
 }
 
 // ---------- Amorçage ----------
@@ -1371,6 +1607,9 @@ async function init() {
   setupPdfToXmlForm();
   setupLiasseForm();
   setupExercices();
+  setupLettrage();
+  setupImmoForm();
+  setupAuditFilters();
   setConnStatus(navigator.onLine);
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);

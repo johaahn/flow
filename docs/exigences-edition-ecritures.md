@@ -46,6 +46,9 @@
 | 2.16 | 2026-12-13 | Flow | Ajout EF-28 : notification quasi temps réel entre postes — flux SSE GET /api/sync/events?since=<head> (hash uniquement), pull+merge auto à réception, repli polling <= 5 s |
 | 2.17 | 2026-12-13 | Flow | Ajout EF-30 : liasse fiscale éditable par type de société (SCI_IR/SCI_IS/SAS_IS) avec n° de cases, sauvegardée par exercice ; conversion PDF→XML ; gestion des exercices (un seul ouvert, clôture/réouverture admin, écritures d'ouverture) ; schéma v9 |
 | 2.17 | 2026-12-13 | Flow | Ajout EF-29 : visualisation connexion (conn-status) + nb d'opérations en attente de synchro (sync-status) ; EF-26/27/28 implémentés (api_key, tools/analyze.py, SSE /api/sync/events) |
+| 2.18 | 2026-12-14 | Flow | Ajout EF-31 : exports des écritures (FEC plat art. A.47 A-1 LPF, XLS Excel, ASCII CSV) depuis l'onglet Import FEC |
+| 2.19 | 2026-12-14 | Flow | Ajout EF-33 (immobilisations) et EF-34 (lettrage) : schéma v10, table immobilisations, colonnes lettrage, ops sync, IHM dédiée |
+| 2.20 | 2026-12-14 | Flow | Ajout EF-32 : journal d'audit immuable à deux niveaux (users.db serveur = accès/commits, base client = détail métier), schéma v11, routes + IHM |
 
 ## 1. Contexte
 
@@ -617,3 +620,67 @@ Document fils : [traitements/liasse-fiscale-editable.md](traitements/liasse-fisc
 - Schéma client v9 (`exercices.statut`, `exercices.cloture_at`, table `liasses`).
 - *Vérifié par* : `tests/test_exercices.py` (8 tests), `tests/test_liasse_fiscale.py` (9 tests),
   données de référence MIT dans `tests/data/`.
+
+### EF-31 — Exports des écritures (FEC, XLS, ASCII)
+
+- **Export FEC** (`GET /api/export/fec`) : fichier plat conforme à l'article A.47 A-1 du LPF,
+  18 champs `JournalCode…Idevise` séparés par tabulation, dates `AAAAMMJJ`, montants à virgule
+  décimale — obligation légale pour le contrôle fiscal.
+- **Export XLS** (`GET /api/export/xls`) : classeur `.xlsx` (openpyxl), feuille « Écritures »,
+  en-tête en gras — pour échange avec l'expert-comptable.
+- **Export ASCII** (`GET /api/export/ascii`) : fichier plat point-virgule
+  `date;journal;compte;libelle;debit;credit`, libellé nettoyé (pas de `;` ni de retour à la ligne).
+- Boutons de téléchargement dans l'onglet « Import FEC » (`#export-buttons`).
+- *Vérifié par* : `tests/test_export.py` (10 tests : 6 unitaires module + 4 routes API).
+
+### EF-33 — Module immobilisations
+
+- **Stockage** : table `immobilisations` dans `exercice_<id_client>_<année>.db` (schéma v10) :
+  `id`, `compte_id` (classe 2 obligatoire, FK `comptes`), `libelle`, `date_mise_service`,
+  `valeur_origine`, `duree_mois` (amortissement linéaire), `exercice_id`,
+  `statut` (`active`/`cedee`), `created_at`.
+- **Proposition auto** : à la validation d'une écriture sur un compte de classe 2, bannière IHM
+  « Créer une immobilisation pour cette écriture ? » → formulaire pré-rempli (valeur = débit,
+  date = date de l'écriture).
+- **Amortissements** : calcul linéaire mensuel (`valeur_origine / duree_mois`) ; bouton
+  « Calculer amortissements » génère les écritures `681 → 28x` (une par immo active, non amortie ce mois).
+- **TVS** : pour les comptes 21/218 (véhicules de tourisme), calcul de la taxe annuelle et
+  proposition d'écriture dédiée.
+- **Transfert N/N+1** : à la création de l'exercice suivant (`exercice_<id>_<année+1>.db`),
+  report des VNC des immos actives.
+- **Vue IHM** : onglet « Immobilisations » avec colonnes Compte, Libellé, Mise en service,
+  Valeur origine, Amort. cumulés, **VNC**, Durée, Prochaine échéance, Statut.
+- **Sync multi-user** : ops `insert_immo`, `update_immo`, `delete_immo` dans `sync_log`
+  (merge LWW par `ts`), journalisées dans l'audit log.
+- *Vérifié par* : `tests/test_immobilisations.py`.
+
+### EF-34 — Lettrage
+
+- **Stockage** : colonnes sur `ecritures` (schéma v10) : `lettrage_code` TEXT, `lettrage_date` TEXT ;
+  état enrichi avec `lettree`.
+- **Sélection multiple** : colonne checkbox dans la grille des écritures + bouton
+  « Lettrer la sélection » (actif si ≥ 2 sélectionnées).
+- **Rapprochement proposé** : popup listant les écritures sélectionnées (avec solde) et les
+  écritures proposées automatiquement (même compte, montant opposé, non lettrées).
+- **Validation** : génère un `lettrage_code` unique (`LTR-<année>-<seq>`), renseigne
+  `lettrage_date`, passe l'état à `lettree` ; journalisé dans l'audit log.
+- **Filtres** : option « Lettré » dans le filtre état ; vue Compte affiche solde lettré vs non lettré.
+- **Annulation** : bouton « Délettrer » réservé à l'administrateur, journalisé.
+- **Sync multi-user** : ops `lettrer`, `delettrer` dans `sync_log` (merge LWW par `ts`
+  sur `lettrage_code`), journalisées dans l'audit log.
+- *Vérifié par* : `tests/test_lettrage.py`.
+
+### EF-32 — Journal d'audit immuable (deux niveaux)
+
+**Niveau 1 — serveur, `users.db` (en clair)** : table `audit_log` traçant les accès et commits :
+`id`, `ts`, `user`, `token_api`, `cabinet`, `action` (`login`, `logout`, `sync_push`, `sync_pull`, `restore`, `export_fec`, `delete_user`, `change_role`…), `entity`, `entity_id`, `hash_commit`, `ip`.
+
+**Niveau 2 — base client `exercice_<id>_<année>.db` (chiffrée serveur / clair local)** :
+table `audit_log` (schéma v11) traçant le détail métier : `id`, `ts`, `user`, `action`
+(`insert_ecriture`, `update_ecriture`, `delete_ecriture`, `insert_immo`, `lettrer`, `delettrer`, `import_fec`, `conflict_resolved`…), `entity`, `entity_id`, `details` (JSON avant/après).
+
+- **Immuabilité** : trigger SQLite `BEFORE UPDATE/DELETE` → `RAISE(ABORT)` sur `audit_log` dans les deux bases ; seuls les `INSERT` sont possibles.
+- **Enregistrement automatique** : login/logout (users.db), chaque bloc appliqué dans `apply_change_blocks` (base client), routes sensibles (export, restore, transmission, gestion users).
+- **Consultation** : `GET /api/audit` (base client, admin/expert-comptable) avec filtres `user`, `action`, `date_debut`, `date_fin` ; `GET /api/audit/export` (CSV).
+- **IHM** : onglet « Audit » visible admin/expert-comptable, table filtrable.
+- *Vérifié par* : `tests/test_audit.py` (immuabilité, login, ops sync, filtres, export, routes 403).
