@@ -1,6 +1,7 @@
 """Tests EF-10 : versionnage du schéma des bases client, négociation synchrone
 client/serveur, refus des incréments d'ancienne version, migration d'anciennes bases."""
 
+import os
 import sqlite3
 
 from app.db_manager import SCHEMA_VERSION, client_db_path
@@ -74,6 +75,8 @@ def test_sync_accepts_current_version(auth_client):
 def test_legacy_db_is_migrated_and_stamped(app, auth_client, tmp_path):
     # Base "v1" : schéma d'avant EF-7/EF-8, sans user_version, avec une écriture.
     path = client_db_path(str(tmp_path / "data"), "jui@example.com")
+    if os.path.exists(path):
+        os.remove(path)
     conn = sqlite3.connect(path)
     conn.executescript(
         """

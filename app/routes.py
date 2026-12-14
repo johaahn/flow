@@ -6,11 +6,13 @@ from flask import Blueprint, Response, current_app, jsonify, request, send_file,
 import hashlib
 import json as _json
 
-from app import crypto, image, impot_societes, liasse, models, ocr, pipeline, releve, teledec
+from app import crypto, image, impot_societes, liasse, liasse_fiscale, liasse_pdf, models, ocr, pipeline, releve, teledec
 from app import tva as tva_mod
 from app.auth import (
     ROLES,
+    TYPES_SOCIETE,
     delete_user,
+    get_user_profile,
     list_users,
     register_user,
     update_user,
@@ -188,9 +190,22 @@ def sync():
         return jsonify({"ok": False, "error": "blocks doit être une liste"}), 400
     path = get_client_db(current_app.config["DATA_DIR"], user)
     if blocks:
+        conn = sqlite3.connect(path)
+        actif = conn.execute(
+            "SELECT id, statut FROM exercices WHERE statut = 'ouvert' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        conn.close()
+        ops_ecritures = {"insert_ecriture", "update_ecriture", "delete_ecriture", "valider_ecriture", "devalider_ecriture"}
+        if actif is None:
+            if any(b.get("op") in ops_ecritures for b in blocks):
+                return jsonify({"ok": False, "error": "Aucun exercice ouvert : modification d'écritures interdite. Créez un exercice."}), 403
         save_history_snapshot(path, payload.get("label", ""))
         key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
         result = apply_change_blocks(path, blocks, enc_key=key)
+        if actif is not None:
+            conn = sqlite3.connect(path)
+            exercices_mod.marquer_erreurs_hors_range(conn)
+            conn.close()
     else:
         result = {"applied": 0, "errors": []}
     return jsonify({"ok": True, "result": result, "data": dump_db(path)})
@@ -318,6 +333,7 @@ def update_user_route(username: str):
             password=data.get("password"),
             societe=data.get("societe"),
             siren=data.get("siren"),
+            type_societe=data.get("type_societe"),
         )
     elif role == "expert-comptable":
         if "role" in data or "password" in data:
@@ -327,6 +343,7 @@ def update_user_route(username: str):
             username,
             societe=data.get("societe"),
             siren=data.get("siren"),
+            type_societe=data.get("type_societe"),
         )
     else:
         return jsonify({"ok": False, "error": "Accès réservé à l'administrateur ou à l'expert-comptable"}), 403
@@ -370,6 +387,7 @@ def get_clients():
                 "role": u["role"],
                 "societe": u["societe"],
                 "siren": u["siren"],
+                "type_societe": u.get("type_societe", ""),
                 "db": {
                     "size_bytes": size,
                     "nb_ecritures": nb_ecritures,
@@ -390,6 +408,27 @@ CERFA_BUILDERS = {
 }
 
 
+@api_bp.route("/me/profile")
+def me_profile():
+    """Profil complet du client connecté (inclut type_societe)."""
+    user, err = _require_user()
+    if err:
+        return err
+    profile = get_user_profile(current_app.config["DATA_DIR"], user)
+    if not profile:
+        return jsonify({"ok": False, "error": "Profil introuvable"}), 404
+    return jsonify({"ok": True, "profile": profile})
+
+
+@api_bp.route("/cerfa/types-societe")
+def cerfa_types_societe():
+    """Liste les types de société supportés pour la génération de liasse."""
+    from app.nomenclature import TYPE_SOCIETE_LABELS
+    return jsonify({"ok": True, "types": [
+        {"code": code, "label": TYPE_SOCIETE_LABELS[code]} for code in TYPES_SOCIETE
+    ]})
+
+
 def _serve_doc(xml_str: str, pdf_bytes: bytes, fmt: str, filename_base: str):
     if fmt == "pdf":
         return Response(
@@ -404,12 +443,36 @@ def _serve_doc(xml_str: str, pdf_bytes: bytes, fmt: str, filename_base: str):
     )
 
 
+def _data_exercice_actif(user: str):
+    """Dumpe la base client en ne retenant que les écritures de l'exercice actif.
+    Marque au passage les écritures hors range en 'erreur'."""
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    exercices_mod.marquer_erreurs_hors_range(conn)
+    conn.row_factory = sqlite3.Row
+    actif = conn.execute(
+        "SELECT id, date_debut, date_fin FROM exercices WHERE statut = 'ouvert' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    conn.close()
+    data = dump_db(path)
+    if actif:
+        ex_id = actif["id"]
+        data["ecritures"] = [
+            e for e in data["ecritures"]
+            if (e.get("exercice_id") in (None, ex_id))
+            and actif["date_debut"] <= e.get("date", "") <= actif["date_fin"]
+            and e.get("etat") != "erreur"
+        ]
+        data["exercice_actif"] = dict(actif)
+    return data
+
+
 @api_bp.route("/traitement/grand-livre")
 def traitement_grand_livre():
     user, err = _require_user()
     if err:
         return err
-    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    data = _data_exercice_actif(user)
     fmt = request.args.get("format", "xml")
     return _serve_doc(liasse.grand_livre_xml(data), liasse.grand_livre_pdf(data), fmt, "grand-livre")
 
@@ -419,7 +482,7 @@ def traitement_compte_resultat():
     user, err = _require_user()
     if err:
         return err
-    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    data = _data_exercice_actif(user)
     cr = liasse.compte_resultat(data)
     fmt = request.args.get("format", "xml")
     return _serve_doc(liasse.compte_resultat_xml(cr), liasse.compte_resultat_pdf(cr), fmt, "compte-de-resultat")
@@ -430,7 +493,7 @@ def traitement_plaquette():
     user, err = _require_user()
     if err:
         return err
-    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    data = _data_exercice_actif(user)
     pl = liasse.plaquette(data)
     fmt = request.args.get("format", "xml")
     return _serve_doc(liasse.plaquette_xml(pl), liasse.plaquette_pdf(pl), fmt, "plaquette")
@@ -441,7 +504,7 @@ def traitement_is():
     user, err = _require_user()
     if err:
         return err
-    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    data = _data_exercice_actif(user)
     return jsonify({"ok": True, "is": impot_societes.calcul_is(data)})
 
 
@@ -450,7 +513,7 @@ def traitement_tva():
     user, err = _require_user()
     if err:
         return err
-    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    data = _data_exercice_actif(user)
     return jsonify({"ok": True, "tva": tva_mod.calcul_tva(data)})
 
 
@@ -459,11 +522,26 @@ def cerfa_download(cerfa_type: str):
     user, err = _require_user()
     if err:
         return err
-    if cerfa_type not in CERFA_BUILDERS:
+    if cerfa_type not in CERFA_BUILDERS and cerfa_type != "liasse_fiscale":
         return jsonify({"ok": False, "error": "Type de cerfa inconnu"}), 404
-    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
-    xml_str, pdf_fn = CERFA_BUILDERS[cerfa_type]
+    data_dir = current_app.config["DATA_DIR"]
+    path = get_client_db(data_dir, user)
+    data = dump_db(path)
     fmt = request.args.get("format", "xml")
+
+    if cerfa_type == "liasse_fiscale":
+        profile = get_user_profile(data_dir, user) or {}
+        type_societe = profile.get("type_societe", "")
+        siren = profile.get("siren", "")
+        societe = profile.get("societe", "")
+        xml_str = liasse_fiscale.generer_liasse_xml(type_societe, data, siren=siren, societe=societe)
+        return Response(
+            xml_str,
+            mimetype="application/xml",
+            headers={"Content-Disposition": f"attachment; filename=liasse-fiscale-{type_societe or 'IS'}.xml"},
+        )
+
+    xml_str, pdf_fn = CERFA_BUILDERS[cerfa_type]
     return _serve_doc(xml_str(data), pdf_fn(data), fmt, f"cerfa-{cerfa_type}")
 
 
@@ -507,6 +585,160 @@ def cerfa_transmissions():
     ).fetchall()
     conn.close()
     return jsonify({"ok": True, "transmissions": [dict(r) for r in rows]})
+
+
+@api_bp.route("/liasse/pdf-to-xml", methods=["POST"])
+def liasse_pdf_to_xml():
+    """Convertit un PDF de liasse fiscale uploadé en XML structuré (numéros de cases)."""
+    user, err = _require_user()
+    if err:
+        return err
+    upload = request.files.get("file")
+    if upload is None or upload.filename == "":
+        return jsonify({"ok": False, "error": "Aucun fichier fourni (champ 'file')"}), 400
+    data_dir = current_app.config["DATA_DIR"]
+    profile = get_user_profile(data_dir, user) or {}
+    xml_str = liasse_pdf.pdf_liasse_vers_xml(
+        upload.read(),
+        siren=profile.get("siren", ""),
+        societe=profile.get("societe", ""),
+    )
+    return Response(
+        xml_str,
+        mimetype="application/xml",
+        headers={"Content-Disposition": f"attachment; filename=liasse-{upload.filename.rsplit('.', 1)[0]}.xml"},
+    )
+
+
+# --- Gestion des exercices (EF-28) et liasses sauvegardées ---
+
+from app import exercices as exercices_mod
+
+
+@api_bp.route("/exercices")
+def get_exercices():
+    user, err = _require_user()
+    if err:
+        return err
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    exs = exercices_mod.list_exercices(conn)
+    conn.close()
+    return jsonify({"ok": True, "exercices": exs})
+
+
+@api_bp.route("/exercices/actif")
+def get_exercice_actif():
+    user, err = _require_user()
+    if err:
+        return err
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    conn.row_factory = sqlite3.Row
+    actif = conn.execute(
+        "SELECT * FROM exercices WHERE statut = 'ouvert' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    nb_err = 0
+    if actif:
+        nb_err = conn.execute(
+            "SELECT COUNT(*) FROM ecritures WHERE etat = 'erreur'"
+        ).fetchone()[0]
+    conn.close()
+    return jsonify({
+        "ok": True,
+        "exercice": dict(actif) if actif else None,
+        "nb_erreurs": nb_err,
+    })
+
+
+@api_bp.route("/exercices/creer", methods=["POST"])
+def creer_exercice_route():
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    if data.get("mode") == "suivant":
+        ok, msg, ex_id = exercices_mod.creer_exercice_suivant(conn)
+    else:
+        ok, msg, ex_id = exercices_mod.creer_exercice(conn, data.get("date_debut", ""), data.get("date_fin", ""))
+    conn.close()
+    if not ok:
+        return jsonify({"ok": False, "error": msg}), 400
+    return jsonify({"ok": True, "exercice_id": ex_id})
+
+
+@api_bp.route("/exercices/<int:exercice_id>/cloturer", methods=["POST"])
+def cloturer_exercice_route(exercice_id: int):
+    user, err = _require_user()
+    if err:
+        return err
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    ok, msg = exercices_mod.cloturer_exercice(conn, exercice_id)
+    conn.close()
+    if not ok:
+        return jsonify({"ok": False, "error": msg}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/exercices/<int:exercice_id>/reouvrir", methods=["POST"])
+def reouvrir_exercice_route(exercice_id: int):
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    ok, msg = exercices_mod.reouvrir_exercice(conn, exercice_id)
+    conn.close()
+    if not ok:
+        return jsonify({"ok": False, "error": msg}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/liasses/<cerfa>/sauvegarder", methods=["POST"])
+def sauvegarder_liasse_route(cerfa: str):
+    """Sauvegarde la liasse XML éditée pour l'exercice actif."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    xml = data.get("xml", "")
+    if not xml:
+        return jsonify({"ok": False, "error": "XML vide"}), 400
+    data_dir = current_app.config["DATA_DIR"]
+    conn = sqlite3.connect(get_client_db(data_dir, user))
+    conn.row_factory = sqlite3.Row
+    actif = conn.execute(
+        "SELECT id FROM exercices WHERE statut = 'ouvert' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    if not actif:
+        conn.close()
+        return jsonify({"ok": False, "error": "Aucun exercice ouvert"}), 400
+    profile = get_user_profile(data_dir, user) or {}
+    exercices_mod.sauvegarder_liasse(conn, actif["id"], profile.get("type_societe", ""), cerfa, xml)
+    conn.close()
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/liasses/<cerfa>")
+def charger_liasse_route(cerfa: str):
+    """Retourne la liasse sauvegardée (édition) ou la génère si absente."""
+    user, err = _require_user()
+    if err:
+        return err
+    data_dir = current_app.config["DATA_DIR"]
+    conn = sqlite3.connect(get_client_db(data_dir, user))
+    conn.row_factory = sqlite3.Row
+    actif = conn.execute(
+        "SELECT id FROM exercices WHERE statut = 'ouvert' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    if actif:
+        xml = exercices_mod.charger_liasse(conn, actif["id"], cerfa)
+        if xml:
+            conn.close()
+            return Response(xml, mimetype="application/xml")
+    conn.close()
+    data = dump_db(get_client_db(data_dir, user))
+    profile = get_user_profile(data_dir, user) or {}
+    xml = liasse_fiscale.generer_liasse_xml(profile.get("type_societe", ""), data, siren=profile.get("siren", ""), societe=profile.get("societe", ""))
+    return Response(xml, mimetype="application/xml")
 
 
 # --- EF-17 : section Banque (transformation de PDF uploadés en écritures à valider) ---

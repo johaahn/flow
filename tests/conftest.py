@@ -24,4 +24,8 @@ def auth_client(client):
         "/register",
         json={"username": "jui@example.com", "password": "supersecret"},
     )
+    client.post(
+        "/api/exercices/creer",
+        json={"date_debut": "2026-01-01", "date_fin": "2026-12-31"},
+    )
     return client

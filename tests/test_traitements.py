@@ -9,6 +9,10 @@ from app.db_manager import SCHEMA_VERSION
 
 def _seed_ecritures(client):
     client.post(
+        "/api/exercices/creer",
+        json={"date_debut": "2026-01-01", "date_fin": "2026-12-31"},
+    )
+    client.post(
         "/api/sync",
         json={
             "schema_version": SCHEMA_VERSION,

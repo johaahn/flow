@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS exercices (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date_debut TEXT NOT NULL,
     date_fin TEXT NOT NULL,
+    statut TEXT NOT NULL DEFAULT 'ouvert',
+    cloture_at TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     CHECK (date_debut <= date_fin)
 );
@@ -109,6 +111,15 @@ CREATE TABLE IF NOT EXISTS fec_imports (
     nb_doublons INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS liasses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    exercice_id INTEGER NOT NULL REFERENCES exercices(id),
+    type_societe TEXT NOT NULL DEFAULT '',
+    cerfa TEXT NOT NULL,
+    xml TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(exercice_id, cerfa)
+);
 """
 
 
@@ -118,12 +129,25 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 9,
+        "name": "exercices_statut_liasses",
+        "description": (
+            "Ajoute exercices.statut ('ouvert'/'cloture') et exercices.cloture_at, "
+            "et la table liasses (liasses fiscales générées/éditées sauvegardées par exercice)."
+        ),
+        "fields": {
+            "exercices.statut": "DEFAULT 'ouvert'",
+            "exercices.cloture_at": "NULL",
+            "liasses": "table vide",
+        },
+    },
     {
         "version": 8,
         "name": "commits_chiffres",
@@ -212,6 +236,11 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE ecritures ADD COLUMN hash TEXT")
     if "document_id" not in cols:
         conn.execute("ALTER TABLE ecritures ADD COLUMN document_id INTEGER")
+    ex_cols = {r[1] for r in conn.execute("PRAGMA table_info(exercices)")}
+    if "statut" not in ex_cols:
+        conn.execute("ALTER TABLE exercices ADD COLUMN statut TEXT NOT NULL DEFAULT 'ouvert'")
+    if "cloture_at" not in ex_cols:
+        conn.execute("ALTER TABLE exercices ADD COLUMN cloture_at TEXT")
     for col, decl in (
         ("ecriture_num", "TEXT"),
         ("piece_ref", "TEXT"),

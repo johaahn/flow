@@ -26,7 +26,7 @@ def test_etat_default_brouillon(auth_client):
             {
                 "op": "insert_ecriture",
                 "data": {
-                    "date": "2025-01-15",
+                    "date": "2026-01-15",
                     "journal_id": 1,
                     "compte_id": 1,
                     "libelle": "E1",
@@ -50,7 +50,7 @@ def test_etat_update_and_invalid(auth_client):
             {
                 "op": "insert_ecriture",
                 "data": {
-                    "date": "2025-01-15",
+                    "date": "2026-01-15",
                     "journal_id": 1,
                     "compte_id": 1,
                     "libelle": "E1",
@@ -67,7 +67,7 @@ def test_etat_update_and_invalid(auth_client):
                 "op": "update_ecriture",
                 "data": {
                     "id": 1,
-                    "date": "2025-01-15",
+                    "date": "2026-01-15",
                     "journal_id": 1,
                     "compte_id": 1,
                     "libelle": "E1",
@@ -88,7 +88,7 @@ def test_etat_update_and_invalid(auth_client):
                 "op": "update_ecriture",
                 "data": {
                     "id": 1,
-                    "date": "2025-01-15",
+                    "date": "2026-01-15",
                     "journal_id": 1,
                     "compte_id": 1,
                     "libelle": "E1",
@@ -131,7 +131,8 @@ def test_exercice_crud_and_bornes(auth_client):
         ],
     )
     assert body["result"]["applied"] == 1
-    assert len(body["data"]["exercices"]) == 1
+    ex_id = [e["id"] for e in body["data"]["exercices"] if e["date_debut"] == "2025-01-01"][0]
+    assert len(body["data"]["exercices"]) == 2  # +1 créé par la fixture auth_client
 
     # écriture dans les bornes -> acceptée
     body = _sync(
@@ -147,13 +148,13 @@ def test_exercice_crud_and_bornes(auth_client):
                     "debit": 10,
                     "credit": 0,
                     "etat": "brouillon",
-                    "exercice_id": 1,
+                    "exercice_id": ex_id,
                 },
             }
         ],
     )
     assert body["result"]["applied"] == 1
-    assert body["data"]["ecritures"][0]["exercice_id"] == 1
+    assert body["data"]["ecritures"][0]["exercice_id"] == ex_id
 
     # écriture hors bornes -> rejetée
     body = _sync(
@@ -169,7 +170,7 @@ def test_exercice_crud_and_bornes(auth_client):
                     "debit": 20,
                     "credit": 0,
                     "etat": "erreur",
-                    "exercice_id": 1,
+                    "exercice_id": ex_id,
                 },
             }
         ],
@@ -185,7 +186,7 @@ def test_exercice_crud_and_bornes(auth_client):
             {
                 "op": "insert_ecriture",
                 "data": {
-                    "date": "2025-06-15",
+                    "date": "2026-06-15",
                     "journal_id": 1,
                     "compte_id": 1,
                     "libelle": "X",
@@ -200,7 +201,7 @@ def test_exercice_crud_and_bornes(auth_client):
     assert any("introuvable" in e for e in body["result"]["errors"])
 
     # suppression d'un exercice référencé -> refusée
-    body = _sync(auth_client, [{"op": "delete_exercice", "data": {"id": 1}}])
+    body = _sync(auth_client, [{"op": "delete_exercice", "data": {"id": ex_id}}])
     assert body["result"]["applied"] == 0
     assert any("référencé" in e for e in body["result"]["errors"])
 
@@ -213,7 +214,7 @@ def test_delete_compte_guard(auth_client):
             {
                 "op": "insert_ecriture",
                 "data": {
-                    "date": "2025-01-15",
+                    "date": "2026-01-15",
                     "journal_id": 1,
                     "compte_id": 1,
                     "libelle": "E1",
@@ -239,7 +240,7 @@ def test_duplicate_keys_in_batch_applied_once(auth_client):
         "op": "insert_ecriture",
         "key": "ins:local-1",
         "data": {
-            "date": "2025-01-15",
+            "date": "2026-01-15",
             "journal_id": 1,
             "compte_id": 1,
             "libelle": "E1",

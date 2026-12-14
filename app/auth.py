@@ -16,6 +16,8 @@ def _users_db_path(data_dir: str) -> str:
 
 ROLES = ("administrateur", "expert-comptable", "comptable")
 
+TYPES_SOCIETE = ("SCI_IR", "SCI_IS", "SAS_IS")
+
 
 def _init_users_db(data_dir: str) -> None:
     os.makedirs(data_dir, exist_ok=True)
@@ -29,6 +31,7 @@ def _init_users_db(data_dir: str) -> None:
             role TEXT NOT NULL DEFAULT 'comptable',
             societe TEXT NOT NULL DEFAULT '',
             siren TEXT NOT NULL DEFAULT '',
+            type_societe TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
         """
@@ -38,6 +41,7 @@ def _init_users_db(data_dir: str) -> None:
         ("role", "TEXT NOT NULL DEFAULT 'comptable'"),
         ("societe", "TEXT NOT NULL DEFAULT ''"),
         ("siren", "TEXT NOT NULL DEFAULT ''"),
+        ("type_societe", "TEXT NOT NULL DEFAULT ''"),
     ):
         if col not in cols:
             conn.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
@@ -94,7 +98,7 @@ def list_users(data_dir: str) -> list[dict]:
     conn = sqlite3.connect(_users_db_path(data_dir))
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
-        "SELECT username, role, societe, siren, created_at FROM users ORDER BY username"
+        "SELECT username, role, societe, siren, type_societe, created_at FROM users ORDER BY username"
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
@@ -107,6 +111,7 @@ def update_user(
     password: str | None = None,
     societe: str | None = None,
     siren: str | None = None,
+    type_societe: str | None = None,
 ) -> str | None:
     """Modifie un utilisateur. Retourne une erreur ou None si OK."""
     _init_users_db(data_dir)
@@ -138,6 +143,11 @@ def update_user(
         conn.execute("UPDATE users SET societe = ? WHERE username = ?", (societe, username))
     if siren is not None:
         conn.execute("UPDATE users SET siren = ? WHERE username = ?", (siren, username))
+    if type_societe is not None:
+        if type_societe not in ("", *TYPES_SOCIETE):
+            conn.close()
+            return f"Type de société invalide (attendu : {'/'.join(TYPES_SOCIETE)})"
+        conn.execute("UPDATE users SET type_societe = ? WHERE username = ?", (type_societe, username))
     conn.commit()
     conn.close()
     return None
@@ -163,6 +173,19 @@ def delete_user(data_dir: str, username: str, current: str) -> str | None:
     conn.commit()
     conn.close()
     return None
+
+
+def get_user_profile(data_dir: str, username: str) -> dict | None:
+    """Retourne le profil complet d'un utilisateur (rôle, société, SIREN, type de société)."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT username, role, societe, siren, type_societe FROM users WHERE username = ?",
+        (username,),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
 
 
 def verify_user(data_dir: str, username: str, password: str) -> str | None:

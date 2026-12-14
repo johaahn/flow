@@ -676,11 +676,13 @@ async function renderClients() {
   tbody.innerHTML = '';
   const res = await fetch('/api/clients');
   if (!res.ok) {
-    tbody.innerHTML = '<tr><td colspan="8">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
     return;
   }
   const body = await res.json();
   const canEditLegal = state.role === 'administrateur' || state.role === 'expert-comptable';
+  const typesSociete = await (await fetch('/api/cerfa/types-societe')).json();
+  const typeOptions = typesSociete.ok ? typesSociete.types : [];
   for (const c of body.clients) {
     const tr = document.createElement('tr');
     const tdName = document.createElement('td');
@@ -689,6 +691,7 @@ async function renderClients() {
     tdRole.textContent = ROLE_LABELS[c.role] || c.role;
     const tdSociete = document.createElement('td');
     const tdSiren = document.createElement('td');
+    const tdType = document.createElement('td');
     if (canEditLegal) {
       const s = document.createElement('input');
       s.type = 'text';
@@ -698,6 +701,8 @@ async function renderClients() {
       n.type = 'text';
       n.value = c.siren || '';
       n.placeholder = 'SIREN';
+      const sel = document.createElement('select');
+      sel.innerHTML = '<option value="">—</option>' + typeOptions.map(t => `<option value="${t.code}"${c.type_societe === t.code ? ' selected' : ''}>${t.label}</option>`).join('');
       const save = document.createElement('button');
       save.type = 'button';
       save.textContent = 'Enregistrer';
@@ -705,16 +710,19 @@ async function renderClients() {
         await fetch(`/api/users/${encodeURIComponent(c.username)}/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ societe: s.value, siren: n.value }),
+          body: JSON.stringify({ societe: s.value, siren: n.value, type_societe: sel.value }),
         });
         renderClients();
       });
       tdSociete.appendChild(s);
       tdSiren.appendChild(n);
+      tdType.appendChild(sel);
       tdSiren.appendChild(save);
     } else {
       tdSociete.textContent = c.societe || '';
       tdSiren.textContent = c.siren || '';
+      const opt = typeOptions.find(t => t.code === c.type_societe);
+      tdType.textContent = opt ? opt.label : (c.type_societe || '');
     }
     const tdSize = document.createElement('td');
     tdSize.textContent = `${(c.db.size_bytes / 1024).toFixed(1)} Ko`;
@@ -724,7 +732,7 @@ async function renderClients() {
     tdVer.textContent = `v${c.db.schema_version}`;
     const tdHist = document.createElement('td');
     tdHist.textContent = c.db.last_snapshot || '—';
-    for (const td of [tdName, tdRole, tdSociete, tdSiren, tdSize, tdNb, tdVer, tdHist]) tr.appendChild(td);
+    for (const td of [tdName, tdRole, tdSociete, tdSiren, tdType, tdSize, tdNb, tdVer, tdHist]) tr.appendChild(td);
     tbody.appendChild(tr);
   }
 }
@@ -745,6 +753,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
       if (btn.dataset.sub === 'banque') renderBanque();
+      if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
     });
   });
@@ -932,9 +941,203 @@ async function renderTVA() {
   }
 }
 
+// --- Liasse fiscale éditable + exercices ---
+
+const LIASSE_FORMS_IS = [
+  { cerfa: '2065', label: '2065 — Déclaration IS' },
+  { cerfa: '2050', label: '2050 — Bilan actif' },
+  { cerfa: '2051', label: '2051 — Bilan passif' },
+  { cerfa: '2052', label: '2052 — Compte de résultat (charges)' },
+  { cerfa: '2053', label: '2053 — Compte de résultat (produits)' },
+];
+const LIASSE_FORMS_SCI_IR = [
+  { cerfa: '2072-S', label: '2072-S — Revenus fonciers SCI' },
+  { cerfa: '2072-S-A1', label: '2072-S-A1 — Détail par immeuble' },
+];
+
+let liasseXmlCourant = '';
+
+async function renderLiasse() {
+  await renderExercices();
+  const sel = $('liasse-form-select');
+  if (!sel) return;
+  let profile = { type_societe: '' };
+  try {
+    const r = await (await fetch('/api/me/profile')).json();
+    if (r.ok) profile = r.profile;
+  } catch (e) {}
+  const forms = profile.type_societe === 'SCI_IR' ? LIASSE_FORMS_SCI_IR : LIASSE_FORMS_IS;
+  sel.innerHTML = forms.map(f => `<option value="${f.cerfa}">${f.label}</option>`).join('');
+  await chargerLiasseForm();
+}
+
+async function chargerLiasseForm() {
+  const cerfa = $('liasse-form-select').value;
+  const tbody = document.querySelector('#liasse-edit-table tbody');
+  tbody.innerHTML = '';
+  try {
+    const res = await fetch(`/api/liasses/${cerfa}`);
+    if (!res.ok) { tbody.innerHTML = '<tr><td colspan="3">Erreur chargement</td></tr>'; return; }
+    liasseXmlCourant = await res.text();
+    const doc = new DOMParser().parseFromString(liasseXmlCourant, 'application/xml');
+    const form = doc.querySelector(`formulaire[numero="${cerfa}"], formulaire[numero="${cerfa.split('-')[0]}"]`);
+    const cases = form ? form.querySelectorAll('case') : doc.querySelectorAll('case');
+    const lignes = form ? form.querySelectorAll('ligne') : [];
+    const all = cases.length > 0 ? cases : lignes;
+    for (const c of all) {
+      const tr = document.createElement('tr');
+      const tdCode = document.createElement('td');
+      tdCode.textContent = c.getAttribute('code') || c.getAttribute('numero') || '';
+      tdCode.className = 'case-code';
+      const tdLib = document.createElement('td');
+      tdLib.textContent = c.getAttribute('libelle') || '';
+      const tdMont = document.createElement('td');
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.step = '0.01'; inp.className = 'montant-input';
+      inp.value = c.getAttribute('montant') || '0.00';
+      inp.dataset.case = tdCode.textContent;
+      tdMont.appendChild(inp);
+      tr.appendChild(tdCode); tr.appendChild(tdLib); tr.appendChild(tdMont);
+      tbody.appendChild(tr);
+    }
+    const a = $('dl-liasse-xml-edit');
+    if (a) {
+      const blob = new Blob([liasseXmlCourant], { type: 'application/xml' });
+      a.href = URL.createObjectURL(blob);
+      a.setAttribute('download', `liasse-${cerfa}.xml`);
+    }
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="3">Erreur : ${e.message}</td></tr>`;
+  }
+}
+
+function majXmlDepuisTable() {
+  const doc = new DOMParser().parseFromString(liasseXmlCourant, 'application/xml');
+  for (const inp of document.querySelectorAll('.montant-input')) {
+    const code = inp.dataset.case;
+    const el = doc.querySelector(`case[code="${code}"], ligne[numero="${code}"]`);
+    if (el) el.setAttribute('montant', parseFloat(inp.value || '0').toFixed(2));
+  }
+  liasseXmlCourant = new XMLSerializer().serializeToString(doc);
+  const a = $('dl-liasse-xml-edit');
+  if (a) {
+    const blob = new Blob([liasseXmlCourant], { type: 'application/xml' });
+    a.href = URL.createObjectURL(blob);
+  }
+  return liasseXmlCourant;
+}
+
+function setupLiasseForm() {
+  const sel = $('liasse-form-select');
+  if (!sel) return;
+  sel.addEventListener('change', chargerLiasseForm);
+  const btnGen = $('btn-liasse-generer');
+  if (btnGen) btnGen.addEventListener('click', async () => {
+    const cerfa = sel.value;
+    const res = await fetch(`/api/liasses/${cerfa}`);
+    if (res.ok) { liasseXmlCourant = await res.text(); await chargerLiasseForm(); }
+  });
+  const btnSave = $('btn-liasse-sauvegarder');
+  if (btnSave) btnSave.addEventListener('click', async () => {
+    majXmlDepuisTable();
+    const cerfa = sel.value;
+    const res = await fetch(`/api/liasses/${cerfa}/sauvegarder`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ xml: liasseXmlCourant }),
+    });
+    const body = await res.json();
+    alert(body.ok ? 'Liasse sauvegardée.' : (body.error || 'Erreur'));
+  });
+  const btnSend = $('btn-liasse-transmettre');
+  if (btnSend) btnSend.addEventListener('click', async () => {
+    majXmlDepuisTable();
+    const cerfa = sel.value;
+    const res = await fetch(`/api/cerfa/${cerfa === '2072-S' || cerfa.startsWith('2072') ? 'liasse' : cerfa === '2065' ? 'is' : 'liasse'}/transmettre`, { method: 'POST' });
+    const body = await res.json();
+    alert(body.ok ? `Accusé ${body.accuse.id_transmission}` : (body.error || `Erreur (${res.status})`));
+  });
+  for (const inp of document.querySelectorAll('.montant-input')) {
+    inp.addEventListener('change', majXmlDepuisTable);
+  }
+}
+
+async function renderExercices() {
+  const bandeau = $('exercice-bandeau');
+  const list = $('exercices-list');
+  try {
+    const r = await (await fetch('/api/exercices/actif')).json();
+    if (bandeau) {
+      if (r.exercice) {
+        bandeau.textContent = `Exercice ouvert : du ${r.exercice.date_debut} au ${r.exercice.date_fin}`
+          + (r.nb_erreurs ? ` — ${r.nb_erreurs} écriture(s) en erreur (hors exercice)` : '');
+      } else {
+        bandeau.textContent = 'Aucun exercice ouvert. Créez un exercice pour saisir des écritures.';
+      }
+    }
+    const rl = await (await fetch('/api/exercices')).json();
+    if (list && rl.ok) {
+      list.innerHTML = rl.exercices.map(e =>
+        `<li>${e.date_debut} → ${e.date_fin} — <strong>${e.statut}</strong>${e.cloture_at ? ` (clôturé le ${e.cloture_at})` : ''}</li>`
+      ).join('') || '<li>Aucun exercice.</li>';
+    }
+    const btnReouv = $('btn-reouvrir-exercice');
+    if (btnReouv) btnReouv.hidden = state.role !== 'administrateur';
+  } catch (e) {}
+}
+
+function setupExercices() {
+  const btnNew = $('btn-new-exercice');
+  if (btnNew) btnNew.addEventListener('click', async () => {
+    const res = await fetch('/api/exercices/creer', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date_debut: $('ex-date-debut').value, date_fin: $('ex-date-fin').value }),
+    });
+    const body = await res.json();
+    alert(body.ok ? 'Exercice créé.' : (body.error || 'Erreur'));
+    renderExercices();
+  });
+  const btnNext = $('btn-exercice-suivant');
+  if (btnNext) btnNext.addEventListener('click', async () => {
+    const res = await fetch('/api/exercices/creer', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'suivant' }),
+    });
+    const body = await res.json();
+    alert(body.ok ? 'Exercice suivant créé avec écritures d\'ouverture.' : (body.error || 'Erreur'));
+    renderExercices();
+  });
+  const btnClot = $('btn-cloturer-exercice');
+  if (btnClot) btnClot.addEventListener('click', async () => {
+    const r = await (await fetch('/api/exercices/actif')).json();
+    if (!r.exercice) { alert('Aucun exercice ouvert.'); return; }
+    if (!confirm(`Clôturer l'exercice du ${r.exercice.date_debut} au ${r.exercice.date_fin} ? Plus aucune modification ne sera possible.`)) return;
+    const res = await fetch(`/api/exercices/${r.exercice.id}/cloturer`, { method: 'POST' });
+    const body = await res.json();
+    alert(body.ok ? 'Exercice clôturé.' : (body.error || 'Erreur'));
+    renderExercices();
+  });
+  const btnReouv = $('btn-reouvrir-exercice');
+  if (btnReouv) btnReouv.addEventListener('click', async () => {
+    const rl = await (await fetch('/api/exercices')).json();
+    const clot = (rl.exercices || []).find(e => e.statut === 'cloture');
+    if (!clot) { alert('Aucun exercice clôturé à ré-ouvrir.'); return; }
+    const res = await fetch(`/api/exercices/${clot.id}/reouvrir`, { method: 'POST' });
+    const body = await res.json();
+    alert(body.ok ? 'Exercice ré-ouvert.' : (body.error || 'Erreur'));
+    renderExercices();
+  });
+}
+
 function renderCerfa() {
   const tbody = document.querySelector('#cerfa-table tbody');
   tbody.innerHTML = '';
+  fetch('/api/me/profile').then(r => r.json()).then(body => {
+    const label = $('type-societe-label');
+    if (label && body.ok && body.profile) {
+      const types = { SCI_IR: "SCI à l'IR (2072-S)", SCI_IS: "SCI à l'IS (2065 + 2050-2059)", SAS_IS: "SAS à l'IS (2065 + 2050-2059)" };
+      label.textContent = `Type de société : ${types[body.profile.type_societe] || body.profile.type_societe || 'non défini'}`;
+    }
+  }).catch(() => {});
   for (const c of CERFA_LIST) {
     const tr = document.createElement('tr');
     const tdName = document.createElement('td');
@@ -999,6 +1202,38 @@ async function renderTransmissions() {
   } catch (e) {
     list.innerHTML = '<li><span>Historique indisponible hors ligne.</span></li>';
   }
+}
+
+function setupPdfToXmlForm() {
+  const form = $('pdf-to-xml-form');
+  if (!form) return;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = $('pdf-liasse-file').files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    const result = $('pdf-to-xml-result');
+    result.textContent = 'Conversion en cours…';
+    try {
+      const res = await fetch('/api/liasse/pdf-to-xml', { method: 'POST', body: fd });
+      if (res.ok) {
+        const xml = await res.text();
+        const blob = new Blob([xml], { type: 'application/xml' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name.replace(/\.pdf$/i, '') + '.xml';
+        a.textContent = `Télécharger le XML (${(xml.length / 1024).toFixed(1)} Ko)`;
+        result.innerHTML = '';
+        result.appendChild(a);
+      } else {
+        const body = await res.json().catch(() => ({}));
+        result.textContent = body.error || `Erreur (${res.status})`;
+      }
+    } catch (e) {
+      result.textContent = `Erreur réseau : ${e.message}`;
+    }
+  });
 }
 
 // --- EF-25 : modèles locaux (LLM/OCR) téléchargés à la 1re exécution, avancement visible ---
@@ -1133,6 +1368,9 @@ async function init() {
   setupCompteForm();
   setupExerciceForm();
   setupUserForm();
+  setupPdfToXmlForm();
+  setupLiasseForm();
+  setupExercices();
   setConnStatus(navigator.onLine);
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);
