@@ -47,6 +47,7 @@
 | 2.17 | 2026-12-13 | Flow | Ajout EF-30 : liasse fiscale éditable par type de société (SCI_IR/SCI_IS/SAS_IS) avec n° de cases, sauvegardée par exercice ; conversion PDF→XML ; gestion des exercices (un seul ouvert, clôture/réouverture admin, écritures d'ouverture) ; schéma v9 |
 | 2.17 | 2026-12-13 | Flow | Ajout EF-29 : visualisation connexion (conn-status) + nb d'opérations en attente de synchro (sync-status) ; EF-26/27/28 implémentés (api_key, tools/analyze.py, SSE /api/sync/events) |
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
+| 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 
 ## 1. Contexte
 
@@ -645,8 +646,16 @@ Objectif : rendre l'interface « irréprochable » au quotidien, sans régressio
   dates ISO 8601, en-têtes en français).
 - **États de chargement** : les actions longues (analyse OCR/LLM, import FEC, synchro
   manuelle) désactivent leur bouton et changent leur libellé pendant l'opération.
-- **À livrer ensuite (structurant)** : pagination/virtualisation de la grande liste,
-  tri cliquable des colonnes, export des vues, annulation Ctrl+Z applicative, formulaire
-  de saisie en grille compacte, regroupement des badges d'en-tête.
-- *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés), tests Vitest UI, tests E2E
-  Playwright (navigation clavier des onglets, état vide, compteur, export CSV).
+- **Tri cliquable des colonnes** de la liste des écritures : clic sur l'en-tête bascule
+  ascendant/descendant, indicateur ▲/▼ + `aria-sort` ; l'export CSV suit le tri affiché.
+- **Pagination** de la liste des écritures : 100 lignes par page, boutons Précédent/Suivant
+  désactivés aux bornes, « Page X / Y » ; les filtres remettent à la page 1.
+- **Annulation Ctrl+Z applicative** (vue Écritures) : pile des 100 dernières opérations
+  (insertion, modification, suppression) ; Ctrl+Z applique l'opération inverse en local
+  **et** enfile le bloc de changement inverse (mêmes clés d'idempotence, donc sans doublon
+  côté serveur). Ignoré dans les champs de saisie (undo natif du navigateur).
+- **Formulaire de saisie en grille compacte** (2 colonnes dès que la largeur le permet) et
+  **badges d'en-tête regroupés** visuellement (connexion + synchro).
+- *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés : btn-page-prev/next,
+  btn-export-csv), tests Vitest UI, tests E2E Playwright (tri, pagination, Ctrl+Z,
+  navigation clavier des onglets, état vide, compteur, export CSV).

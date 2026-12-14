@@ -10,8 +10,10 @@
   <a href="#contenu" class="skip-link">Aller au contenu</a>
   <header class="app-header">
     <h1>Flow</h1>
-    <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
-    <span id="sync-status" class="badge" role="status">0 opération en attente de synchro</span>
+    <div class="header-status">
+      <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
+      <span id="sync-status" class="badge" role="status">0 opération en attente de synchro</span>
+    </div>
     <span class="user-label">{{ user }}</span>
     <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
     <button id="btn-logout" type="button">Déconnexion</button>
@@ -93,13 +95,18 @@
       </form>
 
       <h2>Écritures enregistrées</h2>
-      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule.</p>
+      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération. Cliquez sur un en-tête pour trier.</p>
       <table id="ecritures-table" tabindex="0">
         <thead>
           <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
+      <div id="ecritures-pagination" class="pagination">
+        <button id="btn-page-prev" type="button">← Précédent</button>
+        <span id="ecritures-page" class="hint" role="status"></span>
+        <button id="btn-page-next" type="button">Suivant →</button>
+      </div>
     </section>
 
     <section id="panel-comptes" role="tabpanel" aria-labelledby="tab-comptes" hidden>

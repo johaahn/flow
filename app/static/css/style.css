@@ -78,6 +78,7 @@ button:hover { filter: brightness(1.1); }
   border-bottom: 1px solid var(--border);
 }
 .app-header h1 { font-size: 1.3rem; margin: 0; }
+.header-status { display: flex; align-items: center; gap: 0.4rem; }
 .user-label { margin-left: auto; font-size: 0.9rem; color: #555; }
 
 .badge {
@@ -110,6 +111,17 @@ th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(
 th { background: #f1f3f5; }
 tr.empty-row td { text-align: center; font-style: italic; color: #555; padding: 1rem; }
 [data-theme='sombre'] tr.empty-row td { color: #aab2c5; }
+
+/* EF-31 : pagination de la liste des écritures */
+.pagination { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+.pagination button:disabled { opacity: 0.5; cursor: default; }
+#ecritures-table thead th[data-sort] { cursor: pointer; user-select: none; }
+#ecritures-table thead th[data-sort]:hover { background: #e7f0ff; }
+[data-theme='sombre'] #ecritures-table thead th[data-sort]:hover { background: #2a3350; }
+
+/* EF-31 : formulaire de saisie en grille compacte */
+#ecriture-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); column-gap: 1rem; }
+#ecriture-form .form-error, #ecriture-form button[type="submit"] { grid-column: 1 / -1; justify-self: start; }
 
 ul { list-style: none; padding: 0; }
 ul li {

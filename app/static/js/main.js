@@ -46,6 +46,8 @@ const ETATS = [
   { value: 'erreur', label: 'Erreur' },
 ];
 
+const PAGE_SIZE = 100;
+
 const state = {
   comptes: [],
   journaux: [],
@@ -53,7 +55,15 @@ const state = {
   ecritures: [],
   role: 'comptable',
   filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' },
+  sort: { key: 'date', dir: 'desc' },
+  page: 1,
 };
+
+const undoStack = [];
+function pushUndo(entry) {
+  undoStack.push(entry);
+  if (undoStack.length > 100) undoStack.shift();
+}
 
 const journalText = (j) => `${j.code} — ${j.libelle}`;
 const compteText = (c) => `${c.numero} — ${c.libelle}`;
@@ -206,12 +216,14 @@ function renderFilters() {
       getText: journalText,
       onSelect: (j) => {
         state.filters.journal_id = j.id;
+        state.page = 1;
         renderEcritures();
       },
     });
     fj.addEventListener('input', () => {
       if (!fj.value.trim()) {
         state.filters.journal_id = null;
+        state.page = 1;
         renderEcritures();
       }
     });
@@ -222,27 +234,32 @@ function renderFilters() {
       getText: compteText,
       onSelect: (c) => {
         state.filters.compte_id = c.id;
+        state.page = 1;
         renderEcritures();
       },
     });
     fc.addEventListener('input', () => {
       if (!fc.value.trim()) {
         state.filters.compte_id = null;
+        state.page = 1;
         renderEcritures();
       }
     });
     $('flt-montant-min').addEventListener('input', (ev) => {
       const v = ev.target.value;
       state.filters.montantMin = v === '' ? null : Number(v);
+      state.page = 1;
       renderEcritures();
     });
     $('flt-montant-max').addEventListener('input', (ev) => {
       const v = ev.target.value;
       state.filters.montantMax = v === '' ? null : Number(v);
+      state.page = 1;
       renderEcritures();
     });
     $('flt-etat').addEventListener('change', (ev) => {
       state.filters.etat = ev.target.value;
+      state.page = 1;
       renderEcritures();
     });
     $('btn-flt-reset').addEventListener('click', () => {
@@ -252,6 +269,7 @@ function renderFilters() {
       $('flt-montant-min').value = '';
       $('flt-montant-max').value = '';
       $('flt-etat').value = '';
+      state.page = 1;
       renderEcritures();
     });
     renderFilters._done = true;
@@ -259,7 +277,7 @@ function renderFilters() {
 }
 
 function exportEcrituresCsv() {
-  const rows = [...filteredEcritures()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const rows = sortedFilteredEcritures();
   const num = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const header = ['Date', 'Journal', 'Compte', 'Libellé', 'Débit', 'Crédit', 'État', 'Exercice'];
@@ -344,15 +362,53 @@ function ecritureColumns() {
   ];
 }
 
+const SORT_KEYS = ['date', 'journal_id', 'compte_id', 'libelle', 'debit', 'credit', 'etat', 'exercice_id'];
+const collator = new Intl.Collator('fr-FR');
+const SORT_FNS = {
+  date: (a, b) => (a.date || '').localeCompare(b.date || ''),
+  journal_id: (a, b) => collator.compare(journalName(a.journal_id), journalName(b.journal_id)),
+  compte_id: (a, b) => collator.compare(compteName(a.compte_id), compteName(b.compte_id)),
+  libelle: (a, b) => collator.compare(a.libelle || '', b.libelle || ''),
+  debit: (a, b) => (Number(a.debit) || 0) - (Number(b.debit) || 0),
+  credit: (a, b) => (Number(a.credit) || 0) - (Number(b.credit) || 0),
+  etat: (a, b) => collator.compare(a.etat || '', b.etat || ''),
+  exercice_id: (a, b) => collator.compare(exerciceLabel(a.exercice_id), exerciceLabel(b.exercice_id)),
+};
+
+function sortedFilteredEcritures() {
+  const cmp = SORT_FNS[state.sort.key] || SORT_FNS.date;
+  return [...filteredEcritures()].sort((a, b) => (state.sort.dir === 'asc' ? cmp(a, b) : -cmp(a, b)));
+}
+
+function renderSortIndicators() {
+  document.querySelectorAll('#ecritures-table thead th').forEach((th, i) => {
+    const key = SORT_KEYS[i];
+    if (!key) return;
+    const active = state.sort.key === key;
+    th.setAttribute('aria-sort', active ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    th.textContent = th.dataset.label + (active ? (state.sort.dir === 'asc' ? ' ▲' : ' ▼') : '');
+  });
+}
+
 function renderEcritures() {
   const tbody = document.querySelector('#ecritures-table tbody');
-  const rows = [...filteredEcritures()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const sorted = sortedFilteredEcritures();
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  if (state.page > totalPages) state.page = totalPages;
+  const rows = sorted.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
   const countEl = $('ecritures-count');
   if (countEl) {
-    countEl.textContent = state.ecritures.length === rows.length
-      ? `${rows.length} écriture(s) affichée(s)`
-      : `${rows.length} écriture(s) affichée(s) sur ${state.ecritures.length}`;
+    countEl.textContent = state.ecritures.length === sorted.length
+      ? `${sorted.length} écriture(s) affichée(s)`
+      : `${sorted.length} écriture(s) affichée(s) sur ${state.ecritures.length}`;
   }
+  const pageEl = $('ecritures-page');
+  if (pageEl) pageEl.textContent = sorted.length === 0 ? '' : `Page ${state.page} / ${totalPages}`;
+  const prevBtn = $('btn-page-prev');
+  const nextBtn = $('btn-page-next');
+  if (prevBtn) prevBtn.disabled = state.page <= 1;
+  if (nextBtn) nextBtn.disabled = state.page >= totalPages;
+  renderSortIndicators();
   renderEditableGrid(tbody, ecritureColumns(), rows, {
     emptyLabel: 'Aucune écriture ne correspond aux filtres.',
     confirmDelete: (row) => `Supprimer l'écriture « ${row.libelle} » du ${fmtDate(row.date)} ? Cette suppression sera synchronisée.`,
@@ -362,6 +418,7 @@ function renderEcritures() {
         const x = state.exercices.find((e) => e.id === row.exercice_id);
         if (x && !(x.date_debut <= value <= x.date_fin)) return; // refusé par validate, garde-fou
       }
+      pushUndo({ type: 'update', prev: row });
       await put('ecritures', updated);
       await enqueueChange({
         op: 'update_ecriture',
@@ -382,12 +439,47 @@ function renderEcritures() {
       await loadLocal();
     },
     onDelete: async (row) => {
+      pushUndo({ type: 'delete', row });
       await del('ecritures', row.id);
       await enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${row.id}`, data: { id: row.id } });
       notifyChanged();
       await loadLocal();
     },
   });
+}
+
+async function undoLastEcriture() {
+  const entry = undoStack.pop();
+  if (!entry) return;
+  if (entry.type === 'update') {
+    const p = entry.prev;
+    await put('ecritures', p);
+    await enqueueChange({
+      op: 'update_ecriture',
+      key: `upd:ecriture:${p.id}`,
+      data: {
+        id: p.id, date: p.date, journal_id: p.journal_id, compte_id: p.compte_id,
+        libelle: p.libelle, debit: p.debit, credit: p.credit,
+        etat: p.etat || 'brouillon', exercice_id: p.exercice_id ?? null,
+      },
+    });
+  } else if (entry.type === 'delete') {
+    const r = entry.row;
+    await put('ecritures', r);
+    await enqueueChange({
+      op: 'insert_ecriture',
+      key: `ins:ecriture:${r.id}`,
+      data: {
+        date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle,
+        debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null,
+      },
+    });
+  } else if (entry.type === 'insert') {
+    await del('ecritures', entry.id);
+    await enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${entry.id}`, data: { id: entry.id } });
+  }
+  notifyChanged();
+  await loadLocal();
 }
 
 function setupEcritureForm() {
@@ -446,6 +538,7 @@ function setupEcritureForm() {
     };
     if (!data.libelle) return;
     const localId = Date.now() + Math.floor(Math.random() * 1000);
+    pushUndo({ type: 'insert', id: localId });
     await put('ecritures', { ...data, id: localId });
     await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${localId}`, data });
     notifyChanged();
@@ -1412,6 +1505,45 @@ async function renderModeles() {
   list.innerHTML = '<li><span>Les modèles OCR/LLM sont téléchargés et gérés automatiquement par le serveur (zéro rétention).</span></li>';
 }
 
+function setupEcritureSort() {
+  document.querySelectorAll('#ecritures-table thead th').forEach((th, i) => {
+    const key = SORT_KEYS[i];
+    if (!key) return;
+    th.dataset.label = th.textContent;
+    th.dataset.sort = key;
+    th.addEventListener('click', () => {
+      const dir = state.sort.key === key && state.sort.dir === 'asc' ? 'desc' : 'asc';
+      state.sort = { key, dir };
+      state.page = 1;
+      renderEcritures();
+    });
+  });
+}
+
+function setupPagination() {
+  $('btn-page-prev').addEventListener('click', () => {
+    if (state.page > 1) {
+      state.page -= 1;
+      renderEcritures();
+    }
+  });
+  $('btn-page-next').addEventListener('click', () => {
+    state.page += 1;
+    renderEcritures();
+  });
+}
+
+function setupUndo() {
+  document.addEventListener('keydown', (ev) => {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 'z') return;
+    const target = ev.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+    if (undoStack.length === 0) return;
+    ev.preventDefault();
+    undoLastEcriture();
+  });
+}
+
 function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
@@ -1533,6 +1665,9 @@ async function init() {
 
   setupTabs();
   setupTraitementSubTabs();
+  setupEcritureSort();
+  setupPagination();
+  setupUndo();
   setupEcritureForm();
   setupCompteForm();
   setupExerciceForm();
