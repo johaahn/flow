@@ -18,6 +18,7 @@ test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déver
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
   await expect(page.locator('#ecritures-table')).toBeVisible();
+  await page.waitForTimeout(500); // init() terminé
 
   // 2. saisie d'une écriture (date du jour, pré-remplie)
   await page.locator('#f-journal').fill('VTE');

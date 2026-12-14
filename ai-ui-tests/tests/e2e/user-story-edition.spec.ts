@@ -20,6 +20,7 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
   await expect(page.locator('#ecritures-table')).toBeVisible();
+  await page.waitForTimeout(500); // init() terminé
 
   // Given : je saisis une écriture
   await page.locator('#f-journal').fill('VTE');
