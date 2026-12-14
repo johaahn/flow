@@ -120,6 +120,38 @@ CREATE TABLE IF NOT EXISTS liasses (
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(exercice_id, cerfa)
 );
+CREATE TABLE IF NOT EXISTS immobilisations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    compte_id INTEGER NOT NULL REFERENCES comptes(id),
+    libelle TEXT NOT NULL,
+    date_mise_service TEXT NOT NULL,
+    valeur_origine REAL NOT NULL DEFAULT 0,
+    duree_mois INTEGER NOT NULL DEFAULT 60,
+    exercice_id INTEGER REFERENCES exercices(id),
+    statut TEXT NOT NULL DEFAULT 'active',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    user TEXT NOT NULL DEFAULT '',
+    action TEXT NOT NULL,
+    entity TEXT NOT NULL DEFAULT '',
+    entity_id TEXT,
+    details TEXT,
+    hash_commit TEXT,
+    ip TEXT
+);
+CREATE TRIGGER IF NOT EXISTS audit_log_immutable_update
+BEFORE UPDATE ON audit_log
+BEGIN
+    SELECT RAISE(ABORT, 'audit_log est immuable : UPDATE interdit');
+END;
+CREATE TRIGGER IF NOT EXISTS audit_log_immutable_delete
+BEFORE DELETE ON audit_log
+BEGIN
+    SELECT RAISE(ABORT, 'audit_log est immuable : DELETE interdit');
+END;
 """
 
 
@@ -129,12 +161,33 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 11
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
+    {
+        "version": 11,
+        "name": "audit_log",
+        "description": (
+            "EF-32 : ajoute la table audit_log immuable (triggers anti UPDATE/DELETE)."
+        ),
+        "fields": {"audit_log": "table vide + triggers immuables"},
+    },
+    {
+        "version": 10,
+        "name": "immobilisations_lettrage",
+        "description": (
+            "EF-33/EF-34 : ajoute la table immobilisations et les colonnes "
+            "ecritures.lettrage_code / ecritures.lettrage_date (NULL par défaut)."
+        ),
+        "fields": {
+            "immobilisations": "table vide",
+            "ecritures.lettrage_code": "NULL",
+            "ecritures.lettrage_date": "NULL",
+        },
+    },
     {
         "version": 9,
         "name": "exercices_statut_liasses",
@@ -248,9 +301,26 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("piece_json", "TEXT"),
         ("piece_hash", "TEXT"),
         ("fec_key", "TEXT"),
+        ("lettrage_code", "TEXT"),
+        ("lettrage_date", "TEXT"),
     ):
         if col not in cols:
             conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} {decl}")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS immobilisations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            compte_id INTEGER NOT NULL REFERENCES comptes(id),
+            libelle TEXT NOT NULL,
+            date_mise_service TEXT NOT NULL,
+            valeur_origine REAL NOT NULL DEFAULT 0,
+            duree_mois INTEGER NOT NULL DEFAULT 60,
+            exercice_id INTEGER REFERENCES exercices(id),
+            statut TEXT NOT NULL DEFAULT 'active',
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )"""
+    )
+    from app.audit import ensure_audit_table
+    ensure_audit_table(conn)
 
 
 def ensure_schema(path: str) -> None:
@@ -335,7 +405,7 @@ def restore_history(path: str, history_id: int) -> bool:
     return True
 
 
-ETATS_ECRITURE = ("brouillon", "valide", "erreur", "doublon", "duplicata")
+ETATS_ECRITURE = ("brouillon", "valide", "erreur", "doublon", "duplicata", "lettree")
 
 
 def _validate_ecriture(conn: sqlite3.Connection, data: dict) -> str | None:
@@ -435,7 +505,7 @@ def pull_actions(path: str, since: str = "") -> dict:
     return {"actions": [dict(r) for r in rows], "head": head}
 
 
-def apply_change_blocks(path: str, blocks: list[dict], enc_key: str | None = None) -> dict:
+def apply_change_blocks(path: str, blocks: list[dict], enc_key: str | None = None, audit_user: str = "") -> dict:
     """Applique une liste de blocs de changement sur la base client.
 
     Chaque bloc : {"op": ..., "data": {...}, "key": ... (optionnel), "ts": ...}.
@@ -590,12 +660,83 @@ def apply_change_blocks(path: str, blocks: list[dict], enc_key: str | None = Non
                         )
                         continue
                     conn.execute("DELETE FROM exercices WHERE id = ?", (data.get("id"),))
+                elif op == "insert_immo":
+                    cur = conn.execute(
+                        """INSERT INTO immobilisations
+                           (compte_id, libelle, date_mise_service, valeur_origine, duree_mois, exercice_id, statut)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            data.get("compte_id"),
+                            data.get("libelle", ""),
+                            data.get("date_mise_service", ""),
+                            float(data.get("valeur_origine", 0) or 0),
+                            int(data.get("duree_mois", 60) or 60),
+                            data.get("exercice_id"),
+                            data.get("statut", "active"),
+                        ),
+                    )
+                    data = {**data, "id": cur.lastrowid}
+                elif op == "update_immo":
+                    immo_id = data.get("id")
+                    row = conn.execute("SELECT * FROM immobilisations WHERE id = ?", (immo_id,)).fetchone()
+                    if not row:
+                        skipped += 1
+                        continue
+                    fields = {
+                        "compte_id": data.get("compte_id", row["compte_id"]),
+                        "libelle": data.get("libelle", row["libelle"]),
+                        "date_mise_service": data.get("date_mise_service", row["date_mise_service"]),
+                        "valeur_origine": float(data.get("valeur_origine", row["valeur_origine"])),
+                        "duree_mois": int(data.get("duree_mois", row["duree_mois"])),
+                        "exercice_id": data.get("exercice_id", row["exercice_id"]),
+                        "statut": data.get("statut", row["statut"]),
+                    }
+                    conn.execute(
+                        """UPDATE immobilisations SET compte_id=?, libelle=?, date_mise_service=?,
+                           valeur_origine=?, duree_mois=?, exercice_id=?, statut=? WHERE id=?""",
+                        (*fields.values(), immo_id),
+                    )
+                elif op == "delete_immo":
+                    conn.execute("DELETE FROM immobilisations WHERE id = ?", (data.get("id"),))
+                elif op == "lettrer":
+                    code = data.get("lettrage_code", "")
+                    ids = data.get("ecriture_ids") or []
+                    if not code or not isinstance(ids, list):
+                        errors.append("lettrer: lettrage_code et ecriture_ids requis")
+                        continue
+                    for eid in ids:
+                        conn.execute(
+                            "UPDATE ecritures SET lettrage_code=?, lettrage_date=?, etat='lettree' WHERE id=?",
+                            (code, data.get("lettrage_date", ""), eid),
+                        )
+                elif op == "delettrer":
+                    ids = data.get("ecriture_ids") or []
+                    for eid in ids:
+                        conn.execute(
+                            "UPDATE ecritures SET lettrage_code=NULL, lettrage_date=NULL, etat='valide' WHERE id=?",
+                            (eid,),
+                        )
                 else:
                     errors.append(f"Opération inconnue: {op}")
                     continue
                 if op not in ("insert_ecriture", "update_ecriture", "delete_ecriture"):
                     head = _log_action(conn, op, None, data, ts, head, enc_key)
                 applied += 1
+                try:
+                    from app.audit import log as _audit_log
+                    if op == "insert_ecriture":
+                        audit_entity, audit_eid = "ecriture", ecriture_id
+                    elif op in ("update_ecriture", "delete_ecriture"):
+                        audit_entity, audit_eid = "ecriture", data.get("id")
+                    elif op == "lettrer":
+                        audit_entity, audit_eid = "ecriture", ",".join(str(i) for i in (data.get("ecriture_ids") or []))
+                    else:
+                        audit_entity, audit_eid = op, data.get("id")
+                    _audit_log(conn, op, user=audit_user, entity=audit_entity,
+                               entity_id=audit_eid,
+                               details={"op": op, "ts": ts}, hash_commit=head)
+                except Exception:
+                    pass  # l'audit ne doit jamais bloquer l'opération
             except Exception as exc:
                 errors.append(f"{op}: {exc}")
         conn.commit()
@@ -618,6 +759,7 @@ def dump_db(path: str) -> list[dict]:
         d = dict(r)
         d["piece_binaire"] = None  # BLOB non sérialisable en JSON ; dispo via la pièce
         ecritures.append(d)
+    immobilisations = [dict(r) for r in conn.execute("SELECT * FROM immobilisations ORDER BY id")]
     conn.close()
     return {
         "schema_version": get_schema_version(path),
@@ -625,4 +767,5 @@ def dump_db(path: str) -> list[dict]:
         "journaux": journaux,
         "exercices": exercices,
         "ecritures": ecritures,
+        "immobilisations": immobilisations,
     }

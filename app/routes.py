@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import datetime, timezone
 
 from flask import Blueprint, Response, current_app, jsonify, request, send_file, session
 
@@ -18,6 +19,7 @@ from app.auth import (
     update_user,
 )
 
+from app import exporter
 from app.fec import apply_fec, list_fec_imports, parse_fec
 from app.db_manager import (
     MIGRATIONS,
@@ -201,7 +203,7 @@ def sync():
                 return jsonify({"ok": False, "error": "Aucun exercice ouvert : modification d'écritures interdite. Créez un exercice."}), 403
         save_history_snapshot(path, payload.get("label", ""))
         key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
-        result = apply_change_blocks(path, blocks, enc_key=key)
+        result = apply_change_blocks(path, blocks, enc_key=key, audit_user=user)
         if actif is not None:
             conn = sqlite3.connect(path)
             exercices_mod.marquer_erreurs_hors_range(conn)
@@ -287,6 +289,344 @@ def fec_imports():
         return err
     path = get_client_db(current_app.config["DATA_DIR"], user)
     return jsonify({"ok": True, "imports": list_fec_imports(path)})
+
+
+@api_bp.route("/export/fec")
+def export_fec_route():
+    """EF-31 : export FEC plat (18 champs, tabulations, dates AAAAMMJJ) — art. A.47 A-1 LPF."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    return Response(
+        exporter.export_fec(data),
+        mimetype="text/plain",
+        headers={"Content-Disposition": "attachment; filename=export-fec.txt"},
+    )
+
+
+@api_bp.route("/export/ascii")
+def export_ascii_route():
+    """EF-31 : export ASCII plat (point-virgule) pour import dans un autre logiciel."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    return Response(
+        exporter.export_ascii(data),
+        mimetype="text/plain",
+        headers={"Content-Disposition": "attachment; filename=export-ecritures.csv"},
+    )
+
+
+@api_bp.route("/export/xls")
+def export_xls_route():
+    """EF-31 : export Excel .xlsx pour échange avec l'expert-comptable."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    return Response(
+        exporter.export_xls(data),
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=export-ecritures.xlsx"},
+    )
+
+
+# --- EF-33 : immobilisations ---
+
+
+@api_bp.route("/immobilisations")
+def get_immobilisations():
+    user, err = _require_user()
+    if err:
+        return err
+    data = dump_db(get_client_db(current_app.config["DATA_DIR"], user))
+    return jsonify({"ok": True, "immobilisations": data.get("immobilisations", [])})
+
+
+@api_bp.route("/immobilisations", methods=["POST"])
+def create_immo():
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    compte_id = data.get("compte_id")
+    row = conn.execute("SELECT numero FROM comptes WHERE id = ?", (compte_id,)).fetchone()
+    if not row or not str(row[0]).startswith("2"):
+        conn.close()
+        return jsonify({"ok": False, "error": "Le compte doit être de classe 2"}), 400
+    conn.close()
+    save_history_snapshot(path, f"Immo — {data.get('libelle', '')}")
+    key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
+    result = apply_change_blocks(path, [{
+        "op": "insert_immo",
+        "key": f"ins:immo:{data.get('libelle', '')}:{data.get('date_mise_service', '')}",
+        "data": {
+            "compte_id": compte_id,
+            "libelle": data.get("libelle", ""),
+            "date_mise_service": data.get("date_mise_service", ""),
+            "valeur_origine": float(data.get("valeur_origine", 0) or 0),
+            "duree_mois": int(data.get("duree_mois", 60) or 60),
+            "exercice_id": data.get("exercice_id"),
+            "statut": data.get("statut", "active"),
+        },
+    }], enc_key=key)
+    if result["errors"]:
+        return jsonify({"ok": False, "error": "; ".join(result["errors"])}), 400
+    data = dump_db(path)
+    return jsonify({"ok": True, "immobilisations": data.get("immobilisations", []), "result": result})
+
+
+@api_bp.route("/immobilisations/<int:immo_id>", methods=["POST"])
+def update_immo(immo_id: int):
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    save_history_snapshot(path, f"Modif immo #{immo_id}")
+    key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
+    result = apply_change_blocks(path, [{
+        "op": "update_immo",
+        "key": f"upd:immo:{immo_id}",
+        "data": {"id": immo_id, **data},
+    }], enc_key=key)
+    if result["errors"]:
+        return jsonify({"ok": False, "error": "; ".join(result["errors"])}), 400
+    return jsonify({"ok": True, "immobilisations": dump_db(path).get("immobilisations", [])})
+
+
+@api_bp.route("/immobilisations/<int:immo_id>/delete", methods=["POST"])
+def delete_immo(immo_id: int):
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    save_history_snapshot(path, f"Suppr immo #{immo_id}")
+    key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
+    apply_change_blocks(path, [{"op": "delete_immo", "key": f"del:immo:{immo_id}", "data": {"id": immo_id}}], enc_key=key)
+    return jsonify({"ok": True, "immobilisations": dump_db(path).get("immobilisations", [])})
+
+
+@api_bp.route("/immobilisations/amortir", methods=["POST"])
+def amortir_immobilisations():
+    """Génère les écritures d'amortissement linéaire (681 -> 28x) pour les immos actives."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    date = data.get("date", "")
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    immos = conn.execute("SELECT * FROM immobilisations WHERE statut = 'active'").fetchall()
+    journal_id = conn.execute("SELECT id FROM journaux WHERE code = 'OD'").fetchone()
+    if not journal_id:
+        cur = conn.execute("INSERT INTO journaux (code, libelle) VALUES ('OD', 'Opérations diverses')")
+        journal_id = {"id": cur.lastrowid}
+    else:
+        journal_id = {"id": journal_id["id"]}
+    compte_68 = conn.execute("SELECT id FROM comptes WHERE numero LIKE '68%' ORDER BY numero LIMIT 1").fetchone()
+    if not compte_68:
+        cur = conn.execute("INSERT INTO comptes (numero, libelle) VALUES ('681', 'Dotations aux amortissements')")
+        compte_68 = {"id": cur.lastrowid}
+    else:
+        compte_68 = {"id": compte_68["id"]}
+    nb = 0
+    for immo in immos:
+        dotation = round(immo["valeur_origine"] / immo["duree_mois"], 2)
+        if dotation <= 0:
+            continue
+        compte_dap = conn.execute(
+            "SELECT id FROM comptes WHERE numero = ?", (f"28{immo['compte_id']}",)
+        ).fetchone()
+        if not compte_dap:
+            compte_row = conn.execute("SELECT numero FROM comptes WHERE id = ?", (immo["compte_id"],)).fetchone()
+            cur = conn.execute(
+                "INSERT INTO comptes (numero, libelle) VALUES (?, ?)",
+                (f"28{compte_row['numero']}", f"Amort. {compte_row['numero']}"),
+            )
+            compte_dap = {"id": cur.lastrowid}
+        else:
+            compte_dap = {"id": compte_dap["id"]}
+        conn.execute(
+            """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat)
+               VALUES (?, ?, ?, ?, ?, 0, 'brouillon')""",
+            (date, journal_id["id"], compte_68["id"], f"Amort. {immo['libelle']}", dotation),
+        )
+        conn.execute(
+            """INSERT INTO ecritures (date, journal_id, compte_id, libelle, debit, credit, etat)
+               VALUES (?, ?, ?, ?, 0, ?, 'brouillon')""",
+            (date, journal_id["id"], compte_dap["id"], f"Amort. {immo['libelle']}", dotation),
+        )
+        nb += 1
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True, "nb_immos": nb})
+
+
+# --- EF-34 : lettrage ---
+
+
+def _next_lettrage_code(path: str) -> str:
+    conn = sqlite3.connect(path)
+    year = datetime.now(timezone.utc).year
+    row = conn.execute(
+        "SELECT lettrage_code FROM ecritures WHERE lettrage_code LIKE ? ORDER BY lettrage_code DESC LIMIT 1",
+        (f"LTR-{year}-%",),
+    ).fetchone()
+    conn.close()
+    seq = 1
+    if row:
+        try:
+            seq = int(row[0].rsplit("-", 1)[1]) + 1
+        except (ValueError, IndexError):
+            seq = 1
+    return f"LTR-{year}-{seq:03d}"
+
+
+@api_bp.route("/ecritures/lettrer", methods=["POST"])
+def lettrer_ecritures():
+    """EF-34 : valide un lettrage sur une sélection d'écritures (génère le code LTR)."""
+    user, err = _require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    ids = data.get("ecriture_ids") or []
+    if not isinstance(ids, list) or len(ids) < 2:
+        return jsonify({"ok": False, "error": "ecriture_ids : liste d'au moins 2 id requise"}), 400
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    code = _next_lettrage_code(path)
+    date_let = datetime.now(timezone.utc).date().isoformat()
+    save_history_snapshot(path, f"Lettrage {code}")
+    key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
+    result = apply_change_blocks(path, [{
+        "op": "lettrer",
+        "key": f"ltr:{code}",
+        "data": {"lettrage_code": code, "lettrage_date": date_let, "ecriture_ids": ids},
+    }], enc_key=key)
+    if result["errors"]:
+        return jsonify({"ok": False, "error": "; ".join(result["errors"])}), 400
+    return jsonify({"ok": True, "lettrage_code": code, "data": dump_db(path)})
+
+
+@api_bp.route("/ecritures/delettrer", methods=["POST"])
+def delettrer_ecritures():
+    """EF-34 : annulation de lettrage (admin uniquement)."""
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    ids = data.get("ecriture_ids") or []
+    if not isinstance(ids, list) or not ids:
+        return jsonify({"ok": False, "error": "ecriture_ids requis"}), 400
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    save_history_snapshot(path, f"Délettrage {ids}")
+    key = crypto.get_encryption_key(current_app.config["DATA_DIR"])
+    result = apply_change_blocks(path, [{
+        "op": "delettrer",
+        "key": f"deltr:{','.join(str(i) for i in ids)}",
+        "data": {"ecriture_ids": ids},
+    }], enc_key=key)
+    return jsonify({"ok": True, "result": result, "data": dump_db(path)})
+
+
+# --- EF-32 : consultation du journal d'audit (base client) ---
+
+
+@api_bp.route("/audit")
+def audit_list():
+    """EF-32 : liste des entrées d'audit de la base client (admin/expert-comptable)."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    from app.audit import list_audit
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    rows = list_audit(
+        conn,
+        user=request.args.get("user", ""),
+        action=request.args.get("action", ""),
+        date_debut=request.args.get("date_debut", ""),
+        date_fin=request.args.get("date_fin", ""),
+        limit=int(request.args.get("limit", "500")),
+    )
+    conn.close()
+    return jsonify({"ok": True, "entries": rows})
+
+
+@api_bp.route("/audit/export")
+def audit_export():
+    """EF-32 : export CSV du journal d'audit (mêmes filtres que /api/audit)."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    from app.audit import list_audit, export_csv
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    rows = list_audit(conn, user=request.args.get("user", ""), action=request.args.get("action", ""),
+                      date_debut=request.args.get("date_debut", ""), date_fin=request.args.get("date_fin", ""))
+    conn.close()
+    return Response(export_csv(rows), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=audit-log.csv"})
+
+
+@api_bp.route("/audit/entity/<entity>/<entity_id>")
+def audit_entity(entity: str, entity_id: str):
+    """EF-32 : historique d'audit d'une entité métier (ex: ecriture/42)."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    from app.audit import list_audit
+    conn = sqlite3.connect(get_client_db(current_app.config["DATA_DIR"], user))
+    all_rows = list_audit(conn, limit=10000)
+    conn.close()
+    rows = [r for r in all_rows if r["entity"] == entity and str(r["entity_id"]) == str(entity_id)]
+    return jsonify({"ok": True, "entries": rows})
+
+
+@api_bp.route("/admin/audit")
+def admin_audit():
+    """EF-32 : audit global serveur (users.db) — connexions par user/cabinet (admin)."""
+    user, err = _require_role("administrateur")
+    if err:
+        return err
+    from app.auth import _users_db_path
+    from app.audit import list_audit
+    conn = sqlite3.connect(_users_db_path(current_app.config["DATA_DIR"]))
+    rows = list_audit(conn, user=request.args.get("user", ""), action=request.args.get("action", ""),
+                      limit=int(request.args.get("limit", "500")))
+    conn.close()
+    return jsonify({"ok": True, "entries": rows})
+
+
+@api_bp.route("/ecritures/rapprochement")
+def rapprochement():
+    """EF-34 : propose les écritures soldant le solde des ids donnés (même compte, non lettrées)."""
+    user, err = _require_user()
+    if err:
+        return err
+    ids = [int(x) for x in request.args.getlist("ids")]
+    path = get_client_db(current_app.config["DATA_DIR"], user)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        f"SELECT * FROM ecritures WHERE id IN ({','.join('?' * len(ids))})", ids
+    ).fetchall() if ids else []
+    if not rows:
+        conn.close()
+        return jsonify({"ok": True, "propositions": []})
+    compte_id = rows[0]["compte_id"]
+    solde = sum((r["debit"] or 0) - (r["credit"] or 0) for r in rows)
+    propositions = conn.execute(
+        """SELECT * FROM ecritures WHERE compte_id = ? AND etat != 'lettree'
+           AND id NOT IN (%s) AND (debit - credit) * ? < 0 ORDER BY date"""
+        % (",".join("?" * len(ids)),),
+        (compte_id, *ids, solde),
+    ).fetchall()
+    conn.close()
+    return jsonify({"ok": True, "solde": solde, "propositions": [dict(p) for p in propositions]})
 
 
 # --- EF-11 : gestion des utilisateurs (administrateur) et des clients ---

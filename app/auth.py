@@ -36,6 +36,8 @@ def _init_users_db(data_dir: str) -> None:
         )
         """
     )
+    from app.audit import ensure_audit_table
+    ensure_audit_table(conn)
     cols = {r[1] for r in conn.execute("PRAGMA table_info(users)")}
     for col, decl in (
         ("role", "TEXT NOT NULL DEFAULT 'comptable'"),
@@ -216,9 +218,17 @@ def login():
             session.clear()
             session["user"] = username
             session["role"] = role
+            from app.audit import log
+            conn = sqlite3.connect(_users_db_path(current_app.config["DATA_DIR"]))
+            log(conn, "login", user=username, entity="session", ip=request.remote_addr or "")
+            conn.close()
             if request.is_json:
                 return jsonify({"ok": True, "user": username, "role": role})
             return redirect(url_for("index"))
+        from app.audit import log as _alog
+        conn = sqlite3.connect(_users_db_path(current_app.config["DATA_DIR"]))
+        _alog(conn, "login_failed", user=username, entity="session", ip=request.remote_addr or "")
+        conn.close()
         if request.is_json:
             return jsonify({"ok": False, "error": "Identifiants invalides"}), 401
         return render_template("login.html", error="Identifiants invalides"), 401
@@ -249,7 +259,14 @@ def register():
 
 @auth_bp.route("/logout", methods=["POST", "GET"])
 def logout():
+    user = session.get("user", "")
     session.clear()
+    if user:
+        from app.audit import log
+        from flask import current_app
+        conn = sqlite3.connect(_users_db_path(current_app.config["DATA_DIR"]))
+        log(conn, "logout", user=user, entity="session", ip=request.remote_addr or "")
+        conn.close()
     if request.is_json:
         return jsonify({"ok": True})
     return redirect(url_for("auth.login"))

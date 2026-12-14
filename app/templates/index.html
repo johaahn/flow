@@ -25,6 +25,8 @@
     <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
     <button role="tab" id="tab-fec" class="tab" aria-selected="false">Import FEC</button>
+    <button role="tab" id="tab-immos" class="tab" aria-selected="false">Immobilisations</button>
+    <button role="tab" id="tab-audit" class="tab" aria-selected="false" hidden>Audit</button>
     <button role="tab" id="tab-clients" class="tab" aria-selected="false" hidden>Clients</button>
     <button role="tab" id="tab-users" class="tab" aria-selected="false" hidden>Utilisateurs</button>
     <button role="tab" id="tab-modeles" class="tab" aria-selected="false">Modèles</button>
@@ -48,8 +50,15 @@
           <option value="brouillon">Brouillon</option>
           <option value="valide">Validé</option>
           <option value="erreur">Erreur</option>
+          <option value="lettree">Lettré</option>
         </select>
         <button id="btn-flt-reset" type="button">Réinitialiser</button>
+      </div>
+
+      <div class="lettrage-bar" id="lettrage-bar" hidden>
+        <span id="lettrage-count">0 sélectionnée(s)</span>
+        <button id="btn-lettrer" type="button">Lettrer la sélection</button>
+        <button id="btn-delettrer" type="button" hidden>Délettrer</button>
       </div>
 
       <h2>Nouvelle écriture</h2>
@@ -93,7 +102,39 @@
       <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule.</p>
       <table id="ecritures-table" tabindex="0">
         <thead>
-          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+          <tr><th><input type="checkbox" id="sel-all" title="Tout sélectionner" /></th><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Lettrage</th><th>Exercice</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-immos" role="tabpanel" aria-labelledby="tab-immos" hidden>
+      <h2>Immobilisations</h2>
+      <form id="immo-form">
+        <div class="form-row">
+          <label for="i-compte">Compte (classe 2)</label>
+          <input id="i-compte" type="text" required placeholder="Numéro ou libellé du compte" />
+          <label for="i-libelle">Libellé</label>
+          <input id="i-libelle" type="text" required maxlength="200" />
+        </div>
+        <div class="form-row">
+          <label for="i-date">Mise en service</label>
+          <input id="i-date" type="date" required />
+          <label for="i-valeur">Valeur d'origine</label>
+          <input id="i-valeur" type="number" step="0.01" min="0" required />
+          <label for="i-duree">Durée (mois)</label>
+          <input id="i-duree" type="number" min="1" value="60" required />
+          <button type="submit" id="btn-submit-immo">Ajouter l'immobilisation</button>
+        </div>
+      </form>
+      <div class="form-row" style="margin: 0.5rem 0;">
+        <label for="amort-date">Date d'amortissement</label>
+        <input id="amort-date" type="date" />
+        <button id="btn-amortir" type="button">Calculer les amortissements</button>
+      </div>
+      <table id="immos-table" tabindex="0">
+        <thead>
+          <tr><th>Compte</th><th>Libellé</th><th>Mise en service</th><th>Valeur origine</th><th>Amort. cumulés</th><th>VNC</th><th>Durée</th><th>Statut</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -359,6 +400,37 @@
 
       <h2>Fichiers FEC importés</h2>
       <ul id="fec-imports-list"></ul>
+
+      <h2>Exporter les écritures</h2>
+      <p>Téléchargez les écritures de la base dans trois formats :</p>
+      <div id="export-buttons" class="export-buttons">
+        <a class="btn" href="/api/export/fec" download="export-fec.txt">Export FEC (contrôle fiscal)</a>
+        <a class="btn" href="/api/export/xls" download="export-ecritures.xlsx">Export XLS (Excel)</a>
+        <a class="btn" href="/api/export/ascii" download="export-ecritures.csv">Export ASCII (CSV)</a>
+      </div>
+    </section>
+
+    <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+      <h2>Journal d'audit</h2>
+      <p class="hint">Historique immuable des actions (qui, quoi, quand). Lecture seule.</p>
+      <div class="filter-bar">
+        <label for="aud-user">Utilisateur</label>
+        <input id="aud-user" type="text" placeholder="Tous" />
+        <label for="aud-action">Action</label>
+        <input id="aud-action" type="text" placeholder="Toutes" />
+        <label for="aud-debut">Du</label>
+        <input id="aud-debut" type="date" />
+        <label for="aud-fin">Au</label>
+        <input id="aud-fin" type="date" />
+        <button id="btn-aud-filtrer" type="button">Filtrer</button>
+        <a class="btn" id="btn-aud-export" href="/api/audit/export" download="audit-log.csv">Export CSV</a>
+      </div>
+      <table id="audit-table" tabindex="0">
+        <thead>
+          <tr><th>Date/heure</th><th>Utilisateur</th><th>Action</th><th>Entité</th><th>Id</th><th>Détails</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
 
     <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
