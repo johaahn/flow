@@ -1,19 +1,42 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests/e2e',
   timeout: 30_000,
   retries: process.env.CI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: {
-    baseURL: 'http://localhost:5173',
-    headless: true,
-    screenshot: 'only-on-failure',
-    trace: 'on-first-retry',
-  },
-  webServer: {
-    command: 'npx http-server demo -p 5173 -s',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
-  },
+  projects: [
+    {
+      name: 'demo',
+      testDir: './tests/e2e',
+      testIgnore: /(zero-knowledge|user-story-edition)\.spec\.ts$/,
+      use: {
+        baseURL: 'http://localhost:5173',
+        headless: true,
+        screenshot: 'only-on-failure',
+        trace: 'on-first-retry',
+      },
+      webServer: {
+        command: 'npx http-server demo -p 5173 -s',
+        url: 'http://localhost:5173',
+        reuseExistingServer: !process.env.CI,
+      },
+    },
+    {
+      name: 'flask',
+      testDir: './tests/e2e',
+      testMatch: /(zero-knowledge|user-story-edition)\.spec\.ts$/,
+      use: {
+        baseURL: 'http://127.0.0.1:5001',
+        headless: true,
+        screenshot: 'only-on-failure',
+        trace: 'on-first-retry',
+      },
+      webServer: {
+        command: 'python ../scripts/serve-e2e.py',
+        url: 'http://127.0.0.1:5001/login',
+        reuseExistingServer: false,
+        timeout: 30_000,
+      },
+    },
+  ],
 });

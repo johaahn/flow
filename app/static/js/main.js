@@ -72,7 +72,7 @@ async function loadLocal() {
   renderFilters();
   renderEcritures();
   renderComptes();
-  renderExercices();
+  renderExercicesTable();
   renderChanges();
   renderExerciceSelect();
   await refreshChangesCount();
@@ -114,6 +114,15 @@ async function ensureUnlocked() {
   const me = await (await fetch('/api/me')).json().catch(() => ({}));
   if (!me.ok || !me.salt) return false;
   state.role = me.role || 'comptable';
+  // re-dérivation automatique depuis le sessionStorage de l'onglet (post-login)
+  try {
+    const stash = JSON.parse(sessionStorage.getItem('flow-unlock') || 'null');
+    if (stash && stash.password && stash.user === me.user) {
+      await unlock(stash.password, me.salt, me.user);
+      sessionStorage.removeItem('flow-unlock');
+      return true;
+    }
+  } catch (e) { /* stash illisible */ }
   const overlay = document.createElement('div');
   overlay.id = 'unlock-overlay';
   overlay.innerHTML = `
@@ -138,6 +147,14 @@ async function ensureUnlocked() {
     }
   });
   return false;
+}
+
+// À l'état verrouillé, aucune donnée comptable n'est affichée (ni locale, ni serveur).
+async function loadWhenUnlocked() {
+  if (!isUnlocked()) return false;
+  const loaded = await loadFromServer();
+  if (!loaded) await loadLocal();
+  return true;
 }
 
 // ---------- Onglet Écritures ----------
@@ -355,7 +372,7 @@ function setupEcritureForm() {
     }
     const exerciceId = $('f-exercice').value ? Number($('f-exercice').value) : null;
     const ex = state.exercices.find((e) => e.id === exerciceId);
-    if (ex && date && !(ex.date_debut <= date <= ex.date_fin)) {
+    if (ex && date && !(ex.date_debut <= date && date <= ex.date_fin)) {
       errEl.textContent = `La date ${date} dépasse les bornes de l'exercice (${ex.date_debut} → ${ex.date_fin}).`;
       return;
     }
@@ -432,7 +449,7 @@ function setupCompteForm() {
 
 // ---------- Onglet Exercices ----------
 
-function renderExercices() {
+function renderExercicesTable() {
   const tbody = document.querySelector('#exercices-table tbody');
   const validateBornes = (v, row) => {
     const debut = row.date_debut;
@@ -1406,9 +1423,8 @@ async function init() {
   applyRoleVisibility();
 
   await ensureUnlocked();
-  const loaded = isUnlocked() ? await loadFromServer() : false;
-  if (!loaded) {
-    await loadLocal();
+  const loaded = await loadWhenUnlocked();
+  if (!loaded && isUnlocked()) {
     const existing = await getAll('journaux');
     if (existing.length === 0) await seedDefaults();
     await loadLocal();

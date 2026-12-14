@@ -1,0 +1,14 @@
+"""Lance l'app Flask sur 127.0.0.1:5001 avec un data dir temporaire (tests E2E)."""
+
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app import create_app
+
+app = create_app(tempfile.mkdtemp(prefix="flow-e2e-"))
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5001)

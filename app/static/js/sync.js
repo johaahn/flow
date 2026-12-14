@@ -3,7 +3,7 @@
 // Le serveur ne stocke que le blob chiffré et son hash (intégrité).
 
 import {
-  dumpAll, loadAll, getSchemaVersion,
+  dumpAll, loadAll, getSchemaVersion, clearChanges,
 } from './db-local.js';
 import { encryptJson, decryptJson, sha256B64 } from './crypto-client.js';
 import { getSessionKey } from './session-key.js';
@@ -59,6 +59,7 @@ export async function syncNow() {
   const body = await res.json();
   if (body.ok) {
     setVaultHash(body.hash || hash);
+    await clearChanges();
     return { ok: true, sent: 1, hash: body.hash };
   }
   return { ok: false, sent: 0, message: body.error || 'Erreur de synchronisation' };

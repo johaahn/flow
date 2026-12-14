@@ -1,6 +1,6 @@
 // Logique de la page de connexion (testable unitairement).
 
-import { unlock } from './session-key.js';
+// unlock n'est plus appelé ici : la clé est re-dérivée côté page principale.
 
 export function validateCredentials(username, password) {
   if (!username || !username.includes('@')) {
@@ -42,7 +42,7 @@ if (typeof document !== 'undefined') {
     }
     const { status, body } = await postAuth('/login', username, password);
     if (body.ok) {
-      if (body.salt) await unlock(password, body.salt, username);
+      stashUnlock(username, password);
       window.location.href = '/';
     } else {
       showMessage(message, body.error || 'Identifiants invalides', false);
@@ -59,10 +59,19 @@ if (typeof document !== 'undefined') {
     }
     const { body } = await postAuth('/register', username, password);
     if (body.ok) {
-      if (body.salt) await unlock(password, body.salt, username);
+      stashUnlock(username, password);
       window.location.href = '/';
     } else {
       showMessage(message, body.error || 'Erreur lors de la création du compte', false);
     }
   });
+}
+
+// Le mot de passe transite par sessionStorage (onglet courant uniquement, jamais
+// persisté sur disque) pour re-dériver la clé de chiffrement après le rechargement
+// de page qui suit le login. Il est consommé puis effacé au déverrouillage.
+function stashUnlock(username, password) {
+  try {
+    sessionStorage.setItem('flow-unlock', JSON.stringify({ user: username, password }));
+  } catch (e) { /* sessionStorage indisponible */ }
 }
