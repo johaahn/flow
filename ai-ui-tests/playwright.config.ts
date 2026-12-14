@@ -8,7 +8,7 @@ export default defineConfig({
     {
       name: 'demo',
       testDir: './tests/e2e',
-      testIgnore: /zero-knowledge\.spec\.ts$/,
+      testIgnore: /(zero-knowledge|user-story-edition)\.spec\.ts$/,
       use: {
         baseURL: 'http://localhost:5173',
         headless: true,
@@ -24,7 +24,7 @@ export default defineConfig({
     {
       name: 'flask',
       testDir: './tests/e2e',
-      testMatch: /zero-knowledge\.spec\.ts$/,
+      testMatch: /(zero-knowledge|user-story-edition)\.spec\.ts$/,
       use: {
         baseURL: 'http://127.0.0.1:5001',
         headless: true,
