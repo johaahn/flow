@@ -46,6 +46,7 @@
 | 2.16 | 2026-12-13 | Flow | Ajout EF-28 : notification quasi temps réel entre postes — flux SSE GET /api/sync/events?since=<head> (hash uniquement), pull+merge auto à réception, repli polling <= 5 s |
 | 2.17 | 2026-12-13 | Flow | Ajout EF-30 : liasse fiscale éditable par type de société (SCI_IR/SCI_IS/SAS_IS) avec n° de cases, sauvegardée par exercice ; conversion PDF→XML ; gestion des exercices (un seul ouvert, clôture/réouverture admin, écritures d'ouverture) ; schéma v9 |
 | 2.17 | 2026-12-13 | Flow | Ajout EF-29 : visualisation connexion (conn-status) + nb d'opérations en attente de synchro (sync-status) ; EF-26/27/28 implémentés (api_key, tools/analyze.py, SSE /api/sync/events) |
+| 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 
 ## 1. Contexte
 
@@ -617,3 +618,35 @@ Document fils : [traitements/liasse-fiscale-editable.md](traitements/liasse-fisc
 - Schéma client v9 (`exercices.statut`, `exercices.cloture_at`, table `liasses`).
 - *Vérifié par* : `tests/test_exercices.py` (8 tests), `tests/test_liasse_fiscale.py` (9 tests),
   données de référence MIT dans `tests/data/`.
+
+### EF-31 — Ergonomie générale de l'IHM
+
+Objectif : rendre l'interface « irréprochable » au quotidien, sans régression offline-first.
+
+- **Confirmations avant suppression** : toute suppression destructive (écriture, compte,
+  exercice, utilisateur) demande une confirmation explicite avec le libellé de l'élément
+  concerné ; la clôture d'exercice était déjà confirmée (EF-30).
+- **Date du jour par défaut** dans le formulaire de saisie (`f-date` initialisée à la date
+  du jour au chargement — déjà en place, à conserver).
+- **États vides explicites** : chaque tableau et chaque liste affiche un message clair
+  (« Aucun résultat », « Aucun élément… ») au lieu d'une zone blanche.
+- **Compteur de résultats** : la vue Écritures affiche « X écriture(s) affichée(s) sur Y »
+  à côté des filtres, mis à jour à chaque filtre.
+- **Formatage français** : montants en `Intl.NumberFormat('fr-FR')` (2 décimales, séparateur
+  d milliers), montants textuels (IS, TVA) suffixés « € », dates affichées JJ/MM/AAAA hors
+  champs de saisie (les champs `date` restent en ISO, requis par le navigateur).
+- **Navigation clavier des onglets** : pattern ARIA tablist complet — `aria-controls` sur
+  chaque onglet, flèches gauche/droite + Début/Fin pour déplacer l'onglet actif, raccourcis
+  Ctrl/Cmd+1…9 pour activer directement les onglets visibles.
+- **Lien d'évitement** « Aller au contenu » en tête de page (focus visible) pour sauter
+  l'en-tête et la barre d'onglets.
+- **Export CSV de la vue filtrée** : bouton dans la barre de filtres ; exporte les écritures
+  actuellement filtrées (séparateur `;`, décimale à virgule, BOM UTF-8 pour Excel,
+  dates ISO 8601, en-têtes en français).
+- **États de chargement** : les actions longues (analyse OCR/LLM, import FEC, synchro
+  manuelle) désactivent leur bouton et changent leur libellé pendant l'opération.
+- **À livrer ensuite (structurant)** : pagination/virtualisation de la grande liste,
+  tri cliquable des colonnes, export des vues, annulation Ctrl+Z applicative, formulaire
+  de saisie en grille compacte, regroupement des badges d'en-tête.
+- *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés), tests Vitest UI, tests E2E
+  Playwright (navigation clavier des onglets, état vide, compteur, export CSV).

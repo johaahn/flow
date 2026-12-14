@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
   <header class="app-header">
     <h1>Flow</h1>
     <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
@@ -16,21 +17,21 @@
     <button id="btn-logout" type="button">Déconnexion</button>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button role="tab" id="tab-ecritures" class="tab active" aria-selected="true">Écritures</button>
-    <button role="tab" id="tab-comptes" class="tab" aria-selected="false">Comptes</button>
-    <button role="tab" id="tab-exercices" class="tab" aria-selected="false">Exercices</button>
-    <button role="tab" id="tab-traitement" class="tab" aria-selected="false">Traitement</button>
-    <button role="tab" id="tab-cerfa" class="tab" aria-selected="false">Cerfa &amp; EDI</button>
-    <button role="tab" id="tab-changes" class="tab" aria-selected="false">Blocs de changement <span id="changes-count" class="badge">0</span></button>
-    <button role="tab" id="tab-history" class="tab" aria-selected="false">Historique</button>
-    <button role="tab" id="tab-fec" class="tab" aria-selected="false">Import FEC</button>
-    <button role="tab" id="tab-clients" class="tab" aria-selected="false" hidden>Clients</button>
-    <button role="tab" id="tab-users" class="tab" aria-selected="false" hidden>Utilisateurs</button>
-    <button role="tab" id="tab-modeles" class="tab" aria-selected="false">Modèles</button>
+  <nav class="tabs" role="tablist" aria-label="Navigation principale">
+    <button role="tab" id="tab-ecritures" class="tab active" aria-selected="true" aria-controls="panel-ecritures">Écritures</button>
+    <button role="tab" id="tab-comptes" class="tab" aria-selected="false" aria-controls="panel-comptes">Comptes</button>
+    <button role="tab" id="tab-exercices" class="tab" aria-selected="false" aria-controls="panel-exercices">Exercices</button>
+    <button role="tab" id="tab-traitement" class="tab" aria-selected="false" aria-controls="panel-traitement">Traitement</button>
+    <button role="tab" id="tab-cerfa" class="tab" aria-selected="false" aria-controls="panel-cerfa">Cerfa &amp; EDI</button>
+    <button role="tab" id="tab-changes" class="tab" aria-selected="false" aria-controls="panel-changes">Blocs de changement <span id="changes-count" class="badge">0</span></button>
+    <button role="tab" id="tab-history" class="tab" aria-selected="false" aria-controls="panel-history">Historique</button>
+    <button role="tab" id="tab-fec" class="tab" aria-selected="false" aria-controls="panel-fec">Import FEC</button>
+    <button role="tab" id="tab-clients" class="tab" aria-selected="false" aria-controls="panel-clients" hidden>Clients</button>
+    <button role="tab" id="tab-users" class="tab" aria-selected="false" aria-controls="panel-users" hidden>Utilisateurs</button>
+    <button role="tab" id="tab-modeles" class="tab" aria-selected="false" aria-controls="panel-modeles">Modèles</button>
   </nav>
 
-  <main>
+  <main id="contenu">
     <section id="panel-ecritures" role="tabpanel" aria-labelledby="tab-ecritures">
       <h2>Filtrer les écritures</h2>
       <div class="filter-bar">
@@ -50,7 +51,9 @@
           <option value="erreur">Erreur</option>
         </select>
         <button id="btn-flt-reset" type="button">Réinitialiser</button>
+        <button id="btn-export-csv" type="button">Exporter CSV</button>
       </div>
+      <p id="ecritures-count" class="hint" role="status"></p>
 
       <h2>Nouvelle écriture</h2>
       <form id="ecriture-form">

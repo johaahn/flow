@@ -45,7 +45,10 @@ function makeEditor(col, row) {
     input.step = '0.01';
     input.min = '0';
   }
-  input.value = col.format ? col.format(row[col.key], row) : (row[col.key] ?? '');
+  // éditeur number/date : valeur brute (le format d'affichage fr-FR n'est pas un input valide)
+  input.value = (col.type === 'number' || col.type === 'date')
+    ? (row[col.key] ?? '')
+    : (col.format ? col.format(row[col.key], row) : (row[col.key] ?? ''));
   return input;
 }
 
@@ -128,6 +131,16 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
 
   function render() {
     tbody.innerHTML = '';
+    if (rows.length === 0) {
+      const tr = document.createElement('tr');
+      tr.className = 'empty-row';
+      const td = document.createElement('td');
+      td.colSpan = columns.length;
+      td.textContent = opts.emptyLabel || 'Aucun élément à afficher.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
     rows.forEach((row, r) => {
       const tr = document.createElement('tr');
       columns.forEach((col, c) => {
@@ -136,7 +149,10 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = 'Supprimer';
-          btn.addEventListener('click', () => opts.onDelete && opts.onDelete(row));
+          btn.addEventListener('click', () => {
+            if (opts.confirmDelete && !window.confirm(opts.confirmDelete(row))) return;
+            opts.onDelete && opts.onDelete(row);
+          });
           td.appendChild(btn);
         } else if (col.type === 'action') {
           const btn = document.createElement('button');

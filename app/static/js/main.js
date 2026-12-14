@@ -17,6 +17,29 @@ import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js
 
 const $ = (id) => document.getElementById(id);
 
+const NF_MONTANT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtMontant = (v) => NF_MONTANT.format(Number(v) || 0);
+const fmtMontantEur = (v) => `${fmtMontant(v)} €`;
+const fmtDate = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || '';
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+};
+
+async function withBusy(btnId, busyLabel, fn) {
+  const btn = $(btnId);
+  if (!btn) return fn();
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = busyLabel;
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
 const ETATS = [
   { value: 'brouillon', label: 'Brouillon' },
   { value: 'valide', label: 'Validé' },
@@ -38,7 +61,7 @@ const journalName = (id) => state.journaux.find((j) => j.id === id)?.code || id;
 const compteName = (id) => state.comptes.find((c) => c.id === id)?.numero || id;
 const exerciceLabel = (id) => {
   const x = state.exercices.find((e) => e.id === id);
-  return x ? `${x.date_debut} → ${x.date_fin}` : 'Aucun';
+  return x ? `${fmtDate(x.date_debut)} → ${fmtDate(x.date_fin)}` : 'Aucun';
 };
 
 function setConnStatus(online, extra) {
@@ -235,6 +258,33 @@ function renderFilters() {
   }
 }
 
+function exportEcrituresCsv() {
+  const rows = [...filteredEcritures()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const num = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const header = ['Date', 'Journal', 'Compte', 'Libellé', 'Débit', 'Crédit', 'État', 'Exercice'];
+  const lines = [header.map(esc).join(';')];
+  for (const e of rows) {
+    const etat = (ETATS.find((x) => x.value === (e.etat || 'brouillon')) || {}).label || e.etat || '';
+    lines.push([
+      e.date || '',
+      journalName(e.journal_id),
+      compteName(e.compte_id),
+      e.libelle || '',
+      num(e.debit),
+      num(e.credit),
+      etat,
+      exerciceLabel(e.exercice_id),
+    ].map(esc).join(';'));
+  }
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ecritures-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function renderExerciceSelect() {
   const sel = $('f-exercice');
   const current = sel.value;
@@ -242,7 +292,7 @@ function renderExerciceSelect() {
   for (const x of state.exercices) {
     const opt = document.createElement('option');
     opt.value = x.id;
-    opt.textContent = `${x.date_debut} → ${x.date_fin}`;
+    opt.textContent = `${fmtDate(x.date_debut)} → ${fmtDate(x.date_fin)}`;
     sel.appendChild(opt);
   }
   sel.value = current;
@@ -271,8 +321,8 @@ function ecritureColumns() {
       format: (v) => compteName(v),
     },
     { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
-    { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => Number(v).toFixed(2) },
-    { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => Number(v).toFixed(2) },
+    { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
+    { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     {
       key: 'etat', label: 'État', type: 'select', editable: true,
       options: () => ETATS,
@@ -280,12 +330,12 @@ function ecritureColumns() {
     },
     {
       key: 'exercice_id', label: 'Exercice', type: 'select', editable: true,
-      options: () => [{ value: '', label: 'Aucun' }, ...state.exercices.map((x) => ({ value: x.id, label: `${x.date_debut} → ${x.date_fin}` }))],
+      options: () => [{ value: '', label: 'Aucun' }, ...state.exercices.map((x) => ({ value: x.id, label: `${fmtDate(x.date_debut)} → ${fmtDate(x.date_fin)}` }))],
       format: (v) => exerciceLabel(v),
       validate: (v, row) => {
         const x = state.exercices.find((e) => e.id === v);
         if (x && row.date && !(x.date_debut <= row.date <= x.date_fin)) {
-          return `date ${row.date} hors exercice (${x.date_debut}..${x.date_fin})`;
+          return `date ${fmtDate(row.date)} hors exercice (${fmtDate(x.date_debut)}..${fmtDate(x.date_fin)})`;
         }
         return null;
       },
@@ -297,7 +347,15 @@ function ecritureColumns() {
 function renderEcritures() {
   const tbody = document.querySelector('#ecritures-table tbody');
   const rows = [...filteredEcritures()].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const countEl = $('ecritures-count');
+  if (countEl) {
+    countEl.textContent = state.ecritures.length === rows.length
+      ? `${rows.length} écriture(s) affichée(s)`
+      : `${rows.length} écriture(s) affichée(s) sur ${state.ecritures.length}`;
+  }
   renderEditableGrid(tbody, ecritureColumns(), rows, {
+    emptyLabel: 'Aucune écriture ne correspond aux filtres.',
+    confirmDelete: (row) => `Supprimer l'écriture « ${row.libelle} » du ${fmtDate(row.date)} ? Cette suppression sera synchronisée.`,
     onCommit: async (row, key, value) => {
       const updated = { ...row, [key]: value };
       if (key === 'date' && row.exercice_id != null) {
@@ -373,7 +431,7 @@ function setupEcritureForm() {
     const exerciceId = $('f-exercice').value ? Number($('f-exercice').value) : null;
     const ex = state.exercices.find((e) => e.id === exerciceId);
     if (ex && date && !(ex.date_debut <= date && date <= ex.date_fin)) {
-      errEl.textContent = `La date ${date} dépasse les bornes de l'exercice (${ex.date_debut} → ${ex.date_fin}).`;
+      errEl.textContent = `La date ${fmtDate(date)} dépasse les bornes de l'exercice (${fmtDate(ex.date_debut)} → ${fmtDate(ex.date_fin)}).`;
       return;
     }
     const data = {
@@ -411,6 +469,8 @@ function renderComptes() {
     ],
     state.comptes,
     {
+      emptyLabel: 'Aucun compte enregistré.',
+      confirmDelete: (row) => `Supprimer le compte ${row.numero} — ${row.libelle} ?`,
       onCommit: async (row, key, value) => {
         const updated = { ...row, [key]: value };
         await put('comptes', updated);
@@ -466,6 +526,8 @@ function renderExercicesTable() {
     ],
     state.exercices,
     {
+      emptyLabel: 'Aucun exercice enregistré.',
+      confirmDelete: (row) => `Supprimer l'exercice du ${fmtDate(row.date_debut)} au ${fmtDate(row.date_fin)} ?`,
       onCommit: async (row, key, value) => {
         const updated = { ...row, [key]: value };
         if (updated.date_debut && updated.date_fin && updated.date_debut > updated.date_fin) return;
@@ -681,6 +743,7 @@ async function renderUsers() {
     delBtn.type = 'button';
     delBtn.textContent = 'Supprimer';
     delBtn.addEventListener('click', async () => {
+      if (!confirm(`Supprimer l'utilisateur ${u.username} et sa base de données chiffrée ?`)) return;
       await fetch(`/api/users/${encodeURIComponent(u.username)}/delete`, { method: 'POST' });
       renderUsers();
     });
@@ -805,28 +868,30 @@ function setupTraitementSubTabs() {
   async function uploadPdfFiles(files) {
     const pdfs = [...files].filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
     if (pdfs.length === 0) return;
-    const fd = new FormData();
-    for (const f of pdfs) fd.append('files', f);
-    fd.append('type_document', $('banque-type-doc').value);
-    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-    const body = await res.json();
-    if (body.ok) {
-      for (const ln of body.lignes) {
-        if (ln.erreur) continue;
-        await put('releve_lignes', {
-          id: Date.now() + Math.floor(Math.random() * 1e6),
-          source: ln.source, date: ln.date, libelle: ln.libelle,
-          montant: ln.montant, compte_id: null, confiance: 0,
-          statut: 'propose', ecriture_id: null,
-        });
+    await withBusy('btn-banque-ocr', 'Analyse en cours…', async () => {
+      const fd = new FormData();
+      for (const f of pdfs) fd.append('files', f);
+      fd.append('type_document', $('banque-type-doc').value);
+      const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+      const body = await res.json();
+      if (body.ok) {
+        for (const ln of body.lignes) {
+          if (ln.erreur) continue;
+          await put('releve_lignes', {
+            id: Date.now() + Math.floor(Math.random() * 1e6),
+            source: ln.source, date: ln.date, libelle: ln.libelle,
+            montant: ln.montant, compte_id: null, confiance: 0,
+            statut: 'propose', ecriture_id: null,
+          });
+        }
+        notifyChanged();
+        syncNow();
       }
-      notifyChanged();
-      syncNow();
-    }
-    $('banque-msg').textContent = body.ok
-      ? `${body.lignes.length} ligne(s) proposées depuis ${pdfs.length} PDF.`
-      : (body.error || `Erreur (${res.status})`);
-    renderBanque();
+      $('banque-msg').textContent = body.ok
+        ? `${body.lignes.length} ligne(s) proposées depuis ${pdfs.length} PDF.`
+        : (body.error || `Erreur (${res.status})`);
+      renderBanque();
+    });
   }
 
   $('banque-upload-form').addEventListener('submit', async (event) => {
@@ -850,28 +915,30 @@ function setupTraitementSubTabs() {
   // EF-19 : documents comptables -> pipeline OCR -> LLM (tools) -> brouillons
   async function uploadDocuments(files) {
     if (!files || files.length === 0) return;
-    const fd = new FormData();
-    for (const f of files) fd.append('files', f);
-    fd.append('type_document', $('doc-type-doc').value);
-    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-    const body = await res.json();
-    if (body.ok) {
-      for (const ln of body.lignes) {
-        if (ln.erreur) continue;
-        await put('releve_lignes', {
-          id: Date.now() + Math.floor(Math.random() * 1e6),
-          source: ln.source, date: ln.date, libelle: ln.libelle,
-          montant: ln.montant, compte_id: null, confiance: 0,
-          statut: 'propose', ecriture_id: null,
-        });
+    await withBusy('btn-doc-analyser', 'Analyse en cours…', async () => {
+      const fd = new FormData();
+      for (const f of files) fd.append('files', f);
+      fd.append('type_document', $('doc-type-doc').value);
+      const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+      const body = await res.json();
+      if (body.ok) {
+        for (const ln of body.lignes) {
+          if (ln.erreur) continue;
+          await put('releve_lignes', {
+            id: Date.now() + Math.floor(Math.random() * 1e6),
+            source: ln.source, date: ln.date, libelle: ln.libelle,
+            montant: ln.montant, compte_id: null, confiance: 0,
+            statut: 'propose', ecriture_id: null,
+          });
+        }
+        notifyChanged();
+        syncNow();
       }
-      notifyChanged();
-      syncNow();
-    }
-    $('doc-msg').textContent = body.ok
-      ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s).`
-      : (body.error || `Erreur (${res.status})`);
-    if (body.ok) await renderDocLignes();
+      $('doc-msg').textContent = body.ok
+        ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s).`
+        : (body.error || `Erreur (${res.status})`);
+      if (body.ok) await renderDocLignes();
+    });
   }
 
   $('doc-upload-form').addEventListener('submit', async (event) => {
@@ -917,7 +984,7 @@ function renderLignes(tbody, lignes, withSource) {
   columns.push(
     { key: 'date', label: 'Date', type: 'date', editable: true },
     { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
-    { key: 'montant', label: 'Montant', type: 'number', editable: true },
+    { key: 'montant', label: 'Montant', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     {
       key: 'compte_id', label: 'Compte', type: 'select', editable: true,
       options: () => [
@@ -993,18 +1060,18 @@ async function renderIS() {
   const el = $('is-result');
   const cr = compteResultat(state.ecritures, state.comptes);
   const is = impotSocietes(cr.resultat);
-  el.innerHTML = `<p>Bénéfice comptable : <strong>${cr.resultat.toFixed(2)} €</strong><br>`
-    + `Taux réduit PME 15 % jusqu'à 42 500 €, puis 25 %<br>`
-    + `<strong>IS dû : ${is.is.toFixed(2)} €</strong> (taux moyen ${is.taux_moyen.toFixed(1)} %)</p>`;
+  el.innerHTML = `<p>Bénéfice comptable : <strong>${fmtMontantEur(cr.resultat)}</strong><br>`
+    + `Taux réduit PME 15 % jusqu'à ${fmtMontantEur(42500)}, puis 25 %<br>`
+    + `<strong>IS dû : ${fmtMontantEur(is.is)}</strong> (taux moyen ${is.taux_moyen.toFixed(1)} %)</p>`;
 }
 
 async function renderTVA() {
   const el = $('tva-result');
   const t = tva(state.ecritures, state.comptes);
   const credit = t.tva_a_payer < 0 ? -t.tva_a_payer : 0;
-  el.innerHTML = `<p>TVA collectée (4457) : <strong>${t.tva_collectee.toFixed(2)} €</strong><br>`
-    + `TVA déductible (4456) : ${t.tva_deductible.toFixed(2)} €<br>`
-    + `<strong>TVA à payer : ${Math.max(0, t.tva_a_payer).toFixed(2)} €</strong> — Crédit de TVA : ${credit.toFixed(2)} €</p>`;
+  el.innerHTML = `<p>TVA collectée (4457) : <strong>${fmtMontantEur(t.tva_collectee)}</strong><br>`
+    + `TVA déductible (4456) : ${fmtMontantEur(t.tva_deductible)}<br>`
+    + `<strong>TVA à payer : ${fmtMontantEur(Math.max(0, t.tva_a_payer))}</strong> — Crédit de TVA : ${fmtMontantEur(credit)}</p>`;
 }
 
 // --- Liasse fiscale éditable + exercices ---
@@ -1157,12 +1224,12 @@ async function renderExercices() {
   const actif = exercices.find((e) => e.statut === 'ouvert');
   if (bandeau) {
     bandeau.textContent = actif
-      ? `Exercice ouvert : du ${actif.date_debut} au ${actif.date_fin}`
+      ? `Exercice ouvert : du ${fmtDate(actif.date_debut)} au ${fmtDate(actif.date_fin)}`
       : 'Aucun exercice ouvert. Créez un exercice pour saisir des écritures.';
   }
   if (list) {
     list.innerHTML = exercices.map(e =>
-      `<li>${e.date_debut} → ${e.date_fin} — <strong>${e.statut || 'ouvert'}</strong>${e.cloture_at ? ` (clôturé le ${e.cloture_at})` : ''}</li>`
+      `<li>${fmtDate(e.date_debut)} → ${fmtDate(e.date_fin)} — <strong>${e.statut || 'ouvert'}</strong>${e.cloture_at ? ` (clôturé le ${fmtDate(e.cloture_at)})` : ''}</li>`
     ).join('') || '<li>Aucun exercice.</li>';
   }
   const btnReouv = $('btn-reouvrir-exercice');
@@ -1375,6 +1442,38 @@ function setupTabs() {
       if (panelId === 'panel-modeles') renderModeles();
     });
   }
+  const visibleTabs = () => tabs.map(([t]) => $(t)).filter((b) => b && !b.hidden);
+  const nav = document.querySelector('.tabs[role="tablist"]');
+  if (nav) {
+    nav.addEventListener('keydown', (ev) => {
+      const visible = visibleTabs();
+      const idx = visible.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let next = null;
+      if (ev.key === 'ArrowRight') next = visible[(idx + 1) % visible.length];
+      else if (ev.key === 'ArrowLeft') next = visible[(idx - 1 + visible.length) % visible.length];
+      else if (ev.key === 'Home') next = visible[0];
+      else if (ev.key === 'End') next = visible[visible.length - 1];
+      if (next) {
+        ev.preventDefault();
+        next.focus();
+        next.click();
+      }
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (!(ev.ctrlKey || ev.metaKey)) return;
+    const m = /^Digit([1-9])$/.exec(ev.code);
+    if (!m) return;
+    const target = ev.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+    const visible = visibleTabs();
+    const n = Number(m[1]);
+    if (n <= visible.length) {
+      ev.preventDefault();
+      visible[n - 1].click();
+    }
+  });
 }
 
 function applyRoleVisibility() {
@@ -1453,15 +1552,17 @@ async function init() {
   // EF-2 : une modification dans une autre fenêtre/onglet re-rend l'interface ici.
   onRemoteChange(() => loadLocal());
 
+  $('btn-export-csv').addEventListener('click', exportEcrituresCsv);
+
   $('fec-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const file = $('fec-file').files[0];
     if (!file) return;
-    await importFec(file);
+    await withBusy('btn-fec-import', 'Import en cours…', () => importFec(file));
     $('fec-file').value = '';
   });
 
-  $('btn-sync').addEventListener('click', async () => {
+  $('btn-sync').addEventListener('click', () => withBusy('btn-sync', 'Synchronisation…', async () => {
     const r = await syncNow();
     if (r.ok && r.data) {
       await replaceAll('comptes', r.data.comptes);
@@ -1471,7 +1572,7 @@ async function init() {
       await loadLocal();
     }
     await refreshChangesCount();
-  });
+  }));
 
   $('btn-logout').addEventListener('click', async () => {
     await fetch('/logout', { method: 'POST' });
