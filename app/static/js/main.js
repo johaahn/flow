@@ -974,6 +974,7 @@ function renderLignes(tbody, lignes, withSource) {
       await put('releve_lignes', target);
       notifyChanged();
       syncNow();
+      await loadLocal();
       renderBanque();
       renderDocLignes();
     },
