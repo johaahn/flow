@@ -1,105 +1,94 @@
-// Synchronisation : envoie les blocs de changement au serveur quand la connexion revient.
+// Synchronisation zéro connaissance : le client pousse un blob AES-GCM complet
+// de sa base locale (chiffré avec la clé de session dérivée du mot de passe).
+// Le serveur ne stocke que le blob chiffré et son hash (intégrité).
 
 import {
-  getChanges, clearChanges, getSchemaVersion, applySchemaMigrations,
-  getAll, replaceAll,
+  dumpAll, loadAll, getSchemaVersion,
 } from './db-local.js';
-import { applyActions } from './merge.js';
+import { encryptJson, decryptJson, sha256B64 } from './crypto-client.js';
+import { getSessionKey } from './session-key.js';
 
-const HEAD_KEY = 'flow-sync-head';
+const HASH_KEY = 'flow-vault-hash';
 
-export function getSyncHead() {
+export function getVaultHash() {
   try {
-    return localStorage.getItem(HEAD_KEY) || '';
+    return localStorage.getItem(HASH_KEY) || '';
   } catch (e) {
     return '';
   }
 }
 
-function setSyncHead(head) {
+function setVaultHash(h) {
   try {
-    localStorage.setItem(HEAD_KEY, head);
+    localStorage.setItem(HASH_KEY, h);
   } catch (e) { /* stockage indisponible */ }
 }
 
-// EF-18 : pull des actions serveur depuis le dernier head connu, puis merge local.
-async function pullAndMerge() {
-  const res = await fetch(`/api/sync/pull?since=${encodeURIComponent(getSyncHead())}`);
-  if (!res.ok) return null;
-  const body = await res.json();
-  if (!body.ok) return null;
-  const merged = applyActions(await getAll('ecritures'), body.actions);
-  await replaceAll('ecritures', merged);
-  setSyncHead(body.head || '');
-  return body;
-}
-
-// EF-10 : si le serveur refuse la version du client (409 upgrade_required),
-// le client applique d'abord la mise à jour de schéma localement, puis réessaie.
-async function upgradeLocalSchema() {
-  const res = await fetch('/api/schema');
-  if (!res.ok) return false;
-  const body = await res.json();
-  if (!body.ok) return false;
-  await applySchemaMigrations(getSchemaVersion(), body.migrations);
-  return true;
+async function buildEncryptedBlob() {
+  const key = getSessionKey();
+  if (!key) throw new Error('Session verrouillée : clé indisponible');
+  const dump = await dumpAll();
+  dump.schema_version = getSchemaVersion();
+  return encryptJson(key, dump);
 }
 
 export async function syncNow() {
-  const changes = await getChanges();
-  if (changes.length === 0) {
-    return { ok: true, sent: 0, message: 'Aucun changement à synchroniser' };
-  }
-  const blocks = changes.map(({ op, data, key, ts }) => ({ op, data, key, ts }));
-  const doSync = () => fetch('/api/sync', {
+  const key = getSessionKey();
+  if (!key) return { ok: false, sent: 0, message: 'Session verrouillée' };
+  const blob = await buildEncryptedBlob();
+  const hash = await sha256B64(blob);
+  const res = await fetch('/api/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      blob,
+      head: hash,
       schema_version: getSchemaVersion(),
-      blocks,
-      label: `Sync de ${blocks.length} changement(s)`,
+      expected_hash: getVaultHash() || null,
+      label: `Sync ${new Date().toISOString()}`,
     }),
   });
-  let res = await doSync();
   if (res.status === 409) {
-    const body = await res.json();
-    if (body.upgrade_required) {
-      const upgraded = await upgradeLocalSchema();
-      if (upgraded) res = await doSync();
-    }
+    const body = await res.json().catch(() => ({}));
+    return { ok: false, sent: 0, conflict: true, current_hash: body.current_hash || '', message: 'Conflit : blob distant plus récent' };
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    return {
-      ok: false,
-      sent: 0,
-      message: body.error || `Erreur serveur (${res.status})`,
-      upgrade_required: body.upgrade_required || false,
-    };
+    return { ok: false, sent: 0, message: body.error || `Erreur serveur (${res.status})` };
   }
   const body = await res.json();
   if (body.ok) {
-    await clearChanges();
-    setSyncHead(body.result.head || getSyncHead());
-    const pulled = await pullAndMerge();
-    return {
-      ok: true,
-      sent: blocks.length,
-      data: body.data,
-      errors: body.result.errors,
-      pulled: pulled ? pulled.actions.length : 0,
-    };
+    setVaultHash(body.hash || hash);
+    return { ok: true, sent: 1, hash: body.hash };
   }
   return { ok: false, sent: 0, message: body.error || 'Erreur de synchronisation' };
+}
+
+// Pull du blob distant ; s'il est plus récent que le hash local connu, on le
+// déchiffre et on remplace la base locale (merge simple : le blob distant gagne).
+export async function pullAndMerge() {
+  const key = getSessionKey();
+  if (!key) return null;
+  const res = await fetch('/api/sync/pull');
+  if (!res.ok) return null;
+  const body = await res.json();
+  if (!body.ok || !body.blob) return null;
+  if (body.hash && body.hash === getVaultHash()) return body;
+  const dump = await decryptJson(key, body.blob);
+  delete dump.schema_version;
+  await loadAll(dump);
+  setVaultHash(body.hash || '');
+  return body;
 }
 
 export function setupAutoSync(onStatus) {
   const update = () => {
     const online = navigator.onLine;
     if (onStatus) onStatus(online);
-    if (online) {
+    if (online && getSessionKey()) {
       syncNow().then((r) => {
-        if (onStatus && r.ok && r.sent > 0) onStatus(true, r);
+        if (onStatus && r.ok) onStatus(true, r);
+        if (r.conflict) pullAndMerge().then(() => { if (onStatus) onStatus(true); });
       });
     }
   };
@@ -107,16 +96,16 @@ export function setupAutoSync(onStatus) {
   window.addEventListener('offline', update);
   update();
 
-  // EF-28 : notification quasi temps réel — SSE /api/sync/events (hash uniquement),
-  // repli polling <= 5 s si EventSource indisponible. À réception : pull+merge auto.
   let es = null;
   let pollTimer = null;
   if (typeof EventSource !== 'undefined') {
-    es = new EventSource('/api/sync/events?since=' + encodeURIComponent(getSyncHead()));
-    es.addEventListener('commit', () => { pullAndMerge().then(() => { if (onStatus) onStatus(true); }); });
+    es = new EventSource('/api/sync/events?since=' + encodeURIComponent(getVaultHash()));
+    es.addEventListener('commit', () => {
+      pullAndMerge().then(() => { if (onStatus) onStatus(true); });
+    });
     es.onerror = () => { /* le navigateur retente la connexion SSE */ };
   } else {
-    pollTimer = setInterval(() => { if (navigator.onLine) pullAndMerge(); }, 5000);
+    pollTimer = setInterval(() => { if (navigator.onLine && getSessionKey()) pullAndMerge(); }, 5000);
   }
 
   return () => {

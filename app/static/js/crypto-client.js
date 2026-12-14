@@ -1,0 +1,68 @@
+// Chiffrement zéro connaissance côté client (Web Crypto API).
+// La clé AES-256 est dérivée du mot de passe via PBKDF2 (sel public fourni par
+// le serveur) : elle ne quitte jamais le navigateur. Le serveur ne stocke que
+// des blobs AES-GCM illisibles sans cette clé.
+
+const PBKDF2_ITERATIONS = 100000;
+const SALT_BYTES = 16;
+const IV_BYTES = 12;
+
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+export async function deriveKey(password, saltB64) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    'raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt: b64ToBuf(saltB64),
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256',
+    },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+export function newSaltB64() {
+  return bufToB64(crypto.getRandomValues(new Uint8Array(SALT_BYTES)));
+}
+
+export async function encryptJson(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const plaintext = new TextEncoder().encode(JSON.stringify(obj));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+  const packed = new Uint8Array(IV_BYTES + ct.byteLength);
+  packed.set(iv, 0);
+  packed.set(new Uint8Array(ct), IV_BYTES);
+  return bufToB64(packed.buffer);
+}
+
+export async function decryptJson(key, blobB64) {
+  const packed = new Uint8Array(b64ToBuf(blobB64));
+  const iv = packed.slice(0, IV_BYTES);
+  const ct = packed.slice(IV_BYTES);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+export async function sha256B64(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return bufToB64(digest);
+}

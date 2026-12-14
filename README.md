@@ -1,40 +1,41 @@
 # flow
 
-Intelligent accounting software for French companies — a Flask web app with an
-offline-first client: one SQLite database per client stored on the server, local
-persistence in the browser, change-block sync on reconnect, and history with
-point-in-time restore.
+Intelligent accounting software for French companies — **zero-knowledge**: a Flask
+server that only stores AES-256-GCM encrypted blobs, and an offline-first browser
+client where all accounting happens locally.
 
 ## Architecture
 
 ```
-┌──────────────┐   HTTPS    ┌──────────────────────────────┐
-│  Navigateur  │ ◄────────► │  Flask                       │
-│  (offline)   │  sync API  │  ├─ auth (session)            │
-│  IndexedDB   │            │  ├─ /api/db, /api/sync      │
-│  Service SW  │            │  ├─ /api/fec/import         │
-│               │            │  ├─ /api/history, /api/restore│
-└──────────────┘            │  └─ data/client_<user>.db    │
-                            │       (une base SQLite / client)│
-                            └──────────────────────────────┘
+┌──────────────────────────┐   HTTPS   ┌──────────────────────────────┐
+│  Navigateur (offline)    │ ◄───────► │  Flask — coffre-fort aveugle │
+│  ├─ IndexedDB (clair)    │  blob     │  ├─ auth + sel PBKDF2       │
+│  ├─ clé AES dérivée du   │  chiffré  │  ├─ vault: blob chiffré      │
+│  │   mot de passe        │  AES-GCM  │  │   + historique chiffré    │
+│  ├─ traitements locaux   │           │  ├─ proxy OCR/LLM zéro rétention│
+│  │   (grand livre, CR,    │           │  └─ passerelle EDI Teledec   │
+│  │   bilan, IS, TVA, FEC) │           │       (XML généré client-side)│
+│  └─ Service Worker       │           │  data/vault.db               │
+└──────────────────────────┘           └──────────────────────────────┘
 ```
 
-- **Server role**: authentication + storage only. Each client gets its own SQLite
-  file under `data/`. Every sync archives a snapshot into the client DB's
-  `history` table before applying change blocks, enabling restore.
-- **Client role**: all accounting entry happens locally (IndexedDB), surviving
-  PC restarts. Pending modifications are queued as **change blocks**
-  (`insert_ecriture`, `update_ecriture`, `delete_ecriture`, `insert_compte`,
-  `insert_journal`) and pushed to `/api/sync` when connectivity returns.
-  A Service Worker caches the app shell for offline use.
-- **FEC import**: `/api/fec/import` accepts a *Fichier des Écritures Comptables*
-  in either format allowed by article A.47 A-1 du LPF: flat text (UTF-8,
-  tab or `|` separator, 18 fields, dates AAAAMMJJ, comma decimals) or XML
-  conforming to the official XSD schemas published on impots.gouv.fr
-  (`<comptabilite><exercice><journal><ecriture><ligne>`). Lines are inserted
-  without duplicates (unique key on journal + écriture number + compte +
-  montant + libellé, shared across both formats), and each imported file is
-  archived in `fec_imports`.
+- **Client role**: everything. Entry, FEC import, accounting treatments (grand
+  livre, compte de résultat, bilan, IS, TVA), liasse generation all run in the
+  browser on IndexedDB. The AES key is derived from the user password (PBKDF2,
+  100k iterations, server-provided salt) and never leaves the browser; after a
+  page reload the user re-enters the password to unlock the vault.
+- **Server role**: authentication, encrypted blob storage/sync (`/api/sync`,
+  `/api/db`, `/api/sync/pull`, SSE `/api/sync/events`, `/api/history`,
+  `/api/restore/<id>` — restore is blind, the server copies blobs without
+  decrypting), plus zero-retention proxies: OCR/LLM (`/api/banque/ocr`,
+  `/api/liasse/pdf-to-xml` — nothing is stored) and the Teledec EDI gateway
+  (`/api/cerfa/<type>/transmettre` — only the receipt is kept). The server
+  **cannot read any accounting data**.
+- **FEC import**: client-side parser (`app/static/js/fec.js`) accepting both
+  formats allowed by article A.47 A-1 du LPF: flat text (UTF-8, tab or `|`
+  separator, 18 fields, dates AAAAMMJJ, comma decimals) or XML conforming to
+  the official XSD schemas (`<comptabilite><exercice><journal><ecriture><ligne>`),
+  deduplicated on journal + écriture number + compte + montant + libellé.
 
 ## Documentation
 

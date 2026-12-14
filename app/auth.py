@@ -203,6 +203,15 @@ def verify_user(data_dir: str, username: str, password: str) -> str | None:
     return row[2] or "comptable"
 
 
+def get_user_salt(data_dir: str, username: str) -> str | None:
+    """Sel PBKDF2 public de l'utilisateur (non secret) pour la dérivation de clé côté client."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    row = conn.execute("SELECT salt FROM users WHERE username = ?", (username,)).fetchone()
+    conn.close()
+    return row[0] if row else None
+
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     from flask import current_app
@@ -217,7 +226,10 @@ def login():
             session["user"] = username
             session["role"] = role
             if request.is_json:
-                return jsonify({"ok": True, "user": username, "role": role})
+                return jsonify({
+                    "ok": True, "user": username, "role": role,
+                    "salt": get_user_salt(current_app.config["DATA_DIR"], username),
+                })
             return redirect(url_for("index"))
         if request.is_json:
             return jsonify({"ok": False, "error": "Identifiants invalides"}), 401
@@ -243,7 +255,10 @@ def register():
     session["user"] = username
     session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
     if request.is_json:
-        return jsonify({"ok": True, "user": username})
+        return jsonify({
+            "ok": True, "user": username,
+            "salt": get_user_salt(current_app.config["DATA_DIR"], username),
+        })
     return redirect(url_for("index"))
 
 
@@ -259,4 +274,8 @@ def logout():
 def me():
     if "user" not in session:
         return jsonify({"ok": False, "error": "Non authentifié"}), 401
-    return jsonify({"ok": True, "user": session["user"], "role": session.get("role", "comptable")})
+    from flask import current_app
+    return jsonify({
+        "ok": True, "user": session["user"], "role": session.get("role", "comptable"),
+        "salt": get_user_salt(current_app.config["DATA_DIR"], session["user"]),
+    })
