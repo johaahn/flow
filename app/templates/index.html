@@ -151,6 +151,7 @@
         <button type="button" id="subtab-bilan" class="tab sub-tab active" data-sub="bilan">Bilan</button>
         <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
+        <button type="button" id="subtab-liasse" class="tab sub-tab" data-sub="liasse">Liasse fiscale</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
       </nav>
@@ -175,6 +176,39 @@
       <div id="sub-is" class="sub-panel" hidden>
         <h3>Impôt sur les sociétés</h3>
         <div id="is-result">Chargement…</div>
+      </div>
+      <div id="sub-liasse" class="sub-panel" hidden>
+        <h3>Liasse fiscale</h3>
+        <div id="exercice-bandeau" class="hint"></div>
+        <div class="form-row" style="margin-bottom:0.5rem">
+          <label for="liasse-form-select">Formulaire</label>
+          <select id="liasse-form-select"></select>
+          <button type="button" id="btn-liasse-generer">Générer</button>
+          <button type="button" id="btn-liasse-sauvegarder">Sauvegarder</button>
+          <a id="dl-liasse-xml-edit" href="#" download>XML</a>
+          <button type="button" id="btn-liasse-transmettre">Transmettre (EDI)</button>
+        </div>
+        <table id="liasse-edit-table">
+          <thead>
+            <tr><th>Case</th><th>Libellé</th><th>Montant (€)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">Les montants sont éditables avant sauvegarde et transmission EDI.</p>
+        <h3>Exercices</h3>
+        <div class="form-row">
+          <button type="button" id="btn-new-exercice">Nouvel exercice</button>
+          <button type="button" id="btn-exercice-suivant">Exercice suivant + écritures d'ouverture</button>
+          <button type="button" id="btn-cloturer-exercice">Clôturer l'exercice</button>
+          <button type="button" id="btn-reouvrir-exercice" hidden>Ré-ouvrir (admin)</button>
+        </div>
+        <div class="form-row">
+          <label for="ex-date-debut">Début</label>
+          <input id="ex-date-debut" type="date" />
+          <label for="ex-date-fin">Fin</label>
+          <input id="ex-date-fin" type="date" />
+        </div>
+        <ul id="exercices-list"></ul>
       </div>
       <div id="sub-tva" class="sub-panel" hidden>
         <h3>TVA</h3>
@@ -240,12 +274,25 @@
 
     <section id="panel-cerfa" role="tabpanel" aria-labelledby="tab-cerfa" hidden>
       <h2>Cerfa &amp; transmission EDI (Teledec)</h2>
+      <p id="type-societe-label" class="hint"></p>
+      <p>
+        <a id="dl-liasse-fiscale-xml" href="/api/cerfa/liasse_fiscale" download>Liasse fiscale XML (selon type de société)</a>
+      </p>
       <table id="cerfa-table">
         <thead>
           <tr><th>Cerfa</th><th>Télécharger</th><th>Transmission EDI</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
+      <h3>Convertir un PDF de liasse en XML</h3>
+      <form id="pdf-to-xml-form">
+        <div class="form-row">
+          <label for="pdf-liasse-file">PDF de liasse fiscale</label>
+          <input id="pdf-liasse-file" type="file" accept=".pdf,application/pdf" required />
+          <button type="submit" id="btn-pdf-to-xml">Convertir en XML</button>
+        </div>
+      </form>
+      <div id="pdf-to-xml-result" role="status"></div>
       <h3>Accusés de réception</h3>
       <ul id="transmissions-list"></ul>
     </section>
@@ -255,7 +302,7 @@
       <p class="hint">Informations légales et état de la base de données de chaque client.</p>
       <table id="clients-table">
         <thead>
-          <tr><th>Utilisateur</th><th>Rôle</th><th>Société</th><th>SIREN</th><th>Taille base</th><th>Écritures</th><th>Version schéma</th><th>Dernier snapshot</th></tr>
+          <tr><th>Utilisateur</th><th>Rôle</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Écritures</th><th>Version schéma</th><th>Dernier snapshot</th></tr>
         </thead>
         <tbody></tbody>
       </table>

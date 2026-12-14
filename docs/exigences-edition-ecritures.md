@@ -44,6 +44,7 @@
 | 2.14 | 2026-12-13 | Flow | Ajout EF-27 : modèle de données clarifié (users -> clients -> écritures) + outils d'analyse serveur /api/admin/analyze (admin) avec clé fournie en variable d'environnement FLOW_ANALYZE_KEY, jamais persistée |
 | 2.15 | 2026-12-13 | Flow | EF-27 corrigé : l'analyse est un script autonome (tools/analyze.py) à côté du serveur, pas une API ; clé en variable FLOW_ANALYZE_KEY, jamais persistée |
 | 2.16 | 2026-12-13 | Flow | Ajout EF-28 : notification quasi temps réel entre postes — flux SSE GET /api/sync/events?since=<head> (hash uniquement), pull+merge auto à réception, repli polling <= 5 s |
+| 2.17 | 2026-12-13 | Flow | Ajout EF-30 : liasse fiscale éditable par type de société (SCI_IR/SCI_IS/SAS_IS) avec n° de cases, sauvegardée par exercice ; conversion PDF→XML ; gestion des exercices (un seul ouvert, clôture/réouverture admin, écritures d'ouverture) ; schéma v9 |
 | 2.17 | 2026-12-13 | Flow | Ajout EF-29 : visualisation connexion (conn-status) + nb d'opérations en attente de synchro (sync-status) ; EF-26/27/28 implémentés (api_key, tools/analyze.py, SSE /api/sync/events) |
 
 ## 1. Contexte
@@ -598,3 +599,21 @@ utilisateur a **plusieurs clients** ; chaque client a ses **écritures comptable
 - Édition en masse / copier-coller de plusieurs écritures.
 - Lettrage, pointage, pièces jointes.
 - Gestion de conflits avancée (édition simultanée avec fusion) — LWW suffit à ce stade.
+
+### EF-30 — Liasse fiscale éditable par type de société + gestion des exercices
+Document fils : [traitements/liasse-fiscale-editable.md](traitements/liasse-fiscale-editable.md).
+
+- **Type de société** stocké dans la base users (`type_societe` : `SCI_IR`, `SCI_IS`, `SAS_IS`),
+  éditable depuis la vue Clients (admin / expert-comptable).
+- **Liasse fiscale XML** générée selon le type de société, avec **numéros de cases officiels**
+  (2050/2051/2052/2053/2065 pour l'IS, 2072-S pour la SCI à l'IR), éditable dans l'IHM
+  (sous-onglet « Liasse fiscale » de la vue Traitement), **sauvegardée par exercice** côté serveur
+  (table `liasses`), téléchargeable en XML, transmissible en EDI.
+- **Conversion PDF → XML** d'une liasse scannée (OCR + parsing, LLM optionnel).
+- **Exercices** : un seul exercice ouvert par client (date début/fin) ; écritures hors range →
+  statut `erreur` bloquant les traitements ; clôture d'exercice (lecture seule, ré-ouverture
+  réservée à l'administrateur) ; création de l'exercice suivant avec **écritures d'ouverture**
+  automatiques (journal AN, report des soldes classes 1–5).
+- Schéma client v9 (`exercices.statut`, `exercices.cloture_at`, table `liasses`).
+- *Vérifié par* : `tests/test_exercices.py` (8 tests), `tests/test_liasse_fiscale.py` (9 tests),
+  données de référence MIT dans `tests/data/`.

@@ -16,7 +16,7 @@ s'inscrire dans l'une de ces couches.
 | E2E navigateur (prévu) | Playwright/MCP piloté par IA | à définir | parcours complet multi-fenêtres |
 
 Règles :
-- **105 tests pytest + 105 tests vitest** doivent rester verts à chaque commit (2026-12-13, mis à jour v2.12 :
+- **122 tests pytest + 105 tests vitest** doivent rester verts à chaque commit (2026-12-13, mis à jour v2.12 :
   83 + 3 tests d'intégration app local x2 postes ↔ serveur dans
   `tests/test_integration_applocal_serveur.py`, + 12 tests du serveur MCP Electron
   dans `tests/unit/mcp-server.test.js`).

@@ -200,3 +200,12 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 [data-theme='sombre'] .dropzone { color: #aab2c5; }
 .dropzone.dragover { border-color: var(--accent); background: #e7f0ff; }
 [data-theme='sombre'] .dropzone.dragover { background: #2a3350; }
+
+/* Liasse fiscale éditable + exercices */
+#liasse-edit-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+#liasse-edit-table th, #liasse-edit-table td { border: 1px solid var(--border); padding: 0.3rem 0.5rem; text-align: left; }
+#liasse-edit-table th { background: var(--card); font-weight: 600; }
+#liasse-edit-table .case-code { font-family: monospace; font-weight: 700; white-space: nowrap; }
+#liasse-edit-table .montant-input { width: 9rem; text-align: right; font-variant-numeric: tabular-nums; }
+#exercice-bandeau { font-weight: 600; margin-bottom: 0.5rem; }
+#exercices-list li { margin: 0.2rem 0; }
