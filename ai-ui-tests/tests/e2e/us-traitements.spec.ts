@@ -34,12 +34,12 @@ test('US traitements locaux : IS et TVA calculés depuis les écritures', async 
   // TVA : 60 collectée - 20 déductible = 40 à payer
   await page.locator('#tab-traitement').click();
   await page.locator('#subtab-tva').click();
-  await expect(page.locator('#tva-result')).toContainText('60.00');
-  await expect(page.locator('#tva-result')).toContainText('20.00');
-  await expect(page.locator('#tva-result')).toContainText('40.00');
+  await expect(page.locator('#tva-result')).toContainText('60,00');
+  await expect(page.locator('#tva-result')).toContainText('20,00');
+  await expect(page.locator('#tva-result')).toContainText('40,00');
 
   // IS : résultat = 1000 - 300 = 700 -> IS = 700 * 15% = 105.00
   await page.locator('#subtab-is').click();
-  await expect(page.locator('#is-result')).toContainText('700.00');
-  await expect(page.locator('#is-result')).toContainText('105.00');
+  await expect(page.locator('#is-result')).toContainText('700,00');
+  await expect(page.locator('#is-result')).toContainText('105,00');
 });

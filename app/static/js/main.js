@@ -10,6 +10,8 @@ import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
+import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
+import { buildPdf, downloadBlob } from './pdf.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -1504,12 +1506,37 @@ function setupPdfToXmlForm() {
   });
 }
 
-// --- Modèles IA : gérés automatiquement par le serveur (aucune API client) ---
+// --- Téléchargements des documents comptables générés localement (EF-13) ---
+
+function setupDownloads() {
+  let meta = { siren: '', societe: '' };
+  fetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) meta = b.profile; }).catch(() => {});
+  const docs = [
+    ['dl-grand-livre', 'grand-livre', (s, c, j, m) => grandLivreXml(s, c, j, m)],
+    ['dl-cr', 'compte-resultat', (s, c, j, m) => compteResultatXml(s, c, j, m)],
+    ['dl-plaquette', 'plaquette', (s, c, j, m) => plaquetteXml(s, c, j, m)],
+  ];
+  for (const [prefix, kind, xmlFn] of docs) {
+    const xmlLink = $(`${prefix}-xml`);
+    const pdfLink = $(`${prefix}-pdf`);
+    if (!xmlLink || !pdfLink) continue;
+    xmlLink.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const xml = xmlFn(state.ecritures, state.comptes, state.journaux, meta);
+      downloadBlob(`${kind}.xml`, new Blob([xml], { type: 'application/xml' }));
+    });
+    pdfLink.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const lignes = documentTexte(kind, state.ecritures, state.comptes, state.journaux, meta);
+      downloadBlob(`${kind}.pdf`, new Blob([buildPdf(kind, lignes)], { type: 'application/pdf' }));
+    });
+  }
+}
+
+// --- Modèles IA : procédure d'installation manuelle (docs/installation-modeles.md) ---
 
 async function renderModeles() {
-  const list = $('models-list');
-  if (!list) return;
-  list.innerHTML = '<li><span>Les modèles OCR/LLM sont téléchargés et gérés automatiquement par le serveur (zéro rétention).</span></li>';
+  // Panneau statique (voir panel-modeles dans index.html) : aucune API client.
 }
 
 function setupEcritureSort() {
@@ -1680,6 +1707,7 @@ async function init() {
   setupExerciceForm();
   setupUserForm();
   setupPdfToXmlForm();
+  setupDownloads();
   setupLiasseForm();
   setupExercices();
   setConnStatus(navigator.onLine);

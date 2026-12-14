@@ -170,16 +170,16 @@
         <h3>Bilan</h3>
         <ul class="doc-list">
           <li><span>Grand livre</span><span>
-            <a id="dl-grand-livre-xml" href="/api/traitement/grand-livre?format=xml" download>XML</a>
-            <a id="dl-grand-livre-pdf" href="/api/traitement/grand-livre?format=pdf" download>PDF</a>
+            <a id="dl-grand-livre-xml" href="#" download>XML</a>
+            <a id="dl-grand-livre-pdf" href="#" download>PDF</a>
           </span></li>
           <li><span>Compte de résultat</span><span>
-            <a id="dl-cr-xml" href="/api/traitement/compte-resultat?format=xml" download>XML</a>
-            <a id="dl-cr-pdf" href="/api/traitement/compte-resultat?format=pdf" download>PDF</a>
+            <a id="dl-cr-xml" href="#" download>XML</a>
+            <a id="dl-cr-pdf" href="#" download>PDF</a>
           </span></li>
           <li><span>Plaquette (actif, passif, compte de résultat)</span><span>
-            <a id="dl-plaquette-xml" href="/api/traitement/plaquette?format=xml" download>XML</a>
-            <a id="dl-plaquette-pdf" href="/api/traitement/plaquette?format=pdf" download>PDF</a>
+            <a id="dl-plaquette-xml" href="#" download>XML</a>
+            <a id="dl-plaquette-pdf" href="#" download>PDF</a>
           </span></li>
         </ul>
         <p><button id="btn-go-cerfa" type="button">Ouvrir la vue Cerfa &amp; EDI</button></p>
@@ -321,8 +321,12 @@
 
     <section id="panel-modeles" role="tabpanel" aria-labelledby="tab-modeles" hidden>
       <h2>Modèles locaux (LLM / OCR)</h2>
-      <p>Les poids sont téléchargés à la première exécution. L'avancement est affiché ci-dessous.</p>
-      <ul id="models-list"></ul>
+      <p>Les poids des modèles ne sont pas embarqués : ils s'installent une fois pour toutes à
+        l'installation du poste, puis l'application fonctionne hors ligne.</p>
+      <p>Procédure : <code>pip install paddleocr pymupdf llama-cpp-python huggingface_hub</code>
+        puis <code>python tools/install-models.py</code> — voir
+        <code>docs/installation-modeles.md</code>.</p>
+      <p>Sans poids installés, l'OCR/LLM répondent 501 (hors ligne).</p>
     </section>
 
     <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
