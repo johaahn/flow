@@ -43,10 +43,34 @@ if (typeof document !== 'undefined') {
     const { status, body } = await postAuth('/login', username, password);
     if (body.ok) {
       stashUnlock(username, password);
-      window.location.href = '/';
+      // tokens saisis UNE SEULE FOIS : s'ils ne sont pas déjà conservés, on les demande maintenant
+      const { getTokens, saveTokens } = await import('./tokens.js');
+      const existing = getTokens();
+      if (existing && existing.token_user && existing.token_cabinet && existing.token_client) {
+        window.location.href = '/';
+      } else {
+        form.hidden = true;
+        document.getElementById('token-form').hidden = false;
+        window.__pendingUser = { username, password };
+      }
     } else {
+      // 401/400 : on reste sur la page d'authentification
       showMessage(message, body.error || 'Identifiants invalides', false);
     }
+  });
+
+  // saisie unique des tokens cabinet/client (persistés en localStorage)
+  const tokenForm = document.getElementById('token-form');
+  tokenForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const { saveTokens } = await import('./tokens.js');
+    const pending = window.__pendingUser || {};
+    saveTokens({
+      token_user: pending.password,
+      token_cabinet: document.getElementById('token-cabinet').value.trim(),
+      token_client: document.getElementById('token-client').value.trim(),
+    });
+    window.location.href = '/';
   });
 
   btnRegister.addEventListener('click', async () => {

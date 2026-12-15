@@ -8,6 +8,7 @@ import {
 import { syncNow, setupAutoSync, pullAndMerge } from './sync.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
+import { apiFetch, clearTokens } from './tokens.js';
 import { parseFec, importFecRows } from './fec.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
@@ -153,7 +154,7 @@ async function loadFromServer() {
   const key = getSessionKey();
   if (!key) return false;
   try {
-    const res = await fetch('/api/db');
+    const res = await apiFetch('/api/db');
     if (!res.ok) return false;
     const body = await res.json();
     if (body.ok && body.blob) {
@@ -182,7 +183,7 @@ async function loadFromServer() {
 // en mémoire vive ; au rechargement de la page elle doit être re-saisie.
 async function ensureUnlocked() {
   if (isUnlocked()) return true;
-  const me = await (await fetch('/api/me')).json().catch(() => ({}));
+  const me = await (await apiFetch('/api/me')).json().catch(() => ({}));
   if (!me.ok || !me.salt) return false;
   state.role = me.role || 'comptable';
   // re-dérivation automatique depuis le sessionStorage de l'onglet (post-login)
@@ -755,7 +756,7 @@ async function renderHistory() {
   const list = $('history-list');
   list.innerHTML = '';
   try {
-    const res = await fetch('/api/history');
+    const res = await apiFetch('/api/history');
     if (!res.ok) throw new Error('offline');
     const body = await res.json();
     if (!body.ok) throw new Error('err');
@@ -778,7 +779,7 @@ async function renderHistory() {
 }
 
 async function restoreState(historyId) {
-  const res = await fetch(`/api/restore/${historyId}`, { method: 'POST' });
+  const res = await apiFetch(`/api/restore/${historyId}`, { method: 'POST' });
   if (!res.ok) return;
   const body = await res.json();
   if (body.ok) {
@@ -802,7 +803,7 @@ const ROLE_LABELS = {
 async function renderUsers() {
   const tbody = document.querySelector('#users-table tbody');
   tbody.innerHTML = '';
-  const res = await fetch('/api/users');
+  const res = await apiFetch('/api/users');
   if (!res.ok) {
     tbody.innerHTML = '<tr><td colspan="4">Accès réservé à l\'administrateur.</td></tr>';
     return;
@@ -835,7 +836,7 @@ async function renderUsers() {
     save.addEventListener('click', async () => {
       const data = { role: sel.value };
       if (pwd.value) data.password = pwd.value;
-      await fetch(`/api/users/${encodeURIComponent(u.username)}/update`, {
+      await apiFetch(`/api/users/${encodeURIComponent(u.username)}/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -847,7 +848,7 @@ async function renderUsers() {
     delBtn.textContent = 'Supprimer';
     delBtn.addEventListener('click', async () => {
       if (!confirm(`Supprimer l'utilisateur ${u.username} et sa base de données chiffrée ?`)) return;
-      await fetch(`/api/users/${encodeURIComponent(u.username)}/delete`, { method: 'POST' });
+      await apiFetch(`/api/users/${encodeURIComponent(u.username)}/delete`, { method: 'POST' });
       renderUsers();
     });
     tdActions.appendChild(save);
@@ -863,7 +864,7 @@ async function renderUsers() {
 function setupUserForm() {
   $('user-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const res = await fetch('/api/users', {
+    const res = await apiFetch('/api/users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -883,14 +884,14 @@ function setupUserForm() {
 async function renderClients() {
   const tbody = document.querySelector('#clients-table tbody');
   tbody.innerHTML = '';
-  const res = await fetch('/api/clients');
+  const res = await apiFetch('/api/clients');
   if (!res.ok) {
     tbody.innerHTML = '<tr><td colspan="9">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
     return;
   }
   const body = await res.json();
   const canEditLegal = state.role === 'administrateur' || state.role === 'expert-comptable';
-  const typesSociete = await (await fetch('/api/cerfa/types-societe')).json();
+  const typesSociete = await (await apiFetch('/api/cerfa/types-societe')).json();
   const typeOptions = typesSociete.ok ? typesSociete.types : [];
   for (const c of body.clients) {
     const tr = document.createElement('tr');
@@ -916,7 +917,7 @@ async function renderClients() {
       save.type = 'button';
       save.textContent = 'Enregistrer';
       save.addEventListener('click', async () => {
-        await fetch(`/api/users/${encodeURIComponent(c.username)}/update`, {
+        await apiFetch(`/api/users/${encodeURIComponent(c.username)}/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ societe: s.value, siren: n.value, type_societe: sel.value }),
@@ -976,7 +977,7 @@ function setupTraitementSubTabs() {
     const fd = new FormData();
     for (const f of pdfs) fd.append('files', f);
     fd.append('type_document', typeDoc);
-    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+    const res = await apiFetch('/api/banque/ocr', { method: 'POST', body: fd });
     const body = await res.json();
     if (!body.ok) {
       msgEl.textContent = body.error || `Erreur (${res.status})`;
@@ -1236,7 +1237,7 @@ async function renderLiasse() {
   if (!sel) return;
   let profile = { type_societe: '' };
   try {
-    const r = await (await fetch('/api/me/profile')).json();
+    const r = await (await apiFetch('/api/me/profile')).json();
     if (r.ok) profile = r.profile;
   } catch (e) {}
   const forms = profile.type_societe === 'SCI_IR' ? LIASSE_FORMS_SCI_IR : LIASSE_FORMS_IS;
@@ -1345,7 +1346,7 @@ function setupLiasseForm() {
     majXmlDepuisTable();
     const cerfa = sel.value;
     const type = cerfa === '2065' ? 'is' : 'liasse';
-    const res = await fetch(`/api/cerfa/${type}/transmettre`, {
+    const res = await apiFetch(`/api/cerfa/${type}/transmettre`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ xml: liasseXmlCourant }),
     });
@@ -1439,7 +1440,7 @@ function setupExercices() {
 function renderCerfa() {
   const tbody = document.querySelector('#cerfa-table tbody');
   tbody.innerHTML = '';
-  fetch('/api/me/profile').then(r => r.json()).then(body => {
+  apiFetch('/api/me/profile').then(r => r.json()).then(body => {
     const label = $('type-societe-label');
     if (label && body.ok && body.profile) {
       const types = { SCI_IR: "SCI à l'IR (2072-S)", SCI_IS: "SCI à l'IS (2065 + 2050-2059)", SAS_IS: "SAS à l'IS (2065 + 2050-2059)" };
@@ -1478,7 +1479,7 @@ function renderCerfa() {
 async function transmettreCerfa(type, btn) {
   btn.disabled = true;
   try {
-    const res = await fetch(`/api/cerfa/${type}/transmettre`, { method: 'POST' });
+    const res = await apiFetch(`/api/cerfa/${type}/transmettre`, { method: 'POST' });
     const body = await res.json();
     const msg = btn.closest('tr').querySelector('.cerfa-msg');
     if (body.ok) {
@@ -1496,7 +1497,7 @@ async function renderTransmissions() {
   const list = $('transmissions-list');
   list.innerHTML = '';
   try {
-    const body = await (await fetch('/api/cerfa/transmissions')).json();
+    const body = await (await apiFetch('/api/cerfa/transmissions')).json();
     if (body.ok) {
       for (const t of body.transmissions) {
         const li = document.createElement('li');
@@ -1524,7 +1525,7 @@ function setupPdfToXmlForm() {
     const result = $('pdf-to-xml-result');
     result.textContent = 'Conversion en cours…';
     try {
-      const res = await fetch('/api/liasse/pdf-to-xml', { method: 'POST', body: fd });
+      const res = await apiFetch('/api/liasse/pdf-to-xml', { method: 'POST', body: fd });
       if (res.ok) {
         const xml = await res.text();
         const blob = new Blob([xml], { type: 'application/xml' });
@@ -1548,7 +1549,7 @@ function setupPdfToXmlForm() {
 
 function setupDownloads() {
   let meta = { siren: '', societe: '' };
-  fetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) meta = b.profile; }).catch(() => {});
+  apiFetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) meta = b.profile; }).catch(() => {});
   const docs = [
     ['dl-grand-livre', 'grand-livre', (s, c, j, m) => grandLivreXml(s, c, j, m)],
     ['dl-cr', 'compte-resultat', (s, c, j, m) => compteResultatXml(s, c, j, m)],
@@ -1721,7 +1722,7 @@ async function init() {
   setupTheme();
 
   try {
-    const me = await (await fetch('/api/me')).json();
+    const me = await (await apiFetch('/api/me')).json();
     if (me.ok) state.role = me.role || 'comptable';
   } catch (e) { /* hors ligne : rôle par défaut */ }
   applyRoleVisibility();
@@ -1783,6 +1784,7 @@ async function init() {
   }));
 
   $('btn-logout').addEventListener('click', async () => {
+    clearTokens();  // déconnexion manuelle : les tokens ne sont plus conservés
     await fetch('/logout', { method: 'POST' });
     window.location.href = '/login';
   });

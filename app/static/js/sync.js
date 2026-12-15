@@ -1,3 +1,4 @@
+import { apiFetch } from './tokens.js';
 // Synchronisation zéro connaissance : le client pousse un blob AES-GCM complet
 // de sa base locale (chiffré avec la clé de session dérivée du mot de passe).
 // Le serveur ne stocke que le blob chiffré et son hash (intégrité).
@@ -37,7 +38,7 @@ export async function syncNow() {
   if (!key) return { ok: false, sent: 0, message: 'Session verrouillée' };
   const blob = await buildEncryptedBlob();
   const hash = await sha256B64(blob);
-  const res = await fetch('/api/sync', {
+  const res = await apiFetch('/api/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -70,7 +71,7 @@ export async function syncNow() {
 export async function pullAndMerge() {
   const key = getSessionKey();
   if (!key) return null;
-  const res = await fetch('/api/sync/pull');
+  const res = await apiFetch('/api/sync/pull');
   if (!res.ok) return null;
   const body = await res.json();
   if (!body.ok || !body.blob) return null;
