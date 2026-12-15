@@ -96,10 +96,31 @@ export function factureVersLigne(inv, typeDoc) {
     libelle: inv.number || inv.document_number || `Facture ${contrepartie.name || contrepartie.siret || inv.id}`,
     montant: Number(total) || 0,
     contrepartie_nom: contrepartie.name || '',
-    contrepartie_siret: contrepartie.siret || contrepartie.siren || '',
+    contrepartie_siret: contrepartie.siret || contrepartie.siren || contrepartie.vat_identifier || '',
     donnees_json: inv,
     type_document: typeDoc,
   };
+}
+
+// --- Décomposition d'une facture en plusieurs écritures (IMP-7) ---
+// Une facture = plusieurs lignes proposées : charge/produit HT, TVA (4456 achat /
+// 4457 vente), tiers (fournisseur 401 / client 411). Les montants sont signés
+// (débit > 0, crédit < 0) et la somme du groupe est nulle.
+
+export function decomposerFacture(inv, typeDoc) {
+  const lg = factureVersLigne(inv, typeDoc);
+  const t = inv.totals || {};
+  const gross = Number(inv.total_amount ?? inv.total?.amount ?? inv.amount ?? inv.total_ttc ?? t.gross ?? 0) || 0;
+  const tax = Number(t.tax ?? inv.tax_amount ?? 0) || 0;
+  const net = Number(t.net ?? inv.net_amount ?? (gross - tax)) || 0;
+  const achat = typeDoc === 'facture_achat';
+  const signe = achat ? 1 : -1; // achat: charge/TVA au débit, fournisseur au crédit ; vente: inverse
+  const lignes = [
+    { role: achat ? 'charge' : 'produit', libelle: `${lg.libelle} — HT`, montant: signe * Math.abs(net) },
+    { role: 'tva', libelle: `${lg.libelle} — TVA`, montant: signe * Math.abs(tax), compte_numero: achat ? '4456' : '4457' },
+    { role: 'tiers', libelle: `${lg.libelle} — ${achat ? 'Fournisseur' : 'Client'}`, montant: -signe * Math.abs(gross), compte_numero: achat ? '401' : '411' },
+  ];
+  return lignes.filter((l) => l.montant !== 0 || l.role === 'tiers');
 }
 
 async function hashExterne(externeId) {
@@ -133,6 +154,11 @@ export async function importerFactures(cfg, direction, fetchImpl = fetch) {
   });
   const factures = await recupererToutesFactures(cfg, direction, fetchImpl);
   const lignes = await getAll('releve_lignes');
+  const comptes = await getAll('comptes');
+  const compteByNumero = (num) => {
+    const c = comptes.find((x) => x.numero === num || String(x.numero || '').startsWith(num));
+    return c ? c.id : null;
+  };
   const connus = new Set(lignes.map((l) => l.piece_hash).filter(Boolean));
   let nbImport = 0, nbDuplicata = 0;
   for (const inv of factures) {
@@ -140,23 +166,36 @@ export async function importerFactures(cfg, direction, fetchImpl = fetch) {
     const hash = await hashExterne(lg.externe_id);
     if (connus.has(hash)) { nbDuplicata++; continue; }
     const { tiers_id, compte_id, confiance } = await identifierTiersEtProposition(lg);
-    await put('releve_lignes', {
-      id: Date.now() + Math.floor(Math.random() * 1e6) + nbImport,
-      source: `superpdp:${lg.externe_id}`,
-      date: lg.date,
-      libelle: lg.libelle,
-      montant: lg.type_document === 'facture_achat' ? -Math.abs(lg.montant) : Math.abs(lg.montant),
-      compte_id, confiance,
-      tiers_id,
-      statut: 'propose',
-      ecriture_id: null,
-      session_id: session.id,
-      type_document: typeDoc,
-      donnees_json: JSON.stringify(lg.donnees_json),
-      piece_hash: hash,
-      created_at: new Date().toISOString(),
-    });
-    nbImport++;
+    const groupeId = `superpdp:${lg.externe_id}`;
+    // IMP-7 : une facture = plusieurs écritures proposées (HT + TVA + tiers)
+    for (const part of decomposerFacture(inv, typeDoc)) {
+      let comptePart = part.role === 'charge' || part.role === 'produit' ? compte_id : compteByNumero(part.compte_numero);
+      if (part.role === 'tiers') {
+        const tiersList = await getAll('tiers');
+        const tr = tiersList.find((x) => x.id === tiers_id);
+        if (tr && tr.compte_aux) comptePart = compteByNumero(tr.compte_aux) || comptePart;
+      }
+      await put('releve_lignes', {
+        id: Date.now() + Math.floor(Math.random() * 1e6) + nbImport,
+        source: groupeId,
+        date: lg.date,
+        libelle: part.libelle,
+        montant: part.montant,
+        role: part.role,
+        compte_id: comptePart,
+        confiance: part.role === 'charge' || part.role === 'produit' ? confiance : 0,
+        tiers_id,
+        statut: 'propose',
+        ecriture_id: null,
+        session_id: session.id,
+        type_document: typeDoc,
+        donnees_json: JSON.stringify(lg.donnees_json),
+        piece_hash: hash,
+        groupe_id: groupeId,
+        created_at: new Date().toISOString(),
+      });
+      nbImport++;
+    }
   }
   // IMP-2 : met à jour le compteur « reste à valider » du relevé mensuel de la session
   const releves = await getAll('releves_mensuels');

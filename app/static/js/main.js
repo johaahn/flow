@@ -1159,38 +1159,49 @@ async function renderLignes(tbody, lignes, withSource) {
         alert('Duplicata : cette pièce (hash identique) a déjà généré une écriture — aucune écriture créée.');
         return;
       }
+      // IMP-7 : une facture (groupe_id) = plusieurs écritures validées ensemble
+      const groupe = target.groupe_id
+        ? stored.filter((l) => l.groupe_id === target.groupe_id && l.statut !== 'duplicata')
+        : [target];
       const ecritures = await getAll('ecritures');
-      const fournisseur = target.source.replace(/\.pdf$/i, '');
-      const isDoublon = findDoublon(target.date, target.montant, fournisseur, ecritures);
-      const ecriture = {
-        id: Date.now(), date: target.date, journal_id: null, compte_id: target.compte_id,
-        libelle: target.libelle, debit: target.montant >= 0 ? target.montant : 0,
-        credit: target.montant < 0 ? -target.montant : 0,
-        etat: isDoublon ? 'doublon' : 'brouillon', exercice_id: null,
-        document_id: target.document_id || null,
-        piece_ref: target.source || null,
-        piece_hash: target.piece_hash || null,
-        tiers_id: target.tiers_id ?? null,
-        fournisseur,
-      };
-      await put('ecritures', ecriture);
-      // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
-      await enregistrerApprentissage(target.libelle, target.compte_id);
-      // EF-32 IMP-10 : correction opérateur (compte/tiers) réinjectée pour la prochaine facture
-      if (target.compte_id) await enregistrerApprentissage2d(target.libelle, target.compte_id, target.tiers_id ?? null);
+      const fournisseur = String(target.source).replace(/\.pdf$/i, '');
+      const idsCreees = [];
+      let isDoublon = false;
+      for (const t of groupe) {
+        if (!isDoublon) isDoublon = findDoublon(t.date, t.montant, fournisseur, ecritures);
+        const ecriture = {
+          id: Date.now() + idsCreees.length, date: t.date, journal_id: null, compte_id: t.compte_id,
+          libelle: t.libelle, debit: t.montant >= 0 ? t.montant : 0,
+          credit: t.montant < 0 ? -t.montant : 0,
+          etat: isDoublon ? 'doublon' : 'brouillon', exercice_id: null,
+          document_id: t.document_id || null,
+          piece_ref: t.source || null,
+          piece_hash: t.piece_hash || null,
+          tiers_id: t.tiers_id ?? null,
+          groupe_id: t.groupe_id || null,
+          fournisseur,
+        };
+        await put('ecritures', ecriture);
+        ecritures.push/ecriture);
+        idsCreees.push(ecriture.id);
+        // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
+        await enregistrerApprentissage(t.libelle, t.compte_id);
+        // EF-32 IMP-10 : correction opérateur (compte/tiers) réinjectée pour la prochaine facture
+        if (t.compte_id) await enregistrerApprentissage2d(t.libelle, t.compte_id, t.tiers_id ?? null);
+        t.ecriture_id = ecriture.id;
+        t.statut = ecriture.etat;
+        await put('releve_lignes', t);
+      }
       await listerRelevesMensuels();
       const docsFournisseur = await documentsDuFournisseur(fournisseur);
       const liees = await ecrituresLiees(target.compte_id);
-      target.ecriture_id = ecriture.id;
-      target.statut = ecriture.etat;
-      await put('releve_lignes', target);
       notifyChanged();
       syncNow();
       await loadLocal();
       renderBanque();
       renderDocLignes();
       renderSuperPDP();
-      const msg = [`Écriture #${ecriture.id} créée (${ecriture.etat})`];
+      const msg = [`${idsCreees.length} écriture(s) créée(s) (#${idsCreees.join(', #')})`];
       if (isDoublon) msg.push('⚠ doublon détecté (date+montant+fournisseur identiques)');
       if (docsFournisseur.length > 1) msg.push(`${docsFournisseur.length} documents du même fournisseur`);
       if (liees.length) msg.push(`${liees.length} écriture(s) liée(s) au compte`);

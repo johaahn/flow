@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock d'IndexedDB (db-local.js) : stores en mémoire
-const stores = { connecteurs: [], releve_lignes: [], sessions_import: [], releves_mensuels: [], tiers: [], apprentissage: [], ecritures: [] };
+const stores = { connecteurs: [], releve_lignes: [], sessions_import: [], releves_mensuels: [], tiers: [], apprentissage: [], ecritures: [], comptes: [] };
 vi.mock('../../../app/static/js/db-local.js', () => ({
   getAll: async (s) => [...(stores[s] || [])],
   put: async (s, v) => { stores[s] = stores[s] || []; const i = stores[s].findIndex((x) => x.id === v.id); if (i >= 0) stores[s][i] = v; else stores[s].push(v); return v.id; },
@@ -82,11 +82,18 @@ describe('connecteur SuperPDP (EF-34)', () => {
     expect(lg.donnees_json).toBe(inv);
   });
 
-  it('importerFactures : session api_facture, lignes proposées, tiers créé, anti-doublon', async () => {
+  it('importerFactures : session api_facture, lignes HT+TVA+tiers, tiers créé, anti-doublon', async () => {
     await saveConfig(CFG);
     const cfg = await getConfig();
-    const invAchat = { id: 'A1', direction: 'inbound', issue_date: '2026-03-10', number: 'FA-1', total_amount: 100, seller: { name: 'Acme SARL', siret: '12345678900012' } };
-    const invVente = { id: 'V1', direction: 'outbound', issue_date: '2026-03-11', number: 'FV-1', total_amount: 200, buyer: { name: 'Client Z' } };
+    stores.comptes.push(
+      { id: 10, numero: '4456', libelle: 'TVA déductible' },
+      { id: 11, numero: '4457', libelle: 'TVA collectée' },
+      { id: 12, numero: '401', libelle: 'Fournisseurs' },
+      { id: 13, numero: '411', libelle: 'Clients' },
+      { id: 14, numero: '607', libelle: 'Achats' },
+    );
+    const invAchat = { id: 'A1', direction: 'inbound', issue_date: '2026-03-10', number: 'FA-1', total_amount: 120, totals: { net: 100, tax: 20, gross: 120 }, seller: { name: 'Acme SARL', siret: '12345678900012' } };
+    const invVente = { id: 'V1', direction: 'outbound', issue_date: '2026-03-11', number: 'FV-1', total_amount: 240, totals: { net: 200, tax: 40, gross: 240 }, buyer: { name: 'Client Z' } };
     const f = async (url, opts = {}) => {
       if (url.includes('/oauth2/token')) return { ok: true, json: async () => ({ access_token: 't' }) };
       const u = new URL(url);
@@ -95,34 +102,48 @@ describe('connecteur SuperPDP (EF-34)', () => {
       return { ok: true, json: async () => ({ data, has_after: false }) };
     };
     const r1 = await importerFactures(cfg, 'inbound', f);
-    expect(r1.nb).toBe(1);
+    // IMP-7 : une facture d'achat = 3 lignes (charge HT, TVA 4456, fournisseur 401)
+    expect(r1.nb).toBe(3);
     expect(r1.session.source).toBe('api_facture');
     expect(r1.session.type_document).toBe('facture_achat');
     const lignes = stores.releve_lignes;
-    expect(lignes).toHaveLength(1);
-    expect(lignes[0].montant).toBe(-100); // achat = montant négatif
-    expect(lignes[0].statut).toBe('propose');
-    expect(lignes[0].session_id).toBe(r1.session.id);
+    expect(lignes).toHaveLength(3);
+    const parRole = Object.fromEntries(lignes.map((l) => [l.role, l]));
+    expect(parRole.charge.montant).toBe(100);   // débit HT
+    expect(parRole.tva.montant).toBe(20);          // débit TVA déductible
+    expect(parRole.tva.compte_id).toBe(10);         // 4456
+    expect(parRole.tiers.montant).toBe(-120);      // crédit fournisseur TTC
+    expect(parRole.tiers.compte_id).toBe(12);      // 401
+    expect(lignes.every((l) => l.groupe_id === 'superpdp:A1')).toBe(true);
+    expect(lignes.every((l) => l.statut === 'propose' && l.session_id === r1.session.id)).toBe(true);
     expect(lignes[0].source).toBe('superpdp:A1');
     expect(lignes[0].piece_hash).toMatch(/^[0-9a-f]{64}$/);
+    // somme du groupe = 0 (écriture équilibrée)
+    expect(lignes.reduce((s, l) => s + l.montant, 0)).toBe(0);
     // tiers fournisseur créé automatiquement (IMP-8)
     expect(stores.tiers).toHaveLength(1);
     expect(stores.tiers[0].type).toBe('fournisseur');
     expect(stores.tiers[0].siret).toBe('12345678900012');
     expect(lignes[0].tiers_id).toBe(stores.tiers[0].id);
-    // relevé mensuel créé
+    // relevé mensuel créé avec 3 lignes restantes
     expect(stores.releves_mensuels).toHaveLength(1);
-    expect(stores.releves_mensuels[0].nb_lignes_restantes).toBe(1);
+    expect(stores.releves_mensuels[0].nb_lignes_restantes).toBe(3);
     // même facture réimportée -> duplicata, pas de nouvelle ligne
     const r2 = await importerFactures(cfg, 'inbound', f);
     expect(r2.nb).toBe(0);
     expect(r2.nbDuplicata).toBe(1);
-    expect(stores.releve_lignes).toHaveLength(1);
-    // vente : type facture_vente, montant positif, tiers client
+    expect(stores.releve_lignes).toHaveLength(3);
+    // vente : produit HT crédit, TVA 4457 crédit, client 411 débit
     const r3 = await importerFactures(cfg, 'outbound', f);
-    expect(r3.nb).toBe(1);
-    expect(stores.releve_lignes[1].montant).toBe(200);
-    expect(stores.releve_lignes[1].type_document).toBe('facture_vente');
+    expect(r3.nb).toBe(3);
+    const lv = stores.releve_lignes.slice(3);
+    const parRoleV = Object.fromEntries(lv.map((l) => [l.role, l]));
+    expect(parRoleV.produit.montant).toBe(-200);
+    expect(parRoleV.tva.montant).toBe(-40);
+    expect(parRoleV.tva.compte_id).toBe(11);     // 4457
+    expect(parRoleV.tiers.montant).toBe(240);
+    expect(parRoleV.tiers.compte_id).toBe(13);    // 411
+    expect(lv[0].type_document).toBe('facture_vente');
     expect(stores.tiers.some((t) => t.type === 'client' && t.nom === 'Client Z')).toBe(true);
   });
 

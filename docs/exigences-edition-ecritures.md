@@ -749,10 +749,14 @@ paginé via `has_after`).
   (`has_after` / `starting_after_id`) jusqu'à épuisement. *Vérifié par* : test Vitest avec
   fetch injecté (2 pages).
 - **V-SPD-3** — Chaque facture importée crée une **session d'import** (`source='api_facture'`)
-  et des **lignes proposées** (`releve_lignes` : `type_document` = `facture_achat`/`facture_vente`,
-  `donnees_json` = JSON de la facture, montant signé, `session_id`, `piece_hash` =
-  SHA-256 de l'id externe SuperPDP) ; le **relevé mensuel** est mis à jour (IMP-1/2).
-  *Vérifié par* : test Vitest.
+  et **plusieurs lignes proposées groupées** (`releve_lignes.groupe_id = superpdp:<id>`) :
+  `type_document` = `facture_achat`/`facture_vente`, `donnees_json` = JSON brut de la facture,
+  `piece_hash` = SHA-256 de l'id externe SuperPDP. **Une facture = plusieurs écritures
+  (IMP-7)** : ligne HT/produit (compte proposé par apprentissage), ligne TVA (4456 achat /
+  4457 vente), ligne tiers (compte_aux du tiers, sinon 401/411) — montants signés, somme du
+  groupe nulle. La **validation d'une ligne valide tout le groupe** (toutes les écritures de la
+  facture sont insérées ensemble). Le **relevé mensuel** est mis à jour (IMP-1/2).
+  *Vérifié par* : test Vitest (3 lignes équilibrées par facture, validation groupée).
 - **V-SPD-4** — **Anti-doublon** : une facture déjà importée (même `piece_hash`) n'est pas
   réimportée (`nbDuplicata`). *Vérifié par* : test Vitest (réimport → 0 nouvelle ligne).
 - **V-SPD-5** — **Tiers automatique** (IMP-8) : la contrepartie (seller/buyer) est recherchée
