@@ -39,7 +39,7 @@ client where all accounting happens locally.
 
 ## Documentation
 
-- [Document d'exigences — Édition des écritures](docs/exigences-edition-ecritures.md) (document vivant)
+- [Document d'exigences — Édition des écritures](docs/exigences-edition-ecritures.md) (document vivant) — contient en section 1 la **règle d'architecture absolue** : toute la comptabilité est côté client (JS/IndexedDB, chiffré) ; le serveur ne stocke que des blobs chiffrés et n'a aucune logique métier comptable en Python.
 
 ## Run
 

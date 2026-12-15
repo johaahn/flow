@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -19,6 +19,10 @@ function openDb() {
       if (!db.objectStoreNames.contains('liasses')) db.createObjectStore('liasses', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('documents')) db.createObjectStore('documents', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('apprentissage')) db.createObjectStore('apprentissage', { keyPath: 'id', autoIncrement: true });
+      // EF-32/EF-33 (schéma local v10) : tiers, sessions d'import, relevés mensuels
+      if (!db.objectStoreNames.contains('tiers')) db.createObjectStore('tiers', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('sessions_import')) db.createObjectStore('sessions_import', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('releves_mensuels')) db.createObjectStore('releves_mensuels', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -49,7 +53,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);
@@ -173,6 +177,26 @@ export async function applySchemaMigrations(fromVersion, migrations) {
         if (e.etat === undefined) { e.etat = 'brouillon'; changed = true; }
         if (e.exercice_id === undefined) { e.exercice_id = null; changed = true; }
         if (changed) await put('ecritures', e);
+      }
+    }
+    // EF-32/EF-33 (schéma local v10) : nouveaux champs côté client, valeurs par défaut.
+    if (m.version === 10) {
+      const ecritures = await getAll('ecritures');
+      for (const e of ecritures) {
+        if (e.tiers_id === undefined) { e.tiers_id = null; await put('ecritures', e); }
+      }
+      const lignes = await getAll('releve_lignes');
+      for (const l of lignes) {
+        let changed = false;
+        if (l.session_id === undefined) { l.session_id = null; changed = true; }
+        if (l.type_document === undefined) { l.type_document = ''; changed = true; }
+        if (l.tiers_id === undefined) { l.tiers_id = null; changed = true; }
+        if (l.donnees_json === undefined) { l.donnees_json = null; changed = true; }
+        if (changed) await put('releve_lignes', l);
+      }
+      const apprentissages = await getAll('apprentissage');
+      for (const a of apprentissages) {
+        if (a.tiers_id === undefined) { a.tiers_id = null; await put('apprentissage', a); }
       }
     }
   }

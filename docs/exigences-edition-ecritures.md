@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
 
 ## 1. Contexte
 
@@ -56,6 +57,18 @@ Flow est une application comptable Flask « offline-first » : les écritures so
 localement (IndexedDB), mises en file sous forme de **blocs de changement** et synchronisées
 vers le serveur (`POST /api/sync`) à la reconnexion. Aujourd'hui, l'onglet « Écritures »
 permet seulement d'ajouter et de supprimer des écritures.
+
+> **RÈGLE D'ARCHITECTURE ABSOLUE — zéro connaissance serveur** : toute la comptabilité
+> (écritures, comptes, tiers, sessions d'import, relevés mensuels, apprentissage, pièces
+> jointes) vit **côté client en JavaScript/IndexedDB** (`app/static/js/`), chiffrée dans le
+> blob de synchro. Le serveur Flask (`app/routes.py`, `app/vault.py`) ne tient que le
+> **coffre chiffré** (blob AES-256-GCM illisible) + auth + proxys zéro rétention (OCR/LLM,
+> EDI Teledec) : **aucun code métier comptable ne doit être écrit en Python côté serveur**,
+> aucune route `/api/*` ne doit lire/écrire de données comptables en clair. Les seules
+> exceptions Python admises : `app/db_manager.py` (migrations de schéma des bases *chiffrées*
+> côté serveur, utilisées par l'analyse hors ligne) et les proxys zéro rétention.
+> Toute exigence métier (EF-xx) s'implémente donc en JS client + tests Vitest, et sa spec
+> doit dire « côté client » — ne jamais prévoir d'endpoint serveur métier.
 
 ## 2. Objectifs
 
@@ -664,3 +677,57 @@ Objectif : rendre l'interface « irréprochable » au quotidien, sans régressio
 - *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés : btn-page-prev/next,
   btn-export-csv), tests Vitest UI, tests E2E Playwright (tri, pagination, Ctrl+Z,
   navigation clavier des onglets, état vide, compteur, export CSV).
+
+### EF-32 — Sessions d'import et relevés mensuels (relevé bancaire, facture d'achat, note de frais, facture de vente)
+Document fils : [docs/traitements/imports.md](traitements/imports.md).
+
+- Quatre types de documents partagent la **même interface** : chaque session d'import a une
+  **action de récupération de la donnée** (injection de PDF ou voie numérique : API
+  banque, API facture électronique type SuperPDP) qui **propose des écritures à valider** ;
+  une fois validées, les écritures sont **insérées en comptabilité**.
+- Chaque session met à jour un **relevé mensuel** (liste de lignes de relevé ou liste de
+  factures) pour le type et la période AAAA-MM ; la liste indique s'il **reste des éléments
+  à valider** (badge « N éléments à valider »).
+- Chaque ligne présente **les écritures correspondantes à valider** (une ligne/facture peut
+  en générer plusieurs, ex. HT + TVA).
+- **Identification automatique du tiers** (fournisseur/client) depuis le JSON d'entrée ;
+  si inconnu, **création possible depuis la ligne**. Tous les paramètres d'écriture sont
+  modifiables avant validation.
+- **Apprentissage compte + tiers à partir du JSON d'entrée** (facture ou ligne bancaire) :
+  proposition probabiliste à deux dimensions (contenu normalisé → compte_id, tiers_id).
+- **Correction opérateur réinjectée** : si l'opérateur change le fournisseur ou le compte,
+  la valeur est utilisée pour la **prochaine facture/ligne du même fournisseur/contenu**.
+- **100 % côté client** (IndexedDB chiffré dans le blob de synchro, zéro connaissance serveur) :
+  stores `tiers` (fournisseur | client | salarie | actionnaire, nom, nom_norm, siret,
+  compte_aux), `sessions_import`, `releves_mensuels` ; champs ajoutés : `ecritures.tiers_id`,
+  `releve_lignes.session_id / type_document / tiers_id / donnees_json`, `apprentissage.tiers_id`.
+  Schéma local v10 (`DB_VERSION` 5 + migration `applySchemaMigrations`), modules JS
+  `app/static/js/tiers.js` et `app/static/js/imports.js`. Aucun endpoint serveur ne voit
+  ces données.
+- *Vérifié par* : IMP-1…IMP-11 dans le document fils ; tests Vitest (sessions, relevés
+  mensuels, apprentissage 2D, correction réinjectée, anti-doublon multi-sources).
+
+### EF-33 — Vue « Tiers » (sous-sections Fournisseurs, Clients, Salariés, Actionnaires)
+- **V-TRS-1** — La vue « Tiers » comporte 4 sous-sections (Fournisseurs, Clients, Salariés,
+  Actionnaires) listant les tiers du type concerné en grille éditable (EF-9) avec les
+  colonnes **compte auxiliaire, nom, solde, nombre d'écritures**. *Vérifié par* :
+  `listerTiers(type)` (store IndexedDB `tiers` + `ecritures`) renvoie `solde` et
+  `nb_ecritures` calculés ; test E2E des 4 sous-sections.
+- **V-TRS-2** — **Solde** = somme débit − crédit des écritures rattachées au tiers
+  (`ecritures.tiers_id`, états `valide`/`brouillon` uniquement) ; **nombre d'écritures** =
+  comptage ; formatage fr-FR (EF-31). *Vérifié par* : test backend — solde exact sur base
+  de test.
+- **V-TRS-3** — Le **clic sur un tiers** navigue vers la vue **Écritures filtrée sur ce
+  tiers** (filtre `tiers_id` ajouté à la barre de filtres EF-4, cumulatif, compteur à jour).
+  *Vérifié par* : test E2E (clic → filtre appliqué, liste filtrée) + test unitaire du filtre.
+- **V-TRS-4** — Création/édition/suppression d'un tiers depuis la vue (type fixé par la
+  sous-section active) ; **suppression refusée si des écritures ou des lignes de relevé
+  y sont rattachées** (règle EF-6). *Vérifié par* : test Vitest — `supprimerTiers` renvoie
+  une erreur « référencé ».
+- **V-TRS-5** — La création inline depuis une ligne de relevé (EF-32/IMP-8) et la création
+  depuis la vue Tiers produisent le **même enregistrement** (anti-doublon sur `nom_norm` +
+  type). *Vérifié par* : test — même id des deux côtés.
+- **V-TRS-6** — Vue accessible aux 3 rôles (comptable inclus) ; onglet ajouté au menu de
+  navigation. *Vérifié par* : méta-test EF-16 + test E2E.
+- **V-TRS-7** — Outils MCP `lister_tiers(type)`, `creer/modifier/supprimer_tiers`,
+  `ecritures_du_tiers(id)` (V-MCP-1 à jour). *Vérifié par* : tests MCP.
