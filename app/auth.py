@@ -413,6 +413,38 @@ def regenerate_client_token(data_dir: str, client_id: int) -> tuple[bool, str, s
     return True, "", token
 
 
+def regenerate_cabinet_token(data_dir: str, cabinet_id: int) -> tuple[bool, str, str]:
+    """Régénère le token_cabinet (révoque l'ancien). Retourne (ok, err, token)."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    if not conn.execute("SELECT id FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone():
+        conn.close()
+        return False, "Cabinet introuvable", ""
+    token = new_token()
+    conn.execute("UPDATE cabinets SET token = ? WHERE id = ?", (token, cabinet_id))
+    conn.commit()
+    conn.close()
+    return True, "", token
+
+
+def delete_cabinet(data_dir: str, cabinet_id: int) -> str | None:
+    """Supprime un cabinet VIDE (aucun utilisateur ni client). Retourne une erreur ou None."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    if not conn.execute("SELECT id FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone():
+        conn.close()
+        return "Cabinet introuvable"
+    nb_u = conn.execute("SELECT COUNT(*) FROM users WHERE cabinet_id = ?", (cabinet_id,)).fetchone()[0]
+    nb_c = conn.execute("SELECT COUNT(*) FROM clients WHERE cabinet_id = ?", (cabinet_id,)).fetchone()[0]
+    if nb_u or nb_c:
+        conn.close()
+        return f"Cabinet non vide ({nb_u} utilisateur(s), {nb_c} client(s)) : supprimer d'abord son contenu"
+    conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+    conn.commit()
+    conn.close()
+    return None
+
+
 def update_client(
     data_dir: str, client_id: int, societe: str | None = None, siren: str | None = None,
     type_societe: str | None = None,

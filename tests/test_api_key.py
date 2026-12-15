@@ -9,29 +9,34 @@ La création des cabinets/clients se fait en CLI locale (tools/admin.py), pas en
 from app import auth
 
 
-def test_creation_cabinet_client_en_cli(tmp_path):
-    """La gestion des cabinets/clients passe par la CLI locale, pas par HTTP."""
+def test_gestion_cabinets_en_cli_clients_en_http(tmp_path, app):
+    """Séparation des responsabilités : cabinet = CLI locale serveur (tools/admin.py),
+    client = HTTP depuis l'IHM (scopé au cabinet)."""
     import subprocess
     import sys
+    import os
     data_dir = str(tmp_path / "data")
+    root = os.path.join(os.path.dirname(__file__), "..")
     env = {"PATH": "/usr/bin:/bin", "FLOW_DATA_DIR": data_dir}
-    r = subprocess.run(
-        [sys.executable, "tools/admin.py", "cabinets", "create", "Cabinet CLI"],
-        capture_output=True, text=True, env=env, cwd=str(__import__("os").path.join(__import__("os").path.dirname(__file__), "..")),
-    )
+    # 1. cabinet via CLI serveur
+    r = subprocess.run([sys.executable, "tools/admin.py", "cabinets", "create", "Cabinet CLI"],
+                       capture_output=True, text=True, env=env, cwd=root)
     assert r.returncode == 0, r.stderr
     assert "token_cabinet" in r.stdout
     cab = auth.list_cabinets(data_dir)[0]
-    # client via CLI
-    r = subprocess.run(
-        [sys.executable, "tools/admin.py", "clients", "create", "--cabinet", str(cab["id"]),
-         "--societe", "Client CLI", "--siren", "123456789"],
-        capture_output=True, text=True, env=env, cwd=str(__import__("os").path.join(__import__("os").path.dirname(__file__), "..")),
-    )
-    assert r.returncode == 0, r.stderr
-    assert "token_client" in r.stdout
+    # 2. pas de route HTTP pour créer un cabinet
+    c = app.test_client()
+    assert c.post("/api/cabinets", json={"nom": "HTTP"}).status_code in (404, 405)
+    # 3. client via HTTP (IHM) : admin du cabinet connecté
+    auth.register_user(data_dir, "admin@b.co", "supersecret", role="administrateur", cabinet_id=cab["id"])
+    c = app.test_client()
+    c.post("/login", json={"username": "admin@b.co", "password": "supersecret"})
+    r = c.post(f"/api/cabinets/{cab['id']}/clients",
+               json={"societe": "Client IHM", "siren": "123456789"})
+    assert r.status_code == 200
+    assert r.get_json()["token_client"]
     cl = auth.list_clients(data_dir, cab["id"])[0]
-    assert cl["societe"] == "Client CLI"
+    assert cl["societe"] == "Client IHM"
 
 
 def test_data_exige_la_paire_de_tokens(client_ctx):

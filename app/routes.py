@@ -27,6 +27,7 @@ from app.auth import (
     TYPES_SOCIETE,
     delete_user,
     get_cabinet_by_token,
+    create_client,
     get_client,
     get_client_by_token,
     get_user_by_token,
@@ -34,7 +35,9 @@ from app.auth import (
     list_cabinets,
     list_clients,
     list_users,
+    update_client,
     register_user,
+    regenerate_client_token,
     regenerate_token,
     update_user,
 )
@@ -256,6 +259,65 @@ def get_cabinet_clients(cabinet_id):
     if err:
         return err
     return jsonify({"ok": True, "clients": list_clients(current_app.config["DATA_DIR"], cabinet_id)})
+
+
+@api_bp.route("/cabinets/<int:cabinet_id>/clients", methods=["POST"])
+def post_cabinet_client(cabinet_id):
+    """Crée un client dans un cabinet (depuis l'IHM). Renvoie son token_client."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    _u, _cab, err = _require_cabinet_scope(cabinet_id)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    ok, error, cid, token = create_client(
+        current_app.config["DATA_DIR"], cabinet_id,
+        societe=data.get("societe", ""), siren=data.get("siren", ""),
+        type_societe=data.get("type_societe", ""),
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "client_id": cid, "token_client": token})
+
+
+@api_bp.route("/clients/<int:client_id>/update", methods=["POST"])
+def update_client_route(client_id):
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    cl = get_client(current_app.config["DATA_DIR"], client_id)
+    if not cl:
+        return jsonify({"ok": False, "error": "Client introuvable"}), 404
+    _u, _cab, err = _require_cabinet_scope(cl["cabinet_id"])
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    error = update_client(
+        current_app.config["DATA_DIR"], client_id,
+        societe=data.get("societe"), siren=data.get("siren"), type_societe=data.get("type_societe"),
+    )
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/clients/<int:client_id>/token/regenerate", methods=["POST"])
+def regenerate_client_token_route(client_id):
+    """Régénère le token_client (révocation) — admin/expert du même cabinet."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    cl = get_client(current_app.config["DATA_DIR"], client_id)
+    if not cl:
+        return jsonify({"ok": False, "error": "Client introuvable"}), 404
+    _u, _cab, err = _require_cabinet_scope(cl["cabinet_id"])
+    if err:
+        return err
+    ok, error, token = regenerate_client_token(current_app.config["DATA_DIR"], client_id)
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "token_client": token})
 
 
 @api_bp.route("/clients")
