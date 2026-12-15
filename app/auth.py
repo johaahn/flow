@@ -25,11 +25,35 @@ def _init_users_db(data_dir: str) -> None:
     conn = sqlite3.connect(_users_db_path(data_dir))
     conn.execute(
         """
+        CREATE TABLE IF NOT EXISTS cabinets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom TEXT NOT NULL,
+            token TEXT UNIQUE,               -- token_cabinet
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS clients (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            cabinet_id INTEGER NOT NULL REFERENCES cabinets(id),
+            societe TEXT NOT NULL DEFAULT '',
+            siren TEXT NOT NULL DEFAULT '',
+            type_societe TEXT NOT NULL DEFAULT '',
+            token TEXT UNIQUE,               -- token_client
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+        """
+    )
+    conn.execute(
+        """
         CREATE TABLE IF NOT EXISTS users (
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
             salt TEXT NOT NULL,
             role TEXT NOT NULL DEFAULT 'comptable',
+            cabinet_id INTEGER REFERENCES cabinets(id),
             societe TEXT NOT NULL DEFAULT '',
             siren TEXT NOT NULL DEFAULT '',
             type_societe TEXT NOT NULL DEFAULT '',
@@ -41,6 +65,7 @@ def _init_users_db(data_dir: str) -> None:
     cols = {r[1] for r in conn.execute("PRAGMA table_info(users)")}
     for col, decl in (
         ("role", "TEXT NOT NULL DEFAULT 'comptable'"),
+        ("cabinet_id", "INTEGER"),
         ("societe", "TEXT NOT NULL DEFAULT ''"),
         ("siren", "TEXT NOT NULL DEFAULT ''"),
         ("type_societe", "TEXT NOT NULL DEFAULT ''"),
@@ -64,9 +89,13 @@ def hash_password(password: str, salt: str) -> str:
 
 
 def register_user(
-    data_dir: str, username: str, password: str, role: str = "comptable"
+    data_dir: str, username: str, password: str, role: str = "comptable",
+    cabinet_id: int | None = None,
 ) -> tuple[bool, str, str]:
-    """Crée un utilisateur. Retourne (ok, erreur, token) — le token sert de mot de passe."""
+    """Crée un utilisateur (éventuellement rattaché à un cabinet).
+
+    Retourne (ok, erreur, token) — le token sert de mot de passe.
+    """
     _init_users_db(data_dir)
     if not username or len(username) < 3:
         return False, "Nom d'utilisateur trop court (3 caractères min.)", ""
@@ -84,8 +113,8 @@ def register_user(
     token = new_token()
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt, role, token) VALUES (?, ?, ?, ?, ?)",
-            (username, hash_password(password, salt), salt, role, token),
+            "INSERT INTO users (username, password_hash, salt, role, cabinet_id, token) VALUES (?, ?, ?, ?, ?, ?)",
+            (username, hash_password(password, salt), salt, role, cabinet_id, token),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -249,6 +278,149 @@ def regenerate_token(data_dir: str, username: str) -> tuple[bool, str, str]:
     conn.commit()
     conn.close()
     return True, "", token
+
+
+# --- Cabinets et clients (hiérarchie serveur : cabinets -> users + clients) ---
+
+
+def create_cabinet(data_dir: str, nom: str) -> tuple[bool, str, int | None, str]:
+    """Crée un cabinet. Retourne (ok, err, cabinet_id, token_cabinet)."""
+    _init_users_db(data_dir)
+    if not nom or not nom.strip():
+        return False, "Nom de cabinet requis", None, ""
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    token = new_token()
+    try:
+        cur = conn.execute(
+            "INSERT INTO cabinets (nom, token) VALUES (?, ?)", (nom.strip(), token)
+        )
+        conn.commit()
+        cid = cur.lastrowid
+    except sqlite3.IntegrityError:
+        conn.close()
+        return False, "Erreur de création", None, ""
+    conn.close()
+    return True, "", cid, token
+
+
+def list_cabinets(data_dir: str) -> list[dict]:
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        """SELECT c.id, c.nom, c.created_at,
+                  (SELECT COUNT(*) FROM users u WHERE u.cabinet_id = c.id) AS nb_users,
+                  (SELECT COUNT(*) FROM clients cl WHERE cl.cabinet_id = c.id) AS nb_clients
+           FROM cabinets c ORDER BY c.id"""
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def get_cabinet_by_token(data_dir: str, token: str) -> dict | None:
+    """Résout un token_cabinet -> cabinet (le token_cabinet identifie le cabinet)."""
+    if not token:
+        return None
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT id, nom, token FROM cabinets WHERE token = ?", (token,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def create_client(
+    data_dir: str, cabinet_id: int, societe: str = "", siren: str = "", type_societe: str = ""
+) -> tuple[bool, str, int | None, str]:
+    """Crée un client dans un cabinet. Retourne (ok, err, client_id, token_client)."""
+    _init_users_db(data_dir)
+    if type_societe and type_societe not in ("", *TYPES_SOCIETE):
+        return False, f"Type de société invalide (attendu : {'/'.join(TYPES_SOCIETE)})", None, ""
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    if not conn.execute("SELECT id FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone():
+        conn.close()
+        return False, "Cabinet introuvable", None, ""
+    token = new_token()
+    cur = conn.execute(
+        "INSERT INTO clients (cabinet_id, societe, siren, type_societe, token) VALUES (?, ?, ?, ?, ?)",
+        (cabinet_id, societe, siren, type_societe, token),
+    )
+    conn.commit()
+    cid = cur.lastrowid
+    conn.close()
+    return True, "", cid, token
+
+
+def list_clients(data_dir: str, cabinet_id: int | None = None) -> list[dict]:
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    if cabinet_id is None:
+        rows = conn.execute(
+            "SELECT id, cabinet_id, societe, siren, type_societe, created_at FROM clients ORDER BY id"
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT id, cabinet_id, societe, siren, type_societe, created_at FROM clients WHERE cabinet_id = ? ORDER BY id",
+            (cabinet_id,),
+        ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def get_client_by_token(data_dir: str, token_client: str) -> dict | None:
+    """Résout un token_client -> client + son cabinet (token_cabinet)."""
+    if not token_client:
+        return None
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        """SELECT cl.id, cl.cabinet_id, cl.societe, cl.siren, cl.type_societe,
+                  cl.token AS token_client, c.token AS token_cabinet, c.nom AS cabinet_nom
+           FROM clients cl JOIN cabinets c ON c.id = cl.cabinet_id
+           WHERE cl.token = ?""",
+        (token_client,),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def regenerate_client_token(data_dir: str, client_id: int) -> tuple[bool, str, str]:
+    """Régénère le token_client (révocation de l'ancien). Retourne (ok, err, token)."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    if not conn.execute("SELECT id FROM clients WHERE id = ?", (client_id,)).fetchone():
+        conn.close()
+        return False, "Client introuvable", ""
+    token = new_token()
+    conn.execute("UPDATE clients SET token = ? WHERE id = ?", (token, client_id))
+    conn.commit()
+    conn.close()
+    return True, "", token
+
+
+def update_client(
+    data_dir: str, client_id: int, societe: str | None = None, siren: str | None = None,
+    type_societe: str | None = None,
+) -> str | None:
+    """Modifie les infos légales d'un client. Retourne une erreur ou None si OK."""
+    _init_users_db(data_dir)
+    if type_societe is not None and type_societe not in ("", *TYPES_SOCIETE):
+        return f"Type de société invalide (attendu : {'/'.join(TYPES_SOCIETE)})"
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    if not conn.execute("SELECT id FROM clients WHERE id = ?", (client_id,)).fetchone():
+        conn.close()
+        return "Client introuvable"
+    if societe is not None:
+        conn.execute("UPDATE clients SET societe = ? WHERE id = ?", (societe, client_id))
+    if siren is not None:
+        conn.execute("UPDATE clients SET siren = ? WHERE id = ?", (siren, client_id))
+    if type_societe is not None:
+        conn.execute("UPDATE clients SET type_societe = ? WHERE id = ?", (type_societe, client_id))
+    conn.commit()
+    conn.close()
+    return None
 
 
 def get_user_salt(data_dir: str, username: str) -> str | None:

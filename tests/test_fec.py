@@ -4,14 +4,16 @@ et ne voit jamais le contenu en clair.
 """
 
 import os
+import sqlite3
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
-def test_aucune_route_fec_serveur(auth_client):
-    assert auth_client.get("/api/fec/import").status_code == 404
-    assert auth_client.post("/api/fec/import", json={}).status_code == 404
-    assert auth_client.get("/api/db/download").status_code == 404
+def test_aucune_route_fec_serveur(client_ctx):
+    c, H = client_ctx[0], client_ctx[1]
+    assert c.get("/api/fec/import", headers=H).status_code == 404
+    assert c.post("/api/fec/import", json={}, headers=H).status_code == 404
+    assert c.get("/api/db/download", headers=H).status_code == 404
 
 
 def test_parser_fec_client_existe():
@@ -23,12 +25,13 @@ def test_parser_fec_client_existe():
     assert "fecKey" in src                       # dédup journal+écriture+compte+montant+libellé
 
 
-def test_blob_fec_reste_chiffre(auth_client, tmp_path):
+def test_blob_fec_reste_chiffre(client_ctx):
     """Un blob contenant des écritures importées FEC reste illisible côté serveur."""
+    c, H = client_ctx[0], client_ctx[1]
+    data_dir = c.application.config["DATA_DIR"]
     blob = "AESGCM-FEC-🔒-ILLISIBLE"
-    auth_client.post("/api/sync", json={"blob": blob, "head": "h1", "schema_version": 1})
-    import sqlite3
-    conn = sqlite3.connect(str(tmp_path / "data" / "vault.db"))
+    c.post("/api/sync", json={"blob": blob, "head": "h1", "schema_version": 1}, headers=H)
+    conn = sqlite3.connect(os.path.join(data_dir, "vault.db"))
     row = conn.execute("SELECT blob FROM vault").fetchone()
     conn.close()
     assert row[0] == blob

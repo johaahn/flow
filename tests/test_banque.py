@@ -1,8 +1,7 @@
-"""EF-17 : proxy OCR bancaire zéro rétention.
+"""EF-17 : proxy OCR bancaire zéro rétention (scoping client par paire de tokens).
 
 POST /api/banque/ocr reçoit un PDF de relevé, renvoie les lignes reconnues
-(rien n'est écrit côté serveur). Le parsing regex est déterministe sur un PDF
-avec couche texte.
+(rien n'est écrit côté serveur). Parsing regex déterministe sur couche texte.
 """
 
 import io
@@ -26,8 +25,9 @@ def make_text_pdf(text: str) -> bytes:
 RELEVE_LINE = "15/03/2026 VIREMENT FOURNISSEUR X -1 240,00 EUR"
 
 
-def test_banque_ocr_sans_fichier_400(auth_client):
-    r = auth_client.post("/api/banque/ocr")
+def test_banque_ocr_sans_fichier_400(client_ctx):
+    c, H = client_ctx[0], client_ctx[1]
+    r = c.post("/api/banque/ocr", headers=H)
     assert r.status_code == 400
 
 
@@ -36,12 +36,14 @@ def test_banque_ocr_sans_auth_401(client):
     assert r.status_code == 401
 
 
-def test_banque_ocr_parse_ligne_releve(auth_client):
+def test_banque_ocr_parse_ligne_releve(client_ctx):
+    c, H = client_ctx[0], client_ctx[1]
     pdf = make_text_pdf(RELEVE_LINE)
-    r = auth_client.post(
+    r = c.post(
         "/api/banque/ocr",
         data={"files": (io.BytesIO(pdf), "releve.pdf", "application/pdf")},
         content_type="multipart/form-data",
+        headers=H,
     )
     assert r.status_code == 200
     lignes = r.get_json()["lignes"]
@@ -52,16 +54,18 @@ def test_banque_ocr_parse_ligne_releve(auth_client):
     assert ln["montant"] == -1240.0
 
 
-def test_banque_ocr_type_document_transmis(auth_client):
+def test_banque_ocr_type_document_transmis(client_ctx):
     """Le champ type_document est accepté par le proxy (transmis au parsing/LLM)."""
+    c, H = client_ctx[0], client_ctx[1]
     pdf = make_text_pdf(RELEVE_LINE)
-    r = auth_client.post(
+    r = c.post(
         "/api/banque/ocr",
         data={
             "files": (io.BytesIO(pdf), "releve.pdf", "application/pdf"),
             "type_document": "releve_bancaire",
         },
         content_type="multipart/form-data",
+        headers=H,
     )
     assert r.status_code == 200
     assert r.get_json()["ok"] is True

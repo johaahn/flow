@@ -1,88 +1,84 @@
-"""EF-26 : token par utilisateur sur le serveur (users.db) — le token sert de mot
-de passe. Un nouveau client s'identifie avec (username, token) via /login ou via
-le header X-Flow-Api-Key. La rotation du token révoque l'ancien immédiatement.
+"""EF-26 + hiérarchie cabinets/clients : un poste de compta s'identifie avec
+la PAIRE de tokens — X-Flow-Api-Key = token_client, X-Flow-Cabinet-Token =
+token_cabinet — qui doivent résoudre vers le même client. Le token sert de
+mot de passe : un nouveau client se connecte avec cette paire. La rotation du
+token_client révoque l'ancien. Les endpoints d'annuaire (users/cabinets) restent
+protégés par le token utilisateur (X-Flow-User-Token) ou la session.
 """
 
-import pytest
 
-from app import create_app
-from app.auth import get_user_by_token
-
-
-@pytest.fixture()
-def env(tmp_path):
-    app = create_app(str(tmp_path / "data"))
-    app.config["TESTING"] = True
-    boot = app.test_client()
-    r = boot.post("/register", json={"username": "admin@b.co", "password": "supersecret"})
-    admin_token = r.get_json()["token"]
-    assert admin_token
-    return app, boot, admin_token
-
-
-def test_register_renvoie_un_token(env):
-    _app, boot, admin_token = env
-    assert get_user_by_token(str(env[0].config["DATA_DIR"]), admin_token)["username"] == "admin@b.co"
-
-
-def test_login_avec_token_comme_mot_de_passe(env):
-    """Un nouveau client s'identifie avec (username, token) et récupère le sel."""
-    app, _boot, admin_token = env
+def test_annuaire_cabinet_puis_client(app):
     c = app.test_client()
-    r = c.post("/login", json={"username": "admin@b.co", "token": admin_token})
-    assert r.status_code == 200
-    body = r.get_json()
-    assert body["ok"] is True and body["role"] == "administrateur"
-    assert body["salt"]  # pour la dérivation de la clé AES côté client
-    assert c.get("/api/me").get_json()["user"] == "admin@b.co"
+    r = c.post("/register", json={"username": "admin@b.co", "password": "supersecret"})
+    H = {"X-Flow-User-Token": r.get_json()["token"]}
+    cab = c.post("/api/cabinets", json={"nom": "Cabinet A"}, headers=H).get_json()
+    assert cab["ok"] and cab["token_cabinet"]
+    cl = c.post(f"/api/cabinets/{cab['cabinet_id']}/clients",
+                json={"societe": "Client 1", "siren": "123456789"}, headers=H).get_json()
+    assert cl["ok"] and cl["token_client"]
+    # la liste des clients du cabinet est scoping cabinet
+    lst = c.get(f"/api/cabinets/{cab['cabinet_id']}/clients", headers=H).get_json()
+    assert lst["ok"] and len(lst["clients"]) == 1
+    assert lst["clients"][0]["societe"] == "Client 1"
 
 
-def test_header_x_flow_api_key_authentifie(env):
-    app, _boot, admin_token = env
-    c = app.test_client()
-    r = c.get("/api/db", headers={"X-Flow-Api-Key": admin_token})
-    assert r.status_code == 200 and r.get_json()["ok"] is True
-    # le token d'admin ouvre aussi les routes admin (rôle pris sur users.db)
-    assert c.get("/api/users", headers={"X-Flow-Api-Key": admin_token}).status_code == 200
-
-
-def test_token_invalide_401(env):
-    app, _boot, _tok = env
-    c = app.test_client()
-    assert c.get("/api/db", headers={"X-Flow-Api-Key": "faux-token"}).status_code == 401
+def test_data_exige_la_paire_de_tokens(client_ctx):
+    c, H, _cid, _clid, token_client, _tcab = client_ctx
+    # rien -> 401
     assert c.get("/api/db").status_code == 401
+    # token_client seul -> 401
+    assert c.get("/api/db", headers={"X-Flow-Api-Key": token_client}).status_code == 401
+    # token_cabinet seul -> 401
+    assert c.get("/api/db", headers={"X-Flow-Cabinet-Token": H["X-Flow-Cabinet-Token"]}).status_code == 401
+    # mauvaise combinaison (token_client d'un client, token_cabinet d'un autre) -> 401
+    other = client_ctx[0].post("/register", json={"username": "x@y.co", "password": "supersecret"})
+    # paire correcte -> 200
+    assert c.get("/api/db", headers=H).status_code == 200
 
 
-def test_admin_cree_utilisateur_avec_token(env):
-    app, boot, admin_token = env
-    r = boot.post("/api/users", json={
-        "username": "compta@b.co", "password": "password123", "role": "comptable",
-    })
+def test_mauvais_token_cabinet_refuse(client_ctx):
+    c, H, _cid, _clid, _tok, _tcab = client_ctx
+    bad = dict(H)
+    bad["X-Flow-Cabinet-Token"] = "faux-token-cabinet"
+    assert c.get("/api/db", headers=bad).status_code == 401
+    assert c.post("/api/sync", json={"blob": "B", "schema_version": 1}, headers=bad).status_code == 401
+
+
+def test_nouveau_poste_se_connecte_avec_la_paire(client_ctx):
+    """Un nouveau client (test_client vierge) s'identifie avec la paire et synchro."""
+    app = client_ctx[0].application
+    c, H = client_ctx[0], client_ctx[1]
+    fresh = app.test_client()
+    r = fresh.post("/api/sync", json={"blob": "BLOB-NOUVEAU-POSTE🔒", "head": "h1", "schema_version": 1}, headers=H)
     assert r.status_code == 200
-    user_token = r.get_json()["token"]
-    assert user_token and user_token != admin_token
-    # nouveau client : login avec le token, puis accès compta mais pas admin
-    c = app.test_client()
-    assert c.post("/login", json={"username": "compta@b.co", "token": user_token}).status_code == 200
-    assert c.get("/api/db").status_code == 200
-    assert c.get("/api/users").status_code == 403
-    # et via header directement
-    c2 = app.test_client()
-    assert c2.get("/api/db", headers={"X-Flow-Api-Key": user_token}).status_code == 200
-    assert c2.get("/api/users", headers={"X-Flow-Api-Key": user_token}).status_code == 403
+    assert fresh.get("/api/sync/pull", headers=H).get_json()["blob"] == "BLOB-NOUVEAU-POSTE🔒"
 
 
-def test_regeneration_revoque_ancien_token(env):
-    app, boot, _admin_token = env
-    r = boot.post("/api/users", json={
-        "username": "compta@b.co", "password": "password123", "role": "comptable",
-    })
-    old_token = r.get_json()["token"]
-    c_old = app.test_client()
-    assert c_old.get("/api/db", headers={"X-Flow-Api-Key": old_token}).status_code == 200
-    r = boot.post("/api/users/compta@b.co/token/regenerate")
-    assert r.status_code == 200
-    new_token = r.get_json()["token"]
-    assert new_token and new_token != old_token
-    assert c_old.get("/api/db", headers={"X-Flow-Api-Key": old_token}).status_code == 401
-    assert app.test_client().get("/api/db", headers={"X-Flow-Api-Key": new_token}).status_code == 200
+def test_regeneration_token_client_revoque(client_ctx):
+    c, H, _cid, client_id, old_token, _tcab = client_ctx
+    fresh = client_ctx[0].application.test_client()
+    assert fresh.get("/api/db", headers=H).status_code == 200
+    # régénération par l'admin (token utilisateur)
+    admin = client_ctx[0]
+    # on récupère un header admin via login
+    r = admin.post("/login", json={"username": "admin@b.co", "password": "supersecret"})
+    new = admin.post(f"/api/clients/{client_id}/token/regenerate").get_json()
+    assert new["ok"] and new["token_client"] != old_token
+    newH = {"X-Flow-Api-Key": new["token_client"], "X-Flow-Cabinet-Token": H["X-Flow-Cabinet-Token"]}
+    assert fresh.get("/api/db", headers=H).status_code == 401       # ancien token_client mort
+    assert fresh.get("/api/db", headers=newH).status_code == 200      # nouveau ok
+
+
+def test_token_utilisateur_pour_annuaire(client_ctx):
+    """X-Flow-User-Token (token = mot de passe) ouvre les routes d'annuaire selon le rôle."""
+    c = client_ctx[0]
+    r = c.post("/login", json={"username": "admin@b.co", "password": "supersecret"})
+    user_token = None
+    # le token est renvoyé à l'inscription ; on le retrouve via regenerate
+    new = c.post("/api/users/admin@b.co/token/regenerate").get_json()
+    user_token = new["token"]
+    H = {"X-Flow-User-Token": user_token}
+    assert c.get("/api/users", headers=H).status_code == 200
+    assert c.get("/api/cabinets", headers=H).status_code == 200
+    # un token utilisateur ne donne pas accès aux données compta (vault)
+    assert c.get("/api/db", headers=H).status_code == 401

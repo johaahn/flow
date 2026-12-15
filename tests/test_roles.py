@@ -33,7 +33,8 @@ def test_comptable_acces_compta_mais_pas_users_clients(app, auth_client):
     })
     c2 = app.test_client()
     assert _login(c2, "compta@b.co", "password123").get_json()["role"] == "comptable"
-    assert c2.get("/api/db").status_code == 200          # compta : oui
+    assert c2.get("/api/me").status_code == 200          # session compta : oui
+    assert c2.get("/api/db").status_code == 401          # données : il faut la paire de tokens client
     assert c2.get("/api/users").status_code == 403      # utilisateurs : non
     assert c2.get("/api/clients").status_code == 403     # clients : non
 
