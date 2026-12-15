@@ -44,7 +44,10 @@ export function dataHeaders() {
 export function onUnauthorized() {
   clearTokens();
   if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-    window.location.href = '/login';
+    // tuer aussi la session serveur (sinon /login redirige vers /) puis retour à /login
+    fetch('/logout', { method: 'POST' })
+      .catch(() => {})
+      .finally(() => { window.location.href = '/login'; });
   }
 }
 

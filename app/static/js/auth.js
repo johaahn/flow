@@ -84,7 +84,15 @@ if (typeof document !== 'undefined') {
     const { body } = await postAuth('/register', username, password);
     if (body.ok) {
       stashUnlock(username, password);
-      window.location.href = '/';
+      const { getTokens } = await import('./tokens.js');
+      const existing = getTokens();
+      if (existing && existing.token_user && existing.token_cabinet && existing.token_client) {
+        window.location.href = '/';
+      } else {
+        form.hidden = true;
+        document.getElementById('token-form').hidden = false;
+        window.__pendingUser = { username, password };
+      }
     } else {
       showMessage(message, body.error || 'Erreur lors de la création du compte', false);
     }

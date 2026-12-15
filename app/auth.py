@@ -544,10 +544,15 @@ def logout():
 
 @auth_bp.route("/api/me")
 def me():
-    if "user" not in session:
-        return jsonify({"ok": False, "error": "Non authentifié"}), 401
     from flask import current_app
+    if "user" in session:
+        username, role, cabinet_id = session["user"], session.get("role", "comptable"), session.get("cabinet_id")
+    else:
+        u = get_user_by_token(current_app.config["DATA_DIR"], request.headers.get("X-Flow-User-Token", ""))
+        if not u:
+            return jsonify({"ok": False, "error": "Non authentifié"}), 401
+        username, role, cabinet_id = u["username"], u.get("role") or "comptable", u.get("cabinet_id")
     return jsonify({
-        "ok": True, "user": session["user"], "role": session.get("role", "comptable"),
-        "salt": get_user_salt(current_app.config["DATA_DIR"], session["user"]),
+        "ok": True, "user": username, "role": role, "cabinet_id": cabinet_id,
+        "salt": get_user_salt(current_app.config["DATA_DIR"], username),
     })
