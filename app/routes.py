@@ -12,6 +12,7 @@ Rôles du serveur :
 """
 
 import json as _json
+import os as _os
 import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
@@ -32,10 +33,51 @@ VAULT_SCHEMA_VERSION = 1
 MIN_VAULT_VERSION = 1
 
 
+def _api_keys(data_dir: str) -> dict:
+    """Annuaire des api_key acceptées (EF-26) : {api_key: {"user": ..., "features": [...]}}.
+
+    Le fichier est relu à chaque requête : retirer une clé la révoque immédiatement
+    (V-API-5). La clé de chiffrement des bases n'est jamais dans ce fichier.
+    """
+    try:
+        with open(_os.path.join(data_dir, "api_keys.json"), encoding="utf-8") as f:
+            data = _json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _current_api_key_entry():
+    key = request.headers.get("X-Flow-Api-Key", "")
+    if not key:
+        return None
+    return _api_keys(current_app.config["DATA_DIR"]).get(key)
+
+
 def _require_user():
-    if "user" not in session:
-        return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
-    return session["user"], None
+    if "user" in session:
+        return session["user"], None
+    entry = _current_api_key_entry()
+    if entry and entry.get("user"):
+        return entry["user"], None
+    return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
+
+
+def _require_feature(feature: str):
+    """EF-26 V-API-2 : une requête authentifiée par api_key doit avoir la feature.
+
+    Retourne une erreur 403 si la clé courante ne déclare pas la feature
+    (les sessions mot de passe restent gouvernées par les rôles, EF-11).
+    """
+    if "user" in session:
+        return None
+    entry = _current_api_key_entry()
+    if entry is None:
+        return None
+    features = entry.get("features") or []
+    if feature not in features and "*" not in features:
+        return jsonify({"ok": False, "error": f"Feature '{feature}' non autorisée pour cette api_key"}), 403
+    return None
 
 
 def _require_role(*roles):
@@ -172,6 +214,9 @@ def get_users():
     user, err = _require_role("administrateur")
     if err:
         return err
+    feat_err = _require_feature("utilisateurs")
+    if feat_err:
+        return feat_err
     return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"])})
 
 
@@ -283,6 +328,9 @@ def cerfa_transmettre(cerfa_type: str):
     user, err = _require_user()
     if err:
         return err
+    feat_err = _require_feature("edi")
+    if feat_err:
+        return feat_err
     data = request.get_json(silent=True) or {}
     xml_msg = data.get("xml", "")
     if not xml_msg:
