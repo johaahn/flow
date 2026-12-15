@@ -13,6 +13,14 @@ async function login(page: import('@playwright/test').Page) {
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  {
+    const tf = page.locator('#token-form');
+    if (await tf.isVisible().catch(() => false)) {
+            await page.locator('#token-cabinet').fill('tok-cab-e2e');
+      await page.locator('#token-client').fill('tok-cl-e2e');
+      await page.locator('#btn-token-save').click();
+    }
+  }
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 }

@@ -1,14 +1,20 @@
-"""Serveur Flow — modèle zéro connaissance.
+"""Serveur Flow — modèle zéro connaissance + hiérarchie cabinets/clients.
 
-Le serveur ne stocke que des blobs chiffrés AES-GCM côté client (app/vault.py) :
-il ne possède jamais la clé et ne peut ni lire ni modifier les données comptables.
+Le serveur ne stocke que des blobs chiffrés AES-GCM côté client (app/vault.py),
+calés sur un **client** (app/auth.py : cabinets -> users + clients) : il ne possède
+jamais la clé et ne peut ni lire ni modifier les données comptables.
 
-Rôles du serveur :
-- authentification (app/auth.py, base users.db séparée) ;
-- stockage/synchronisation de blobs chiffrés + historique chiffré (vault) ;
-- proxys zéro rétention : OCR/LLM (liasse PDF→XML, relevé bancaire) et
-  passerelle EDI Teledec (le contenu des liasses est généré côté client) ;
-- administration des utilisateurs et métadonnées publiques.
+Deux mécanismes d'identification (EF-26) :
+- **Humain (IHM)** : /login {username, password} ou {username, token} -> session ;
+  header X-Flow-User-Token pour l'API d'administration (le token = mot de passe).
+- **Poste/client de compta (sync, vault, EDI, OCR)** : paire de tokens
+  X-Flow-Api-Key = token_client + X-Flow-Cabinet-Token = token_cabinet,
+  qui doivent résoudre vers le même client.
+
+Rôles du serveur : authentification + annuaire (users.db), stockage/synchronisation
+de blobs chiffrés (vault.db), proxys zéro rétention (OCR/LLM, passerelle EDI Teledec).
+La gestion des cabinets/clients (création, tokens) est LOCALe au serveur via la CLI
+`tools/admin.py` — aucune route HTTP mutante.
 """
 
 import json as _json
@@ -20,9 +26,19 @@ from app import liasse_pdf, ocr, pipeline, releve, teledec, vault
 from app.auth import (
     TYPES_SOCIETE,
     delete_user,
+    get_cabinet_by_token,
+    create_client,
+    get_client,
+    get_client_by_token,
+    get_user_by_any_token,
     get_user_profile,
+    list_cabinets,
+    list_clients,
     list_users,
+    update_client,
     register_user,
+    regenerate_client_token,
+    regenerate_token,
     update_user,
 )
 
@@ -32,19 +48,75 @@ VAULT_SCHEMA_VERSION = 1
 MIN_VAULT_VERSION = 1
 
 
+# --- Authentification ---
+
+
+def _current_auth() -> tuple[str | None, str | None, int | None]:
+    """(username, role, cabinet_id) : session OU header X-Flow-User-Token (token = mot de passe)."""
+    if "user" in session:
+        return session["user"], session.get("role", "comptable"), session.get("cabinet_id")
+    token = request.headers.get("X-Flow-User-Token", "")
+    if token:
+        u = get_user_by_any_token(current_app.config["DATA_DIR"], token)
+        if u:
+            return u["username"], u.get("role") or "comptable", u.get("cabinet_id")
+    return None, None, None
+
+
 def _require_user():
-    if "user" not in session:
+    user, _role, _cab = _current_auth()
+    if not user:
         return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
-    return session["user"], None
+    return user, None
 
 
 def _require_role(*roles):
-    user, err = _require_user()
-    if err:
-        return None, err
-    if session.get("role", "comptable") not in roles:
+    user, role, _cab = _current_auth()
+    if not user:
+        return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
+    if role not in roles:
         return None, (jsonify({"ok": False, "error": "Accès réservé au rôle : " + "/".join(roles)}), 403)
     return user, None
+
+
+def _require_cabinet_scope(cabinet_id: int | None = None):
+    """Vérifie que l'appelant appartient au cabinet demandé.
+
+    Un utilisateur de cabinet (cabinet_id renseigné) n'a accès qu'à son propre
+    cabinet : ni annuaire ni données des autres cabinets. Un admin serveur sans
+    cabinet (bootstrap) a accès global. Retourne (user, caller_cabinet_id, erreur).
+    """
+    user, role, caller_cab = _current_auth()
+    if not user:
+        return None, None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
+    if caller_cab is not None and cabinet_id is not None and caller_cab != cabinet_id:
+        return None, caller_cab, (jsonify({"ok": False, "error": "Accès refusé : autre cabinet"}), 403)
+    return user, caller_cab, None
+
+
+def _current_client() -> dict | None:
+    """Résout la paire de tokens (token_client + token_cabinet) -> client.
+
+    X-Flow-Api-Key = token_client ; X-Flow-Cabinet-Token = token_cabinet.
+    Les deux doivent exister et appartenir au même client.
+    """
+    token_client = request.headers.get("X-Flow-Api-Key", "")
+    token_cabinet = request.headers.get("X-Flow-Cabinet-Token", "")
+    if not token_client or not token_cabinet:
+        return None
+    client = get_client_by_token(current_app.config["DATA_DIR"], token_client)
+    if not client:
+        return None
+    if client.get("token_cabinet") != token_cabinet:
+        return None
+    return client
+
+
+def _require_client():
+    client = _current_client()
+    if not client:
+        return None, (jsonify({"ok": False, "error": "Non authentifié (token_client + token_cabinet requis)"}), 401)
+    return client, None
 
 
 # --- Schéma (métadonnée publique) ---
@@ -63,16 +135,16 @@ def schema():
     })
 
 
-# --- Coffre-fort chiffré (vault) ---
+# --- Coffre-fort chiffré (vault), scoping client ---
 
 
 @api_bp.route("/db")
 def get_db():
-    """Renvoie le blob chiffré courant de l'utilisateur (illisible côté serveur)."""
-    user, err = _require_user()
+    """Renvoie le blob chiffré courant du client (illisible côté serveur)."""
+    client, err = _require_client()
     if err:
         return err
-    v = vault.get_vault(current_app.config["DATA_DIR"], user)
+    v = vault.get_vault(current_app.config["DATA_DIR"], client["id"])
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": "", "schema_version": VAULT_SCHEMA_VERSION})
     return jsonify({"ok": True, **v})
@@ -80,12 +152,8 @@ def get_db():
 
 @api_bp.route("/sync", methods=["POST"])
 def sync():
-    """Reçoit un nouveau blob chiffré complet et le stocke.
-
-    Payload : {blob, head, label, schema_version, expected_hash (optionnel)}.
-    L'ancien blob est archivé chiffré dans l'historique avant remplacement.
-    """
-    user, err = _require_user()
+    """Reçoit un nouveau blob chiffré complet et le stocke (archivage chiffré de l'ancien)."""
+    client, err = _require_client()
     if err:
         return err
     payload = request.get_json(silent=True) or {}
@@ -97,7 +165,7 @@ def sync():
         return jsonify({"ok": False, "error": "Version de schéma non supportée"}), 409
     result = vault.put_vault(
         current_app.config["DATA_DIR"],
-        user,
+        client["id"],
         blob,
         head=payload.get("head", ""),
         label=payload.get("label", ""),
@@ -112,10 +180,10 @@ def sync():
 @api_bp.route("/sync/pull")
 def sync_pull():
     """Renvoie le blob chiffré courant + hash + head (synchro multi-postes)."""
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
-    v = vault.get_vault(current_app.config["DATA_DIR"], user)
+    v = vault.get_vault(current_app.config["DATA_DIR"], client["id"])
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": ""})
     return jsonify({"ok": True, "blob": v["blob"], "hash": v["hash"], "head": v["head"]})
@@ -124,17 +192,18 @@ def sync_pull():
 @api_bp.route("/sync/events")
 def sync_events():
     """Flux SSE : émet le nouveau hash à chaque commit (métadonnée uniquement)."""
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
     data_dir = current_app.config["DATA_DIR"]
+    client_id = client["id"]
     since = request.args.get("since", "")
 
     def stream():
         last = since
         yield ": connected\n\n"
         while True:
-            v = vault.get_vault(data_dir, user)
+            v = vault.get_vault(data_dir, client_id)
             h = v["hash"] if v else ""
             if h and h != last:
                 last = h
@@ -146,25 +215,134 @@ def sync_events():
 
 @api_bp.route("/history")
 def history():
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
-    return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], user)})
+    return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], client["id"])})
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])
 def restore(history_id):
     """Restaure un snapshot chiffré à l'aveugle (le serveur recopie le blob)."""
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
-    result = vault.restore_history(current_app.config["DATA_DIR"], user, history_id)
+    result = vault.restore_history(current_app.config["DATA_DIR"], client["id"], history_id)
     if result is None:
         return jsonify({"ok": False, "error": "Snapshot introuvable"}), 404
     return jsonify(result)
 
 
-# --- Administration utilisateurs / clients (base users.db, hors données compta) ---
+# --- Annuaire : cabinets -> utilisateurs + clients (base users.db) ---
+
+
+@api_bp.route("/cabinets", methods=["GET"])
+def get_cabinets():
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    _u, caller_cab, err = _require_cabinet_scope()
+    if err:
+        return err
+    cabinets = list_cabinets(current_app.config["DATA_DIR"])
+    if caller_cab is not None:  # utilisateur de cabinet : uniquement le sien
+        cabinets = [c for c in cabinets if c["id"] == caller_cab]
+    return jsonify({"ok": True, "cabinets": cabinets})
+
+
+@api_bp.route("/cabinets/<int:cabinet_id>/clients", methods=["GET"])
+def get_cabinet_clients(cabinet_id):
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    _u, _cab, err = _require_cabinet_scope(cabinet_id)
+    if err:
+        return err
+    return jsonify({"ok": True, "clients": list_clients(current_app.config["DATA_DIR"], cabinet_id)})
+
+
+@api_bp.route("/cabinets/<int:cabinet_id>/clients", methods=["POST"])
+def post_cabinet_client(cabinet_id):
+    """Crée un client dans un cabinet (depuis l'IHM). Renvoie son token_client."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    _u, _cab, err = _require_cabinet_scope(cabinet_id)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    ok, error, cid, token = create_client(
+        current_app.config["DATA_DIR"], cabinet_id,
+        societe=data.get("societe", ""), siren=data.get("siren", ""),
+        type_societe=data.get("type_societe", ""),
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "client_id": cid, "token_client": token})
+
+
+@api_bp.route("/clients/<int:client_id>/update", methods=["POST"])
+def update_client_route(client_id):
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    cl = get_client(current_app.config["DATA_DIR"], client_id)
+    if not cl:
+        return jsonify({"ok": False, "error": "Client introuvable"}), 404
+    _u, _cab, err = _require_cabinet_scope(cl["cabinet_id"])
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    error = update_client(
+        current_app.config["DATA_DIR"], client_id,
+        societe=data.get("societe"), siren=data.get("siren"), type_societe=data.get("type_societe"),
+    )
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/clients/<int:client_id>/token/regenerate", methods=["POST"])
+def regenerate_client_token_route(client_id):
+    """Régénère le token_client (révocation) — admin/expert du même cabinet."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    cl = get_client(current_app.config["DATA_DIR"], client_id)
+    if not cl:
+        return jsonify({"ok": False, "error": "Client introuvable"}), 404
+    _u, _cab, err = _require_cabinet_scope(cl["cabinet_id"])
+    if err:
+        return err
+    ok, error, token = regenerate_client_token(current_app.config["DATA_DIR"], client_id)
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "token_client": token})
+
+
+@api_bp.route("/clients")
+def get_clients():
+    """Liste des clients du cabinet de l'appelant (admin serveur sans cabinet : tous)."""
+    user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    _u, caller_cab, err = _require_cabinet_scope()
+    if err:
+        return err
+    data_dir = current_app.config["DATA_DIR"]
+    out = []
+    for c in list_clients(data_dir, caller_cab):
+        v = vault.get_vault(data_dir, c["id"])
+        hist = vault.list_history(data_dir, c["id"])
+        out.append({
+            **c,
+            "db": {
+                "size_bytes": len(v["blob"]) if v else 0,
+                "schema_version": v["schema_version"] if v else None,
+                "last_snapshot": hist[0]["created_at"] if hist else None,
+            },
+        })
+    return jsonify({"ok": True, "clients": out})
 
 
 @api_bp.route("/users")
@@ -181,15 +359,20 @@ def create_user():
     if err:
         return err
     data = request.get_json(silent=True) or {}
-    ok, error = register_user(
+    _u, caller_cab, err = _require_cabinet_scope(data.get("cabinet_id"))
+    if err:
+        return err
+    ok, error, token = register_user(
         current_app.config["DATA_DIR"],
         data.get("username", ""),
         data.get("password", ""),
         data.get("role", "comptable"),
+        cabinet_id=caller_cab if caller_cab is not None else data.get("cabinet_id"),
     )
     if not ok:
         return jsonify({"ok": False, "error": error}), 400
-    return jsonify({"ok": True})
+    # le token est renvoyé une seule fois ici : c'est le mot de passe du nouvel utilisateur
+    return jsonify({"ok": True, "token": token})
 
 
 @api_bp.route("/users/<username>/update", methods=["POST"])
@@ -223,30 +406,16 @@ def delete_user_route(username: str):
     return jsonify({"ok": True})
 
 
-@api_bp.route("/clients")
-def get_clients():
-    """Liste des clients (admin/expert) avec taille du blob chiffré — jamais le contenu."""
-    user, err = _require_role("administrateur", "expert-comptable")
+@api_bp.route("/users/<username>/token/regenerate", methods=["POST"])
+def regenerate_user_token_route(username: str):
+    """Régénère le token d'un utilisateur (révocation de l'ancien) — administrateur."""
+    user, err = _require_role("administrateur")
     if err:
         return err
-    data_dir = current_app.config["DATA_DIR"]
-    clients = []
-    for u in list_users(data_dir):
-        v = vault.get_vault(data_dir, u["username"])
-        hist = vault.list_history(data_dir, u["username"])
-        clients.append({
-            "username": u["username"],
-            "role": u["role"],
-            "societe": u["societe"],
-            "siren": u["siren"],
-            "type_societe": u.get("type_societe", ""),
-            "db": {
-                "size_bytes": len(v["blob"]) if v else 0,
-                "schema_version": v["schema_version"] if v else None,
-                "last_snapshot": hist[0]["created_at"] if hist else None,
-            },
-        })
-    return jsonify({"ok": True, "clients": clients})
+    ok, error, token = regenerate_token(current_app.config["DATA_DIR"], username)
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "token": token})
 
 
 @api_bp.route("/me/profile")
@@ -280,22 +449,22 @@ def cerfa_transmettre(cerfa_type: str):
 
     Le serveur ne stocke que l'accusé (métadonnées), jamais le contenu XML.
     """
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
     data = request.get_json(silent=True) or {}
     xml_msg = data.get("xml", "")
     if not xml_msg:
         return jsonify({"ok": False, "error": "Champ 'xml' manquant"}), 400
-    client = teledec.TeledecClient()
+    td = teledec.TeledecClient()
     try:
-        accuse = client.transmettre(cerfa_type, xml_msg)
+        accuse = td.transmettre(cerfa_type, xml_msg)
     except teledec.TeledecNotConfigured as exc:
         return jsonify({"ok": False, "error": str(exc), "teledec_configured": False}), 502
     except NotImplementedError as exc:
         return jsonify({"ok": False, "error": str(exc), "teledec_configured": True}), 502
     vault.add_transmission(
-        current_app.config["DATA_DIR"], user, cerfa_type,
+        current_app.config["DATA_DIR"], client["id"], cerfa_type,
         accuse.get("id_transmission", ""), accuse.get("statut", ""),
     )
     return jsonify({"ok": True, "accuse": accuse})
@@ -303,10 +472,10 @@ def cerfa_transmettre(cerfa_type: str):
 
 @api_bp.route("/cerfa/transmissions")
 def cerfa_transmissions():
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
-    return jsonify({"ok": True, "transmissions": vault.list_transmissions(current_app.config["DATA_DIR"], user)})
+    return jsonify({"ok": True, "transmissions": vault.list_transmissions(current_app.config["DATA_DIR"], client["id"])})
 
 
 # --- Proxys IA zéro rétention (aucune donnée n'est conservée côté serveur) ---
@@ -315,17 +484,16 @@ def cerfa_transmissions():
 @api_bp.route("/liasse/pdf-to-xml", methods=["POST"])
 def liasse_pdf_to_xml():
     """OCR + LLM d'un PDF de liasse uploadé : renvoie le XML structuré, rien n'est stocké."""
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
     upload = request.files.get("file")
     if upload is None or upload.filename == "":
         return jsonify({"ok": False, "error": "Aucun fichier fourni (champ 'file')"}), 400
-    profile = get_user_profile(current_app.config["DATA_DIR"], user) or {}
     xml_str = liasse_pdf.pdf_liasse_vers_xml(
         upload.read(),
-        siren=profile.get("siren", ""),
-        societe=profile.get("societe", ""),
+        siren=client.get("siren", ""),
+        societe=client.get("societe", ""),
     )
     return Response(
         xml_str,
@@ -341,7 +509,7 @@ def banque_ocr():
     Renvoie les lignes reconnues en JSON ; AUCUNE donnée n'est écrite côté
     serveur (ni document, ni ligne de relevé) — tout reste côté client.
     """
-    user, err = _require_user()
+    client, err = _require_client()
     if err:
         return err
     uploads = request.files.getlist("files") or ([request.files["file"]] if request.files.get("file") else [])

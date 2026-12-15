@@ -17,6 +17,14 @@ test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déver
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  {
+    const tf = page.locator('#token-form');
+    if (await tf.isVisible().catch(() => false)) {
+            await page.locator('#token-cabinet').fill('tok-cab-e2e');
+      await page.locator('#token-client').fill('tok-cl-e2e');
+      await page.locator('#btn-token-save').click();
+    }
+  }
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 
@@ -32,7 +40,11 @@ test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déver
   await page.locator('#tab-changes').click();
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération');
-  const db = await page.evaluate(async () => (await fetch('/api/db')).json());
+  const db = await page.evaluate(async () => (async () => {
+    const t = JSON.parse(localStorage.getItem('flow.tokens') || '{}');
+    const r = await fetch('/api/db', { headers: { 'X-Flow-Api-Key': t.token_client, 'X-Flow-Cabinet-Token': t.token_cabinet } });
+    return r.json();
+  })());
   expect(db.ok).toBe(true);
   expect(db.blob).toBeTruthy();
   expect(db.blob).not.toContain(LIBELLE_SECRET);

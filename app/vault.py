@@ -16,7 +16,7 @@ import sqlite3
 
 VAULT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS vault (
-    user TEXT PRIMARY KEY,
+    client_id INTEGER PRIMARY KEY,
     blob TEXT NOT NULL,
     hash TEXT NOT NULL,
     head TEXT NOT NULL DEFAULT '',
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS vault (
 );
 CREATE TABLE IF NOT EXISTS vault_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user TEXT NOT NULL,
+    client_id INTEGER NOT NULL,
     label TEXT NOT NULL DEFAULT '',
     blob TEXT NOT NULL,
     hash TEXT NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS vault_history (
 );
 CREATE TABLE IF NOT EXISTS transmissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user TEXT NOT NULL,
+    client_id INTEGER NOT NULL,
     cerfa TEXT NOT NULL,
     id_transmission TEXT NOT NULL,
     statut TEXT NOT NULL,
@@ -58,22 +58,22 @@ def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def get_vault(data_dir: str, user: str) -> dict | None:
-    """Blob chiffré courant de l'utilisateur, ou None si jamais synchronisé."""
+def get_vault(data_dir: str, client_id: int) -> dict | None:
+    """Blob chiffré courant du client, ou None si jamais synchronisé."""
     conn = _conn(data_dir)
     row = conn.execute(
-        "SELECT blob, hash, head, schema_version, updated_at FROM vault WHERE user = ?",
-        (user,),
+        "SELECT blob, hash, head, schema_version, updated_at FROM vault WHERE client_id = ?",
+        (client_id,),
     ).fetchone()
     conn.close()
     return dict(row) if row else None
 
 
 def put_vault(
-    data_dir: str, user: str, blob: str, head: str = "", label: str = "",
+    data_dir: str, client_id: int, blob: str, head: str = "", label: str = "",
     schema_version: int = 1, expected_hash: str | None = None,
 ) -> dict:
-    """Remplace le blob chiffré de l'utilisateur.
+    """Remplace le blob chiffré du client.
 
     Si `expected_hash` est fourni et ne correspond pas au hash courant, renvoie
     un conflit (409) : le client devra tirer le blob distant et fusionner.
@@ -83,7 +83,7 @@ def put_vault(
     try:
         conn.execute("BEGIN")
         row = conn.execute(
-            "SELECT blob, hash FROM vault WHERE user = ?", (user,)
+            "SELECT blob, hash FROM vault WHERE client_id = ?", (client_id,)
         ).fetchone()
         if expected_hash and row and row["hash"] != expected_hash:
             conn.rollback()
@@ -91,18 +91,18 @@ def put_vault(
         new_hash = sha256_hex(blob)
         if row:
             conn.execute(
-                "INSERT INTO vault_history (user, label, blob, hash) VALUES (?, ?, ?, ?)",
-                (user, label or "auto", row["blob"], row["hash"]),
+                "INSERT INTO vault_history (client_id, label, blob, hash) VALUES (?, ?, ?, ?)",
+                (client_id, label or "auto", row["blob"], row["hash"]),
             )
             conn.execute(
                 "UPDATE vault SET blob = ?, hash = ?, head = ?, schema_version = ?, "
-                "updated_at = datetime('now') WHERE user = ?",
-                (blob, new_hash, head, schema_version, user),
+                "updated_at = datetime('now') WHERE client_id = ?",
+                (blob, new_hash, head, schema_version, client_id),
             )
         else:
             conn.execute(
-                "INSERT INTO vault (user, blob, hash, head, schema_version) VALUES (?, ?, ?, ?, ?)",
-                (user, blob, new_hash, head, schema_version),
+                "INSERT INTO vault (client_id, blob, hash, head, schema_version) VALUES (?, ?, ?, ?, ?)",
+                (client_id, blob, new_hash, head, schema_version),
             )
         conn.commit()
         return {"ok": True, "hash": new_hash, "head": head}
@@ -110,45 +110,45 @@ def put_vault(
         conn.close()
 
 
-def list_history(data_dir: str, user: str) -> list[dict]:
+def list_history(data_dir: str, client_id: int) -> list[dict]:
     conn = _conn(data_dir)
     rows = conn.execute(
-        "SELECT id, label, hash, created_at FROM vault_history WHERE user = ? ORDER BY id DESC",
-        (user,),
+        "SELECT id, label, hash, created_at FROM vault_history WHERE client_id = ? ORDER BY id DESC",
+        (client_id,),
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
 
-def restore_history(data_dir: str, user: str, history_id: int) -> dict | None:
+def restore_history(data_dir: str, client_id: int, history_id: int) -> dict | None:
     """Restaure un snapshot chiffré à l'aveugle : le blob archivé devient le blob
     courant (l'actuel est archivé à son tour). Retourne le nouveau hash ou None."""
     conn = _conn(data_dir)
     try:
         conn.execute("BEGIN")
         snap = conn.execute(
-            "SELECT blob, hash, label FROM vault_history WHERE id = ? AND user = ?",
-            (history_id, user),
+            "SELECT blob, hash, label FROM vault_history WHERE id = ? AND client_id = ?",
+            (history_id, client_id),
         ).fetchone()
         if not snap:
             conn.rollback()
             return None
         cur = conn.execute(
-            "SELECT blob, hash FROM vault WHERE user = ?", (user,)
+            "SELECT blob, hash FROM vault WHERE client_id = ?", (client_id,)
         ).fetchone()
         if cur:
             conn.execute(
-                "INSERT INTO vault_history (user, label, blob, hash) VALUES (?, ?, ?, ?)",
-                (user, "avant restauration", cur["blob"], cur["hash"]),
+                "INSERT INTO vault_history (client_id, label, blob, hash) VALUES (?, ?, ?, ?)",
+                (client_id, "avant restauration", cur["blob"], cur["hash"]),
             )
             conn.execute(
-                "UPDATE vault SET blob = ?, hash = ?, updated_at = datetime('now') WHERE user = ?",
-                (snap["blob"], snap["hash"], user),
+                "UPDATE vault SET blob = ?, hash = ?, updated_at = datetime('now') WHERE client_id = ?",
+                (snap["blob"], snap["hash"], client_id),
             )
         else:
             conn.execute(
-                "INSERT INTO vault (user, blob, hash) VALUES (?, ?, ?)",
-                (user, snap["blob"], snap["hash"]),
+                "INSERT INTO vault (client_id, blob, hash) VALUES (?, ?, ?)",
+                (client_id, snap["blob"], snap["hash"]),
             )
         conn.commit()
         return {"ok": True, "hash": snap["hash"]}
@@ -156,22 +156,22 @@ def restore_history(data_dir: str, user: str, history_id: int) -> dict | None:
         conn.close()
 
 
-def add_transmission(data_dir: str, user: str, cerfa: str, id_transmission: str, statut: str) -> None:
+def add_transmission(data_dir: str, client_id: int, cerfa: str, id_transmission: str, statut: str) -> None:
     conn = _conn(data_dir)
     conn.execute(
-        "INSERT INTO transmissions (user, cerfa, id_transmission, statut) VALUES (?, ?, ?, ?)",
-        (user, cerfa, id_transmission, statut),
+        "INSERT INTO transmissions (client_id, cerfa, id_transmission, statut) VALUES (?, ?, ?, ?)",
+        (client_id, cerfa, id_transmission, statut),
     )
     conn.commit()
     conn.close()
 
 
-def list_transmissions(data_dir: str, user: str) -> list[dict]:
+def list_transmissions(data_dir: str, client_id: int) -> list[dict]:
     conn = _conn(data_dir)
     rows = conn.execute(
         "SELECT id, cerfa, id_transmission, statut, created_at FROM transmissions "
-        "WHERE user = ? ORDER BY id DESC",
-        (user,),
+        "WHERE client_id = ? ORDER BY id DESC",
+        (client_id,),
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]

@@ -17,6 +17,14 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   await pageA.locator('#username').fill(EMAIL);
   await pageA.locator('#password').fill(PASSWORD);
   await pageA.locator('#btn-register').click();
+  {
+    const tf = pageA.locator('#token-form');
+    if (await tf.isVisible().catch(() => false)) {
+            await pageA.locator('#token-cabinet').fill('tok-cab-e2e');
+      await pageA.locator('#token-client').fill('tok-cl-e2e');
+      await pageA.locator('#btn-token-save').click();
+    }
+  }
   await expect(pageA.locator('#ecritures-table')).toBeVisible();
   await pageA.locator('#f-journal').fill('VTE');
   await pageA.locator('#f-compte').fill('707000');
@@ -36,6 +44,14 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   await pageB.locator('#username').fill(EMAIL);
   await pageB.locator('#password').fill(PASSWORD);
   await pageB.locator('#btn-login').click();
+  {
+    const tf = pageB.locator('#token-form');
+    if (await tf.isVisible().catch(() => false)) {
+            await pageB.locator('#token-cabinet').fill('tok-cab-e2e');
+      await pageB.locator('#token-client').fill('tok-cl-e2e');
+      await pageB.locator('#btn-token-save').click();
+    }
+  }
   await expect(pageB.locator('#ecritures-table')).toContainText(LIBELLE);
   await ctxB.close();
 });
