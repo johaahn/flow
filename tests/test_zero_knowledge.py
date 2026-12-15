@@ -14,18 +14,16 @@ from app import create_app
 
 @pytest.fixture()
 def ctx(tmp_path):
-    app = create_app(str(tmp_path / "data"))
+    from app import auth
+    data_dir = str(tmp_path / "data")
+    app = create_app(data_dir)
     app.config["TESTING"] = True
     c = app.test_client()
-    r = c.post("/register", json={"username": "a@b.co", "password": "password123"})
-    H = {"X-Flow-User-Token": r.get_json()["token"]}
-    cab = c.post("/api/cabinets", json={"nom": "Cabinet ZK"}, headers=H).get_json()
-    cl = c.post(
-        f"/api/cabinets/{cab['cabinet_id']}/clients",
-        json={"societe": "ZK SARL", "siren": "123456789"}, headers=H,
-    ).get_json()
-    headers = {"X-Flow-Api-Key": cl["token_client"], "X-Flow-Cabinet-Token": cab["token_cabinet"]}
-    return c, headers, str(tmp_path / "data")
+    auth.register_user(data_dir, "a@b.co", "password123")
+    _ok, _e, cab_id, token_cabinet = auth.create_cabinet(data_dir, "Cabinet ZK")
+    _ok, _e, _clid, token_client = auth.create_client(data_dir, cab_id, societe="ZK SARL", siren="123456789")
+    headers = {"X-Flow-Api-Key": token_client, "X-Flow-Cabinet-Token": token_cabinet}
+    return c, headers, data_dir
 
 
 def test_login_renvoie_le_sel_pour_derivation_cote_client(ctx):

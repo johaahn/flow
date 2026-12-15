@@ -27,19 +27,15 @@ def auth_client(client):
 
 @pytest.fixture()
 def client_ctx(app):
-    """Contexte client complet : cabinet + client + paire de tokens (token_client,
-    token_cabinet). Retourne (http_client, data_headers, ids...)."""
+    """Contexte client complet : cabinet + client créés localement (comme la CLI
+    tools/admin.py), plus la paire de tokens. Retourne (http_client, data_headers, ...)."""
+    from app import auth
+    data_dir = app.config["DATA_DIR"]
+    auth.register_user(data_dir, "admin@b.co", "supersecret")
+    _ok, _e, cabinet_id, token_cabinet = auth.create_cabinet(data_dir, "Cabinet Test")
+    _ok, _e, client_id, token_client = auth.create_client(
+        data_dir, cabinet_id, societe="Ma Societe", siren="123456789", type_societe="SAS_IS"
+    )
     c = app.test_client()
-    r = c.post("/register", json={"username": "admin@b.co", "password": "supersecret"})
-    user_token = r.get_json()["token"]
-    H = {"X-Flow-User-Token": user_token}
-    cab = c.post("/api/cabinets", json={"nom": "Cabinet Test"}, headers=H).get_json()
-    cabinet_id, token_cabinet = cab["cabinet_id"], cab["token_cabinet"]
-    cl = c.post(
-        f"/api/cabinets/{cabinet_id}/clients",
-        json={"societe": "Ma Societe", "siren": "123456789", "type_societe": "SAS_IS"},
-        headers=H,
-    ).get_json()
-    client_id, token_client = cl["client_id"], cl["token_client"]
     data_headers = {"X-Flow-Api-Key": token_client, "X-Flow-Cabinet-Token": token_cabinet}
     return c, data_headers, cabinet_id, client_id, token_client, token_cabinet

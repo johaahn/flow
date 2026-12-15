@@ -13,6 +13,8 @@ Deux mécanismes d'identification (EF-26) :
 
 Rôles du serveur : authentification + annuaire (users.db), stockage/synchronisation
 de blobs chiffrés (vault.db), proxys zéro rétention (OCR/LLM, passerelle EDI Teledec).
+La gestion des cabinets/clients (création, tokens) est LOCALe au serveur via la CLI
+`tools/admin.py` — aucune route HTTP mutante.
 """
 
 import json as _json
@@ -23,10 +25,9 @@ from flask import Blueprint, Response, current_app, jsonify, request, session
 from app import liasse_pdf, ocr, pipeline, releve, teledec, vault
 from app.auth import (
     TYPES_SOCIETE,
-    create_cabinet,
-    create_client,
     delete_user,
     get_cabinet_by_token,
+    get_client,
     get_client_by_token,
     get_user_by_token,
     get_user_profile,
@@ -34,9 +35,7 @@ from app.auth import (
     list_clients,
     list_users,
     register_user,
-    regenerate_client_token,
     regenerate_token,
-    update_client,
     update_user,
 )
 
@@ -49,32 +48,47 @@ MIN_VAULT_VERSION = 1
 # --- Authentification ---
 
 
-def _current_auth() -> tuple[str | None, str | None]:
-    """(username, role) : session OU header X-Flow-User-Token (token = mot de passe)."""
+def _current_auth() -> tuple[str | None, str | None, int | None]:
+    """(username, role, cabinet_id) : session OU header X-Flow-User-Token (token = mot de passe)."""
     if "user" in session:
-        return session["user"], session.get("role", "comptable")
+        return session["user"], session.get("role", "comptable"), session.get("cabinet_id")
     token = request.headers.get("X-Flow-User-Token", "")
     if token:
         u = get_user_by_token(current_app.config["DATA_DIR"], token)
         if u:
-            return u["username"], u.get("role") or "comptable"
-    return None, None
+            return u["username"], u.get("role") or "comptable", u.get("cabinet_id")
+    return None, None, None
 
 
 def _require_user():
-    user, _role = _current_auth()
+    user, _role, _cab = _current_auth()
     if not user:
         return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
     return user, None
 
 
 def _require_role(*roles):
-    user, role = _current_auth()
+    user, role, _cab = _current_auth()
     if not user:
         return None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
     if role not in roles:
         return None, (jsonify({"ok": False, "error": "Accès réservé au rôle : " + "/".join(roles)}), 403)
     return user, None
+
+
+def _require_cabinet_scope(cabinet_id: int | None = None):
+    """Vérifie que l'appelant appartient au cabinet demandé.
+
+    Un utilisateur de cabinet (cabinet_id renseigné) n'a accès qu'à son propre
+    cabinet : ni annuaire ni données des autres cabinets. Un admin serveur sans
+    cabinet (bootstrap) a accès global. Retourne (user, caller_cabinet_id, erreur).
+    """
+    user, role, caller_cab = _current_auth()
+    if not user:
+        return None, None, (jsonify({"ok": False, "error": "Non authentifié"}), 401)
+    if caller_cab is not None and cabinet_id is not None and caller_cab != cabinet_id:
+        return None, caller_cab, (jsonify({"ok": False, "error": "Accès refusé : autre cabinet"}), 403)
+    return user, caller_cab, None
 
 
 def _current_client() -> dict | None:
@@ -224,20 +238,13 @@ def get_cabinets():
     user, err = _require_role("administrateur", "expert-comptable")
     if err:
         return err
-    return jsonify({"ok": True, "cabinets": list_cabinets(current_app.config["DATA_DIR"])})
-
-
-@api_bp.route("/cabinets", methods=["POST"])
-def post_cabinet():
-    """Crée un cabinet. Renvoie son token_cabinet (à remettre aux utilisateurs du cabinet)."""
-    user, err = _require_role("administrateur")
+    _u, caller_cab, err = _require_cabinet_scope()
     if err:
         return err
-    data = request.get_json(silent=True) or {}
-    ok, error, cid, token = create_cabinet(current_app.config["DATA_DIR"], data.get("nom", ""))
-    if not ok:
-        return jsonify({"ok": False, "error": error}), 400
-    return jsonify({"ok": True, "cabinet_id": cid, "token_cabinet": token})
+    cabinets = list_cabinets(current_app.config["DATA_DIR"])
+    if caller_cab is not None:  # utilisateur de cabinet : uniquement le sien
+        cabinets = [c for c in cabinets if c["id"] == caller_cab]
+    return jsonify({"ok": True, "cabinets": cabinets})
 
 
 @api_bp.route("/cabinets/<int:cabinet_id>/clients", methods=["GET"])
@@ -245,35 +252,24 @@ def get_cabinet_clients(cabinet_id):
     user, err = _require_role("administrateur", "expert-comptable")
     if err:
         return err
-    return jsonify({"ok": True, "clients": list_clients(current_app.config["DATA_DIR"], cabinet_id)})
-
-
-@api_bp.route("/cabinets/<int:cabinet_id>/clients", methods=["POST"])
-def post_cabinet_client(cabinet_id):
-    """Crée un client dans un cabinet. Renvoie son token_client (= mot de passe de la base)."""
-    user, err = _require_role("administrateur", "expert-comptable")
+    _u, _cab, err = _require_cabinet_scope(cabinet_id)
     if err:
         return err
-    data = request.get_json(silent=True) or {}
-    ok, error, cid, token = create_client(
-        current_app.config["DATA_DIR"], cabinet_id,
-        societe=data.get("societe", ""), siren=data.get("siren", ""),
-        type_societe=data.get("type_societe", ""),
-    )
-    if not ok:
-        return jsonify({"ok": False, "error": error}), 400
-    return jsonify({"ok": True, "client_id": cid, "token_client": token})
+    return jsonify({"ok": True, "clients": list_clients(current_app.config["DATA_DIR"], cabinet_id)})
 
 
 @api_bp.route("/clients")
 def get_clients():
-    """Liste des clients (tous cabinets) avec taille du blob chiffré — jamais le contenu."""
+    """Liste des clients du cabinet de l'appelant (admin serveur sans cabinet : tous)."""
     user, err = _require_role("administrateur", "expert-comptable")
+    if err:
+        return err
+    _u, caller_cab, err = _require_cabinet_scope()
     if err:
         return err
     data_dir = current_app.config["DATA_DIR"]
     out = []
-    for c in list_clients(data_dir):
+    for c in list_clients(data_dir, caller_cab):
         v = vault.get_vault(data_dir, c["id"])
         hist = vault.list_history(data_dir, c["id"])
         out.append({
@@ -285,33 +281,6 @@ def get_clients():
             },
         })
     return jsonify({"ok": True, "clients": out})
-
-
-@api_bp.route("/clients/<int:client_id>/update", methods=["POST"])
-def update_client_route(client_id):
-    user, err = _require_role("administrateur", "expert-comptable")
-    if err:
-        return err
-    data = request.get_json(silent=True) or {}
-    error = update_client(
-        current_app.config["DATA_DIR"], client_id,
-        societe=data.get("societe"), siren=data.get("siren"), type_societe=data.get("type_societe"),
-    )
-    if error:
-        return jsonify({"ok": False, "error": error}), 400
-    return jsonify({"ok": True})
-
-
-@api_bp.route("/clients/<int:client_id>/token/regenerate", methods=["POST"])
-def regenerate_client_token_route(client_id):
-    """Régénère le token_client (révocation de l'ancien) — administrateur."""
-    user, err = _require_role("administrateur")
-    if err:
-        return err
-    ok, error, token = regenerate_client_token(current_app.config["DATA_DIR"], client_id)
-    if not ok:
-        return jsonify({"ok": False, "error": error}), 400
-    return jsonify({"ok": True, "token_client": token})
 
 
 @api_bp.route("/users")
@@ -328,12 +297,15 @@ def create_user():
     if err:
         return err
     data = request.get_json(silent=True) or {}
+    _u, caller_cab, err = _require_cabinet_scope(data.get("cabinet_id"))
+    if err:
+        return err
     ok, error, token = register_user(
         current_app.config["DATA_DIR"],
         data.get("username", ""),
         data.get("password", ""),
         data.get("role", "comptable"),
-        cabinet_id=data.get("cabinet_id"),
+        cabinet_id=caller_cab if caller_cab is not None else data.get("cabinet_id"),
     )
     if not ok:
         return jsonify({"ok": False, "error": error}), 400

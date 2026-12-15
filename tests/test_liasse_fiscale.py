@@ -16,17 +16,15 @@ def test_types_societe_metadonnees(client):
     assert {"SCI_IR", "SCI_IS", "SAS_IS"} <= codes
 
 
-def test_type_societe_validation_client(app, auth_client):
-    """Le type de société d'un client est validé (SCI_IR/SCI_IS/SAS_IS)."""
-    c = auth_client
-    cab = c.post("/api/cabinets", json={"nom": "Cab"}).get_json()
-    cl = c.post(f"/api/cabinets/{cab['cabinet_id']}/clients",
-                json={"type_societe": "SAS_IS"}).get_json()
-    assert cl["ok"] is True
-    r = c.post(f"/api/clients/{cl['client_id']}/update", json={"type_societe": "XXX"})
-    assert r.status_code == 400
-    r = c.post(f"/api/clients/{cl['client_id']}/update", json={"type_societe": "SCI_IR"})
-    assert r.status_code == 200
+def test_type_societe_validation_client(app):
+    """Le type de société d'un client est validé (SCI_IR/SCI_IS/SAS_IS) — via CLI locale."""
+    from app import auth
+    data_dir = app.config["DATA_DIR"]
+    _o, _e, cab_id, _t = auth.create_cabinet(data_dir, "Cab")
+    _o, _e, cl_id, _t2 = auth.create_client(data_dir, cab_id, type_societe="SAS_IS")
+    assert auth.update_client(data_dir, cl_id, type_societe="XXX") is not None  # invalide
+    assert auth.update_client(data_dir, cl_id, type_societe="SCI_IR") is None      # ok
+    assert auth.get_client(data_dir, cl_id)["type_societe"] == "SCI_IR"
 
 
 def test_liasse_fiscale_transmettre_teledec_non_configure(client_ctx):

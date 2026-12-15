@@ -137,7 +137,7 @@ def list_users(data_dir: str) -> list[dict]:
     conn = sqlite3.connect(_users_db_path(data_dir))
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
-        "SELECT username, role, societe, siren, type_societe, created_at FROM users ORDER BY username"
+        "SELECT username, role, cabinet_id, societe, siren, type_societe, created_at FROM users ORDER BY username"
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
@@ -220,7 +220,7 @@ def get_user_profile(data_dir: str, username: str) -> dict | None:
     conn = sqlite3.connect(_users_db_path(data_dir))
     conn.row_factory = sqlite3.Row
     row = conn.execute(
-        "SELECT username, role, societe, siren, type_societe FROM users WHERE username = ?",
+        "SELECT username, role, cabinet_id, societe, siren, type_societe FROM users WHERE username = ?",
         (username,),
     ).fetchone()
     conn.close()
@@ -250,7 +250,7 @@ def get_user_by_token(data_dir: str, token: str) -> dict | None:
     conn = sqlite3.connect(_users_db_path(data_dir))
     conn.row_factory = sqlite3.Row
     row = conn.execute(
-        "SELECT username, role, societe, siren, type_societe FROM users WHERE token = ?",
+        "SELECT username, role, cabinet_id, societe, siren, type_societe FROM users WHERE token = ?",
         (token,),
     ).fetchone()
     conn.close()
@@ -368,6 +368,19 @@ def list_clients(data_dir: str, cabinet_id: int | None = None) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def get_client(data_dir: str, client_id: int) -> dict | None:
+    """Retourne un client par id (avec son cabinet)."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT id, cabinet_id, societe, siren, type_societe FROM clients WHERE id = ?",
+        (client_id,),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
 def get_client_by_token(data_dir: str, token_client: str) -> dict | None:
     """Résout un token_client -> client + son cabinet (token_cabinet)."""
     if not token_client:
@@ -449,6 +462,8 @@ def login():
             session.clear()
             session["user"] = username
             session["role"] = role
+            profile = get_user_profile(current_app.config["DATA_DIR"], username)
+            session["cabinet_id"] = profile.get("cabinet_id") if profile else None
             if request.is_json:
                 return jsonify({
                     "ok": True, "user": username, "role": role,
@@ -478,6 +493,7 @@ def register():
     session.clear()
     session["user"] = username
     session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
+    session["cabinet_id"] = None
     if request.is_json:
         return jsonify({
             "ok": True, "user": username, "token": token,
