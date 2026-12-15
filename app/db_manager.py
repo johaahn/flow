@@ -42,7 +42,6 @@ CREATE TABLE IF NOT EXISTS ecritures (
     piece_json TEXT,
     piece_hash TEXT,
     fec_key TEXT,
-    tiers_id INTEGER REFERENCES tiers(id),
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS exercices (
@@ -80,30 +79,15 @@ CREATE TABLE IF NOT EXISTS releve_lignes (
     confiance REAL NOT NULL DEFAULT 0,
     ecriture_id INTEGER,
     statut TEXT NOT NULL DEFAULT 'propose',
-    session_id INTEGER,
-    type_document TEXT NOT NULL DEFAULT '',
-    tiers_id INTEGER REFERENCES tiers(id),
-    donnees_json TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS apprentissage (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     label_norm TEXT NOT NULL,
     compte_id INTEGER NOT NULL,
-    tiers_id INTEGER REFERENCES tiers(id),
     nb INTEGER NOT NULL DEFAULT 1,
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-    UNIQUE(label_norm, compte_id, tiers_id)
-);
-CREATE TABLE IF NOT EXISTS tiers (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    type TEXT NOT NULL DEFAULT 'fournisseur',
-    nom TEXT NOT NULL,
-    nom_norm TEXT NOT NULL,
-    siret TEXT,
-    compte_aux TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    UNIQUE(nom_norm, type)
+    UNIQUE(label_norm, compte_id)
 );
 CREATE TABLE IF NOT EXISTS transmissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -145,31 +129,12 @@ def client_db_path(data_dir: str, username: str) -> str:
 
 
 # EF-10 : versionnage du schéma des bases client.
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 9
 MIN_SUPPORTED_VERSION = 1
 
 # Règles de migration : chaque nouveau champ déclare comment le construire
 # depuis l'ancienne base (valeur par défaut / NULL / calcul).
 MIGRATIONS = [
-    {
-        "version": 10,
-        "name": "tiers_imports",
-        "description": (
-            "Ajoute la table tiers (fournisseur/client/salarie/actionnaire), "
-            "ecritures.tiers_id, releve_lignes.session_id/type_document/tiers_id/"
-            "donnees_json et apprentissage.tiers_id (apprentissage 2D compte+tiers, "
-            "EF-32/EF-33)."
-        ),
-        "fields": {
-            "tiers": "table vide",
-            "ecritures.tiers_id": "NULL",
-            "releve_lignes.session_id": "NULL",
-            "releve_lignes.type_document": "DEFAULT ''",
-            "releve_lignes.tiers_id": "NULL",
-            "releve_lignes.donnees_json": "NULL",
-            "apprentissage.tiers_id": "NULL",
-        },
-    },
     {
         "version": 9,
         "name": "exercices_statut_liasses",
@@ -283,22 +248,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("piece_json", "TEXT"),
         ("piece_hash", "TEXT"),
         ("fec_key", "TEXT"),
-        ("tiers_id", "INTEGER"),
     ):
         if col not in cols:
             conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} {decl}")
-    rl_cols = {r[1] for r in conn.execute("PRAGMA table_info(releve_lignes)")}
-    for col, decl in (
-        ("session_id", "INTEGER"),
-        ("type_document", "TEXT NOT NULL DEFAULT ''"),
-        ("tiers_id", "INTEGER"),
-        ("donnees_json", "TEXT"),
-    ):
-        if col not in rl_cols:
-            conn.execute(f"ALTER TABLE releve_lignes ADD COLUMN {col} {decl}")
-    ap_cols = {r[1] for r in conn.execute("PRAGMA table_info(apprentissage)")}
-    if "tiers_id" not in ap_cols:
-        conn.execute("ALTER TABLE apprentissage ADD COLUMN tiers_id INTEGER")
 
 
 def ensure_schema(path: str) -> None:

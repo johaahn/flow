@@ -18,7 +18,8 @@ l'opérateur ; une fois validées, les écritures sont insérées en comptabilit
 
 ## Exigences
 
-- **IMP-1** — Une session d'import (`sessions_import` : type_document, source
+- **IMP-1** — Côté client (IndexedDB, chiffré dans le blob de synchro — le serveur ne voit
+  rien) : une session d'import (`sessions_import` : type_document, source
   `pdf|api_banque|api_facture`, référence/hash du fichier, date, période AAAA-MM, statut)
   regroupe toutes les lignes proposées par une récupération ; chaque session **met à jour
   le relevé mensuel** correspondant (`releves_mensuels` : type, période, session, compteurs
