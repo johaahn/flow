@@ -58,6 +58,18 @@ localement (IndexedDB), mises en file sous forme de **blocs de changement** et s
 vers le serveur (`POST /api/sync`) à la reconnexion. Aujourd'hui, l'onglet « Écritures »
 permet seulement d'ajouter et de supprimer des écritures.
 
+> **RÈGLE D'ARCHITECTURE ABSOLUE — zéro connaissance serveur** : toute la comptabilité
+> (écritures, comptes, tiers, sessions d'import, relevés mensuels, apprentissage, pièces
+> jointes) vit **côté client en JavaScript/IndexedDB** (`app/static/js/`), chiffrée dans le
+> blob de synchro. Le serveur Flask (`app/routes.py`, `app/vault.py`) ne tient que le
+> **coffre chiffré** (blob AES-256-GCM illisible) + auth + proxys zéro rétention (OCR/LLM,
+> EDI Teledec) : **aucun code métier comptable ne doit être écrit en Python côté serveur**,
+> aucune route `/api/*` ne doit lire/écrire de données comptables en clair. Les seules
+> exceptions Python admises : `app/db_manager.py` (migrations de schéma des bases *chiffrées*
+> côté serveur, utilisées par l'analyse hors ligne) et les proxys zéro rétention.
+> Toute exigence métier (EF-xx) s'implémente donc en JS client + tests Vitest, et sa spec
+> doit dire « côté client » — ne jamais prévoir d'endpoint serveur métier.
+
 ## 2. Objectifs
 
 Rendre l'onglet « Écritures » pleinement éditable et utilisable simultanément depuis
