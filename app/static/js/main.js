@@ -14,7 +14,7 @@ import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from '.
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures } from './superpdp.js';
-import { listerRelevesMensuels, enregistrerApprentissage2d } from './imports.js';
+import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres } from './imports.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -1089,11 +1089,14 @@ async function fetchTiersOptions() {
 
 async function renderLignes(tbody, lignes, withSource) {
   const tiersOptions = await fetchTiersOptions();
+  // IMP-7 : groupes (factures) non équilibrés -> surlignés
+  const deseq = groupesDesequilibres(lignes);
   const rows = lignes.map((l) => ({
     ...l,
     compte_label: l.compte_numero
       ? `${l.compte_numero} (conf. ${(l.confiance * 100).toFixed(0)}%)`
       : '—',
+    rowClass: l.groupe_id && deseq.has(l.groupe_id) ? 'groupe-desequilibre' : '',
   }));
   const columns = [];
   if (withSource) columns.push({ key: 'source', label: 'Source', type: 'text', editable: false });
@@ -1130,6 +1133,7 @@ async function renderLignes(tbody, lignes, withSource) {
       href: (row) => row.document_id ? `pj://${row.document_id}` : '#',
       linkLabel: 'PJ',
     },
+    { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
@@ -1151,9 +1155,28 @@ async function renderLignes(tbody, lignes, withSource) {
       renderDocLignes();
       renderSuperPDP();
     },
-    onAction: async (row) => {
+    onAction: async (row, key) => {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
+      // IMP-11 : ajout libre d'une ligne d'écriture dans le groupe (facture) courant
+      if (key === 'ajouter_ligne') {
+        await put('releve_lignes', {
+          id: Date.now() + Math.floor(Math.random() * 1e6),
+          source: target.source, date: target.date, libelle: 'Nouvelle ligne',
+          montant: 0, compte_id: null, confiance: 0, tiers_id: target.tiers_id ?? null,
+          statut: 'propose', ecriture_id: null,
+          session_id: target.session_id ?? null, type_document: target.type_document || '',
+          donnees_json: target.donnees_json ?? null, piece_hash: target.piece_hash ?? null,
+          groupe_id: target.groupe_id || null,
+          created_at: new Date().toISOString(),
+        });
+        notifyChanged();
+        syncNow();
+        renderBanque();
+        renderDocLignes();
+        renderSuperPDP();
+        return;
+      }
       // EF-21 : duplicata -> aucune écriture créée ; doublon -> créée mais marquée
       if (target.statut === 'duplicata') {
         alert('Duplicata : cette pièce (hash identique) a déjà généré une écriture — aucune écriture créée.');

@@ -236,3 +236,7 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 #liasse-edit-table .montant-input { width: 9rem; text-align: right; font-variant-numeric: tabular-nums; }
 #exercice-bandeau { font-weight: 600; margin-bottom: 0.5rem; }
 #exercices-list li { margin: 0.2rem 0; }
+
+/* EF-32/IMP-7 : groupe de lignes (facture) non équilibré -> surligné */
+tr.groupe-desequilibre td { background: var(--err-bg, #fdecea); outline: 1px solid var(--err); }
+[data-theme='sombre'] tr.groupe-desequilibre td { background: rgba(255, 90, 90, 0.18); }

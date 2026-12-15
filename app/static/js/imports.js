@@ -86,6 +86,17 @@ export async function listerRelevesMensuels(typeDocument = null) {
   return getAll('releves_mensuels');
 }
 
+// Groupes de lignes (groupe_id) dont la somme des montants n'est pas nulle :
+// mis en évidence dans l'IHM tant que le groupe n'est pas équilibré (écriture valide).
+export function groupesDesequilibres(lignes) {
+  const sommes = new Map();
+  for (const l of lignes || []) {
+    if (!l.groupe_id) continue;
+    sommes.set(l.groupe_id, (sommes.get(l.groupe_id) || 0) + (Number(l.montant) || 0));
+  }
+  return new Set([...sommes.entries()].filter(([, s]) => Math.abs(s) > 0.005).map(([g]) => g));
+}
+
 // Validation d'une ligne : IMP-5 (le statut passe à 'valide', le compteur du relevé est
 // recalculé par l'appelant via recalculerReleveMensuel / listerRelevesMensuels).
 export async function validerLigne(ligneId) {
