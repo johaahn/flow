@@ -9,20 +9,24 @@
 <body>
   <main class="login-main">
     <h1>Flow — Comptabilité hors ligne</h1>
+    <label for="session-select">Session enregistrée</label>
+    <select id="session-select">
+      <option value="">— Nouvelle session —</option>
+    </select>
     <form id="login-form" aria-label="Formulaire de connexion">
       <label for="username">Email</label>
       <input id="username" name="username" type="email" autocomplete="username" required />
-      <label for="password">Mot de passe ou token</label>
+      <label for="password">Mot de passe ou token [cabinet]-[user]</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required />
       <div class="login-actions">
         <button type="submit" id="btn-login">Se connecter</button>
         <button type="button" id="btn-register">Créer un compte</button>
       </div>
     </form>
-    <form id="token-form" aria-label="Configuration des tokens (saisie unique)" hidden>
-      <p>Première connexion : saisissez les tokens remis par l'administrateur (saisie unique, ils seront conservés sur ce poste).</p>
-      <label for="token-cabinet">Token du cabinet</label>
-      <input id="token-cabinet" type="password" autocomplete="off" required />
+    <form id="token-form" aria-label="Configuration du token client (saisie unique)" hidden>
+      <p>Première connexion sur ce poste : saisissez le token du client (saisi une seule fois, conservé localement).</p>
+      <label for="token-cabinet">Token du cabinet (pré-rempli si connu du serveur)</label>
+      <input id="token-cabinet" type="password" autocomplete="off" />
       <label for="token-client">Token du client</label>
       <input id="token-client" type="password" autocomplete="off" required />
       <div class="login-actions">

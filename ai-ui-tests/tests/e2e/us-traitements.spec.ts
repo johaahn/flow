@@ -16,7 +16,7 @@ test('US traitements locaux : IS et TVA calculés depuis les écritures', async 
   {
     const tf = page.locator('#token-form');
     if (await tf.isVisible().catch(() => false)) {
-      await page.locator('#token-cabinet').fill('tok-cab-e2e');
+            await page.locator('#token-cabinet').fill('tok-cab-e2e');
       await page.locator('#token-client').fill('tok-cl-e2e');
       await page.locator('#btn-token-save').click();
     }

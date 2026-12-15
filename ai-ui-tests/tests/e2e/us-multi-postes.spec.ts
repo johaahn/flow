@@ -20,7 +20,7 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   {
     const tf = pageA.locator('#token-form');
     if (await tf.isVisible().catch(() => false)) {
-      await pageA.locator('#token-cabinet').fill('tok-cab-e2e');
+            await pageA.locator('#token-cabinet').fill('tok-cab-e2e');
       await pageA.locator('#token-client').fill('tok-cl-e2e');
       await pageA.locator('#btn-token-save').click();
     }
@@ -47,7 +47,7 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   {
     const tf = pageB.locator('#token-form');
     if (await tf.isVisible().catch(() => false)) {
-      await pageB.locator('#token-cabinet').fill('tok-cab-e2e');
+            await pageB.locator('#token-cabinet').fill('tok-cab-e2e');
       await pageB.locator('#token-client').fill('tok-cl-e2e');
       await pageB.locator('#btn-token-save').click();
     }

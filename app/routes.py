@@ -30,7 +30,7 @@ from app.auth import (
     create_client,
     get_client,
     get_client_by_token,
-    get_user_by_token,
+    get_user_by_any_token,
     get_user_profile,
     list_cabinets,
     list_clients,
@@ -57,7 +57,7 @@ def _current_auth() -> tuple[str | None, str | None, int | None]:
         return session["user"], session.get("role", "comptable"), session.get("cabinet_id")
     token = request.headers.get("X-Flow-User-Token", "")
     if token:
-        u = get_user_by_token(current_app.config["DATA_DIR"], token)
+        u = get_user_by_any_token(current_app.config["DATA_DIR"], token)
         if u:
             return u["username"], u.get("role") or "comptable", u.get("cabinet_id")
     return None, None, None

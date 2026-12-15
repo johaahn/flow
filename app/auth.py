@@ -468,6 +468,60 @@ def update_client(
     return None
 
 
+def get_cabinet_by_id(data_dir: str, cabinet_id: int) -> dict | None:
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT id, nom, token FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def parse_combined_token(data_dir: str, combined: str) -> tuple[dict | None, dict | None]:
+    """Décompose un token fusionné « [token_cabinet]-[token_user] ».
+
+    Les tokens urlsafe pouvant contenir '-', on teste chaque token_cabinet connu
+    comme préfixe suivi de '-'. Retourne (cabinet, user) ou (None, None).
+    """
+    if not combined:
+        return None, None
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    for cab in conn.execute("SELECT id, nom, token FROM cabinets WHERE token IS NOT NULL").fetchall():
+        prefix = cab["token"] + "-"
+        if combined.startswith(prefix):
+            user_token = combined[len(prefix):]
+            u = conn.execute(
+                "SELECT username, role, cabinet_id FROM users WHERE token = ?", (user_token,)
+            ).fetchone()
+            conn.close()
+            if u and u["cabinet_id"] == cab["id"]:
+                return dict(cab), dict(u)
+            return None, None
+    conn.close()
+    return None, None
+
+
+def verify_combined_token(data_dir: str, username: str, combined: str) -> tuple[str | None, dict | None]:
+    """Vérifie le token fusionné : retourne (role, cabinet) si valide, sinon (None, None)."""
+    cab, u = parse_combined_token(data_dir, combined)
+    if u and u["username"] == username:
+        return (u.get("role") or "comptable"), cab
+    return None, None
+
+
+def get_user_by_any_token(data_dir: str, token: str) -> dict | None:
+    """Accepte le token utilisateur seul OU le token fusionné [token_cabinet]-[token_user]."""
+    u = get_user_by_token(data_dir, token)
+    if u:
+        return u
+    _cab, cu = parse_combined_token(data_dir, token)
+    if cu:
+        return get_user_profile(data_dir, cu["username"])
+    return None
+
+
 def get_user_salt(data_dir: str, username: str) -> str | None:
     """Sel PBKDF2 public de l'utilisateur (non secret) pour la dérivation de clé côté client."""
     _init_users_db(data_dir)
@@ -486,10 +540,15 @@ def login():
         username = (data.get("username") or "").strip()
         password = data.get("password") or ""
         token = data.get("token") or ""
-        # EF-26 : le token sert de mot de passe — un nouveau client s'identifie
-        # avec (username, token) ; la clé AES se dérive du token + sel côté client.
-        role = verify_user_token(current_app.config["DATA_DIR"], username, token) if token \
-            else verify_user(current_app.config["DATA_DIR"], username, password)
+        # EF-26 : le token sert de mot de passe — on accepte le token utilisateur seul
+        # OU le token fusionné « [token_cabinet]-[token_user] ».
+        cabinet = None
+        if token:
+            role, cabinet = verify_combined_token(current_app.config["DATA_DIR"], username, token)
+            if role is None:
+                role = verify_user_token(current_app.config["DATA_DIR"], username, token)
+        else:
+            role = verify_user(current_app.config["DATA_DIR"], username, password)
         if role:
             session.clear()
             session["user"] = username
@@ -497,9 +556,21 @@ def login():
             profile = get_user_profile(current_app.config["DATA_DIR"], username)
             session["cabinet_id"] = profile.get("cabinet_id") if profile else None
             if request.is_json:
+                # nom de session = « nom cabinet - nom utilisateur » (renvoyé par le serveur)
+                session_name = None
+                token_cabinet = None
+                if cabinet:
+                    session_name = f"{cabinet['nom']} - {username}"
+                    token_cabinet = cabinet["token"]
+                elif profile and profile.get("cabinet_id"):
+                    cab = get_cabinet_by_id(current_app.config["DATA_DIR"], profile["cabinet_id"])
+                    if cab:
+                        session_name = f"{cab['nom']} - {username}"
+                        token_cabinet = cab["token"]
                 return jsonify({
                     "ok": True, "user": username, "role": role,
                     "salt": get_user_salt(current_app.config["DATA_DIR"], username),
+                    "session_name": session_name, "token_cabinet": token_cabinet,
                 })
             return redirect(url_for("index"))
         if request.is_json:
@@ -548,7 +619,7 @@ def me():
     if "user" in session:
         username, role, cabinet_id = session["user"], session.get("role", "comptable"), session.get("cabinet_id")
     else:
-        u = get_user_by_token(current_app.config["DATA_DIR"], request.headers.get("X-Flow-User-Token", ""))
+        u = get_user_by_any_token(current_app.config["DATA_DIR"], request.headers.get("X-Flow-User-Token", ""))
         if not u:
             return jsonify({"ok": False, "error": "Non authentifié"}), 401
         username, role, cabinet_id = u["username"], u.get("role") or "comptable", u.get("cabinet_id")

@@ -22,7 +22,7 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   {
     const tf = page.locator('#token-form');
     if (await tf.isVisible().catch(() => false)) {
-      await page.locator('#token-cabinet').fill('tok-cab-e2e');
+            await page.locator('#token-cabinet').fill('tok-cab-e2e');
       await page.locator('#token-client').fill('tok-cl-e2e');
       await page.locator('#btn-token-save').click();
     }

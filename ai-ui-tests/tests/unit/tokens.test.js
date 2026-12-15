@@ -1,6 +1,6 @@
 // tokens.js : saisie unique des tokens, headers, et retour à /login sur 401.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getTokens, hasTokens, saveTokens, clearTokens, userHeaders, dataHeaders, isDataUrl, apiFetch } from '../../../app/static/js/tokens.js';
+import { getTokens, hasTokens, saveTokens, clearTokens, userHeaders, dataHeaders, isDataUrl, apiFetch, getSessions, upsertSession } from '../../../app/static/js/tokens.js';
 
 // environnement node : stub de localStorage
 const mem = new Map();
@@ -54,5 +54,17 @@ describe('tokens (saisie unique)', () => {
     await apiFetch('/api/users');
     expect(seen.headers['X-Flow-User-Token']).toBe('u');
     expect(seen.headers['X-Flow-Api-Key']).toBeUndefined();
+  });
+});
+
+describe('sessions enregistrées (combo page login)', () => {
+  it('upsertSession ajoute sans doublon et limite à 20', () => {
+    upsertSession('Cabinet A - admin@a.co', 'admin@a.co', 'tokCab-tokUser');
+    upsertSession('Cabinet B - admin@b.co', 'admin@b.co', 'tokCab2-tokUser2');
+    expect(getSessions().map((s) => s.name)).toEqual(['Cabinet B - admin@b.co', 'Cabinet A - admin@a.co']);
+    // même user -> remplacé, pas de doublon
+    upsertSession('Cabinet A - admin@a.co', 'admin@a.co', 'tokCab-NEW');
+    expect(getSessions().filter((s) => s.username === 'admin@a.co')).toHaveLength(1);
+    expect(getSessions()[0].token).toBe('tokCab-NEW');
   });
 });

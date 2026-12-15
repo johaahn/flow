@@ -30,6 +30,25 @@ export function clearTokens() {
   localStorage.removeItem(KEY);
 }
 
+// --- Sessions enregistrées (combo de la page de login) ---
+// flow.sessions = [{ name: "Nom cabinet - user", username, token }] où token est le
+// token fusionné « [token_cabinet]-[token_user] » saisi au login.
+const SESSIONS_KEY = 'flow.sessions';
+
+export function getSessions() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+export function upsertSession(name, username, token) {
+  const list = getSessions().filter((s) => s.username !== username);
+  list.unshift({ name, username, token });
+  localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(0, 20)));
+}
+
 export function userHeaders() {
   const t = getTokens();
   return t && t.token_user ? { 'X-Flow-User-Token': t.token_user } : {};
