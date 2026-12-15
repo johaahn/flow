@@ -13,6 +13,7 @@
     <div class="header-status">
       <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
       <span id="sync-status" class="badge" role="status">0 opération en attente de synchro</span>
+      <span id="conflict-status" class="badge badge-conflict" role="status" hidden>0 conflit de merge</span>
     </div>
     <span class="user-label">{{ user }}</span>
     <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
@@ -26,6 +27,7 @@
     <button role="tab" id="tab-traitement" class="tab" aria-selected="false" aria-controls="panel-traitement">Traitement</button>
     <button role="tab" id="tab-cerfa" class="tab" aria-selected="false" aria-controls="panel-cerfa">Cerfa &amp; EDI</button>
     <button role="tab" id="tab-changes" class="tab" aria-selected="false" aria-controls="panel-changes">Blocs de changement <span id="changes-count" class="badge">0</span></button>
+    <button role="tab" id="tab-conflits" class="tab" aria-selected="false" aria-controls="panel-conflits">Conflits <span id="conflicts-count" class="badge">0</span></button>
     <button role="tab" id="tab-history" class="tab" aria-selected="false" aria-controls="panel-history">Historique</button>
     <button role="tab" id="tab-fec" class="tab" aria-selected="false" aria-controls="panel-fec">Import FEC</button>
     <button role="tab" id="tab-clients" class="tab" aria-selected="false" aria-controls="panel-clients" hidden>Clients</button>
@@ -34,6 +36,7 @@
   </nav>
 
   <main id="contenu">
+    <div id="conflict-banner" class="conflict-banner" role="alert" hidden></div>
     <section id="panel-ecritures" role="tabpanel" aria-labelledby="tab-ecritures">
       <h2>Filtrer les écritures</h2>
       <div class="filter-bar">
@@ -51,6 +54,7 @@
           <option value="brouillon">Brouillon</option>
           <option value="valide">Validé</option>
           <option value="erreur">Erreur</option>
+          <option value="conflit">Conflit</option>
         </select>
         <button id="btn-flt-reset" type="button">Réinitialiser</button>
         <button id="btn-export-csv" type="button">Exporter CSV</button>
@@ -144,6 +148,17 @@
       <table id="exercices-table" tabindex="0">
         <thead>
           <tr><th>Date de début</th><th>Date de fin</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-conflits" role="tabpanel" aria-labelledby="tab-conflits" hidden>
+      <h2>Conflits de merge détectés (EF-32)</h2>
+      <p class="hint">Lorsqu'une action distante entre en conflit avec une opération locale non synchronisée, l'écriture est conservée localement, passée à l'état « Conflit » et déplacée sur le compte d'attente 471. Choisissez la version à conserver.</p>
+      <table id="conflicts-table" tabindex="0">
+        <thead>
+          <tr><th>Écriture</th><th>Date</th><th>Libellé</th><th>Type de conflit</th><th>Compte</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>

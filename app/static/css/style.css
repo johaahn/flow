@@ -89,6 +89,16 @@ button:hover { filter: brightness(1.1); }
 }
 .badge-online { background: #d3f9d8; color: var(--ok); }
 .badge-offline { background: #ffe3e3; color: var(--err); }
+.badge-conflict { background: #ffe3e3; color: var(--err); }
+.conflict-banner {
+  margin: 0.75rem 1.5rem 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--err);
+  border-radius: 6px;
+  background: #ffe3e3;
+  color: var(--err);
+  font-weight: 600;
+}
 
 .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0 1.5rem; background: var(--card); border-bottom: 1px solid var(--border); }
 .tab {
@@ -199,6 +209,8 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 [data-theme='sombre'] .hint { color: #aab2c5; }
 [data-theme='sombre'] .badge-online { background: #14532d; color: #4ade80; }
 [data-theme='sombre'] .badge-offline { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .badge-conflict { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .conflict-banner { background: #5b1f1f; color: #f87171; }
 [data-theme='sombre'] .login-actions button[type="button"] { background: #4b5568; }
 [data-theme='sombre'] button { color: #14161c; }
 [data-theme='sombre'] td.editable:hover { background: #2a3350; }

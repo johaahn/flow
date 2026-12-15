@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.21 | 2026-12-14 | Flow | Ajout EF-32 : détection des conflits de merge en local — écriture déplacée sur le compte d'attente 471 (créé si absent), état `conflit` + détail du type de problème, opération locale conservée en file d'attente, notification (bannière + compteur + vue dédiée) |
 
 ## 1. Contexte
 
@@ -664,3 +665,40 @@ Objectif : rendre l'interface « irréprochable » au quotidien, sans régressio
 - *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés : btn-page-prev/next,
   btn-export-csv), tests Vitest UI, tests E2E Playwright (tri, pagination, Ctrl+Z,
   navigation clavier des onglets, état vide, compteur, export CSV).
+
+### EF-32 — Détection des conflits de merge en local et compte d'attente 471
+
+Lors du merge (pull des actions serveur, EF-18), une action distante peut entrer en conflit
+avec une **opération locale non encore synchronisée** (présente dans `change_blocks`).
+Jusqu'ici ces cas étaient traités silencieusement (LWW / no-op). EF-32 rend le conflit
+**visible et traçable** :
+
+- **Types de conflit détectés** (champ `merge_error` de l'écriture) :
+  - `conflit_modification` : la même écriture a été modifiée des deux côtés (update local
+    + update distant) ;
+  - `conflit_suppression` : une écriture modifiée localement a été supprimée à distance
+    (ou inversement) ;
+  - `conflit_doublon` : deux ajouts identiques (même contenu canonique) côté local et distant.
+- **Comportement en cas de conflit** : l'état local de l'écriture est **conservé** (pas
+  d'écrasement silencieux), l'écriture passe à l'état **`conflit`** avec `merge_error` renseigné,
+  et elle est **déplacée sur le compte d'attente 471** du PCG (« Comptes d'attente », créé
+  automatiquement dans le plan comptable local s'il est absent, via un bloc `insert_compte`
+  synchronisable). L'opération locale reste dans la file d'attente (`change_blocks`) :
+  elle n'est pas perdue et sera poussée à la prochaine synchro une fois le conflit traité.
+- **Notification de l'utilisateur** (trois niveaux) :
+  - une **bannière** en haut de la vue Écritures signale le nombre de conflits détectés ;
+  - le **compteur** de conflits est affiché à côté du badge `sync-status` (EF-29) ;
+  - une **vue dédiée « Conflits »** liste chaque écriture en conflit avec le type de problème
+    (`merge_error`) et permet de choisir la résolution (garder la version locale ou la version
+    distante).
+- **V-CFL-1** — Un update distant sur une écriture modifiée localement passe l'écriture en
+  `etat='conflit'`, `merge_error='conflit_modification'`, compte 471. *Vérifié par* : test
+  unitaire client (`merge.test.js`).
+- **V-CFL-2** — Un update distant sur une écriture supprimée localement (et inversement)
+  produit `merge_error='conflit_suppression'`. *Vérifié par* : test unitaire client.
+- **V-CFL-3** — Un insert distant identique à un insert local produit
+  `merge_error='conflit_doublon'`. *Vérifié par* : test unitaire client.
+- **V-CFL-4** — Le compte 471 est créé automatiquement s'il est absent du plan local.
+  *Vérifié par* : test unitaire client.
+- **V-CFL-5** — Bannière + compteur + vue dédiée affichent les conflits. *Vérifié par* :
+  tests Vitest UI / E2E.
