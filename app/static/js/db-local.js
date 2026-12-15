@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -17,6 +17,8 @@ function openDb() {
       if (!db.objectStoreNames.contains('fec_imports')) db.createObjectStore('fec_imports', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('releve_lignes')) db.createObjectStore('releve_lignes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('liasses')) db.createObjectStore('liasses', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('documents')) db.createObjectStore('documents', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('apprentissage')) db.createObjectStore('apprentissage', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -47,17 +49,48 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage'];
+
+async function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+// Les contenus binaires (PDF des documents) sont sérialisés en base64 pour le blob JSON.
+async function serialize(store, rows) {
+  if (store !== 'documents') return rows;
+  return Promise.all(rows.map(async (d) => ({
+    ...d,
+    contenu: d.contenu ? { __b64: await bufToB64(d.contenu) } : null,
+  })));
+}
+
+function deserialize(store, rows) {
+  if (store !== 'documents') return rows;
+  return rows.map((d) => ({
+    ...d,
+    contenu: d.contenu && d.contenu.__b64 ? b64ToBuf(d.contenu.__b64) : null,
+  }));
+}
 
 export async function dumpAll() {
   const out = {};
-  for (const s of STORES) out[s] = await getAll(s);
+  for (const s of STORES) out[s] = await serialize(s, await getAll(s));
   return out;
 }
 
 export async function loadAll(dump) {
   for (const s of STORES) {
-    await replaceAll(s, dump[s] || []);
+    await replaceAll(s, deserialize(s, dump[s] || []));
   }
 }
 
