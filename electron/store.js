@@ -1,11 +1,13 @@
-// Store local de l'app Electron (EF-24).
-// Fichier JSON persistant par défaut (zéro dépendance native) ; l'interface
-// est identique à celle attendue par le protocole de sync (blocs + sync_log
-// avec hash SHA-1 chaînés, en clair côté client).
+// Store local de l'app Electron (EF-24, zéro connaissance).
+// - Sans mot de passe : fichier JSON en clair (compat / tests).
+// - Avec mot de passe : le fichier est un blob AES-256-GCM (PBKDF2, même format
+//   que le client web) — chiffré au repos, la clé ne quitte jamais le process.
+// L'interface reste identique (blocs + sync_log hashés, clés d'idempotence).
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { deriveKeyNode, encryptJsonNode, decryptJsonNode, newSaltB64 } from './crypto-node.js';
 
 export function sha1(text) {
   return createHash('sha1').update(text).digest('hex');
@@ -21,17 +23,39 @@ const EMPTY = () => ({
   applied_keys: [], // clés d'idempotence déjà appliquées (persistantes, V-MCP-4)
 });
 
-export function createStore(filePath) {
+export function createStore(filePath, { password = null } = {}) {
   let state = EMPTY();
-  if (filePath && existsSync(filePath)) {
-    state = { ...EMPTY(), ...JSON.parse(readFileSync(filePath, 'utf8')) };
+  let salt = null;
+  let key = null;
+  if (password) key = deriveKeyNode(password, salt ?? newSaltB64());
+
+  function load() {
+    if (!filePath || !existsSync(filePath)) return;
+    const raw = readFileSync(filePath, 'utf8');
+    if (password) {
+      const envelope = JSON.parse(raw);
+      if (envelope.v !== 1 || !envelope.blob) throw new Error('Store chiffré illisible (mauvais mot de passe ?)');
+      salt = envelope.salt;
+      key = deriveKeyNode(password, salt);
+      state = { ...EMPTY(), ...decryptJsonNode(key, envelope.blob) };
+    } else {
+      state = { ...EMPTY(), ...JSON.parse(raw) };
+    }
   }
 
   function persist() {
     if (!filePath) return;
     mkdirSync(dirname(filePath), { recursive: true });
-    writeFileSync(filePath, JSON.stringify(state, null, 2));
+    if (password) {
+      if (!salt) salt = newSaltB64();
+      key = deriveKeyNode(password, salt);
+      writeFileSync(filePath, JSON.stringify({ v: 1, salt, blob: encryptJsonNode(key, state) }));
+    } else {
+      writeFileSync(filePath, JSON.stringify(state, null, 2));
+    }
   }
+
+  load();
 
   function headHash() {
     return state.sync_log.length ? state.sync_log[state.sync_log.length - 1].hash : '';
@@ -105,10 +129,17 @@ export function createStore(filePath) {
     return { actions, head: headHash() };
   }
 
+  function replaceState(newState) {
+    state = { ...EMPTY(), ...newState };
+    persist();
+  }
+
   return {
     applyBlocks,
     pullActions,
     headHash,
+    replaceState,
+    vaultHash: null,
     get state() { return state; },
     list: (table) => [...state[table]],
     dump: () => JSON.parse(JSON.stringify(state)),

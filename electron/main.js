@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { createStore } from './store.js';
 import { createMcpServer, MCP_HOST } from './mcp-server.js';
 import { createUiServer } from './ui-server.js';
+import { syncWithServer } from './sync-client.js';
 
 // V-ARC-7 : mode debug — FLOW_DEBUG=1 journalise le spawn du sous-processus Python
 // (commande, args, ports, chemins) dans FLOW_LOG (défaut : userData/flow-debug.log)
@@ -50,11 +51,15 @@ let ui = null;
 let mcpPort = 0;
 let uiPort = 0;
 
+let storePassword = process.env.FLOW_STORE_PASSWORD || null;
+let activeStore = null;
+
 async function startServers() {
   const dataDir = join(app.getPath('userData'), 'data');
   if (DEBUG) debugLog('startServers dataDir=', dataDir);
   if (process.env.FLOW_EMBED_PYTHON !== '0') startPythonBackend();
-  const store = createStore(join(dataDir, 'flow-local.json'));
+  // Store chiffré au repos si un mot de passe est fourni (zéro connaissance)
+  activeStore = createStore(join(dataDir, 'flow-local.json'), { password: storePassword });
 
   mcp = createMcpServer({ store, host: MCP_HOST, port: 0 });
   mcpPort = await mcp.listen();
@@ -65,7 +70,7 @@ async function startServers() {
     user: app.getPath('userData'),
   });
   uiPort = await ui.listen(0, MCP_HOST);
-  return store;
+  return activeStore;
 }
 
 async function createWindow() {
@@ -87,6 +92,16 @@ app.whenReady().then(() => {
   ipcMain.handle('flow:mcp-port', () => mcpPort);
   ipcMain.handle('flow:ui-port', () => uiPort);
   ipcMain.handle('flow:version', () => app.getVersion());
+  // Zéro connaissance : le renderer déverrouille le store chiffré avec le mot de passe
+  ipcMain.handle('flow:unlock', (_ev, password) => {
+    storePassword = password || null;
+    return { ok: true };
+  });
+  // Synchro blob chiffré avec le serveur Flask réduit (sync/backup uniquement)
+  ipcMain.handle('flow:sync', async (_ev, { serverUrl, username, password }) => {
+    if (!activeStore) return { ok: false, error: 'store non initialisé' };
+    return syncWithServer({ serverUrl, username, password, store: activeStore });
+  });
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

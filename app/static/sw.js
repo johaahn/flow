@@ -11,6 +11,8 @@ const ASSETS = [
   '/static/js/session-key.js',
   '/static/js/fec.js',
   '/static/js/traitements.js',
+  '/static/js/documents.js',
+  '/static/js/pdf.js',
   '/static/js/autocomplete.js',
   '/static/js/bus.js',
   '/static/js/grid.js',
