@@ -3,7 +3,7 @@ from app.auth import hash_password, register_user, verify_user
 
 def test_register_and_verify(tmp_path):
     data = str(tmp_path)
-    ok, err = register_user(data, "jui@example.com", "supersecret")
+    ok, err, _tok = register_user(data, "jui@example.com", "supersecret")
     assert ok, err
     assert verify_user(data, "jui@example.com", "supersecret")
     assert not verify_user(data, "jui@example.com", "wrong-password")
@@ -13,16 +13,16 @@ def test_register_and_verify(tmp_path):
 def test_register_duplicate(tmp_path):
     data = str(tmp_path)
     register_user(data, "jui@example.com", "supersecret")
-    ok, err = register_user(data, "jui@example.com", "autre-chose")
+    ok, err, _tok = register_user(data, "jui@example.com", "autre-chose")
     assert not ok
     assert "existe" in err
 
 
 def test_register_validation(tmp_path):
     data = str(tmp_path)
-    ok, _ = register_user(data, "pas-un-email", "supersecret")
+    ok, _, _ = register_user(data, "pas-un-email", "supersecret")
     assert not ok
-    ok, _ = register_user(data, "jui@example.com", "court")
+    ok, _, _ = register_user(data, "jui@example.com", "court")
     assert not ok
 
 

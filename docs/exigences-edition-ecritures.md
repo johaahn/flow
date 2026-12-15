@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.21 | 2026-12-15 | Flow | EF-26 tranché : la liste des utilisateurs reste sur le serveur (`users.db`) avec **un token par utilisateur** ; le token sert de mot de passe — login via `/login` `{username, token}` ou header `X-Flow-Api-Key` ; rotation via `/api/users/<u>/token/regenerate`. Suppression des modules Python compta côté serveur (liasse.py, tva.py, impot_societes.py, exercices.py, db_manager.py, fec.py, crypto.py, pdf.py, image.py) : calculs en JS client (`traitements.js`), le serveur ne stocke que des blobs chiffrés. EF-14 : les « modules Python dédiés » sont remplacés par le calcul client + la passerelle EDI Teledec |
 
 ## 1. Contexte
 

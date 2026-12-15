@@ -30,7 +30,7 @@ EF-10 (versioning) différé : pas de release officielle.
 | EF-23 | MCP contrôle par LLM externe | ✅ | ✅ | ✅ | ✅ |
 | EF-24 | Electron + MCP HTTP local + AES commits | ✅ | ✅ | ✅ | ✅ |
 | EF-25 | téléchargement poids + avancement | ✅ | ✅ | ✅ | ✅ |
-| EF-26 | api_key (X-Flow-Api-Key) + base users chiffrée | ✅ | ✅ | ✅ | ✅ |
+| EF-26 | token par utilisateur (X-Flow-Api-Key = mot de passe) | ✅ | ✅ | ✅ | ✅ |
 | EF-27 | script analyse tools/analyze.py | ✅ | ✅ | ✅ | ✅ |
 | EF-28 | SSE /api/sync/events | ✅ | ✅ | ✅ | ✅ |
 | EF-29 | conn-status / sync-status | ✅ | ✅ | ✅ | ✅ |

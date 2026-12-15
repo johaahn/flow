@@ -1,6 +1,7 @@
 import hashlib
 import os
 import re
+import secrets
 import sqlite3
 
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
@@ -32,6 +33,7 @@ def _init_users_db(data_dir: str) -> None:
             societe TEXT NOT NULL DEFAULT '',
             siren TEXT NOT NULL DEFAULT '',
             type_societe TEXT NOT NULL DEFAULT '',
+            token TEXT,
             created_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
         """
@@ -42,11 +44,17 @@ def _init_users_db(data_dir: str) -> None:
         ("societe", "TEXT NOT NULL DEFAULT ''"),
         ("siren", "TEXT NOT NULL DEFAULT ''"),
         ("type_societe", "TEXT NOT NULL DEFAULT ''"),
+        ("token", "TEXT"),
     ):
         if col not in cols:
             conn.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
     conn.commit()
     conn.close()
+
+
+def new_token() -> str:
+    """Token d'accès par utilisateur (EF-26) : sert de mot de passe."""
+    return secrets.token_urlsafe(32)
 
 
 def hash_password(password: str, salt: str) -> str:
@@ -57,32 +65,34 @@ def hash_password(password: str, salt: str) -> str:
 
 def register_user(
     data_dir: str, username: str, password: str, role: str = "comptable"
-) -> tuple[bool, str]:
+) -> tuple[bool, str, str]:
+    """Crée un utilisateur. Retourne (ok, erreur, token) — le token sert de mot de passe."""
     _init_users_db(data_dir)
     if not username or len(username) < 3:
-        return False, "Nom d'utilisateur trop court (3 caractères min.)"
+        return False, "Nom d'utilisateur trop court (3 caractères min.)", ""
     if not _EMAIL_RE.match(username):
-        return False, "Le nom d'utilisateur doit être un email valide"
+        return False, "Le nom d'utilisateur doit être un email valide", ""
     if not password or len(password) < 8:
-        return False, "Mot de passe trop court (8 caractères min.)"
+        return False, "Mot de passe trop court (8 caractères min.)", ""
     if role not in ROLES:
-        return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})"
+        return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})", ""
     conn = sqlite3.connect(_users_db_path(data_dir))
     count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     if count == 0:
         role = "administrateur"  # le premier inscrit est administrateur
     salt = os.urandom(16).hex()
+    token = new_token()
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
-            (username, hash_password(password, salt), salt, role),
+            "INSERT INTO users (username, password_hash, salt, role, token) VALUES (?, ?, ?, ?, ?)",
+            (username, hash_password(password, salt), salt, role, token),
         )
         conn.commit()
     except sqlite3.IntegrityError:
         conn.close()
-        return False, "Cet utilisateur existe déjà"
+        return False, "Cet utilisateur existe déjà", ""
     conn.close()
-    return True, ""
+    return True, "", token
 
 
 def _user_count(data_dir: str) -> int:
@@ -203,6 +213,44 @@ def verify_user(data_dir: str, username: str, password: str) -> str | None:
     return row[2] or "comptable"
 
 
+def get_user_by_token(data_dir: str, token: str) -> dict | None:
+    """Retourne l'utilisateur porteur de ce token (EF-26 : le token sert de mot de passe)."""
+    if not token:
+        return None
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT username, role, societe, siren, type_societe FROM users WHERE token = ?",
+        (token,),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def verify_user_token(data_dir: str, username: str, token: str) -> str | None:
+    """Vérifie le couple (username, token). Retourne le rôle si valide, sinon None."""
+    u = get_user_by_token(data_dir, token)
+    if u and u["username"] == username:
+        return u["role"] or "comptable"
+    return None
+
+
+def regenerate_token(data_dir: str, username: str) -> tuple[bool, str, str]:
+    """Régénère le token d'un utilisateur (révocation de l'ancien). Retourne (ok, err, token)."""
+    _init_users_db(data_dir)
+    conn = sqlite3.connect(_users_db_path(data_dir))
+    row = conn.execute("SELECT username FROM users WHERE username = ?", (username,)).fetchone()
+    if not row:
+        conn.close()
+        return False, "Utilisateur introuvable", ""
+    token = new_token()
+    conn.execute("UPDATE users SET token = ? WHERE username = ?", (token, username))
+    conn.commit()
+    conn.close()
+    return True, "", token
+
+
 def get_user_salt(data_dir: str, username: str) -> str | None:
     """Sel PBKDF2 public de l'utilisateur (non secret) pour la dérivation de clé côté client."""
     _init_users_db(data_dir)
@@ -220,7 +268,11 @@ def login():
         data = request.get_json(silent=True) or request.form
         username = (data.get("username") or "").strip()
         password = data.get("password") or ""
-        role = verify_user(current_app.config["DATA_DIR"], username, password)
+        token = data.get("token") or ""
+        # EF-26 : le token sert de mot de passe — un nouveau client s'identifie
+        # avec (username, token) ; la clé AES se dérive du token + sel côté client.
+        role = verify_user_token(current_app.config["DATA_DIR"], username, token) if token \
+            else verify_user(current_app.config["DATA_DIR"], username, password)
         if role:
             session.clear()
             session["user"] = username
@@ -246,7 +298,7 @@ def register():
     data = request.get_json(silent=True) or request.form
     username = (data.get("username") or "").strip()
     password = data.get("password") or ""
-    ok, error = register_user(current_app.config["DATA_DIR"], username, password)
+    ok, error, token = register_user(current_app.config["DATA_DIR"], username, password)
     if not ok:
         if request.is_json:
             return jsonify({"ok": False, "error": error}), 400
@@ -256,7 +308,7 @@ def register():
     session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
     if request.is_json:
         return jsonify({
-            "ok": True, "user": username,
+            "ok": True, "user": username, "token": token,
             "salt": get_user_salt(current_app.config["DATA_DIR"], username),
         })
     return redirect(url_for("index"))

@@ -44,7 +44,7 @@ CHECKS = [
     ("EF-23", "MCP contrôle par LLM externe", "createMcpServer", None),
     ("EF-24", "Electron + MCP HTTP local + AES commits", "FLOW_DEBUG", None),
     ("EF-25", "téléchargement poids + avancement", "download_model", "tests/test_models.py"),
-    ("EF-26", "api_key (X-Flow-Api-Key) + base users chiffrée", "X-Flow-Api-Key", "tests/test_api_key.py"),
+    ("EF-26", "token par utilisateur (X-Flow-Api-Key = mot de passe)", "X-Flow-Api-Key", "tests/test_api_key.py"),
     ("EF-27", "script analyse tools/analyze.py", "FLOW_ANALYZE_KEY", None),
     ("EF-28", "SSE /api/sync/events", "sync/events", None),
     ("EF-29", "conn-status / sync-status", "conn-status", None),
