@@ -10,6 +10,7 @@ import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
+import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -965,32 +966,51 @@ function setupTraitementSubTabs() {
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
 
-  async function uploadPdfFiles(files) {
+  // Upload avec pièce jointe : hash SHA-256, stockage du document, détection
+  // duplicata, proposition de compte par apprentissage (EF-20/21/22).
+  async function traiterUploads(files, typeDoc, msgEl, renderFn) {
     const pdfs = [...files].filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
     if (pdfs.length === 0) return;
-    await withBusy('btn-banque-ocr', 'Analyse en cours…', async () => {
-      const fd = new FormData();
-      for (const f of pdfs) fd.append('files', f);
-      fd.append('type_document', $('banque-type-doc').value);
-      const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-      const body = await res.json();
-      if (body.ok) {
-        for (const ln of body.lignes) {
-          if (ln.erreur) continue;
-          await put('releve_lignes', {
-            id: Date.now() + Math.floor(Math.random() * 1e6),
-            source: ln.source, date: ln.date, libelle: ln.libelle,
-            montant: ln.montant, compte_id: null, confiance: 0,
-            statut: 'propose', ecriture_id: null,
-          });
-        }
-        notifyChanged();
-        syncNow();
+    const fd = new FormData();
+    for (const f of pdfs) fd.append('files', f);
+    fd.append('type_document', typeDoc);
+    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+    const body = await res.json();
+    if (!body.ok) {
+      msgEl.textContent = body.error || `Erreur (${res.status})`;
+      return;
+    }
+    const ecritures = await getAll('ecritures');
+    let nbLignes = 0, nbDuplicata = 0;
+    for (const f of pdfs) {
+      const hash = await sha256File(f);
+      const fournisseur = f.name.replace(/\.pdf$/i, '');
+      const duplicata = findDuplicata(hash, ecritures);
+      const contenu = await f.arrayBuffer();
+      const { document: doc } = await ajouterDocument({ filename: f.name, fournisseur, hash, contenu });
+      for (const ln of body.lignes.filter((l) => l.source === f.name && !l.erreur)) {
+        const prop = await proposerCompte(ln.libelle);
+        await put('releve_lignes', {
+          id: Date.now() + Math.floor(Math.random() * 1e6) + nbLignes,
+          source: f.name, date: ln.date, libelle: ln.libelle,
+          montant: ln.montant, compte_id: prop.compte_id, confiance: prop.confiance,
+          statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
+          document_id: doc.id, piece_hash: hash,
+        });
+        nbLignes++;
+        if (duplicata) nbDuplicata++;
       }
-      $('banque-msg').textContent = body.ok
-        ? `${body.lignes.length} ligne(s) proposées depuis ${pdfs.length} PDF.`
-        : (body.error || `Erreur (${res.status})`);
-      renderBanque();
+    }
+    notifyChanged();
+    syncNow();
+    msgEl.textContent = `${nbLignes} ligne(s) proposée(s) depuis ${pdfs.length} PDF` +
+      (nbDuplicata ? ` — ${nbDuplicata} en duplicata (pièce déjà connue)` : '') + '.';
+    renderFn();
+  }
+
+  async function uploadPdfFiles(files) {
+    await withBusy('btn-banque-ocr', 'Analyse en cours…', async () => {
+      await traiterUploads(files, $('banque-type-doc').value, $('banque-msg'), renderBanque);
     });
   }
 
@@ -1016,28 +1036,7 @@ function setupTraitementSubTabs() {
   async function uploadDocuments(files) {
     if (!files || files.length === 0) return;
     await withBusy('btn-doc-analyser', 'Analyse en cours…', async () => {
-      const fd = new FormData();
-      for (const f of files) fd.append('files', f);
-      fd.append('type_document', $('doc-type-doc').value);
-      const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-      const body = await res.json();
-      if (body.ok) {
-        for (const ln of body.lignes) {
-          if (ln.erreur) continue;
-          await put('releve_lignes', {
-            id: Date.now() + Math.floor(Math.random() * 1e6),
-            source: ln.source, date: ln.date, libelle: ln.libelle,
-            montant: ln.montant, compte_id: null, confiance: 0,
-            statut: 'propose', ecriture_id: null,
-          });
-        }
-        notifyChanged();
-        syncNow();
-      }
-      $('doc-msg').textContent = body.ok
-        ? `${body.lignes.length} ligne(s) proposées depuis ${files.length} document(s).`
-        : (body.error || `Erreur (${res.status})`);
-      if (body.ok) await renderDocLignes();
+      await traiterUploads(files, $('doc-type-doc').value, $('doc-msg'), renderDocLignes);
     });
   }
 
@@ -1068,6 +1067,7 @@ async function fetchLignes() {
   const lignes = await getAll('releve_lignes');
   return lignes.map((l) => ({
     ...l,
+    etat: l.statut || l.etat || 'brouillon',
     compte_numero: state.comptes.find((c) => c.id === l.compte_id)?.numero || null,
   }));
 }
@@ -1105,8 +1105,9 @@ function renderLignes(tbody, lignes, withSource) {
       format: (v) => v || 'brouillon',
     },
     {
-      key: 'source', label: 'PJ', type: 'text', editable: false,
-      format: (v, row) => row.source || '—',
+      key: 'pj', label: 'PJ', type: 'link', editable: false,
+      href: (row) => row.document_id ? `pj://${row.document_id}` : '#',
+      linkLabel: 'PJ',
     },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
@@ -1130,23 +1131,60 @@ function renderLignes(tbody, lignes, withSource) {
     onAction: async (row) => {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
+      // EF-21 : duplicata -> aucune écriture créée ; doublon -> créée mais marquée
+      if (target.statut === 'duplicata') {
+        alert('Duplicata : cette pièce (hash identique) a déjà généré une écriture — aucune écriture créée.');
+        return;
+      }
+      const ecritures = await getAll('ecritures');
+      const fournisseur = target.source.replace(/\.pdf$/i, '');
+      const isDoublon = findDoublon(target.date, target.montant, fournisseur, ecritures);
       const ecriture = {
         id: Date.now(), date: target.date, journal_id: null, compte_id: target.compte_id,
         libelle: target.libelle, debit: target.montant >= 0 ? target.montant : 0,
-        credit: target.montant < 0 ? -target.montant : 0, etat: 'brouillon', exercice_id: null,
+        credit: target.montant < 0 ? -target.montant : 0,
+        etat: isDoublon ? 'doublon' : 'brouillon', exercice_id: null,
+        document_id: target.document_id || null,
+        piece_ref: target.source || null,
+        piece_hash: target.piece_hash || null,
+        fournisseur,
       };
       await put('ecritures', ecriture);
+      // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
+      await enregistrerApprentissage(target.libelle, target.compte_id);
+      const docsFournisseur = await documentsDuFournisseur(fournisseur);
+      const liees = await ecrituresLiees(target.compte_id);
       target.ecriture_id = ecriture.id;
-      target.statut = 'brouillon';
+      target.statut = ecriture.etat;
       await put('releve_lignes', target);
       notifyChanged();
       syncNow();
       await loadLocal();
       renderBanque();
       renderDocLignes();
+      const msg = [`Écriture #${ecriture.id} créée (${ecriture.etat})`];
+      if (isDoublon) msg.push('⚠ doublon détecté (date+montant+fournisseur identiques)');
+      if (docsFournisseur.length > 1) msg.push(`${docsFournisseur.length} documents du même fournisseur`);
+      if (liees.length) msg.push(`${liees.length} écriture(s) liée(s) au compte`);
+      console.log('[validation]', msg.join(' — '));
+      if (isDoublon) alert(msg.join('\n'));
     },
   });
 }
+
+// Ouverture de la pièce jointe locale (pj://<document_id>) depuis IndexedDB.
+document.addEventListener('click', async (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href^="pj://"]');
+  if (!a) return;
+  ev.preventDefault();
+  const docId = Number(a.getAttribute('href').slice(5));
+  const docs = await getAll('documents');
+  const doc = docs.find((d) => d.id === docId);
+  if (!doc || !doc.contenu) return;
+  const url = URL.createObjectURL(new Blob([doc.contenu], { type: 'application/pdf' }));
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
 
 async function renderBanque() {
   renderLignes(document.querySelector('#banque-table tbody'), await fetchLignes(), false);
