@@ -88,7 +88,8 @@ export function directionVersTypeDoc(direction) {
 }
 
 export function factureVersLigne(inv, typeDoc) {
-  const contrepartie = (inv.direction === 'outbound' ? inv.buyer : inv.seller) || inv.counterparty || {};
+  const dir = typeDoc === 'facture_vente' ? 'outbound' : (inv.direction || 'inbound');
+  const contrepartie = (dir === 'outbound' ? inv.buyer : inv.seller) || inv.counterparty || {};
   const total = inv.total_amount ?? inv.total?.amount ?? inv.amount ?? inv.total_ttc ?? 0;
   return {
     externe_id: String(inv.id),

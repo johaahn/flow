@@ -15,6 +15,7 @@ import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures } from './superpdp.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres } from './imports.js';
+import { parseFactureXXml, importerFactureX, hashFichier } from './facturex.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -967,6 +968,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
       if (btn.dataset.sub === 'superpdp') renderSuperPDP();
+      if (btn.dataset.sub === 'facturex') renderFactureX();
     });
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
@@ -1096,7 +1098,10 @@ async function renderLignes(tbody, lignes, withSource) {
     compte_label: l.compte_numero
       ? `${l.compte_numero} (conf. ${(l.confiance * 100).toFixed(0)}%)`
       : '—',
-    rowClass: l.groupe_id && deseq.has(l.groupe_id) ? 'groupe-desequilibre' : '',
+    rowClass: [
+      l.groupe_id && deseq.has(l.groupe_id) ? 'groupe-desequilibre' : '',
+      l.statut && l.statut !== 'valide' ? 'ligne-non-validee' : '',
+    ].filter(Boolean).join(' '),
   }));
   const columns = [];
   if (withSource) columns.push({ key: 'source', label: 'Source', type: 'text', editable: false });
@@ -1308,6 +1313,73 @@ async function setupSuperPDP() {
 
   $('btn-superpdp-achat').addEventListener('click', () => recuperer('inbound', 'btn-superpdp-achat'));
   $('btn-superpdp-vente').addEventListener('click', () => recuperer('outbound', 'btn-superpdp-vente'));
+}
+
+// --- EF-35 : sous-section « Facture-X » (XML local ou PDF via OCR/LLM serveur) ---
+
+async function renderFactureX() {
+  const toutes = await fetchLignes();
+  const lignes = toutes.filter((l) => String(l.source || '').startsWith('facturex:'));
+  await renderLignes(document.querySelector('#facturex-table tbody'), lignes, true);
+}
+
+async function setupFactureX() {
+  async function insererFichiers(files, modeOcr) {
+    const liste = [...files].filter((f) => /\.(xml|pdf)$/i.test(f.name));
+    if (!liste.length) return;
+    const typeDoc = $('facturex-type-doc').value;
+    await withBusy(modeOcr ? 'btn-facturex-ocr' : 'btn-facturex-inserer', 'Traitement en cours…', async () => {
+      let nb = 0;
+      for (const f of liste) {
+        const hash = await hashFichier(f);
+        if (/\.xml$/i.test(f.name)) {
+          const inv = parseFactureXXml(await f.text());
+          inv.id = inv.id || hash.slice(0, 16);
+          const r = await importerFactureX({ nom: f.name, hash, inv, typeDoc });
+          nb += r.nb;
+        } else if (modeOcr) {
+          // PDF : procès OCR/LLM côté serveur (proxy zéro rétention, rien n'est stocké)
+          const fd = new FormData();
+          fd.append('files', f);
+          fd.append('type_document', typeDoc);
+          const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+          const body = await res.json();
+          if (!body.ok) { $('facturex-msg').textContent = body.error || `Erreur (${res.status})`; continue; }
+          const lignesOcr = (body.lignes || []).filter((l) => l.source === f.name && !l.erreur)
+            .map((l) => ({ date: l.date, libelle: l.libelle, montant: l.montant }));
+          const r = await importerFactureX({ nom: f.name, hash, lignesOcr, typeDoc });
+          nb += r.nb;
+        }
+      }
+      notifyChanged();
+      syncNow();
+      await loadLocal();
+      renderBanque();
+      renderDocLignes();
+      renderSuperPDP();
+      renderFactureX();
+      $('facturex-msg').textContent = `${nb} ligne(s) proposée(s) depuis ${liste.length} facture(s) — non validées en rouge.`;
+    });
+  }
+
+  $('facturex-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await insererFichiers($('facturex-files').files, false);
+    $('facturex-files').value = '';
+  });
+  $('btn-facturex-ocr').addEventListener('click', async () => {
+    await insererFichiers($('facturex-files').files, true);
+    $('facturex-files').value = '';
+  });
+
+  const dz = $('facturex-dropzone');
+  dz.addEventListener('dragover', (ev) => { ev.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dz.classList.remove('dragover');
+    await insererFichiers(ev.dataTransfer.files, false);
+  });
 }
 
 async function renderIS() {
@@ -1852,6 +1924,7 @@ async function init() {
   setupTabs();
   setupTraitementSubTabs();
   setupSuperPDP();
+  setupFactureX();
   setupEcritureSort();
   setupPagination();
   setupUndo();

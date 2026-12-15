@@ -166,6 +166,7 @@
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
         <button type="button" id="subtab-superpdp" class="tab sub-tab" data-sub="superpdp">SuperPDP</button>
+        <button type="button" id="subtab-facturex" class="tab sub-tab" data-sub="facturex">Facture-X</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
@@ -303,6 +304,32 @@
         <p id="superpdp-msg" class="hint"></p>
         <h4>Factures récupérées — lignes proposées à valider avant insertion en compta</h4>
         <table id="superpdp-table" tabindex="0">
+          <thead>
+            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="sub-facturex" class="sub-panel" hidden>
+        <h3>Facture-X — insérer des factures XML ou PDF</h3>
+        <p class="hint">XML Factur-X/UBL/CII parsé localement (HT + TVA + tiers proposés). PDF : bouton « OCR/LLM serveur » (proxy zéro rétention). Les factures non validées sont surlignées en rouge.</p>
+        <form id="facturex-form">
+          <div class="form-row">
+            <label for="facturex-files">Factures XML ou PDF (multiple)</label>
+            <input id="facturex-files" type="file" accept=".xml,.pdf,application/pdf,application/xml,text/xml" multiple required />
+            <label for="facturex-type-doc">Type de document</label>
+            <select id="facturex-type-doc">
+              <option value="facture_achat" selected>Facture achat</option>
+              <option value="facture_vente">Facture vente</option>
+            </select>
+            <button type="submit" id="btn-facturex-inserer">Insérer (XML local)</button>
+            <button type="button" id="btn-facturex-ocr">Analyser PDF (OCR/LLM serveur)</button>
+          </div>
+        </form>
+        <div id="facturex-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos factures XML/PDF ici</div>
+        <p id="facturex-msg" class="hint"></p>
+        <h4>Factures insérées — lignes proposées à valider (rouge = non validé)</h4>
+        <table id="facturex-table" tabindex="0">
           <thead>
             <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
           </thead>

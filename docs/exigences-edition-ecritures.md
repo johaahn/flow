@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.23 | 2026-12-15 | Flow | Ajout EF-35 : sous-section « Facture-X » dans Traitement — insertion de factures XML (Factur-X/UBL/CII, parsé localement, découpé HT+TVA+tiers) ou PDF (bouton « OCR/LLM serveur », proxy zéro rétention `/api/banque/ocr`) ; lignes non validées surlignées en rouge (V-FX-1…V-FX-5) |
 | 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
 | 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
 
@@ -769,3 +770,23 @@ paginé via `has_after`).
 - Implémentation : `app/static/js/superpdp.js` (fetch injectable pour tests), onglet
   `sub-superpdp` + `superpdp-table` dans `app/templates/index.html`, câblage `main.js`
   (`setupSuperPDP`, `renderSuperPDP`), colonne « Tiers » ajoutée aux grilles de lignes.
+
+### EF-35 — Sous-section « Facture-X » : insertion de factures XML ou PDF (hors SuperPDP)
+- **V-FX-1** — Nouvel onglet **« Facture-X »** dans la vue Traitement : sélection multiple
+  **XML ou PDF** (`accept=".xml,.pdf"`) + drag & drop + combo type (`facture_achat` /
+  `facture_vente`). *Vérifié par* : méta-test EF-16 + test E2E.
+- **V-FX-2** — **XML Factur-X** (CII/UBL) parsé **côté client** (`parseFactureXXml`,
+  extraction tolérante des totaux HT/TVA/TTC, vendeur/acheteur) puis découpé en **lignes
+  groupées HT + TVA + tiers** (`groupe_id= factures:<hash>`, IMP-7) avec session
+  `source='pdf'`. *Vérifié par* : test Vitest (XML CII → 3 lignes équilibrées).
+- **V-FX-3** — Bouton **« Analyser PDF (OCR/LLM serveur) »** : envoie les PDF au proxy zéro
+  rétention `POST /api/banque/ocr` (rien n'est stocké serveur) ; les lignes reconnues
+  alimentent le même groupe de lignes proposées. *Vérifié par* : test E2E avec PDF mocké.
+- **V-FX-4** — **Toute ligne non validée est surlignée en rouge** (classe
+  `ligne-non-validee` tant que `statut != 'valide'`), en plus du surlignage
+  `groupe-desequilibre` si le groupe n'est pas soldé. *Vérifié par* : test Vitest
+  (`groupesDesequilibres`) + test E2E (classe présente/absente après validation).
+- **V-FX-5** — Édition libre de tous les champs (IMP-11) + bouton « ＋ » pour ajouter une
+  ligne au groupe ; validation groupée (IMP-7). *Vérifié par* : tests existants.
+- Implémentation : `app/static/js/facturex.js`, onglet `sub-facturex` + `facturex-table`,
+  câblage `main.js` (`setupFactureX`, `renderFactureX`), CSS `ligne-non-validee`.
