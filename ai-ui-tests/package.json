@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test:unit": "vitest run",
-    "test:e2e": "playwright test --project=flask",  # CI : la vraie app Flask ; le projet demo (statique) reste en local
+    "test:e2e": "playwright test --project=flask",
     "test:e2e:all": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "agent:check": "node scripts/agent-check.mjs",
