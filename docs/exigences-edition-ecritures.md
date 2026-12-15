@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; schéma client v10 (table `tiers`, `ecritures.tiers_id`, colonnes `releve_lignes`, `apprentissage.tiers_id`) |
 
 ## 1. Contexte
 
@@ -664,3 +665,52 @@ Objectif : rendre l'interface « irréprochable » au quotidien, sans régressio
 - *Vérifié par* : méta-test EF-16 (nouveaux contrôles câblés : btn-page-prev/next,
   btn-export-csv), tests Vitest UI, tests E2E Playwright (tri, pagination, Ctrl+Z,
   navigation clavier des onglets, état vide, compteur, export CSV).
+
+### EF-32 — Sessions d'import et relevés mensuels (relevé bancaire, facture d'achat, note de frais, facture de vente)
+Document fils : [docs/traitements/imports.md](traitements/imports.md).
+
+- Quatre types de documents partagent la **même interface** : chaque session d'import a une
+  **action de récupération de la donnée** (injection de PDF ou voie numérique : API
+  banque, API facture électronique type SuperPDP) qui **propose des écritures à valider** ;
+  une fois validées, les écritures sont **insérées en comptabilité**.
+- Chaque session met à jour un **relevé mensuel** (liste de lignes de relevé ou liste de
+  factures) pour le type et la période AAAA-MM ; la liste indique s'il **reste des éléments
+  à valider** (badge « N éléments à valider »).
+- Chaque ligne présente **les écritures correspondantes à valider** (une ligne/facture peut
+  en générer plusieurs, ex. HT + TVA).
+- **Identification automatique du tiers** (fournisseur/client) depuis le JSON d'entrée ;
+  si inconnu, **création possible depuis la ligne**. Tous les paramètres d'écriture sont
+  modifiables avant validation.
+- **Apprentissage compte + tiers à partir du JSON d'entrée** (facture ou ligne bancaire) :
+  proposition probabiliste à deux dimensions (contenu normalisé → compte_id, tiers_id).
+- **Correction opérateur réinjectée** : si l'opérateur change le fournisseur ou le compte,
+  la valeur est utilisée pour la **prochaine facture/ligne du même fournisseur/contenu**.
+- Schéma client **v10** : table `tiers` (fournisseur | client | salarie | actionnaire, nom,
+  nom_norm, siret, compte_aux), `ecritures.tiers_id`, `releve_lignes.session_id /
+  type_document / tiers_id / donnees_json`, `apprentissage.tiers_id`.
+- *Vérifié par* : IMP-1…IMP-11 dans le document fils ; tests backend (sessions, relevés
+  mensuels, apprentissage 2D, correction réinjectée, anti-doublon multi-sources).
+
+### EF-33 — Vue « Tiers » (sous-sections Fournisseurs, Clients, Salariés, Actionnaires)
+- **V-TRS-1** — La vue « Tiers » comporte 4 sous-sections (Fournisseurs, Clients, Salariés,
+  Actionnaires) listant les tiers du type concerné en grille éditable (EF-9) avec les
+  colonnes **compte auxiliaire, nom, solde, nombre d'écritures**. *Vérifié par* : API
+  `GET /api/tiers?type=...` renvoyant `solde` et `nb_ecritures` calculés ; test E2E des
+  4 sous-sections.
+- **V-TRS-2** — **Solde** = somme débit − crédit des écritures rattachées au tiers
+  (`ecritures.tiers_id`, états `valide`/`brouillon` uniquement) ; **nombre d'écritures** =
+  comptage ; formatage fr-FR (EF-31). *Vérifié par* : test backend — solde exact sur base
+  de test.
+- **V-TRS-3** — Le **clic sur un tiers** navigue vers la vue **Écritures filtrée sur ce
+  tiers** (filtre `tiers_id` ajouté à la barre de filtres EF-4, cumulatif, compteur à jour).
+  *Vérifié par* : test E2E (clic → filtre appliqué, liste filtrée) + test unitaire du filtre.
+- **V-TRS-4** — Création/édition/suppression d'un tiers depuis la vue (type fixé par la
+  sous-section active) ; **suppression refusée si des écritures y sont rattachées**
+  (règle EF-6). *Vérifié par* : test backend (`applied: 0`, message « référencé »).
+- **V-TRS-5** — La création inline depuis une ligne de relevé (EF-32/IMP-8) et la création
+  depuis la vue Tiers produisent le **même enregistrement** (anti-doublon sur `nom_norm` +
+  type). *Vérifié par* : test — même id des deux côtés.
+- **V-TRS-6** — Vue accessible aux 3 rôles (comptable inclus) ; onglet ajouté au menu de
+  navigation. *Vérifié par* : méta-test EF-16 + test E2E.
+- **V-TRS-7** — Outils MCP `lister_tiers(type)`, `creer/modifier/supprimer_tiers`,
+  `ecritures_du_tiers(id)` (V-MCP-1 à jour). *Vérifié par* : tests MCP.
