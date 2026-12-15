@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -23,6 +23,8 @@ function openDb() {
       if (!db.objectStoreNames.contains('tiers')) db.createObjectStore('tiers', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('sessions_import')) db.createObjectStore('sessions_import', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('releves_mensuels')) db.createObjectStore('releves_mensuels', { keyPath: 'id', autoIncrement: true });
+      // EF-34 : credentials des connecteurs externes (SuperPDP), locaux uniquement
+      if (!db.objectStoreNames.contains('connecteurs')) db.createObjectStore('connecteurs', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -53,7 +55,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);

@@ -64,9 +64,12 @@ export async function recalculerReleveMensuel(releveId) {
   const releve = releves.find((r) => r.id === releveId);
   if (!releve) return null;
   const lignes = await getAll('releve_lignes');
-  const duReleve = lignes.filter(
-    (l) => l.type_document === releve.type_document && periodeOf(l.date) === releve.periode
-  );
+  let duReleve = lignes.filter((l) => l.session_id === releve.session_id);
+  if (duReleve.length === 0) {
+    duReleve = lignes.filter(
+      (l) => l.type_document === releve.type_document && periodeOf(l.date) === releve.periode
+    );
+  }
   releve.nb_lignes_total = duReleve.length;
   releve.nb_lignes_validees = duReleve.filter((l) => l.statut === 'valide').length;
   releve.nb_lignes_restantes = releve.nb_lignes_total - releve.nb_lignes_validees;

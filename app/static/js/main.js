@@ -13,6 +13,8 @@ import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from '
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
+import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures } from './superpdp.js';
+import { listerRelevesMensuels, enregistrerApprentissage2d } from './imports.js';
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -964,6 +966,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'banque') renderBanque();
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
+      if (btn.dataset.sub === 'superpdp') renderSuperPDP();
     });
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
@@ -1067,14 +1070,25 @@ function setupTraitementSubTabs() {
 
 async function fetchLignes() {
   const lignes = await getAll('releve_lignes');
+  const tiers = await getAll('tiers');
   return lignes.map((l) => ({
     ...l,
     etat: l.statut || l.etat || 'brouillon',
     compte_numero: state.comptes.find((c) => c.id === l.compte_id)?.numero || null,
+    tiers_nom: tiers.find((t) => t.id === l.tiers_id)?.nom || null,
   }));
 }
 
-function renderLignes(tbody, lignes, withSource) {
+async function fetchTiersOptions() {
+  const tiers = await getAll('tiers');
+  return [
+    { value: '', label: '—' },
+    ...tiers.map((t) => ({ value: t.id, label: `${t.nom} (${t.type})` })),
+  ];
+}
+
+async function renderLignes(tbody, lignes, withSource) {
+  const tiersOptions = await fetchTiersOptions();
   const rows = lignes.map((l) => ({
     ...l,
     compte_label: l.compte_numero
@@ -1094,6 +1108,11 @@ function renderLignes(tbody, lignes, withSource) {
         ...state.comptes.map((c) => ({ value: c.id, label: `${c.numero} — ${c.libelle}` })),
       ],
       format: (v, row) => row.compte_label || '—',
+    },
+    {
+      key: 'tiers_id', label: 'Tiers', type: 'select', editable: true,
+      options: () => tiersOptions,
+      format: (v, row) => row.tiers_nom || '—',
     },
     {
       key: 'etat', label: 'État', type: 'select', editable: true,
@@ -1118,6 +1137,7 @@ function renderLignes(tbody, lignes, withSource) {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
       if (key === 'etat') target.statut = value;
+      else if (key === 'tiers_id') target.tiers_id = value === '' ? null : Number(value);
       else target[key] = value;
       await put('releve_lignes', target);
       if (key === 'etat' && target.ecriture_id) {
@@ -1129,6 +1149,7 @@ function renderLignes(tbody, lignes, withSource) {
       syncNow();
       renderBanque();
       renderDocLignes();
+      renderSuperPDP();
     },
     onAction: async (row) => {
       const stored = await getAll('releve_lignes');
@@ -1149,11 +1170,15 @@ function renderLignes(tbody, lignes, withSource) {
         document_id: target.document_id || null,
         piece_ref: target.source || null,
         piece_hash: target.piece_hash || null,
+        tiers_id: target.tiers_id ?? null,
         fournisseur,
       };
       await put('ecritures', ecriture);
       // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
       await enregistrerApprentissage(target.libelle, target.compte_id);
+      // EF-32 IMP-10 : correction opérateur (compte/tiers) réinjectée pour la prochaine facture
+      if (target.compte_id) await enregistrerApprentissage2d(target.libelle, target.compte_id, target.tiers_id ?? null);
+      await listerRelevesMensuels();
       const docsFournisseur = await documentsDuFournisseur(fournisseur);
       const liees = await ecrituresLiees(target.compte_id);
       target.ecriture_id = ecriture.id;
@@ -1164,6 +1189,7 @@ function renderLignes(tbody, lignes, withSource) {
       await loadLocal();
       renderBanque();
       renderDocLignes();
+      renderSuperPDP();
       const msg = [`Écriture #${ecriture.id} créée (${ecriture.etat})`];
       if (isDoublon) msg.push('⚠ doublon détecté (date+montant+fournisseur identiques)');
       if (docsFournisseur.length > 1) msg.push(`${docsFournisseur.length} documents du même fournisseur`);
@@ -1189,11 +1215,65 @@ document.addEventListener('click', async (ev) => {
 });
 
 async function renderBanque() {
-  renderLignes(document.querySelector('#banque-table tbody'), await fetchLignes(), false);
+  await renderLignes(document.querySelector('#banque-table tbody'), await fetchLignes(), false);
 }
 
 async function renderDocLignes() {
-  renderLignes(document.querySelector('#doc-table tbody'), await fetchLignes(), true);
+  await renderLignes(document.querySelector('#doc-table tbody'), await fetchLignes(), true);
+}
+
+// --- EF-34 : connecteur SuperPDP (factures achat & vente par API directe navigateur) ---
+
+async function renderSuperPDP() {
+  const toutes = await fetchLignes();
+  const lignes = toutes.filter((l) => String(l.source || '').startsWith('superpdp:'));
+  await renderLignes(document.querySelector('#superpdp-table tbody'), lignes, true);
+  const cfg = await superpdpGetConfig();
+  if (cfg) {
+    $('superpdp-base').value = cfg.base_url;
+    $('superpdp-client-id').value = cfg.client_id;
+    $('superpdp-client-secret').value = cfg.client_secret;
+  } else {
+    $('superpdp-base').value = SUPERPDP_DEFAULT_BASE;
+  }
+}
+
+async function setupSuperPDP() {
+  $('superpdp-config-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const res = await superpdpSaveConfig({
+      base_url: $('superpdp-base').value.trim() || SUPERPDP_DEFAULT_BASE,
+      client_id: $('superpdp-client-id').value.trim(),
+      client_secret: $('superpdp-client-secret').value,
+    });
+    $('superpdp-msg').textContent = res.error ? res.error : 'Configuration SuperPDP enregistrée localement.';
+  });
+
+  async function recuperer(direction, btnId) {
+    await withBusy(btnId, 'Récupération en cours…', async () => {
+      const cfg = await superpdpGetConfig();
+      if (!cfg) {
+        $('superpdp-msg').textContent = 'Connecteur non configuré : renseignez URL, client ID et secret.';
+        return;
+      }
+      try {
+        const res = await importerFactures(cfg, direction);
+        if (res.error) { $('superpdp-msg').textContent = res.error; return; }
+        notifyChanged();
+        syncNow();
+        await loadLocal();
+        await renderSuperPDP();
+        $('superpdp-msg').textContent =
+          `${res.nb} facture(s) ${direction === 'inbound' ? 'd\'achat' : 'de vente'} importée(s)` +
+          (res.nbDuplicata ? ` — ${res.nbDuplicata} déjà connue(s)` : '') + '.';
+      } catch (err) {
+        $('superpdp-msg').textContent = `Erreur SuperPDP : ${err.message}`;
+      }
+    });
+  }
+
+  $('btn-superpdp-achat').addEventListener('click', () => recuperer('inbound', 'btn-superpdp-achat'));
+  $('btn-superpdp-vente').addEventListener('click', () => recuperer('outbound', 'btn-superpdp-vente'));
 }
 
 async function renderIS() {
@@ -1737,6 +1817,7 @@ async function init() {
 
   setupTabs();
   setupTraitementSubTabs();
+  setupSuperPDP();
   setupEcritureSort();
   setupPagination();
   setupUndo();

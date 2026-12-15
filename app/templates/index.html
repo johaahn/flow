@@ -165,6 +165,7 @@
         <button type="button" id="subtab-liasse" class="tab sub-tab" data-sub="liasse">Liasse fiscale</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
+        <button type="button" id="subtab-superpdp" class="tab sub-tab" data-sub="superpdp">SuperPDP</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
@@ -277,6 +278,33 @@
         <table id="doc-table" tabindex="0">
           <thead>
             <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="sub-superpdp" class="sub-panel" hidden>
+        <h3>SuperPDP — récupérer les factures électroniques (achat &amp; vente)</h3>
+        <p class="hint">Appels API directs depuis le navigateur (zéro connaissance serveur) : les identifiants SuperPDP restent en local, chiffrés dans le blob de synchro.</p>
+        <form id="superpdp-config-form">
+          <div class="form-row">
+            <label for="superpdp-base">URL API</label>
+            <input id="superpdp-base" type="url" placeholder="https://api.superpdp.tech" />
+            <label for="superpdp-client-id">Client ID</label>
+            <input id="superpdp-client-id" type="text" autocomplete="off" />
+            <label for="superpdp-client-secret">Client secret</label>
+            <input id="superpdp-client-secret" type="password" autocomplete="off" />
+            <button type="submit" id="btn-superpdp-save">Enregistrer la configuration</button>
+          </div>
+        </form>
+        <div class="form-row">
+          <button type="button" id="btn-superpdp-achat">Récupérer les factures d'achat</button>
+          <button type="button" id="btn-superpdp-vente">Récupérer les factures de vente</button>
+        </div>
+        <p id="superpdp-msg" class="hint"></p>
+        <h4>Factures récupérées — lignes proposées à valider avant insertion en compta</h4>
+        <table id="superpdp-table" tabindex="0">
+          <thead>
+            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>

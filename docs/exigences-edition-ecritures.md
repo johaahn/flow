@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
 | 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
 
 ## 1. Contexte
@@ -731,3 +732,36 @@ Document fils : [docs/traitements/imports.md](traitements/imports.md).
   navigation. *Vérifié par* : méta-test EF-16 + test E2E.
 - **V-TRS-7** — Outils MCP `lister_tiers(type)`, `creer/modifier/supprimer_tiers`,
   `ecritures_du_tiers(id)` (V-MCP-1 à jour). *Vérifié par* : tests MCP.
+
+### EF-34 — Connecteur SuperPDP : récupération des factures achat & vente par API
+Référence publique : [documentation SuperPDP](https://www.superpdp.tech/documentation/) /
+[référence OpenAPI](https://www.superpdp.tech/openapi/) (API REST `https://api.superpdp.tech`,
+OAuth2 `client_credentials` → Bearer, `GET /v1.beta/invoices?direction=…&starting_after_id=…`
+paginé via `has_after`).
+
+- **V-SPD-1** — 100 % **côté client** (règle d'architecture section 1) : le navigateur appelle
+  directement l'API SuperPDP ; les credentials (base URL, client_id, client_secret) sont saisis
+  dans l'onglet **« SuperPDP »** de la vue Traitement et stockés dans le store IndexedDB
+  `connecteurs` (chiffré dans le blob de synchro, jamais transmis au serveur Flow).
+  *Vérifié par* : test Vitest — aucune route `/api/*` impliquée ; méta-test EF-16.
+- **V-SPD-2** — Boutons « Récupérer les factures d'achat » (`direction=inbound`) et
+  « Récupérer les factures de vente » (`direction=outbound`) ; pagination complète
+  (`has_after` / `starting_after_id`) jusqu'à épuisement. *Vérifié par* : test Vitest avec
+  fetch injecté (2 pages).
+- **V-SPD-3** — Chaque facture importée crée une **session d'import** (`source='api_facture'`)
+  et des **lignes proposées** (`releve_lignes` : `type_document` = `facture_achat`/`facture_vente`,
+  `donnees_json` = JSON de la facture, montant signé, `session_id`, `piece_hash` =
+  SHA-256 de l'id externe SuperPDP) ; le **relevé mensuel** est mis à jour (IMP-1/2).
+  *Vérifié par* : test Vitest.
+- **V-SPD-4** — **Anti-doublon** : une facture déjà importée (même `piece_hash`) n'est pas
+  réimportée (`nbDuplicata`). *Vérifié par* : test Vitest (réimport → 0 nouvelle ligne).
+- **V-SPD-5** — **Tiers automatique** (IMP-8) : la contrepartie (seller/buyer) est recherchée
+  dans `tiers`, créée sinon (fournisseur pour achat, client pour vente) ; **compte + tiers
+  proposés par apprentissage 2D** depuis le JSON de la facture (IMP-9) ; la validation
+  réinjecte la correction (IMP-10) et renseigne `ecritures.tiers_id`. *Vérifié par* : tests
+  Vitest + E2E.
+- **V-SPD-6** — Sans configuration, les boutons répondent « Connecteur non configuré »
+  (pattern Teledec EF-14). *Vérifié par* : test Vitest.
+- Implémentation : `app/static/js/superpdp.js` (fetch injectable pour tests), onglet
+  `sub-superpdp` + `superpdp-table` dans `app/templates/index.html`, câblage `main.js`
+  (`setupSuperPDP`, `renderSuperPDP`), colonne « Tiers » ajoutée aux grilles de lignes.
