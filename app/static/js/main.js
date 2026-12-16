@@ -13,7 +13,7 @@ import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from '
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
-import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures } from './superpdp.js';
+import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson } from './superpdp.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
 import { parseFactureXXml, importerFactureX, hashFichier } from './facturex.js';
 import { importerNoteDeFrais, tiersNoteDeFrais } from './notefrais.js';
@@ -1181,6 +1181,7 @@ async function renderLignes(tbody, lignes, withSource) {
       linkLabel: 'Écritures',
     },
     { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
+    { key: 'regen', label: '', type: 'action', actionLabel: '↺' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
@@ -1227,6 +1228,41 @@ async function renderLignes(tbody, lignes, withSource) {
       // EF-21 : duplicata -> aucune écriture créée ; doublon -> créée mais marquée
       if (target.statut === 'duplicata') {
         alert('Duplicata : cette pièce (hash identique) a déjà généré une écriture — aucune écriture créée.');
+        return;
+      }
+      // EF-38 : régénération après suppression des écritures du groupe
+      if (key === 'regen') {
+        const groupeId = target.groupe_id;
+        const restants = ecrituresDuGroupe(await getAll('ecritures'), groupeId);
+        if (restants.length) {
+          alert('Les écritures du groupe existent encore : supprimez-les d\'abord (lien « Écritures ») avant de régénérer.');
+          return;
+        }
+        const groupe = groupeId ? stored.filter((l) => l.groupe_id === groupeId) : [target];
+        let parts = null;
+        if (target.donnees_json && target.type_document) {
+          parts = await lignesDepuisFactureJson(JSON.parse(target.donnees_json), {
+            typeDoc: target.type_document, source: target.source,
+            groupeId, hash: target.piece_hash, sessionId: target.session_id,
+          });
+        }
+        for (const t of groupe) {
+          if (parts) {
+            const p = parts.find((x) => x.role === t.role) || parts[0];
+            Object.assign(t, { ...p, id: t.id, created_at: t.created_at });
+          }
+          t.statut = 'propose';
+          t.ecriture_id = null;
+          await put('releve_lignes', t);
+        }
+        await listerRelevesMensuels();
+        notifyChanged();
+        syncNow();
+        renderBanque();
+        renderDocLignes();
+        renderSuperPDP();
+        renderFactureX();
+        renderNoteFrais();
         return;
       }
       // IMP-7 : une facture (groupe_id) = plusieurs écritures validées ensemble
