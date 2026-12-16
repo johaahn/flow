@@ -132,7 +132,18 @@ traitements, et le test de vérification.
   - Bouton « Exporter mes données » par client : export restreint aux données de ce client (comptabilité + espace expert-comptable), chiffré, journalisé dans `audit_log`, avec registre des remises (qui, quoi, quand).
   - *Vérifié par* : test Vitest (export limité au client demandeur, chiffrement, trace dans `audit_log`).
 
-## 5. Hors périmètre (v0.3)
+## 5. Tests e2e (Playwright, projet « flask »)
+
+`ai-ui-tests/tests/e2e/us-expert-comptable.spec.ts` — 26 tests EC-01 à EC-26 couvrant le
+parcours complet de l'expert-comptable : création société (exercice allongé 18 mois / < 1 an),
+tenue (vente, achat, banque, filtre par état), TVA, IS, liasse fiscale, bilan, révision par
+cycle (instancier, comptes du cycle, visa, verrouillage, garde-fou), LCB-FT, clôture et
+ouverture d'exercice, insertion facture achat/vente (XML Factur-X), note de frais, lettrage
+(solde soldé), filtre journal ACH, filtre par fournisseurs, changement de compte, effacement
+d'écriture, écriture dans/hors période. Benchmark (reporter list) : 26 tests ≈ 8,6 s, moyenne
+≈ 330 ms/test ; le coût dominant reste le démarrage du serveur web de test, pas les tests.
+
+## 6. Hors périmètre (v0.3)
 
 - Pas de connexion directe à Tracfin ni aux listes GAFI (offline-first ; saisies manuelles).
 - Pas d'e-mail automatique au confrère sortant (courrier généré en PDF, envoi manuel).

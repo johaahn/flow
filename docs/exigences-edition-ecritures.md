@@ -66,6 +66,7 @@
 | 2.35 | 2026-12-16 | Flow | EF-45 v0.3 : le doc fils est désormais une **spec logicielle pure** — toutes les sections « hors logiciel » supprimées des EEC-1…EEC-17 ; périmètre réaffirmé : spec du logiciel de l'expert-comptable, pas de son travail |
 | 2.36 | 2026-12-16 | Flow | EF-45 v0.4 : EEC-4 complétée — vue dédiée par cycle avec onglet « Comptes du cycle » (solde, nb écritures, feuilles de révision liées, navigation vers Écritures filtrées) |
 | 2.37 | 2026-12-16 | Flow | EF-45 v0.5 : **EEC-4 à EEC-9 implémentées** côté client — module `app/static/js/expert.js` (cycles + instanciation + comptes du cycle, feuilles de révision avec visa, verrouillage/réouverture de cycle, fiches LCB-FT avec classification de risque, journal déclarations, indicateurs NPLAB) ; schéma local v11 (DB v7, 4 nouveaux stores) ; 16 tests Vitest `expert.test.js` (203/203 OK) ; EEC-1..3 et EEC-10..17 en standby |
+| 2.38 | 2026-12-16 | Flow | EF-45 : grosse passe de tests e2e Playwright `us-expert-comptable.spec.ts` — 26 tests EC-01..EC-26 (parcours expert-comptable complet : société/exercices allongé ou < 1 an, tenue, TVA, IS, liasse, révision par cycle, LCB-FT, clôture/ouverture, factures achat/vente, note de frais, lettrage, filtres, édition/suppression d'écriture, période/hors période) ; 26/26 OK, benchmark ≈ 330 ms/test en moyenne |
 
 ## 1. Contexte
 
