@@ -97,6 +97,12 @@ export function groupesDesequilibres(lignes) {
   return new Set([...sommes.entries()].filter(([, s]) => Math.abs(s) > 0.005).map(([g]) => g));
 }
 
+// Écritures liées à un groupe (facture/note) : filtre + surlignage dans la vue Écritures.
+export function ecrituresDuGroupe(ecritures, groupeId) {
+  if (!groupeId) return [];
+  return (ecritures || []).filter((e) => e.groupe_id === groupeId);
+}
+
 // Validation d'une ligne : IMP-5 (le statut passe à 'valide', le compteur du relevé est
 // recalculé par l'appelant via recalculerReleveMensuel / listerRelevesMensuels).
 export async function validerLigne(ligneId) {

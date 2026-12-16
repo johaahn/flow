@@ -14,7 +14,7 @@ import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from '.
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures } from './superpdp.js';
-import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres } from './imports.js';
+import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
 import { parseFactureXXml, importerFactureX, hashFichier } from './facturex.js';
 import { importerNoteDeFrais, tiersNoteDeFrais } from './notefrais.js';
 
@@ -89,7 +89,7 @@ const state = {
   exercices: [],
   ecritures: [],
   role: 'comptable',
-  filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' },
+  filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '', groupe_id: null },
   sort: { key: 'date', dir: 'desc' },
   page: 1,
 };
@@ -273,6 +273,7 @@ function filteredEcritures() {
       if (f.montantMin != null && amount < f.montantMin) return false;
       if (f.montantMax != null && amount > f.montantMax) return false;
     }
+    if (f.groupe_id && e.groupe_id !== f.groupe_id) return false;
     return true;
   });
 }
@@ -333,7 +334,7 @@ function renderFilters() {
       renderEcritures();
     });
     $('btn-flt-reset').addEventListener('click', () => {
-      state.filters = { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' };
+      state.filters = { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '', groupe_id: null };
       fj.value = '';
       fc.value = '';
       $('flt-montant-min').value = '';
@@ -465,12 +466,18 @@ function renderEcritures() {
   const sorted = sortedFilteredEcritures();
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   if (state.page > totalPages) state.page = totalPages;
-  const rows = sorted.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+  const rows = sorted.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE)
+    .map((e) => (state.filters.groupe_id && e.groupe_id === state.filters.groupe_id
+      ? { ...e, rowClass: 'ecriture-liee' }
+      : e));
   const countEl = $('ecritures-count');
   if (countEl) {
-    countEl.textContent = state.ecritures.length === sorted.length
+    const base = state.ecritures.length === sorted.length
       ? `${sorted.length} écriture(s) affichée(s)`
       : `${sorted.length} écriture(s) affichée(s) sur ${state.ecritures.length}`;
+    countEl.textContent = state.filters.groupe_id
+      ? `Groupe ${state.filters.groupe_id} — ${base} (surligné = lié à la facture)`
+      : base;
   }
   const pageEl = $('ecritures-page');
   if (pageEl) pageEl.textContent = sorted.length === 0 ? '' : `Page ${state.page} / ${totalPages}`;
@@ -1168,6 +1175,11 @@ async function renderLignes(tbody, lignes, withSource) {
       href: (row) => row.document_id ? `pj://${row.document_id}` : '#',
       linkLabel: 'PJ',
     },
+    {
+      key: 'voir_ecritures', label: 'Écritures', type: 'link', editable: false,
+      href: (row) => row.groupe_id ? `#ecritures?groupe=${encodeURIComponent(row.groupe_id)}` : '#',
+      linkLabel: 'Écritures',
+    },
     { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
@@ -1276,6 +1288,23 @@ async function renderLignes(tbody, lignes, withSource) {
     },
   });
 }
+
+// Lien « Écritures » d'une facture/note validée : onglet Écritures filtré + surligné
+// sur les écritures du groupe (édition/suppression possibles après validation).
+function ouvrirEcrituresGroupe(groupeId) {
+  state.filters.groupe_id = groupeId;
+  state.page = 1;
+  $('tab-ecritures').click();
+  renderEcritures();
+}
+
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href^="#ecritures?groupe="]');
+  if (!a) return;
+  ev.preventDefault();
+  const groupe = new URLSearchParams(a.getAttribute('href').split('?')[1]).get('groupe');
+  if (groupe) ouvrirEcrituresGroupe(groupe);
+});
 
 // Ouverture de la pièce jointe locale (pj://<document_id>) depuis IndexedDB.
 document.addEventListener('click', async (ev) => {

@@ -244,3 +244,6 @@ tr.groupe-desequilibre td { background: var(--err-bg, #fdecea); outline: 1px sol
 /* EF-35 : facture/ligne non validée -> surlignée en rouge */
 tr.ligne-non-validee td { background: #fff4f4; color: var(--err); }
 [data-theme='sombre'] tr.ligne-non-validee td { background: rgba(255, 90, 90, 0.10); }
+
+/* Lien facture -> vue Écritures : lignes liées à la facture surlignées */
+tr.ecriture-liee td { outline: 2px solid var(--accent, #2563eb); background: rgba(37, 99, 235, 0.08); }

@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.25 | 2026-12-15 | Flow | Lien facture validée -> vue Écritures filtrée/surlignée sur le groupe (édition/suppression post-validation) : colonne « Écritures » dans les grilles de lignes, filtre `groupe_id` + classe `ecriture-liee` dans la vue Écritures, helper `ecrituresDuGroupe` (V-LIEN-2) |
 | 2.24 | 2026-12-15 | Flow | Ajout EF-36 : sous-section « Notes de frais » (PDF salarié/gérant/associé, drop répertoire/multifichier, OCR/LLM serveur, charge 6xx + TVA 4456 au débit, remboursement 421/455 au crédit) ; correction comptable : une facture = UNE écriture (ecriture_num + journal AC/VE/OD/BQ partagés par le groupe) — V-NF-1…V-NF-4 |
 | 2.23 | 2026-12-15 | Flow | Ajout EF-35 : sous-section « Facture-X » dans Traitement — insertion de factures XML (Factur-X/UBL/CII, parsé localement, découpé HT+TVA+tiers) ou PDF (bouton « OCR/LLM serveur », proxy zéro rétention `/api/banque/ocr`) ; lignes non validées surlignées en rouge (V-FX-1…V-FX-5) |
 | 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
@@ -825,3 +826,15 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   la note en une écriture. *Vérifié par* : tests existants (renderLignes + groupesDesequilibres).
 - Implémentation : `app/static/js/notefrais.js`, onglet `sub-notefrais` + `notefrais-table`,
   câblage `main.js` (`setupNoteFrais`, `renderNoteFrais`).
+
+### EF-37 — Lien facture validée → vue Écritures de l'opération (V-LIEN-2)
+- **V-LIEN-2a** — À côté de chaque ligne/facture possédant un `groupe_id`, la grille des
+  lignes propose un lien **« Écritures »** (`#ecritures?groupe=<groupe_id>`). *Vérifié par* :
+  méta-test EF-16 + test E2E.
+- **V-LIEN-2b** — Le clic bascule sur la vue **Écritures** avec le filtre
+  `filters.groupe_id` posé : seules les écritures du groupe sont listées, **surlignées**
+  (classe `ecriture-liee`), avec un compteur « Groupe … — N écriture(s) affichée(s) » ;
+  le bouton reset lève le filtre. L'opérateur peut alors **éditer ou supprimer** les
+  écritures (édition inline EF-1/EF-9, suppression avec confirmation EF-31) après une
+  validation par erreur. *Vérifié par* : test Vitest (`ecrituresDuGroupe`) + test E2E
+  (clic → filtre appliqué, lignes surlignées).
