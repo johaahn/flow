@@ -61,6 +61,7 @@
 | 2.30 | 2026-12-16 | Flow | Ajout EF-41 : gestion des devises étrangères (doc fils `docs/traitements/devises.md`, DEV-1…DEV-8) — conversion EUR au taux de la date d'opération, écarts de change clôture (476/477) et règlement (666/767), champs Montantdevise/Idevise dans le FEC ; 100 % côté client : store `taux_change`, champs `devise`/`montant_devise`/`taux_change` sur `ecritures` et `releve_lignes` |
 | 2.31 | 2026-12-16 | Flow | Ajout **EF-43** : matching flou par tokens pour l'apprentissage libellé → compte (remplace le repli sous-chaîne) ; **EF-44** : proposition de compte à la demande par chaîne LLM externe (tool-calling sur le MCP local, mode mock `FLOW_LLM_MOCK=1`) ; EF-5 étendu à tous les champs à liste préétablie/expert (`enhanceSelect`) |
 | 2.32 | 2026-12-16 | Flow | CI : le job `ui` installe désormais Python + `requirements.txt` avant les tests e2e (flask manquait) ; tests Electron exécutés via `node --test` ; stratégie de test mise à jour dans `docs/strategie-tests.md` |
+| 2.33 | 2026-12-16 | Flow | Ajout **EF-45** : espace expert-comptable (doc fils `docs/traitements/espace-expert-comptable.md`, EEC-1…EEC-17) — révision par cycle, feuille de travail LCB-FT (NPLAB), acceptation/maintien de mission, contrôle qualité (NPMQ), bascule client (art. 163 code de déontologie) ; 100 % côté client (IndexedDB, schéma local v11) |
 
 ## 1. Contexte
 
