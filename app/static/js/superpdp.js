@@ -11,6 +11,7 @@ import { labelNorm } from './documents-store.js';
 import { creerTiers, rechercherTiers } from './tiers.js';
 import { creerSession, proposerCompteEtTiers, recalculerReleveMensuel } from './imports.js';
 import { ajouterDocument } from './documents-store.js';
+import { refuserLettragesDuGroupe } from './lettrages.js';
 
 export const SUPERPDP_DEFAULT_BASE = 'https://api.superpdp.tech';
 export const CONFIG_ID = 'superpdp';
@@ -166,7 +167,10 @@ export async function rafraichirStatutsPDP(cfg, fetchImpl = fetch) {
             await put('ecritures', e);
           }
         }
-        if (groupe) groupesRefuses.add(groupe);
+        if (groupe) {
+          groupesRefuses.add(groupe);
+          await refuserLettragesDuGroupe(groupe); // EF-42 : lettrages du groupe refusés
+        }
       }
       await put('releve_lignes', l);
       nb++;
