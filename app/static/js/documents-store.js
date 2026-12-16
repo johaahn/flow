@@ -21,6 +21,40 @@ export function labelNorm(s) {
     .trim();
 }
 
+// Seuil de similarité au-delà duquel un libellé appris est considéré comme proche.
+export const SEUIL_FLOU = 0.5;
+
+// Mots vides retirés des tokens de matching (articles + termes bancaires génériques).
+const STOPWORDS = new Set([
+  'le', 'la', 'les', 'de', 'du', 'des', 'et', 'en', 'au', 'aux', 'un', 'une',
+  'a', 'l', 'd', 's', 'n', 'no', 'www', 'http', 'https', 'com', 'fr',
+  'carte', 'paiement', 'prelevement', 'virement', 'achat', 'vir',
+]);
+
+// Tokens de matching : normalisé, sans chiffres ni ponctuation, sans stop-words.
+export function labelTokens(s) {
+  return (labelNorm(s || '').replace(/[^a-z0-9\s]/g, ' ').replace(/\d+/g, ' '))
+    .split(/\s+/)
+    .filter((t) => t && !STOPWORDS.has(t));
+}
+
+// Similarité entre deux listes de tokens : max(Jaccard, ratio de séquence sur tokens triés).
+export function similariteTokens(a, b) {
+  if (!a.length || !b.length) return 0;
+  const setA = new Set(a);
+  const setB = new Set(b);
+  const inter = [...setA].filter((t) => setB.has(t)).length;
+  const jaccard = inter / (setA.size + setB.size - inter);
+  const sa = [...setA].sort().join(' ');
+  const sb = [...setB].sort().join(' ');
+  let i = 0; let j = 0; let matches = 0;
+  while (i < sa.length && j < sb.length) {
+    if (sa[i] === sb[j]) { matches++; i++; j++; } else if (sa[i] < sb[j]) i++; else j++;
+  }
+  const ratio = sa.length + sb.length ? (2 * matches) / (sa.length + sb.length) : 0;
+  return Math.max(jaccard, ratio);
+}
+
 // --- Détection ---
 
 export function findDuplicata(pieceHash, ecritures) {
@@ -47,11 +81,21 @@ export async function proposerCompte(libelle, compteIdActuel = null) {
     exact.sort((a, b) => b.nb - a.nb);
     return { compte_id: exact[0].compte_id, confiance: total ? exact[0].nb / total : 0.5 };
   }
-  // correspondance floue (sous-chaîne)
-  const flou = apprentissages.filter((a) => norm.includes(a.label_norm) || a.label_norm.includes(norm));
-  if (flou.length) {
-    flou.sort((a, b) => b.nb - a.nb);
-    return { compte_id: flou[0].compte_id, confiance: 0.3 };
+  // correspondance floue par tokens (permutations, chiffres, ponctuation)
+  const tokens = labelTokens(libelle);
+  if (tokens.length) {
+    const scores = new Map();
+    let total = 0;
+    for (const a of apprentissages) {
+      const sim = similariteTokens(tokens, labelTokens(a.label_norm));
+      if (sim < SEUIL_FLOU) continue;
+      scores.set(a.compte_id, (scores.get(a.compte_id) || 0) + a.nb * sim);
+      total += a.nb;
+    }
+    if (scores.size) {
+      const [compteId, score] = [...scores.entries()].sort((x, y) => y[1] - x[1])[0];
+      return { compte_id: compteId, confiance: total ? Math.min(1, score / total) : 0 };
+    }
   }
   return { compte_id: compteIdActuel, confiance: 0 };
 }

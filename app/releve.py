@@ -1,6 +1,7 @@
 """Module dédié au relevé bancaire : parsing des lignes, apprentissage
 (libellé normalisé -> compte) et proposition probabiliste de compte."""
 
+import difflib
 import re
 import sqlite3
 import unicodedata
@@ -11,6 +12,16 @@ LIGNE_RE = re.compile(
     re.M,
 )
 
+# Seuil de similarité au-delà duquel un libellé appris est considéré comme proche.
+SEUIL_FLOU = 0.5
+
+# Mots vides retirés des tokens de matching (articles + termes bancaires génériques).
+STOPWORDS = frozenset({
+    "le", "la", "les", "de", "du", "des", "et", "en", "au", "aux", "un", "une",
+    "a", "l", "d", "s", "n", "no", "www", "http", "https", "com", "fr",
+    "carte", "paiement", "prelevement", "virement", "achat", "vir",
+})
+
 
 def label_norm(s: str) -> str:
     return (
@@ -20,6 +31,25 @@ def label_norm(s: str) -> str:
         .lower()
         .strip()
     )
+
+
+def label_tokens(s: str) -> frozenset:
+    """Tokens de matching : normalisé, sans chiffres ni ponctuation, sans stop-words.
+
+    « PAIEMENT CARTE 12/03 AMAZON.FR » -> {"amazon"} ; « FACTURE AMAZON » -> {"facture", "amazon"}.
+    """
+    brut = re.sub(r"[^a-z0-9\s]", " ", label_norm(s))
+    brut = re.sub(r"\d+", " ", brut)
+    return frozenset(t for t in brut.split() if t and t not in STOPWORDS)
+
+
+def similarite_tokens(a: frozenset, b: frozenset) -> float:
+    """Similarité entre deux ensembles de tokens : max(Jaccard, ratio difflib sur tokens triés)."""
+    if not a or not b:
+        return 0.0
+    jaccard = len(a & b) / len(a | b)
+    ratio = difflib.SequenceMatcher(None, " ".join(sorted(a)), " ".join(sorted(b))).ratio()
+    return max(jaccard, ratio)
 
 
 def parse_releve(text: str) -> list[dict]:
@@ -51,8 +81,9 @@ def parse_releve_auto(text: str, type_document: str = "") -> list[dict]:
 def proposer_compte(conn: sqlite3.Connection, label: str) -> tuple[int | None, float]:
     """Compte proposé le plus vraisemblable pour un libellé, avec sa confiance (0..1).
 
-    Apprentissage : fréquence des validations passées pour ce libellé normalisé,
-    sinon correspondance floue (sous-chaîne) sur les libellés appris.
+    Apprentissage : fréquence des validations passées pour ce libellé normalisé
+    (match exact), sinon correspondance floue par tokens (Jaccard / difflib) sur les
+    libellés appris — gère les permutations, chiffres et ponctuation.
     """
     norm = label_norm(label)
     row = conn.execute(
@@ -63,17 +94,25 @@ def proposer_compte(conn: sqlite3.Connection, label: str) -> tuple[int | None, f
     ).fetchone()
     if row and row[2]:
         return row[0], min(1.0, row[1] / row[2])
-    row = conn.execute(
-        """SELECT compte_id, SUM(nb) AS nb, SUM(nb) AS total
-           FROM apprentissage
-           WHERE ? LIKE '%' || label_norm || '%' OR label_norm LIKE '%' || ? || '%'
-           GROUP BY compte_id ORDER BY nb DESC LIMIT 1""",
-        (norm, norm),
-    ).fetchone()
-    if row:
-        total = conn.execute("SELECT SUM(nb) FROM apprentissage").fetchone()[0] or 1
-        return row[0], min(1.0, row[1] / total)
-    return None, 0.0
+    # Correspondance floue par tokens : score(compte) = somme des nb x similarité
+    # sur les libellés appris dont la similarité atteint le seuil.
+    tokens = label_tokens(label)
+    if not tokens:
+        return None, 0.0
+    scores: dict[int, float] = {}
+    total = 0.0
+    for label_norm_b, compte_id, nb in conn.execute(
+        "SELECT label_norm, compte_id, nb FROM apprentissage"
+    ):
+        sim = similarite_tokens(tokens, label_tokens(label_norm_b))
+        if sim < SEUIL_FLOU:
+            continue
+        scores[compte_id] = scores.get(compte_id, 0.0) + nb * sim
+        total += nb
+    if not scores:
+        return None, 0.0
+    best = max(scores.items(), key=lambda kv: kv[1])
+    return best[0], min(1.0, best[1] / total)
 
 
 def enregistrer_apprentissage(conn: sqlite3.Connection, label: str, compte_id: int) -> None:

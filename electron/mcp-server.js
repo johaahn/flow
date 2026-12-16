@@ -2,6 +2,7 @@
 // Le LLM externe (via connecteur custom type Vibe) pilote l'application locale.
 
 import { createServer } from 'node:http';
+import { proposerCompte } from './label-match.js';
 
 export const MCP_HOST = '127.0.0.1';
 
@@ -110,6 +111,32 @@ function buildTools(store) {
       inputSchema: { type: 'object', properties: { role: { type: 'string' } }, required: ['role'] },
       roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
       run: () => ({ ok: true, comptes: store.list('comptes') }),
+    },
+    {
+      name: 'proposer_compte',
+      description: 'Propose un compte (et un tiers) pour un libellé de ligne bancaire/facture, '
+        + 'd\'après l\'apprentissage des validations passées (match exact puis flou par tokens).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          role: { type: 'string' },
+          label: { type: 'string' },
+          montant: { type: 'number' },
+        },
+        required: ['role', 'label'],
+      },
+      roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
+      run: ({ label }) => {
+        const proposition = proposerCompte(store.list('apprentissage') || [], String(label || ''));
+        const compte = proposition.compte_id != null
+          ? (store.list('comptes') || []).find((c) => c.id === proposition.compte_id)
+          : null;
+        return {
+          ok: true,
+          ...proposition,
+          compte: compte ? { id: compte.id, numero: compte.numero, libelle: compte.libelle } : null,
+        };
+      },
     },
     {
       name: 'insert_compte',
