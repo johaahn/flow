@@ -9,7 +9,8 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
 
 import {
   TYPES_DOCUMENTS, creerSession, listerRelevesMensuels, validerLigne,
-  contenuNorm, proposerCompteEtTiers, enregistrerApprentissage2d,
+  contenuNorm, proposerCompteEtTiers, enregistrerApprentissage2d, groupesDesequilibres,
+  ecrituresDuGroupe,
 } from '../../../app/static/js/imports.js';
 
 beforeEach(() => {
@@ -41,6 +42,33 @@ describe('sessions import / relevés mensuels (EF-32)', () => {
     expect(releves[0].statut).toBe('solde');
     expect(releves[0].nb_lignes_restantes).toBe(0);
     expect((await validerLigne(999)).error).toMatch(/introuvable/);
+  });
+});
+
+describe('groupes de lignes (IMP-7)', () => {
+  it('groupesDesequilibres : somme nulle = OK, sinon groupe signalé', () => {
+    const lignes = [
+      { groupe_id: 'g1', montant: 100 }, { groupe_id: 'g1', montant: -100 },
+      { groupe_id: 'g2', montant: 100 }, { groupe_id: 'g2', montant: -90 },
+      { montant: 50 }, // sans groupe_id : ignoré
+    ];
+    const deseq = groupesDesequilibres(lignes);
+    expect(deseq.has('g1')).toBe(false);
+    expect(deseq.has('g2')).toBe(true);
+    expect(deseq.size).toBe(1);
+    expect(groupesDesequilibres([]).size).toBe(0);
+  });
+});
+
+describe('lien facture -> écritures (V-LIEN-2)', () => {
+  it('ecrituresDuGroupe : filtre les écritures du groupe', () => {
+    const ecritures = [
+      { id: 1, groupe_id: 'superpdp:A1' }, { id: 2, groupe_id: 'superpdp:A1' },
+      { id: 3, groupe_id: 'facturex:h9' }, { id: 4, groupe_id: null },
+    ];
+    expect(ecrituresDuGroupe(ecritures, 'superpdp:A1').map((e) => e.id)).toEqual([1, 2]);
+    expect(ecrituresDuGroupe(ecritures, null)).toEqual([]);
+    expect(ecrituresDuGroupe(ecritures, 'inconnu')).toEqual([]);
   });
 });
 

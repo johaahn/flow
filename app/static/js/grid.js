@@ -143,6 +143,7 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
     }
     rows.forEach((row, r) => {
       const tr = document.createElement('tr');
+      if (row.rowClass) tr.className = row.rowClass;
       columns.forEach((col, c) => {
         const td = document.createElement('td');
         if (col.type === 'delete') {
@@ -158,7 +159,7 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = col.actionLabel || 'Valider';
-          btn.addEventListener('click', () => opts.onAction && opts.onAction(row));
+          btn.addEventListener('click', () => opts.onAction && opts.onAction(row, col.key));
           td.appendChild(btn);
         } else if (col.type === 'link') {
           const a = document.createElement('a');

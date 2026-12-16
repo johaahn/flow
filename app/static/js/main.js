@@ -13,6 +13,39 @@ import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from '
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
+import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
+import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
+import { hashFichier } from './facturex.js';
+import { tiersNoteDeFrais } from './notefrais.js';
+import { importerFichiers } from './import-pipeline.js';
+
+// Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
+async function fichiersDepuisDataTransfer(dt) {
+  const out = [];
+  const entries = [];
+  for (const item of dt.items || []) {
+    const e = item.webkitGetAsEntry && item.webkitGetAsEntry();
+    if (e) entries.push(e);
+  }
+  if (entries.length) {
+    const walk = (entry, done) => {
+      if (entry.isFile) {
+        entry.file((f) => done(null, f), () => done(null, null));
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        const readAll = () => reader.readEntries((batch) => {
+          if (!batch.length) return;
+          batch.forEach((b) => walk(b, (err, f) => { if (f) out.push(f); }));
+          readAll();
+        }, () => {});
+        readAll();
+      }
+    };
+    await Promise.all(entries.map((e) => new Promise((res) => walk(e, () => res()))));
+    return out;
+  }
+  return [...(dt.files || [])];
+}
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -57,7 +90,7 @@ const state = {
   exercices: [],
   ecritures: [],
   role: 'comptable',
-  filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' },
+  filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '', groupe_id: null },
   sort: { key: 'date', dir: 'desc' },
   page: 1,
 };
@@ -241,6 +274,7 @@ function filteredEcritures() {
       if (f.montantMin != null && amount < f.montantMin) return false;
       if (f.montantMax != null && amount > f.montantMax) return false;
     }
+    if (f.groupe_id && e.groupe_id !== f.groupe_id) return false;
     return true;
   });
 }
@@ -301,7 +335,7 @@ function renderFilters() {
       renderEcritures();
     });
     $('btn-flt-reset').addEventListener('click', () => {
-      state.filters = { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '' };
+      state.filters = { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '', groupe_id: null };
       fj.value = '';
       fc.value = '';
       $('flt-montant-min').value = '';
@@ -433,12 +467,18 @@ function renderEcritures() {
   const sorted = sortedFilteredEcritures();
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   if (state.page > totalPages) state.page = totalPages;
-  const rows = sorted.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+  const rows = sorted.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE)
+    .map((e) => (state.filters.groupe_id && e.groupe_id === state.filters.groupe_id
+      ? { ...e, rowClass: 'ecriture-liee' }
+      : e));
   const countEl = $('ecritures-count');
   if (countEl) {
-    countEl.textContent = state.ecritures.length === sorted.length
+    const base = state.ecritures.length === sorted.length
       ? `${sorted.length} écriture(s) affichée(s)`
       : `${sorted.length} écriture(s) affichée(s) sur ${state.ecritures.length}`;
+    countEl.textContent = state.filters.groupe_id
+      ? `Groupe ${state.filters.groupe_id} — ${base} (surligné = lié à la facture)`
+      : base;
   }
   const pageEl = $('ecritures-page');
   if (pageEl) pageEl.textContent = sorted.length === 0 ? '' : `Page ${state.page} / ${totalPages}`;
@@ -964,6 +1004,9 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'banque') renderBanque();
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
+      if (btn.dataset.sub === 'superpdp') renderSuperPDP();
+      if (btn.dataset.sub === 'facturex') renderFactureX();
+      if (btn.dataset.sub === 'notefrais') renderNoteFrais();
     });
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
@@ -973,40 +1016,13 @@ function setupTraitementSubTabs() {
   async function traiterUploads(files, typeDoc, msgEl, renderFn) {
     const pdfs = [...files].filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
     if (pdfs.length === 0) return;
-    const fd = new FormData();
-    for (const f of pdfs) fd.append('files', f);
-    fd.append('type_document', typeDoc);
-    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-    const body = await res.json();
-    if (!body.ok) {
-      msgEl.textContent = body.error || `Erreur (${res.status})`;
-      return;
-    }
-    const ecritures = await getAll('ecritures');
-    let nbLignes = 0, nbDuplicata = 0;
-    for (const f of pdfs) {
-      const hash = await sha256File(f);
-      const fournisseur = f.name.replace(/\.pdf$/i, '');
-      const duplicata = findDuplicata(hash, ecritures);
-      const contenu = await f.arrayBuffer();
-      const { document: doc } = await ajouterDocument({ filename: f.name, fournisseur, hash, contenu });
-      for (const ln of body.lignes.filter((l) => l.source === f.name && !l.erreur)) {
-        const prop = await proposerCompte(ln.libelle);
-        await put('releve_lignes', {
-          id: Date.now() + Math.floor(Math.random() * 1e6) + nbLignes,
-          source: f.name, date: ln.date, libelle: ln.libelle,
-          montant: ln.montant, compte_id: prop.compte_id, confiance: prop.confiance,
-          statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
-          document_id: doc.id, piece_hash: hash,
-        });
-        nbLignes++;
-        if (duplicata) nbDuplicata++;
-      }
-    }
+    // Pipeline unique (import-pipeline.js) : OCR/LLM serveur, document attaché,
+    // affectation par ligne du relevé, session + relevé mensuel.
+    const res = await importerFichiers(pdfs, { typeDoc, source: 'pdf' });
     notifyChanged();
     syncNow();
-    msgEl.textContent = `${nbLignes} ligne(s) proposée(s) depuis ${pdfs.length} PDF` +
-      (nbDuplicata ? ` — ${nbDuplicata} en duplicata (pièce déjà connue)` : '') + '.';
+    msgEl.textContent = `${res.nb} ligne(s) proposée(s) depuis ${pdfs.length} PDF` +
+      (res.nbDuplicata ? ` — ${res.nbDuplicata} en duplicata (pièce déjà connue)` : '') + '.';
     renderFn();
   }
 
@@ -1067,19 +1083,36 @@ function setupTraitementSubTabs() {
 
 async function fetchLignes() {
   const lignes = await getAll('releve_lignes');
+  const tiers = await getAll('tiers');
   return lignes.map((l) => ({
     ...l,
     etat: l.statut || l.etat || 'brouillon',
     compte_numero: state.comptes.find((c) => c.id === l.compte_id)?.numero || null,
+    tiers_nom: tiers.find((t) => t.id === l.tiers_id)?.nom || null,
   }));
 }
 
-function renderLignes(tbody, lignes, withSource) {
+async function fetchTiersOptions() {
+  const tiers = await getAll('tiers');
+  return [
+    { value: '', label: '—' },
+    ...tiers.map((t) => ({ value: t.id, label: `${t.nom} (${t.type})` })),
+  ];
+}
+
+async function renderLignes(tbody, lignes, withSource) {
+  const tiersOptions = await fetchTiersOptions();
+  // IMP-7 : groupes (factures) non équilibrés -> surlignés
+  const deseq = groupesDesequilibres(lignes);
   const rows = lignes.map((l) => ({
     ...l,
     compte_label: l.compte_numero
       ? `${l.compte_numero} (conf. ${(l.confiance * 100).toFixed(0)}%)`
       : '—',
+    rowClass: [
+      l.groupe_id && deseq.has(l.groupe_id) ? 'groupe-desequilibre' : '',
+      l.statut && l.statut !== 'valide' ? 'ligne-non-validee' : '',
+    ].filter(Boolean).join(' '),
   }));
   const columns = [];
   if (withSource) columns.push({ key: 'source', label: 'Source', type: 'text', editable: false });
@@ -1096,6 +1129,12 @@ function renderLignes(tbody, lignes, withSource) {
       format: (v, row) => row.compte_label || '—',
     },
     {
+      key: 'tiers_id', label: 'Tiers', type: 'select', editable: true,
+      options: () => tiersOptions,
+      format: (v, row) => row.tiers_nom || '—',
+    },
+    { key: 'statut_pdp', label: 'Statut PDP', type: 'text', editable: false, format: (v) => v || '—' },
+    {
       key: 'etat', label: 'État', type: 'select', editable: true,
       options: () => [
         { value: 'brouillon', label: 'brouillon' },
@@ -1111,6 +1150,13 @@ function renderLignes(tbody, lignes, withSource) {
       href: (row) => row.document_id ? `pj://${row.document_id}` : '#',
       linkLabel: 'PJ',
     },
+    {
+      key: 'voir_ecritures', label: 'Écritures', type: 'link', editable: false,
+      href: (row) => row.groupe_id ? `#ecritures?groupe=${encodeURIComponent(row.groupe_id)}` : '#',
+      linkLabel: 'Écritures',
+    },
+    { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
+    { key: 'regen', label: '', type: 'action', actionLabel: '↺' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
@@ -1118,6 +1164,7 @@ function renderLignes(tbody, lignes, withSource) {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
       if (key === 'etat') target.statut = value;
+      else if (key === 'tiers_id') target.tiers_id = value === '' ? null : Number(value);
       else target[key] = value;
       await put('releve_lignes', target);
       if (key === 'etat' && target.ecriture_id) {
@@ -1129,42 +1176,121 @@ function renderLignes(tbody, lignes, withSource) {
       syncNow();
       renderBanque();
       renderDocLignes();
+      renderSuperPDP();
     },
-    onAction: async (row) => {
+    onAction: async (row, key) => {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
+      // IMP-11 : ajout libre d'une ligne d'écriture dans le groupe (facture) courant
+      if (key === 'ajouter_ligne') {
+        await put('releve_lignes', {
+          id: Date.now() + Math.floor(Math.random() * 1e6),
+          source: target.source, date: target.date, libelle: 'Nouvelle ligne',
+          montant: 0, compte_id: null, confiance: 0, tiers_id: target.tiers_id ?? null,
+          statut: 'propose', ecriture_id: null,
+          session_id: target.session_id ?? null, type_document: target.type_document || '',
+          donnees_json: target.donnees_json ?? null, piece_hash: target.piece_hash ?? null,
+          groupe_id: target.groupe_id || null,
+          created_at: new Date().toISOString(),
+        });
+        notifyChanged();
+        syncNow();
+        renderBanque();
+        renderDocLignes();
+        renderSuperPDP();
+        return;
+      }
       // EF-21 : duplicata -> aucune écriture créée ; doublon -> créée mais marquée
       if (target.statut === 'duplicata') {
         alert('Duplicata : cette pièce (hash identique) a déjà généré une écriture — aucune écriture créée.');
         return;
       }
+      // EF-38 : régénération après suppression des écritures du groupe
+      if (key === 'regen') {
+        const groupeId = target.groupe_id;
+        const restants = ecrituresDuGroupe(await getAll('ecritures'), groupeId);
+        if (restants.length) {
+          alert('Les écritures du groupe existent encore : supprimez-les d\'abord (lien « Écritures ») avant de régénérer.');
+          return;
+        }
+        const groupe = groupeId ? stored.filter((l) => l.groupe_id === groupeId) : [target];
+        let parts = null;
+        if (target.donnees_json && target.type_document) {
+          parts = await lignesDepuisFactureJson(JSON.parse(target.donnees_json), {
+            typeDoc: target.type_document, source: target.source,
+            groupeId, hash: target.piece_hash, sessionId: target.session_id,
+          });
+        }
+        for (const t of groupe) {
+          if (parts) {
+            const p = parts.find((x) => x.role === t.role) || parts[0];
+            Object.assign(t, { ...p, id: t.id, created_at: t.created_at });
+          }
+          t.statut = 'propose';
+          t.ecriture_id = null;
+          await put('releve_lignes', t);
+        }
+        await listerRelevesMensuels();
+        notifyChanged();
+        syncNow();
+        renderBanque();
+        renderDocLignes();
+        renderSuperPDP();
+        renderFactureX();
+        renderNoteFrais();
+        return;
+      }
+      // IMP-7 : une facture (groupe_id) = plusieurs écritures validées ensemble
+      const groupe = target.groupe_id
+        ? stored.filter((l) => l.groupe_id === target.groupe_id && l.statut !== 'duplicata')
+        : [target];
       const ecritures = await getAll('ecritures');
-      const fournisseur = target.source.replace(/\.pdf$/i, '');
-      const isDoublon = findDoublon(target.date, target.montant, fournisseur, ecritures);
-      const ecriture = {
-        id: Date.now(), date: target.date, journal_id: null, compte_id: target.compte_id,
-        libelle: target.libelle, debit: target.montant >= 0 ? target.montant : 0,
-        credit: target.montant < 0 ? -target.montant : 0,
-        etat: isDoublon ? 'doublon' : 'brouillon', exercice_id: null,
-        document_id: target.document_id || null,
-        piece_ref: target.source || null,
-        piece_hash: target.piece_hash || null,
-        fournisseur,
-      };
-      await put('ecritures', ecriture);
-      // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
-      await enregistrerApprentissage(target.libelle, target.compte_id);
+      const fournisseur = String(target.source).replace(/\.pdf$/i, '');
+      // Traitement comptable français : une facture = UNE écriture (même ecriture_num,
+      // même journal AC/VE/OD/BQ) composée de plusieurs lignes équilibrées (IMP-7).
+      const JOURNAL_PAR_TYPE = { facture_achat: 'AC', facture_vente: 'VE', note_frais: 'OD', releve_bancaire: 'BQ' };
+      const codeJournal = JOURNAL_PAR_TYPE[target.type_document] || 'OD';
+      const journal = (await getAll('journaux')).find((j) => j.code === codeJournal) || null;
+      const ecritureNum = target.groupe_id || `L${target.id}`;
+      const idsCreees = [];
+      let isDoublon = false;
+      for (const t of groupe) {
+        if (!isDoublon) isDoublon = findDoublon(t.date, t.montant, fournisseur, ecritures);
+        const ecriture = {
+          id: Date.now() + idsCreees.length, date: t.date,
+          journal_id: journal ? journal.id : null, ecriture_num: ecritureNum,
+          compte_id: t.compte_id,
+          libelle: t.libelle, debit: t.montant >= 0 ? t.montant : 0,
+          credit: t.montant < 0 ? -t.montant : 0,
+          etat: isDoublon ? 'doublon' : 'brouillon', exercice_id: null,
+          document_id: t.document_id || null,
+          piece_ref: t.source || null,
+          piece_hash: t.piece_hash || null,
+          tiers_id: t.tiers_id ?? null,
+          groupe_id: t.groupe_id || null,
+          fournisseur,
+        };
+        await put('ecritures', ecriture);
+        ecritures.push/ecriture);
+        idsCreees.push(ecriture.id);
+        // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
+        await enregistrerApprentissage(t.libelle, t.compte_id);
+        // EF-32 IMP-10 : correction opérateur (compte/tiers) réinjectée pour la prochaine facture
+        if (t.compte_id) await enregistrerApprentissage2d(t.libelle, t.compte_id, t.tiers_id ?? null);
+        t.ecriture_id = ecriture.id;
+        t.statut = ecriture.etat;
+        await put('releve_lignes', t);
+      }
+      await listerRelevesMensuels();
       const docsFournisseur = await documentsDuFournisseur(fournisseur);
       const liees = await ecrituresLiees(target.compte_id);
-      target.ecriture_id = ecriture.id;
-      target.statut = ecriture.etat;
-      await put('releve_lignes', target);
       notifyChanged();
       syncNow();
       await loadLocal();
       renderBanque();
       renderDocLignes();
-      const msg = [`Écriture #${ecriture.id} créée (${ecriture.etat})`];
+      renderSuperPDP();
+      const msg = [`${idsCreees.length} écriture(s) créée(s) (#${idsCreees.join(', #')})`];
       if (isDoublon) msg.push('⚠ doublon détecté (date+montant+fournisseur identiques)');
       if (docsFournisseur.length > 1) msg.push(`${docsFournisseur.length} documents du même fournisseur`);
       if (liees.length) msg.push(`${liees.length} écriture(s) liée(s) au compte`);
@@ -1173,6 +1299,23 @@ function renderLignes(tbody, lignes, withSource) {
     },
   });
 }
+
+// Lien « Écritures » d'une facture/note validée : onglet Écritures filtré + surligné
+// sur les écritures du groupe (édition/suppression possibles après validation).
+function ouvrirEcrituresGroupe(groupeId) {
+  state.filters.groupe_id = groupeId;
+  state.page = 1;
+  $('tab-ecritures').click();
+  renderEcritures();
+}
+
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href^="#ecritures?groupe="]');
+  if (!a) return;
+  ev.preventDefault();
+  const groupe = new URLSearchParams(a.getAttribute('href').split('?')[1]).get('groupe');
+  if (groupe) ouvrirEcrituresGroupe(groupe);
+});
 
 // Ouverture de la pièce jointe locale (pj://<document_id>) depuis IndexedDB.
 document.addEventListener('click', async (ev) => {
@@ -1188,12 +1331,197 @@ document.addEventListener('click', async (ev) => {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
+// Rendu commun à toutes les vues de lignes proposées (Banque, Documents, SuperPDP,
+// Facture-X) : une fois la facture obtenue en JSON, tout passe par le même pipeline
+// (lignesDepuisFactureJson) et le même affichage (renderLignes) -> tests minimisés.
+async function renderVueLignes(tbodySelector, prefixeSource, withSource) {
+  const toutes = await fetchLignes();
+  const lignes = prefixeSource
+    ? toutes.filter((l) => String(l.source || '').startsWith(prefixeSource))
+    : toutes;
+  await renderLignes(document.querySelector(tbodySelector), lignes, withSource);
+}
+
 async function renderBanque() {
-  renderLignes(document.querySelector('#banque-table tbody'), await fetchLignes(), false);
+  await renderVueLignes('#banque-table tbody', null, false);
 }
 
 async function renderDocLignes() {
-  renderLignes(document.querySelector('#doc-table tbody'), await fetchLignes(), true);
+  await renderVueLignes('#doc-table tbody', null, true);
+}
+
+// --- EF-34 : connecteur SuperPDP (factures achat & vente par API directe navigateur) ---
+
+async function renderSuperPDP() {
+  await renderVueLignes('#superpdp-table tbody', 'superpdp:', true);
+  const cfg = await superpdpGetConfig();
+  if (cfg) {
+    $('superpdp-base').value = cfg.base_url;
+    $('superpdp-client-id').value = cfg.client_id;
+    $('superpdp-client-secret').value = cfg.client_secret;
+  } else {
+    $('superpdp-base').value = SUPERPDP_DEFAULT_BASE;
+  }
+}
+
+async function setupSuperPDP() {
+  $('superpdp-config-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const res = await superpdpSaveConfig({
+      base_url: $('superpdp-base').value.trim() || SUPERPDP_DEFAULT_BASE,
+      client_id: $('superpdp-client-id').value.trim(),
+      client_secret: $('superpdp-client-secret').value,
+    });
+    $('superpdp-msg').textContent = res.error ? res.error : 'Configuration SuperPDP enregistrée localement.';
+  });
+
+  async function recuperer(direction, btnId) {
+    await withBusy(btnId, 'Récupération en cours…', async () => {
+      const cfg = await superpdpGetConfig();
+      if (!cfg) {
+        $('superpdp-msg').textContent = 'Connecteur non configuré : renseignez URL, client ID et secret.';
+        return;
+      }
+      try {
+        const res = await importerFactures(cfg, direction);
+        if (res.error) { $('superpdp-msg').textContent = res.error; return; }
+        notifyChanged();
+        syncNow();
+        await loadLocal();
+        await renderSuperPDP();
+        $('superpdp-msg').textContent =
+          `${res.nb} facture(s) ${direction === 'inbound' ? 'd\'achat' : 'de vente'} importée(s)` +
+          (res.nbDuplicata ? ` — ${res.nbDuplicata} déjà connue(s)` : '') + '.';
+      } catch (err) {
+        $('superpdp-msg').textContent = `Erreur SuperPDP : ${err.message}`;
+      }
+    });
+  }
+
+  $('btn-superpdp-achat').addEventListener('click', () => recuperer('inbound', 'btn-superpdp-achat'));
+  $('btn-superpdp-vente').addEventListener('click', () => recuperer('outbound', 'btn-superpdp-vente'));
+  $('btn-superpdp-statuts').addEventListener('click', async () => {
+    await withBusy('btn-superpdp-statuts', 'Statuts en cours…', async () => {
+      const cfg = await superpdpGetConfig();
+      if (!cfg) { $('superpdp-msg').textContent = 'Connecteur non configuré.'; return; }
+      try {
+        const r = await rafraichirStatutsPDP(cfg);
+        notifyChanged();
+        syncNow();
+        await renderSuperPDP();
+        $('superpdp-msg').textContent = `Statuts PDP rafraîchis pour ${r.nb} facture(s).`;
+      } catch (err) {
+        $('superpdp-msg').textContent = `Erreur SuperPDP : ${err.message}`;
+      }
+    });
+  });
+}
+
+// --- EF-35 : sous-section « Facture-X » (XML local ou PDF via OCR/LLM serveur) ---
+
+async function renderFactureX() {
+  await renderVueLignes('#facturex-table tbody', 'facturex:', true);
+}
+
+// --- EF-36 : notes de frais (salarié/gérant/associé), même pipeline que Facture-X ---
+
+async function renderNoteFrais() {
+  await renderVueLignes('#notefrais-table tbody', 'notefrais:', true);
+  const sel = $('notefrais-tiers');
+  const courant = sel.value;
+  const tiers = await tiersNoteDeFrais();
+  sel.innerHTML = '';
+  for (const t of tiers) {
+    const o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = `${t.nom} (${t.type}${t.compte_aux ? ', ' + t.compte_aux : ''})`;
+    sel.appendChild(o);
+  }
+  if (courant) sel.value = courant;
+}
+
+async function setupNoteFrais() {
+  async function analyser(files) {
+    const liste = [...files].filter((f) => /\.pdf$/i.test(f.name));
+    if (!liste.length) return;
+    const tiersId = Number($('notefrais-tiers').value) || null;
+    const tiers = (await getAll('tiers')).find((t) => t.id === tiersId) || null;
+    if (!tiers) { $('notefrais-msg').textContent = 'Sélectionnez un salarié / gérant / associé.'; return; }
+    await withBusy('btn-notefrais-ocr', 'Analyse en cours…', async () => {
+      // Pipeline unique, affectation au niveau du groupe (note = document)
+      const res = await importerFichiers(liste, { typeDoc: 'note_frais', source: 'notefrais', tiers, ocr: true });
+      notifyChanged();
+      syncNow();
+      await loadLocal();
+      renderBanque();
+      renderDocLignes();
+      renderSuperPDP();
+      renderFactureX();
+      renderNoteFrais();
+      $('notefrais-msg').textContent = `${res.nb} ligne(s) proposée(s) depuis ${liste.length} note(s) de frais — non validées en rouge.`;
+    });
+  }
+
+  $('notefrais-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await analyser([...$('notefrais-files').files, ...$('notefrais-dir').files]);
+    $('notefrais-files').value = '';
+    $('notefrais-dir').value = '';
+  });
+
+  const dz = $('notefrais-dropzone');
+  dz.addEventListener('dragover', (ev) => { ev.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dz.classList.remove('dragover');
+    await analyser(await fichiersDepuisDataTransfer(ev.dataTransfer));
+  });
+}
+
+async function setupFactureX() {
+  async function insererFichiers(files, modeOcr) {
+    const liste = [...files].filter((f) => /\.(xml|pdf)$/i.test(f.name));
+    if (!liste.length) return;
+    const typeDoc = $('facturex-type-doc').value;
+    await withBusy(modeOcr ? 'btn-facturex-ocr' : 'btn-facturex-inserer', 'Traitement en cours…', async () => {
+      // Pipeline unique : XML parsé local, PDF via OCR/LLM serveur (si modeOcr)
+      const res = await importerFichiers(liste, { typeDoc, source: 'facturex', ocr: modeOcr });
+      notifyChanged();
+      syncNow();
+      await loadLocal();
+      renderBanque();
+      renderDocLignes();
+      renderSuperPDP();
+      renderFactureX();
+      $('facturex-msg').textContent = `${res.nb} ligne(s) proposée(s) depuis ${liste.length} facture(s) — non validées en rouge.`;
+    });
+  }
+
+  function fichiersSelectionnes() {
+    return [...$('facturex-files').files, ...$('facturex-dir').files];
+  }
+
+  $('facturex-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await insererFichiers(fichiersSelectionnes(), false);
+    $('facturex-files').value = '';
+    $('facturex-dir').value = '';
+  });
+  $('btn-facturex-ocr').addEventListener('click', async () => {
+    await insererFichiers(fichiersSelectionnes(), true);
+    $('facturex-files').value = '';
+    $('facturex-dir').value = '';
+  });
+
+  const dz = $('facturex-dropzone');
+  dz.addEventListener('dragover', (ev) => { ev.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dz.classList.remove('dragover');
+    await insererFichiers(await fichiersDepuisDataTransfer(ev.dataTransfer), false);
+  });
 }
 
 async function renderIS() {
@@ -1737,6 +2065,9 @@ async function init() {
 
   setupTabs();
   setupTraitementSubTabs();
+  setupSuperPDP();
+  setupFactureX();
+  setupNoteFrais();
   setupEcritureSort();
   setupPagination();
   setupUndo();

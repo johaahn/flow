@@ -64,9 +64,12 @@ export async function recalculerReleveMensuel(releveId) {
   const releve = releves.find((r) => r.id === releveId);
   if (!releve) return null;
   const lignes = await getAll('releve_lignes');
-  const duReleve = lignes.filter(
-    (l) => l.type_document === releve.type_document && periodeOf(l.date) === releve.periode
-  );
+  let duReleve = lignes.filter((l) => l.session_id === releve.session_id);
+  if (duReleve.length === 0) {
+    duReleve = lignes.filter(
+      (l) => l.type_document === releve.type_document && periodeOf(l.date) === releve.periode
+    );
+  }
   releve.nb_lignes_total = duReleve.length;
   releve.nb_lignes_validees = duReleve.filter((l) => l.statut === 'valide').length;
   releve.nb_lignes_restantes = releve.nb_lignes_total - releve.nb_lignes_validees;
@@ -81,6 +84,23 @@ export async function listerRelevesMensuels(typeDocument = null) {
   if (typeDocument) releves = releves.filter((r) => r.type_document === typeDocument);
   for (const r of releves) await recalculerReleveMensuel(r.id);
   return getAll('releves_mensuels');
+}
+
+// Groupes de lignes (groupe_id) dont la somme des montants n'est pas nulle :
+// mis en évidence dans l'IHM tant que le groupe n'est pas équilibré (écriture valide).
+export function groupesDesequilibres(lignes) {
+  const sommes = new Map();
+  for (const l of lignes || []) {
+    if (!l.groupe_id) continue;
+    sommes.set(l.groupe_id, (sommes.get(l.groupe_id) || 0) + (Number(l.montant) || 0));
+  }
+  return new Set([...sommes.entries()].filter(([, s]) => Math.abs(s) > 0.005).map(([g]) => g));
+}
+
+// Écritures liées à un groupe (facture/note) : filtre + surlignage dans la vue Écritures.
+export function ecrituresDuGroupe(ecritures, groupeId) {
+  if (!groupeId) return [];
+  return (ecritures || []).filter((e) => e.groupe_id === groupeId);
 }
 
 // Validation d'une ligne : IMP-5 (le statut passe à 'valide', le compteur du relevé est

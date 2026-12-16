@@ -41,8 +41,11 @@ l'opérateur ; une fois validées, les écritures sont insérées en comptabilit
 - **IMP-6** — L'anti-doublon EF-21 (hash SHA-256) s'applique à toutes les sources, y
   compris API (idempotence sur l'identifiant externe facture/ligne bancaire).
 - **IMP-7** — Chaque ligne du relevé présente **les écritures correspondantes à valider**
-  (une ligne bancaire ou une facture peut générer plusieurs écritures, ex. HT + TVA) ;
-  la validation s'applique à l'ensemble des écritures de la ligne.
+  (une ligne bancaire ou une facture peut générer plusieurs écritures, ex. HT + TVA + tiers) ;
+  la validation s'applique à l'ensemble des écritures de la ligne. Les lignes d'une même
+  facture partagent un `groupe_id` ; un bouton **« ＋ »** ajoute librement une ligne
+  d'écriture au groupe, et tant que **la somme du groupe n'est pas nulle, ses lignes sont
+  surlignées** (classe `groupe-desequilibre`) dans l'IHM.
 - **IMP-8** — **Identification automatique du tiers** depuis le JSON d'entrée
   (`donnees_json` : nom/SIREN pour une facture, libellé pour une ligne bancaire) par
   matching sur `tiers.nom_norm` ; si le tiers est inconnu, l'opérateur peut **le créer

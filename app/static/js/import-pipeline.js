@@ -1,0 +1,162 @@
+// UN SEUL pipeline d'import de documents -> lignes proposées -> écritures (EF-32/34/35/36).
+// Sources : relevé bancaire PDF, Facture-X (XML/PDF), notes de frais (PDF),
+// SuperPDP (API, via lignesDepuisFactureJson). Zéro connaissance serveur : le PDF part
+// uniquement vers le proxy OCR/LLM zéro rétention /api/banque/ocr.
+// - le document (fichier) est TOUJOURS attaché (store documents + document_id sur
+//   chaque ligne, recopié sur l'écriture à la validation -> lien PJ) ;
+// - l'affectation (compte/tiers) est faite PAR LIGNE du relevé, pas par groupe.
+
+import { getAll, put } from './db-local.js';
+import { sha256File, ajouterDocument, findDuplicata } from './documents-store.js';
+import { creerSession, recalculerReleveMensuel, proposerCompteEtTiers } from './imports.js';
+import { lignesDepuisFactureJson } from './superpdp.js';
+
+function nextId(nb) {
+  return Date.now() + Math.floor(Math.random() * 1e6) + nb;
+}
+
+// --- Parse XML Factur-X (CII/UBL, tolérant, sans DOM) ---
+
+function tag(xml, name) {
+  const m = xml.match(new RegExp(`<(?:[\\w-]+:)?${name}[^>]*>([^<]*)</`));
+  return m ? m[1].trim() : '';
+}
+
+function party(xml, tradePartyName) {
+  const re = new RegExp(`<(?:[\\w-]+:)?${tradePartyName}[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${tradePartyName}>`);
+  const m = xml.match(re);
+  if (!m) return { name: '', siret: '' };
+  return { name: tag(m[1], 'Name'), siret: tag(m[1], 'ID').replace(/^FR/i, '') };
+}
+
+export function parseFactureXXml(xmlText) {
+  if (!xmlText || !/<\?xml|</.test(xmlText)) throw new Error('XML invalide');
+  const grand = Number(tag(xmlText, 'GrandTotalAmount') || 0);
+  const tax = Number(tag(xmlText, 'TaxTotalAmount') || 0);
+  const net = Number(tag(xmlText, 'TaxBasisTotalAmount') || 0) || (grand - tax);
+  return {
+    id: tag(xmlText, 'ID') || null,
+    number: tag(xmlText, 'ID'),
+    issue_date: (tag(xmlText, 'IssueDate') || tag(xmlText, 'DateTimeString') || '').slice(0, 10),
+    seller: party(xmlText, 'SellerTradeParty'),
+    buyer: party(xmlText, 'BuyerTradeParty'),
+    totals: { net, tax, gross: grand || (net + tax) },
+    total_amount: grand || (net + tax),
+    currency_code: tag(xmlText, 'InvoiceCurrencyCode') || tag(xmlText, 'DocumentCurrencyCode') || 'EUR',
+  };
+}
+
+// --- Cœur du pipeline : un document (fichier ou JSON API) -> lignes proposées ---
+
+export async function importerDocument({
+  nom, hash, contenu = null, inv = null, lignesOcr = null,
+  typeDoc, source = 'pdf', tiers = null, sessionId = null,
+}) {
+  if (!sessionId) {
+    const s = await creerSession({ type_document: typeDoc, source, reference: nom });
+    sessionId = s.id;
+  }
+  const fournisseur = tiers?.nom || inv?.seller?.name || nom.replace(/\.(pdf|xml)$/i, '');
+  // Le document est attaché (store documents) et référencé par chaque ligne.
+  const { document } = await ajouterDocument({ filename: nom, fournisseur, hash, contenu });
+  const groupeId = `${source}:${hash || nom}`;
+  const ecritures = await getAll('ecritures');
+  const duplicata = hash ? findDuplicata(hash, ecritures) : false;
+  const comptes = await getAll('comptes');
+  const compteByNumero = (num) => {
+    const c = comptes.find((x) => x.numero === num || String(x.numero || '').startsWith(num));
+    return c ? c.id : null;
+  };
+  let nb = 0;
+  const base = {
+    source: groupeId, statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
+    session_id: sessionId, type_document: typeDoc, piece_hash: hash, groupe_id: groupeId,
+    document_id: document.id, fournisseur,
+    tiers_id: tiers ? tiers.id : null,
+    donnees_json: inv ? JSON.stringify(inv) : (lignesOcr ? JSON.stringify({ fichier: nom, lignes: lignesOcr }) : null),
+  };
+  if (inv) {
+    // Facture JSON (XML Factur-X ou API SuperPDP) -> HT + TVA + tiers, affectation par ligne
+    const parts = await lignesDepuisFactureJson(inv, {
+      typeDoc, source: groupeId, groupeId, hash, sessionId, documentId: document.id,
+    });
+    for (const p of parts) {
+      await put('releve_lignes', { id: nextId(nb), ...p, statut: duplicata ? 'duplicata' : p.statut, ...base, donnees_json: base.donnees_json, created_at: new Date().toISOString() });
+      nb++;
+    }
+  } else {
+    // Lignes OCR. Deux cas :
+    // - note de frais : affectation au niveau du GROUPE (document) comme une facture ;
+    // - relevé bancaire : affectation PAR LIGNE du relevé (chaque ligne = une écriture).
+    const lignes = lignesOcr || [];
+    const total = lignes.reduce((s, l) => s + Math.abs(Number(l.montant) || 0), 0);
+    const propGroupe = typeDoc === 'note_frais'
+      ? await proposerCompteEtTiers({ libelle: nom, fournisseur })
+      : null;
+    for (const ln of lignes) {
+      const prop = typeDoc === 'note_frais'
+        ? propGroupe
+        : await proposerCompteEtTiers({ libelle: ln.libelle, fournisseur });
+      await put('releve_lignes', {
+        id: nextId(nb), ...base,
+        date: ln.date, libelle: ln.libelle,
+        montant: typeDoc === 'note_frais' ? Math.abs(Number(ln.montant) || 0) : Number(ln.montant) || 0,
+        role: typeDoc === 'note_frais' ? 'charge' : 'ligne',
+        compte_id: prop.compte_id, confiance: prop.confiance,
+        created_at: new Date().toISOString(),
+      });
+      nb++;
+    }
+    if (typeDoc === 'note_frais' && total > 0) {
+      // Ligne de remboursement du salarié/gérant/associé (crédit 421, ou 455 via compte_aux)
+      let compteRemb = compteByNumero(tiers?.compte_aux || '421') || compteByNumero('455');
+      await put('releve_lignes', {
+        id: nextId(nb), ...base,
+        date: lignes[0]?.date || '', libelle: `Remboursement — ${fournisseur}`,
+        montant: -total, role: 'tiers', compte_id: compteRemb, confiance: 0,
+        created_at: new Date().toISOString(),
+      });
+      nb++;
+    }
+  }
+  const sessions = await getAll('sessions_import');
+  const session = sessions.find((s) => s.id === sessionId) || null;
+  return { session, sessionId, groupeId, document, nb, duplicata };
+}
+
+// --- Pipeline fichiers (UI) : XML parsé local, PDF via OCR/LLM serveur ---
+
+export async function importerFichiers(files, { typeDoc, source = 'pdf', tiers = null, ocr = true, fetchImpl = fetch }) {
+  const liste = [...files].filter((f) => /\.(xml|pdf)$/i.test(f.name));
+  if (!liste.length) return { session: null, nb: 0, nbDuplicata: 0 };
+  const session = await creerSession({ type_document: typeDoc, source, reference: `${liste.length} fichier(s)` });
+  let nb = 0, nbDuplicata = 0;
+  for (const f of liste) {
+    const hash = await sha256File(f);
+    const contenu = await f.arrayBuffer();
+    if (/\.xml$/i.test(f.name)) {
+      const inv = parseFactureXXml(await f.text());
+      inv.id = inv.id || hash.slice(0, 16);
+      const r = await importerDocument({ nom: f.name, hash, contenu, inv, typeDoc, source, sessionId: session.id });
+      nb += r.nb;
+      if (r.duplicata) nbDuplicata++;
+    } else if (ocr && /\.pdf$/i.test(f.name)) {
+      const fd = new FormData();
+      fd.append('files', f);
+      fd.append('type_document', typeDoc);
+      const res = await fetchImpl('/api/banque/ocr', { method: 'POST', body: fd });
+      const body = await res.json();
+      if (!body.ok) continue;
+      const lignesOcr = (body.lignes || [])
+        .filter((l) => l.source === f.name && !l.erreur)
+        .map((l) => ({ date: l.date, libelle: l.libelle, montant: l.montant }));
+      const r = await importerDocument({ nom: f.name, hash, contenu, lignesOcr, typeDoc, source, tiers, sessionId: session.id });
+      nb += r.nb;
+      if (r.duplicata) nbDuplicata++;
+    }
+  }
+  const releves = await getAll('releves_mensuels');
+  const releve = releves.find((r) => r.session_id === session.id);
+  if (releve) await recalculerReleveMensuel(releve.id);
+  return { session, nb, nbDuplicata };
+}

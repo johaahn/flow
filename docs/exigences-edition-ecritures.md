@@ -49,6 +49,14 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.29 | 2026-12-15 | Flow | Pipeline d'import unique `app/static/js/import-pipeline.js` (Banque PDF, Facture-X XML/PDF, Notes de frais, SuperPDP) : document toujours attaché (`documents` + `document_id` sur lignes -> écriture, lien PJ) ; niveaux d'affectation précisés : facture/note de frais = GROUPE (document), relevé bancaire = LIGNE du relevé (V-PIPE-1) |
+| 2.28 | 2026-12-15 | Flow | Précision EF-39 (read-only SuperPDP) : Flow ne pousse AUCUN statut vers la plateforme ; en revanche la compta s'adapte aux changements lus — facture refusée/rejetée (fr:210/fr:213) → lignes du groupe en statut 'erreur' + écritures du groupe en etat='erreur' (hors traitements, EF-30), fr:212 payée → affiché seulement (V-PDP-2) |
+| 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
+| 2.26 | 2026-12-15 | Flow | Ajout EF-38 : bouton « ↺ Régénérer » sur un groupe de lignes — après suppression des écritures du groupe (via le lien « Écritures »), les lignes sont régénérées depuis le `donnees_json` source (même pipeline `lignesDepuisFactureJson`) et remises à « proposé » ; si des écritures existent encore, la régénération est refusée avec message (V-REG-1) |
+| 2.25 | 2026-12-15 | Flow | Lien facture validée -> vue Écritures filtrée/surlignée sur le groupe (édition/suppression post-validation) : colonne « Écritures » dans les grilles de lignes, filtre `groupe_id` + classe `ecriture-liee` dans la vue Écritures, helper `ecrituresDuGroupe` (V-LIEN-2) |
+| 2.24 | 2026-12-15 | Flow | Ajout EF-36 : sous-section « Notes de frais » (PDF salarié/gérant/associé, drop répertoire/multifichier, OCR/LLM serveur, charge 6xx + TVA 4456 au débit, remboursement 421/455 au crédit) ; correction comptable : une facture = UNE écriture (ecriture_num + journal AC/VE/OD/BQ partagés par le groupe) — V-NF-1…V-NF-4 |
+| 2.23 | 2026-12-15 | Flow | Ajout EF-35 : sous-section « Facture-X » dans Traitement — insertion de factures XML (Factur-X/UBL/CII, parsé localement, découpé HT+TVA+tiers) ou PDF (bouton « OCR/LLM serveur », proxy zéro rétention `/api/banque/ocr`) ; lignes non validées surlignées en rouge (V-FX-1…V-FX-5) |
+| 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
 | 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
 
 ## 1. Contexte
@@ -731,3 +739,151 @@ Document fils : [docs/traitements/imports.md](traitements/imports.md).
   navigation. *Vérifié par* : méta-test EF-16 + test E2E.
 - **V-TRS-7** — Outils MCP `lister_tiers(type)`, `creer/modifier/supprimer_tiers`,
   `ecritures_du_tiers(id)` (V-MCP-1 à jour). *Vérifié par* : tests MCP.
+
+### EF-34 — Connecteur SuperPDP : récupération des factures achat & vente par API
+Référence publique : [documentation SuperPDP](https://www.superpdp.tech/documentation/) /
+[référence OpenAPI](https://www.superpdp.tech/openapi/) (API REST `https://api.superpdp.tech`,
+OAuth2 `client_credentials` → Bearer, `GET /v1.beta/invoices?direction=…&starting_after_id=…`
+paginé via `has_after`).
+
+- **V-SPD-1** — 100 % **côté client** (règle d'architecture section 1) : le navigateur appelle
+  directement l'API SuperPDP ; les credentials (base URL, client_id, client_secret) sont saisis
+  dans l'onglet **« SuperPDP »** de la vue Traitement et stockés dans le store IndexedDB
+  `connecteurs` (chiffré dans le blob de synchro, jamais transmis au serveur Flow).
+  *Vérifié par* : test Vitest — aucune route `/api/*` impliquée ; méta-test EF-16.
+- **V-SPD-2** — Boutons « Récupérer les factures d'achat » (`direction=inbound`) et
+  « Récupérer les factures de vente » (`direction=outbound`) ; pagination complète
+  (`has_after` / `starting_after_id`) jusqu'à épuisement. *Vérifié par* : test Vitest avec
+  fetch injecté (2 pages).
+- **V-SPD-3** — Chaque facture importée crée une **session d'import** (`source='api_facture'`)
+  et **plusieurs lignes proposées groupées** (`releve_lignes.groupe_id = superpdp:<id>`) :
+  `type_document` = `facture_achat`/`facture_vente`, `donnees_json` = JSON brut de la facture,
+  `piece_hash` = SHA-256 de l'id externe SuperPDP. **Une facture = plusieurs écritures
+  (IMP-7)** : ligne HT/produit (compte proposé par apprentissage), ligne TVA (4456 achat /
+  4457 vente), ligne tiers (compte_aux du tiers, sinon 401/411) — montants signés, somme du
+  groupe nulle. La **validation d'une ligne valide tout le groupe** (toutes les écritures de la
+  facture sont insérées ensemble). Le **relevé mensuel** est mis à jour (IMP-1/2).
+  *Vérifié par* : test Vitest (3 lignes équilibrées par facture, validation groupée).
+- **V-SPD-4** — **Anti-doublon** : une facture déjà importée (même `piece_hash`) n'est pas
+  réimportée (`nbDuplicata`). *Vérifié par* : test Vitest (réimport → 0 nouvelle ligne).
+- **V-SPD-5** — **Tiers automatique** (IMP-8) : la contrepartie (seller/buyer) est recherchée
+  dans `tiers`, créée sinon (fournisseur pour achat, client pour vente) ; **compte + tiers
+  proposés par apprentissage 2D** depuis le JSON de la facture (IMP-9) ; la validation
+  réinjecte la correction (IMP-10) et renseigne `ecritures.tiers_id`. *Vérifié par* : tests
+  Vitest + E2E.
+- **V-SPD-6** — Sans configuration, les boutons répondent « Connecteur non configuré »
+  (pattern Teledec EF-14). *Vérifié par* : test Vitest.
+- Implémentation : `app/static/js/superpdp.js` (fetch injectable pour tests), onglet
+  `sub-superpdp` + `superpdp-table` dans `app/templates/index.html`, câblage `main.js`
+  (`setupSuperPDP`, `renderSuperPDP`), colonne « Tiers » ajoutée aux grilles de lignes.
+
+### EF-35 — Sous-section « Facture-X » : insertion de factures XML ou PDF (hors SuperPDP)
+- **V-FX-1** — Nouvel onglet **« Facture-X »** dans la vue Traitement : sélection
+  **multifichier** **XML ou PDF** (`accept=".xml,.pdf"`), sélection **répertoire**
+  (`webkitdirectory`), **drag & drop multifichier ou répertoire** (traversée récursive
+  `webkitGetAsEntry`) + combo type (`facture_achat` / `facture_vente`).
+  *Vérifié par* : méta-test EF-16 + test E2E.
+- **V-FX-0 (code commun)** — Une fois la facture obtenue **au format JSON**, un seul pipeline
+  produit les lignes proposées : `lignesDepuisFactureJson()` (partagé SuperPDP API et
+  import manuel Facture-X) + un seul rendu `renderVueLignes()` pour les 4 vues de lignes
+  (Banque, Documents, SuperPDP, Facture-X) → **une seule suite de tests couvre les deux
+  chemins**. *Vérifié par* : tests Vitest existants (superpdp + facturex passent par le
+  même helper).
+- **V-FX-2** — **XML Factur-X** (CII/UBL) parsé **côté client** (`parseFactureXXml`,
+  extraction tolérante des totaux HT/TVA/TTC, vendeur/acheteur) puis découpé en **lignes
+  groupées HT + TVA + tiers** (`groupe_id= factures:<hash>`, IMP-7) avec session
+  `source='pdf'`. *Vérifié par* : test Vitest (XML CII → 3 lignes équilibrées).
+- **V-FX-3** — Bouton **« Analyser PDF (OCR/LLM serveur) »** : envoie les PDF au proxy zéro
+  rétention `POST /api/banque/ocr` (rien n'est stocké serveur) ; les lignes reconnues
+  alimentent le même groupe de lignes proposées. *Vérifié par* : test E2E avec PDF mocké.
+- **V-FX-4** — **Toute ligne non validée est surlignée en rouge** (classe
+  `ligne-non-validee` tant que `statut != 'valide'`), en plus du surlignage
+  `groupe-desequilibre` si le groupe n'est pas soldé. *Vérifié par* : test Vitest
+  (`groupesDesequilibres`) + test E2E (classe présente/absente après validation).
+- **V-FX-5** — Édition libre de tous les champs (IMP-11) + bouton « ＋ » pour ajouter une
+  ligne au groupe ; validation groupée (IMP-7). *Vérifié par* : tests existants.
+- Implémentation : `app/static/js/facturex.js`, onglet `sub-facturex` + `facturex-table`,
+  câblage `main.js` (`setupFactureX`, `renderFactureX`), CSS `ligne-non-validee`.
+
+### EF-36 — Sous-section « Notes de frais » (salarié / gérant / associé)
+Même style que Facture-X, éléments communs mutualisés : drop **répertoire ou multifichier**
+(`fichiersDepuisDataTransfer`, commun), OCR/LLM serveur (`/api/banque/ocr`, zéro rétention),
+rendu commun `renderVueLignes`, édition libre (IMP-11), validation groupée (IMP-7),
+apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
+
+- **V-NF-1** — Onglet **« Notes de frais »** dans Traitement : sélection multifichier PDF +
+  répertoire (`webkitdirectory`) + drag & drop (répertoire/multifichier) + **combo du
+  salarié/gérant/associé** (tiers de type `salarie`/`actionnaire`, avec compte_aux affiché).
+  *Vérifié par* : méta-test EF-16 + tests Vitest (`tiersNoteDeFrais`).
+- **V-NF-2** — Bouton « Analyser (OCR/LLM serveur) » : chaque PDF → lignes OCR →
+  **une ligne de charge par dépense** (débit 6xx, compte proposé par apprentissage) +
+  **une ligne de remboursement** (crédit **421** salarié/gérant, **455** associé via
+  `compte_aux`), groupe `notefrais:<hash>` équilibré (somme = 0). *Vérifié par* : tests
+  Vitest (`importerNoteDeFrais`).
+- **V-NF-3** — **Traitement comptable français des écritures** : une facture/note = **UNE
+  écriture** — toutes les lignes du groupe partagent le même `ecriture_num` (groupe) et le
+  même **journal** (`AC` achat, `VE` vente, `OD` note de frais, `BQ` relevé bancaire) ;
+  sens PCG : achat = débit 6xx + débit 4456 (TVA déductible) + crédit 401 ; vente = débit
+  411 + crédit 7xx + crédit 4457 (TVA collectée) ; note de frais = débit 6xx + débit 4456
+  + crédit 421/455. *Vérifié par* : test Vitest + revue FEC (`ecriture_num`/`journal_id`).
+- **V-NF-4** — Non validé = surligné rouge ; validation groupée insère toutes les lignes de
+  la note en une écriture. *Vérifié par* : tests existants (renderLignes + groupesDesequilibres).
+- Implémentation : `app/static/js/notefrais.js`, onglet `sub-notefrais` + `notefrais-table`,
+  câblage `main.js` (`setupNoteFrais`, `renderNoteFrais`).
+
+### EF-39 — Statut SuperPDP des factures importées et changement d'état (V-PDP-1)
+- **V-PDP-1a** — À l'import, le **statut PDP** de la facture (champ `status` : received,
+  validated, paid…) est stocké sur chaque ligne (`statut_pdp` + `statut_pdp_at`) et
+  affiché dans une colonne **« Statut PDP »** des grilles de lignes. *Vérifié par* : test
+  Vitest (import → `statut_pdp` renseigné).
+- **V-PDP-1b** — Bouton **« Rafraîchir les statuts PDP »** : `GET /v1.beta/invoices/{id}`
+  pour chaque facture importée (`source=superpdp:<id>`), met à jour `statut_pdp`.
+  *Vérifié par* : test Vitest avec fetch injecté (`statutFacture`, `rafraichirStatutsPDP`).
+- **V-PDP-1c** — **Changer l'état d'une facture déjà importée** : (1) état local de la
+  ligne modifiable inline (colonne « État » : brouillon/valide/erreur/doublon/duplicata) ;
+  (2) si `duplicata` → bouton **« ↺ »** régénère le groupe (EF-38) ; (3) le statut PDP
+  reste lisible/rafraîchi indépendamment. *Vérifié par* : tests Vitest + E2E.
+### EF-40 — Pipeline d'import unique et niveaux d'affectation (V-PIPE-1)
+- **V-PIPE-1a** — **Un seul pipeline** (`app/static/js/import-pipeline.js`) pour toutes les
+  sources : relevé bancaire PDF, Facture-X (XML parsé local / PDF via OCR-LLM serveur),
+  notes de frais PDF, SuperPDP (API). Étapes communes : session d'import → document
+  attaché (store `documents`, `document_id` sur chaque ligne, recopié sur l'écriture à la
+  validation → lien PJ) → lignes proposées groupées (`groupe_id`) → relevé mensuel.
+  *Vérifié par* : tests Vitest communs (superpdp/facturex/notefrais empruntent le même cœur).
+- **V-PIPE-1b** — **Niveaux d'affectation** : **facture et note de frais → au niveau du
+  GROUPE** (une proposition compte/tiers calculée depuis le contenu du document,
+  appliquée à la ligne charge) ; **relevé bancaire → par LIGNE du relevé** (chaque
+  mouvement a sa propre proposition libellé→compte, et chaque ligne du relevé devient
+  une écriture mono-ligne, distincte d'une ligne d'écriture comptable d'une facture).
+  *Vérifié par* : tests Vitest (proposition groupe vs ligne).
+- **V-PDP-2 (read-only SuperPDP)** — Flow **ne pousse jamais** de statut vers SuperPDP
+  (aucun POST de statut côté client). À l'inverse, la **compta s'adapte** aux changements
+  d'état lus lors du rafraîchissement : facture **refusée ou rejetée** (`fr:210`,
+  `fr:213`, achat comme vente) → toutes les lignes du groupe passent en `statut='erreur'`
+  et toutes les écritures du groupe en `etat='erreur'` (elles sortent des traitements
+  bloqués, EF-30) jusqu'à décision de l'opérateur (suppression via le lien « Écritures »,
+  ou remise en état) ; facture **payée** (`fr:212`) → affichée dans « Statut PDP »,
+  sans écriture supplémentaire. *Vérifié par* : test Vitest (fr:210 → lignes + écritures
+  en erreur, comptage par groupe).
+
+### EF-37 — Lien facture validée → vue Écritures de l'opération (V-LIEN-2)
+- **V-LIEN-2a** — À côté de chaque ligne/facture possédant un `groupe_id`, la grille des
+  lignes propose un lien **« Écritures »** (`#ecritures?groupe=<groupe_id>`). *Vérifié par* :
+  méta-test EF-16 + test E2E.
+- **V-LIEN-2b** — Le clic bascule sur la vue **Écritures** avec le filtre
+  `filters.groupe_id` posé : seules les écritures du groupe sont listées, **surlignées**
+  (classe `ecriture-liee`), avec un compteur « Groupe … — N écriture(s) affichée(s) » ;
+  le bouton reset lève le filtre. L'opérateur peut alors **éditer ou supprimer** les
+  écritures (édition inline EF-1/EF-9, suppression avec confirmation EF-31) après une
+  validation par erreur. *Vérifié par* : test Vitest (`ecrituresDuGroupe`) + test E2E
+  (clic → filtre appliqué, lignes surlignées).
+
+### EF-38 — Régénération d'un groupe après suppression (V-REG-1)
+- **V-REG-1** — Chaque groupe de lignes propose un bouton **« ↺ »** : si les écritures du
+  groupe ont été supprimées (via le lien « Écritures », EF-37), les lignes du groupe sont
+  **régénérées depuis le `donnees_json` source** (même pipeline `lignesDepuisFactureJson` :
+  HT + TVA + tiers, compte/tiers reproposés) et remises au statut `propose` ; le relevé
+  mensuel est recalculé. Si des écritures du groupe existent encore, la régénération est
+  **refusée** avec un message invitant à les supprimer d'abord. *Vérifié par* : test E2E
+  (suppression → ↺ → lignes de retour à « proposé », groupe rééquilibré) + tests Vitest
+  du pipeline commun.
