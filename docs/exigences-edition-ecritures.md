@@ -62,6 +62,7 @@
 | 2.31 | 2026-12-16 | Flow | Ajout **EF-43** : matching flou par tokens pour l'apprentissage libellé → compte (remplace le repli sous-chaîne) ; **EF-44** : proposition de compte à la demande par chaîne LLM externe (tool-calling sur le MCP local, mode mock `FLOW_LLM_MOCK=1`) ; EF-5 étendu à tous les champs à liste préétablie/expert (`enhanceSelect`) |
 | 2.32 | 2026-12-16 | Flow | CI : le job `ui` installe désormais Python + `requirements.txt` avant les tests e2e (flask manquait) ; tests Electron exécutés via `node --test` ; stratégie de test mise à jour dans `docs/strategie-tests.md` |
 | 2.33 | 2026-12-16 | Flow | Ajout **EF-45** : espace expert-comptable (doc fils `docs/traitements/espace-expert-comptable.md`, EEC-1…EEC-17) — révision par cycle, feuille de travail LCB-FT (NPLAB), acceptation/maintien de mission, contrôle qualité (NPMQ), bascule client (art. 163 code de déontologie) ; 100 % côté client (IndexedDB, schéma local v11) |
+| 2.34 | 2026-12-16 | Flow | EF-45 v0.2 : chaque exigence EEC détaillée en « travail sur le logiciel » (vues, stores, traitements, tests) avec séparation explicite « hors logiciel » (devoirs de l'expert-comptable non implémentés) ; EEC-16 recentrée sur le journal des bascules + checklist + modèle de courrier (la procédure art. 163 elle-même reste hors logiciel) |
 
 ## 1. Contexte
 

@@ -2,10 +2,12 @@
 
 Document fils de [l'exigence principale](../exigences-edition-ecritures.md) (EF-45).
 
-- **Statut** : amorcé (v0.1) — document vivant
-- **Périmètre** : espace dédié aux obligations professionnelles de l'expert-comptable au-delà
-  de la tenue comptable : révision par cycle, feuille de travail anti-blanchiment (LCB-FT),
-  acceptation et maintien de mission, contrôle qualité, bascule client.
+- **Statut** : v0.2 — exigences détaillées en travail logiciel
+- **Périmètre** : espace dédié aux besoins de l'expert-comptable et de son logiciel au-delà de la
+  tenue comptable : révision par cycle, feuille de travail anti-blanchiment (LCB-FT), acceptation
+  et maintien de mission, contrôle qualité, bascule client. Seuls les besoins ayant un rapport
+  direct avec le logiciel y figurent ; les devoirs purement professionnels de l'expert-comptable
+  sont notés « hors logiciel » sans être des fonctionnalités.
 
 ## 1. Contexte et règle d'architecture
 
@@ -20,13 +22,10 @@ l'espace expert-comptable :
 > route `/api/*` métier ne les lit ni ne les écrit. Seuls les proxys zéro rétention existants
 > (OCR/LLM, EDI) sont autorisés côté serveur.
 
-La piste d'audit (EEC-1) est le socle : elle enregistre elle-même ses événements, en append-only.
-
 ## 2. Références officielles
 
 - **Référentiel normatif de l'Ordre des experts-comptables** (édition 2022, cadre de référence
-  agréé par arrêté du 10 juin 2022) — supervision et revue de dossier (§ A30-1, A33-A35 :
-  « supervision et revue de dossier s'exercent tout au long de la mission ») :
+  agréé par arrêté du 10 juin 2022) — supervision et revue de dossier (§ A30-1, A33-A35) :
   [experts-comptables.fr — Normes](http://www.experts-comptables.fr/Normes)
 - **NPMQ** — norme professionnelle de management de la qualité, agréée par arrêté du 30 mai 2024 :
   [Légifrance](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050001060)
@@ -35,134 +34,126 @@ La piste d'audit (EEC-1) est le socle : elle enregistre elle-même ses événeme
   art. L. 561-15 du Code monétaire et financier (déclaration de soupçon à Tracfin) ; comité LBC-FT
   (règlement intérieur de l'Ordre, arrêté du 25 novembre 2020)
 - **Code de déontologie** (art. 141 à 169 du décret n° 2012-432 du 30 mars 2012) — art. 163 :
-  reprise de dossiers entre confrères (information écrite préalable du confrère sortant) :
+  reprise de dossiers entre confrères :
   [Légifrance](https://www.legifrance.gouv.fr/codes/id/LEGISCTA000025599334)
 - **NF X50-702** (AFNOR) — cahier des charges des applications comptables informatisées :
   [boutique.afnor.org](https://www.boutique.afnor.org/fr-fr/norme/x50702/informatique-de-gestion-comptabilite-cahier-des-charges-des-applications-co/fa023419/56983)
 - **PCG — règlement ANC n° 2014-03**, art. R. 123-173 à R. 123-177 (livre-journal, grand livre,
-  livre d'inventaire, tenue et contrôle des enregistrements) :
-  [anc.gouv.fr](https://www.anc.gouv.fr/plan-comptable-general-0)
-- **FEC** — art. A. 47 A-1 du LPF et arrêté du 29 janvier 2013 modifié (format du fichier des
-  écritures comptables)
-- **RGPD** — règlement (UE) 2016/679 (portail de restitution des données lors d'une bascule)
+  livre d'inventaire) : [anc.gouv.fr](https://www.anc.gouv.fr/plan-comptable-general-0)
+- **FEC** — art. A. 47 A-1 du LPF et arrêté du 29 janvier 2013 modifié
+- **RGPD** — règlement (UE) 2016/679
 
 ## 3. Modèle de données (côté client, schéma local v11)
-
-Nouveaux stores IndexedDB, tous chiffrés dans le blob de synchro :
 
 | Store | Contenu clé |
 |---|---|
 | `audit_log` | `{ id, ts, acteur, role, action, objet_type, objet_id, detail_json, hash_precedent }` — append-only, hash chaîné |
 | `roles_acl` | matrice rôle × module × client : `preparateur`, `reviseur`, `responsable`, `eqcr` |
-| `workflows` | `{ id, type (revision/lcb/mission/qualite), objet_id, etat (brouillon→soumis→revu→valide→verrouille), historique[] }` |
+| `workflows` | `{ id, type, objet_id, etat (brouillon→soumis→revu→valide→verrouille), historique[] }` |
 | `cycles` | bibliothèque de cycles + programmes de travail par cycle |
 | `feuilles_revision` | `{ id, cycle_id, exercice_id, compte, assertion, pieces[], conclusion_preparateur, visa_reviseur, ts }` |
-| `fiches_lcb` | fiche LCB-FT par client : identité, bénéficiaires effectifs, classe_risque, vigilance, evenements[] |
+| `fiches_lcb` | fiche LCB-FT par client : identité, bénéficiaires effectifs, classe_risque, evenements[] |
 | `declarations_lcb` | journal Tracfin : `{ id, ts, reference, objet }` — accès restreint, jamais exporté dans le FEC |
 | `lettres_mission` | versions signées, archivage horodaté, lien client/exercice |
-| `revues_acceptation` | revue annuelle maintien de mission : checklist, decision, motifs |
-| `revues_qualite` | circuit de revue, anomalies, resolutions, visa EQCR |
-| `anomalies` | registre des points relevés : responsable, échéance, état, blocage_rapport |
+| `revues_acceptation` | checklist annuelle, decision, motifs |
+| `revues_qualite` | circuit de revue, visa EQCR |
+| `anomalies` | registre : responsable, échéance, état, blocage_rapport |
 | `bascules` | journal des bascules : confrères, documents transférés, accusés de réception, motif |
 
-## 4. Exigences
+## 4. Exigences détaillées en travail logiciel
+
+Chaque exigence précise : **Travail sur le logiciel** (vues, stores, traitements, écrans),
+**Vérifié par** (tests), et **Hors logiciel** (devoir de l'expert-comptable, non implémenté).
 
 ### 4.1 Socle transverse
 
-- **EEC-1 — Piste d'audit append-only** : chaque action (création/modification/validation/
-  verrouillage/suppression) sur écritures, feuilles de révision, fiches LCB-FT, lettres de
-  mission, décisions de revue, bascules est enregistrée dans `audit_log` avec acteur, rôle,
-  horodatage et hash chaîné de l'événement précédent. Aucune modification ni suppression
-  d'événement d'audit n'est possible. *Vérifié par* : test Vitest (ajout séquentiel, vérification
-  du chaînage de hash, rejet de modification d'un événement existant).
-- **EEC-2 — Rôles et droits granulaires** : matrice `roles_acl` par utilisateur et par client ;
-  contrôle d'accès appliqué à chaque action (les non-autorisés ne voient ni n'éditent) ;
-  authentification forte (2FA) pour les rôles `responsable` et `eqcr`. *Vérifié par* : tests
-  Vitest du filtrage par rôle sur lecture et écriture.
-- **EEC-3 — Moteur de workflows d'approbation** : états
-  `brouillon → soumis → revu → validé → verrouillé`, transitions horodatées et tracées (EEC-1),
-  notifications entre postes via le bus SSE existant. *Vérifié par* : test Vitest du cycle de vie
-  complet et de l'interdiction de transition interdite.
+- **EEC-1 — Piste d'audit append-only**
+  - *Travail logiciel* : nouveau store `audit_log` (schéma v11) ; hook central `logAudit(action, objetType, objetId, detail)` appelé par chaque mutation de l'espace expert-comptable et des écritures ; hash chaîné SHA-256 (`hash_precedent`) ; vue « Piste d'audit » filtrable (objet, acteur, période) en lecture seule.
+  - *Vérifié par* : test Vitest (chaînage de hash, rejet de toute modification/suppression d'événement).
+  - *Hors logiciel* : néant.
+- **EEC-2 — Rôles et droits granulaires**
+  - *Travail logiciel* : store `roles_acl` ; écran d'administration des rôles par utilisateur et par client ; filtre d'accès appliqué à chaque vue et chaque action (lecture/écriture) ; 2FA (TOTP) obligatoire pour les rôles `responsable` et `eqcr`.
+  - *Vérifié par* : tests Vitest (accès refusé/autorisé selon la matrice, 2FA requis).
+  - *Hors logiciel* : la désignation des collaborateurs habilités reste une décision du cabinet.
+- **EEC-3 — Moteur de workflows d'approbation**
+  - *Travail logiciel* : store `workflows` ; fonction `changerEtat(workflowId, nouvelEtat, acteur)` avec transitions autorisées par rôle ; badges d'état dans toutes les vues concernées ; notification SSE entre postes via `/api/sync/events` (hash uniquement, zéro connaissance).
+  - *Vérifié par* : test Vitest (cycle de vie complet, transition interdite rejetée, notification émise).
+  - *Hors logiciel* : néant.
 
 ### 4.2 Révision par cycle
 
-- **EEC-4 — Cycles comptables configurables** : bibliothèque de cycles (achats/fournisseurs,
-  ventes/clients, stocks, immobilisations, trésorerie, capitaux propres, paie, fiscal) ; chaque
-  cycle porte un programme de travail type (ensemble de feuilles de révision) instanciable par
-  exercice client. *Vérifié par* : test Vitest (instanciation d'un cycle sur un exercice, création
-  des feuilles associées).
-- **EEC-5 — Feuille de révision** : feuille liée à un compte et une assertion, avec pièces
-  justificatives attachées, conclusion du préparateur, visa du réviseur, horodatage ; toute
-  modification après visa rouvre le workflow (EEC-3) et est tracée (EEC-1). *Vérifié par* :
-  test Vitest (création, visa, modification post-visa → retour à « soumis »).
-- **EEC-6 — Verrouillage de cycle puis d'exercice** : clôture irréversible d'un cycle, puis
-  clôture globale de l'exercice conforme au PCG (art. R. 123-173) ; réouverture uniquement par le
-  rôle `responsable`, avec motif tracé. *Vérifié par* : test Vitest (verrouillage, rejet d'écriture
-  sur cycle verrouillé, réouverture tracée).
+- **EEC-4 — Cycles comptables configurables**
+  - *Travail logiciel* : store `cycles` ; vue « Cycles » (bibliothèque éditable : nom, comptes concernés, programme de travail type) ; bouton « Instancier sur l'exercice » créant les feuilles de révision associées.
+  - *Vérifié par* : test Vitest (instanciation sur un exercice, feuilles créées et liées).
+  - *Hors logiciel* : le choix des cycles et des procédures de contrôle relève du cabinet.
+- **EEC-5 — Feuille de révision**
+  - *Travail logiciel* : store `feuilles_revision` ; écran de feuille (compte, assertion, pièces jointes via le store `documents` existant, conclusion préparateur, visa réviseur) ; workflow EEC-3 appliqué ; après visa, toute modification repasse la feuille à « soumis » et est tracée (EEC-1).
+  - *Vérifié par* : test Vitest (création, visa, modification post-visa → retour « soumis » + trace).
+  - *Hors logiciel* : le jugement professionnel porté dans la conclusion.
+- **EEC-6 — Verrouillage de cycle puis d'exercice**
+  - *Travail logiciel* : état `verrouille` sur cycle et exercice ; rejet de toute écriture sur un périmètre verrouillé ; réouverture réservée au rôle `responsable` avec motif obligatoire tracé dans `audit_log` ; cohérence avec la clôture d'exercice existante (EF-30).
+  - *Vérifié par* : test Vitest (écriture rejetée sur cycle verrouillé, réouverture tracée avec motif).
+  - *Hors logiciel* : néant.
 
 ### 4.3 Feuille de travail anti-blanchiment (LCB-FT / NPLAB)
 
-- **EEC-7 — Fiche client LCB-FT** : par client, identification du client et des **bénéficiaires
-  effectifs** (avec calcul du pourcentage de détention), **classification du risque**
-  (allégé / normal / renforcé) réévaluée à chaque événement significatif, alertes PEP et pays
-  figurant sur les listes GAFI. Conservation 5 ans après la fin de la relation d'affaires.
-  *Vérifié par* : test Vitest (création de fiche, calcul du bénéficiaire effectif, changement de
-  classe de risque tracé).
-- **EEC-8 — Journal des déclarations de soupçon** : store `declarations_lcb` à accès restreint
-  (rôle `responsable` uniquement) ; enregistre référence Tracfin, date, objet ; **jamais
-  exporté dans le FEC** ni dans aucun export client. *Vérifié par* : test Vitest (ajout, contrôle
-  d'accès, exclusion du flux d'export FEC).
-- **EEC-9 — Tableau de bord vigilance de la structure** : indicateurs NPLAB (clients classés par
-  niveau de risque, fiches à jour, formations du personnel, contrôles internes réalisés) pour
-  justifier des mesures de vigilance auprès du comité LBC-FT de l'Ordre. *Vérifié par* : test
-  Vitest du calcul des indicateurs.
+- **EEC-7 — Fiche client LCB-FT**
+  - *Travail logiciel* : store `fiches_lcb` ; écran par client (identité, bénéficiaires effectifs avec calcul du % de détention, classe de risque allégé/normal/renforcé, événements déclenchant une réévaluation, alertes PEP et pays liste GAFI saisis manuellement — offline-first) ; échéance de conservation 5 ans après fin de relation.
+  - *Vérifié par* : test Vitest (calcul du bénéficiaire effectif, changement de classe tracé, alerte PEP).
+  - *Hors logiciel* : l'appréciation du risque et les mesures de vigilance elles-mêmes.
+- **EEC-8 — Journal des déclarations de soupçon**
+  - *Travail logiciel* : store `declarations_lcb` à accès restreint (rôle `responsable` uniquement, EEC-2) ; écran de saisie (référence Tracfin, date, objet) ; **exclusion formelle de tout export FEC et de tout export client** ; test de non-régression de cette exclusion.
+  - *Vérifié par* : test Vitest (ajout, contrôle d'accès, absence du store dans le flux d'export FEC).
+  - *Hors logiciel* : la déclaration de soupçon elle-même sur le portail Tracfin (art. L. 561-15 CMF) et l'interdiction d'informer le client.
+- **EEC-9 — Tableau de bord vigilance de la structure**
+  - *Travail logiciel* : vue « LCB-FT — structure » calculant les indicateurs NPLAB (clients par classe de risque, fiches à jour/à réviser, contrôles internes réalisés) à partir de `fiches_lcb` ; export PDF/CSV pour le contrôle du comité LBC-FT.
+  - *Vérifié par* : test Vitest (calcul des indicateurs sur jeu de données).
+  - *Hors logiciel* : la réponse au contrôle de l'Ordre.
 
 ### 4.4 Acceptation et maintien de mission
 
-- **EEC-10 — Lettre de mission versionnée** : génération à partir d'un modèle, signature
-  électronique, archivage horodaté, lien client/exercice ; la clause « prend effet après
-  accomplissement des formalités déontologiques requises » (art. 163 du code de déontologie) est
-  intégrée au modèle. *Vérifié par* : test Vitest (création, signature, versionnage, clause
-  présente dans le PDF généré).
-- **EEC-11 — Revue annuelle d'acceptation/maintien** : checklist structurée (indépendance,
-  conflits d'intérêts, compétences, moyens, risque BC-FT) avec décision documentée
-  (acceptation / maintien sous réserve / retrait) et motifs ; programmée à chaque anniversaire
-  de la lettre de mission. *Vérifié par* : test Vitest (checklist complète → décision enregistrée
-  et tracée).
+- **EEC-10 — Lettre de mission versionnée**
+  - *Travail logiciel* : store `lettres_mission` ; éditeur de lettre de mission (modèle pré-rempli par client, clause « prend effet après accomplissement des formalités déontologiques requises » — art. 163 — incluse) ; signature électronique ; versionnage et archivage horodaté ; lien client/exercice.
+  - *Vérifié par* : test Vitest (création, signature, versionnage, clause présente dans le PDF).
+  - *Hors logiciel* : la négociation et la signature par le client.
+- **EEC-11 — Revue annuelle d'acceptation/maintien**
+  - *Travail logiciel* : store `revues_acceptation` ; checklist structurée (indépendance, conflits d'intérêts, compétences, moyens, risque BC-FT lié à EEC-7) ; échéancier automatique à chaque anniversaire de la lettre de mission ; décision (acceptation / maintien sous réserve / retrait) avec motifs, tracée.
+  - *Vérifié par* : test Vitest (checklist → décision enregistrée et tracée, échéance calculée).
+  - *Hors logiciel* : la décision elle-même et ses conséquences (démission, information de l'Ordre).
 
 ### 4.5 Contrôle qualité (NPMQ)
 
-- **EEC-12 — Revue de dossier multi-niveaux** : circuit préparateur → réviseur → responsable de
-  mission, plus revue indépendante EQCR lorsque les critères NPMQ l'exigent ; chaque niveau visa
-  séparément, tout est tracé (EEC-1, EEC-3). *Vérifié par* : test Vitest (circuit complet, visa
-  EQCR requis selon critères).
-- **EEC-13 — Suivi des anomalies** : registre des points relevés (responsable, échéance, état) ;
-  un point critique ouvert **bloque l'émission du rapport**. *Vérifié par* : test Vitest
-  (anomalie critique ouverte → export/rapport bloqué ; clôture → déblocage).
-- **EEC-14 — Indicateurs du système de management de la qualité** : tableau de bord conforme à la
-  NPMQ (arrêté du 30 mai 2024) : contrôles réalisés, réclamations, actions correctives, résultats
-  des analyses périodiques. *Vérifié par* : test Vitest du calcul et de la persistance.
+- **EEC-12 — Revue de dossier multi-niveaux**
+  - *Travail logiciel* : circuit de revue sur chaque dossier (préparateur → réviseur → responsable), visa EQCR distinct lorsque les critères NPMQ l'exigent ; chaque visa horodaté et tracé (EEC-1, EEC-3) ; vue de suivi des revues par dossier.
+  - *Vérifié par* : test Vitest (circuit complet, visa EQCR requis selon critères, traces présentes).
+  - *Hors logiciel* : le jugement du réviseur.
+- **EEC-13 — Suivi des anomalies**
+  - *Travail logiciel* : store `anomalies` (point, responsable, échéance, état) ; règle de blocage : un point critique ouvert bloque l'émission du rapport/liasse du dossier concerné (bouton désactivé + motif affiché).
+  - *Vérifié par* : test Vitest (anomalie critique ouverte → rapport bloqué ; clôture → débloqué).
+  - *Hors logiciel* : la résolution substantielle du point.
+- **EEC-14 — Indicateurs du système de management de la qualité**
+  - *Travail logiciel* : vue « Qualité — structure » : indicateurs NPMQ (contrôles réalisés, réclamations, actions correctives, revues EQCR) calculés depuis les stores concernés ; persistance et export.
+  - *Vérifié par* : test Vitest (calcul et persistance des indicateurs).
+  - *Hors logiciel* : le pilotage du SMQ par la direction du cabinet.
 
-### 4.6 Bascule client (reprise de dossier)
+### 4.6 Bascule client
 
-- **EEC-15 — Export de reprise structuré** : package chiffré par client : FEC + grand livre +
-  balances + immobilisations + contrats + dossier permanent + fiche LCB-FT + lettres de
-  mission, avec checklist de reprise et accusés de réception. *Vérifié par* : test Vitest
-  (génération du package, présence de chaque composant, chiffrement).
-- **EEC-16 — Procédure de reprise déontologique (art. 163)** : workflow « bascule » : information
-  écrite du confrère sortant **avant** acceptation, lettre de reprise, médiation du Conseil
-  régional en cas de blocage ; journal `bascules` (qui/quoi/quand, documents transférés).
-  *Vérifié par* : test Vitest (ordre des étapes imposé, enregistrement dans `bascules`).
-- **EEC-17 — Portail de restitution RGPD** : remise au client de ses données via canal chiffré,
-  avec registre des traitements et minimisation des données transférées (règlement UE 2016/679).
-  *Vérifié par* : test Vitest (export restreint aux données du client demandeur, trace dans
-  `audit_log`).
+- **EEC-15 — Export de reprise structuré**
+  - *Travail logiciel* : bouton « Exporter le dossier de reprise » par client : package chiffré (FEC + grand livre + balances + immobilisations + contrats + dossier permanent + fiche LCB-FT + lettres de mission) + checklist de reprise et accusés de réception ; généré 100 % côté client, jamais transitant en clair par le serveur.
+  - *Vérifié par* : test Vitest (package généré, tous composants présents, chiffrement, aucune route serveur impliquée).
+  - *Hors logiciel* : la remise effective du package au client ou au confrère.
+- **EEC-16 — Journal des bascules et checklist déontologique**
+  - *Travail logiciel* : store `bascules` ; vue « Bascule client » : checklist de la procédure art. 163 (information écrite du confrère sortant **avant** acceptation, lettre de mission signée, transfert du dossier, accusé de réception) avec cases à cocher horodatées et tracées ; **modèle de courrier d'information au confrère sortant** généré en PDF (l'envoi reste manuel).
+  - *Vérifié par* : test Vitest (checklist enregistrée dans `bascules`, courrier généré avec les bonnes mentions, aucune étape sautée).
+  - *Hors logiciel* : la responsabilité déontologique elle-même (art. 163) — écrire et envoyer le courrier, coopérer avec le confrère, saisir le Conseil régional en cas de blocage. Le logiciel ne fait qu'outiller et tracer.
+- **EEC-17 — Portail de restitution RGPD**
+  - *Travail logiciel* : bouton « Exporter mes données » par client : export restreint aux données de ce client (comptabilité + espace expert-comptable), chiffré, journalisé dans `audit_log`, avec registre des remises (qui, quoi, quand).
+  - *Vérifié par* : test Vitest (export limité au client demandeur, chiffrement, trace dans `audit_log`).
+  - *Hors logiciel* : la vérification de l'identité du demandeur et la réponse à une demande d'accès RGPD.
 
-## 5. Hors périmètre (v0.1)
+## 5. Hors périmètre (v0.2)
 
-- Pas de connexion directe à Tracfin (la déclaration reste une procédure externe ; Flow ne fait
-  que journaliser).
-- Pas d'appel réseau automatique aux listes GAFI (saisie/mise à jour manuelle, offline-first).
-- Pas de notification automatique au confrère sortant par e-mail (le courrier déontologique
-  reste rédigé par l'expert-comptable ; Flow fournit le modèle et le journal).
-- Pas de migration des données existantes de l'espace expert-comptable (nouveau module).
+- Pas de connexion directe à Tracfin ni aux listes GAFI (offline-first ; saisies manuelles).
+- Pas d'e-mail automatique au confrère sortant (courrier généré, envoi manuel).
+- Pas de workflow imposant l'ordre déontologique : la checklist EEC-16 est un outil de traçabilité, pas un blocage logiciel de la responsabilité du cabinet.
+- Pas de migration de données existantes (module nouveau).
