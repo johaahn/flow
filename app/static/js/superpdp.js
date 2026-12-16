@@ -195,6 +195,19 @@ export function directionVersTypeDoc(direction) {
   return direction === 'outbound' ? 'facture_vente' : 'facture_achat';
 }
 
+// --- TVA intracommunautaire (EF-41) ---
+
+export const PAYS_UE = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'];
+
+// Vrai si la contrepartie est UE hors France (n° TVA type 'DE…' ou code pays UE != FR).
+export function estIntracom(vat, pays = '') {
+  const v = String(vat || '').toUpperCase();
+  const prefix = v.slice(0, 2);
+  if (/^[A-Z]{2}/.test(prefix) && prefix !== 'FR') return PAYS_UE.includes(prefix);
+  const p = String(pays || '').toUpperCase().slice(0, 2);
+  return p !== 'FR' && PAYS_UE.includes(p);
+}
+
 export function factureVersLigne(inv, typeDoc) {
   const dir = typeDoc === 'facture_vente' ? 'outbound' : (inv.direction || 'inbound');
   const contrepartie = (dir === 'outbound' ? inv.buyer : inv.seller) || inv.counterparty || {};
@@ -206,6 +219,7 @@ export function factureVersLigne(inv, typeDoc) {
     montant: Number(total) || 0,
     contrepartie_nom: contrepartie.name || '',
     contrepartie_siret: contrepartie.siret || contrepartie.siren || contrepartie.vat_identifier || '',
+    contrepartie_vat: contrepartie.vat_identifier || contrepartie.vat || '' || contrepartie.siret || '',
     donnees_json: inv,
     type_document: typeDoc,
   };
@@ -225,10 +239,16 @@ export function decomposerFacture(inv, typeDoc) {
   const achat = typeDoc !== 'facture_vente'; // achat ET note_frais : charge/TVA au débit, tiers au crédit
   const signe = achat ? 1 : -1; // vente: inverse
   const compteTiers = typeDoc === 'facture_achat' ? '401' : typeDoc === 'facture_vente' ? '411' : '421'; // note_frais -> 421 (salarié), 455 via compte_aux
+  // TVA intracommunautaire (achat UE) : autoliquidation 44552 (débit) / 4452 (crédit),
+  // le fournisseur est soldé au HT (la TVA n'est pas payée au fournisseur UE).
+  const intracom = achat && estIntracom(lg.contrepartie_vat, inv.seller?.country || inv.seller?.postal_address?.country_code || '');
   const lignes = [
-    { role: achat ? 'charge' : 'produit', libelle: `${lg.libelle} — HT`, montant: signe * Math.abs(net) },
-    { role: 'tva', libelle: `${lg.libelle} — TVA`, montant: signe * Math.abs(tax), compte_numero: achat ? '4456' : '4457' },
-    { role: 'tiers', libelle: `${lg.libelle} — ${typeDoc === 'facture_vente' ? 'Client' : achat ? 'Fournisseur' : 'Remboursement'}`, montant: -signe * Math.abs(gross), compte_numero: compteTiers },
+    { role: achat ? 'charge' : 'produit', libelle: `${lg.libelle} — HT`, montant: signe * Math.abs(net), intracom },
+    { role: 'tva', libelle: `${lg.libelle} — TVA`, montant: signe * Math.abs(tax), compte_numero: achat ? (intracom ? '44552' : '4456') : '4457', intracom },
+    ...(achat && intracom && tax !== 0
+      ? [{ role: 'tva_due', libelle: `${lg.libelle} — TVA due intracom.`, montant: -Math.abs(tax), compte_numero: '4452', intracom: true }]
+      : []),
+    { role: 'tiers', libelle: `${lg.libelle} — ${typeDoc === 'facture_vente' ? 'Client' : achat ? 'Fournisseur' : 'Remboursement'}`, montant: -signe * Math.abs(intracom ? net : gross), compte_numero: compteTiers, intracom },
   ];
   return lignes.filter((l) => l.montant !== 0 || l.role === 'tiers');
 }
