@@ -35,7 +35,7 @@ function makeEditor(col, row) {
     input._ac = ac;
     input._parse = (raw) => {
       const found = items.find((it) => getText(it) === raw);
-      return found ? found.value : raw;
+      return found ? (found.value ?? found.id ?? raw) : raw;
     };
     return input;
   }

@@ -154,3 +154,58 @@ export function createAutocomplete({ input, getItems, getText, onSelect, placeho
 
   return { close, refresh: render };
 }
+
+// Transforme un <select> existant en combobox avec autocomplétion progressive.
+// Le <select> reste dans le DOM (caché) et sa value est synchronisée à chaque
+// sélection (événement 'change' émis) : tout le code existant qui lit/écrit
+// select.value continue de fonctionner, y compris les réinitialisations
+// programmatiques et le re-remplissage des options.
+export function enhanceSelect(select, { placeholder = '' } = {}) {
+  if (!select || select.dataset.enhanced === '1') return null;
+  select.dataset.enhanced = '1';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = select.className;
+  input.placeholder = placeholder;
+  select.parentNode.insertBefore(input, select);
+  select.hidden = true;
+
+  const optionsActuelles = () =>
+    [...select.options].map((o) => ({ value: o.value, label: o.textContent }));
+  const labelCourant = () => select.options[select.selectedIndex]?.textContent ?? '';
+  const majInput = () => { input.value = labelCourant(); };
+
+  const ac = createAutocomplete({
+    input,
+    getItems: optionsActuelles,
+    getText: (o) => o.label,
+    onSelect: (o) => {
+      select.value = o.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+  });
+
+  // Intercepte aussi les select.value = ... programmatiques (ex. autoSelectExercice).
+  const proto = Object.getPrototypeOf(select);
+  const desc = Object.getOwnPropertyDescriptor(proto, 'value');
+  Object.defineProperty(select, 'value', {
+    configurable: true,
+    get: () => desc.get.call(select),
+    set: (v) => { desc.set.call(select, v); majInput(); },
+  });
+
+  // Re-remplissage des options (ex. renderExerciceSelect) -> libellé à jour.
+  new MutationObserver(majInput).observe(select, { childList: true });
+
+  // Si le texte saisi ne correspond à aucune option, on revient à la valeur du select.
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      const q = normalizeText(input.value);
+      if (!optionsActuelles().some((o) => normalizeText(o.label) === q)) majInput();
+    }, 150);
+  });
+
+  majInput();
+  return { input, select, close: ac.close, refresh: ac.refresh };
+}

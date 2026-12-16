@@ -46,7 +46,7 @@ async function fichiersDepuisDataTransfer(dt) {
   }
   return [...(dt.files || [])];
 }
-import { createAutocomplete } from './autocomplete.js';
+import { createAutocomplete, enhanceSelect } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
 import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js';
@@ -279,6 +279,16 @@ function filteredEcritures() {
   });
 }
 
+// Autocomplétion progressive sur tous les champs à liste préétablie ou remplie
+// par l'expert comptable (le <select> d'origine reste la source de vérité).
+function setupSelectsAutocomplete() {
+  [
+    'flt-etat', 'f-exercice', 'f-etat', 'liasse-form-select',
+    'banque-type-doc', 'doc-type-doc', 'facturex-type-doc',
+    'notefrais-tiers', 'u-role',
+  ].forEach((id) => enhanceSelect($(id)));
+}
+
 function renderFilters() {
   if (!renderFilters._done) {
     const fj = $('flt-journal');
@@ -414,13 +424,15 @@ function ecritureColumns() {
     { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     {
-      key: 'etat', label: 'État', type: 'select', editable: true,
-      options: () => ETATS,
+      key: 'etat', label: 'État', type: 'autocomplete', editable: true,
+      items: () => ETATS,
+      getText: (o) => o.label,
       format: (v) => (ETATS.find((e) => e.value === (v || 'brouillon')) || {}).label || v,
     },
     {
-      key: 'exercice_id', label: 'Exercice', type: 'select', editable: true,
-      options: () => [{ value: '', label: 'Aucun' }, ...state.exercices.map((x) => ({ value: x.id, label: `${fmtDate(x.date_debut)} → ${fmtDate(x.date_fin)}` }))],
+      key: 'exercice_id', label: 'Exercice', type: 'autocomplete', editable: true,
+      items: () => [{ value: '', label: 'Aucun' }, ...state.exercices.map((x) => ({ value: x.id, label: `${fmtDate(x.date_debut)} → ${fmtDate(x.date_fin)}` }))],
+      getText: (o) => o.label,
       format: (v) => exerciceLabel(v),
       validate: (v, row) => {
         const x = state.exercices.find((e) => e.id === v);
@@ -1121,28 +1133,31 @@ async function renderLignes(tbody, lignes, withSource) {
     { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
     { key: 'montant', label: 'Montant', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     {
-      key: 'compte_id', label: 'Compte', type: 'select', editable: true,
-      options: () => [
+      key: 'compte_id', label: 'Compte', type: 'autocomplete', editable: true,
+      items: () => [
         { value: '', label: '—' },
         ...state.comptes.map((c) => ({ value: c.id, label: `${c.numero} — ${c.libelle}` })),
       ],
+      getText: (o) => o.label,
       format: (v, row) => row.compte_label || '—',
     },
     {
-      key: 'tiers_id', label: 'Tiers', type: 'select', editable: true,
-      options: () => tiersOptions,
+      key: 'tiers_id', label: 'Tiers', type: 'autocomplete', editable: true,
+      items: () => tiersOptions,
+      getText: (o) => o.label,
       format: (v, row) => row.tiers_nom || '—',
     },
     { key: 'statut_pdp', label: 'Statut PDP', type: 'text', editable: false, format: (v) => v || '—' },
     {
-      key: 'etat', label: 'État', type: 'select', editable: true,
-      options: () => [
+      key: 'etat', label: 'État', type: 'autocomplete', editable: true,
+      items: () => [
         { value: 'brouillon', label: 'brouillon' },
         { value: 'valide', label: 'valide' },
         { value: 'erreur', label: 'erreur' },
         { value: 'doublon', label: 'doublon' },
         { value: 'duplicata', label: 'duplicata' },
       ],
+      getText: (o) => o.label,
       format: (v) => v || 'brouillon',
     },
     {
@@ -1299,7 +1314,7 @@ async function renderLignes(tbody, lignes, withSource) {
           fournisseur,
         };
         await put('ecritures', ecriture);
-        ecritures.push/ecriture);
+        ecritures.push(ecriture);
         idsCreees.push(ecriture.id);
         // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
         await enregistrerApprentissage(t.libelle, t.compte_id);
@@ -2093,6 +2108,7 @@ async function init() {
 
   setupTabs();
   setupTraitementSubTabs();
+  setupSelectsAutocomplete();
   setupSuperPDP();
   setupFactureX();
   setupNoteFrais();
