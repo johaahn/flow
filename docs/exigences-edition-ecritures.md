@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.29 | 2026-12-15 | Flow | Pipeline d'import unique `app/static/js/import-pipeline.js` (Banque PDF, Facture-X XML/PDF, Notes de frais, SuperPDP) : document toujours attaché (`documents` + `document_id` sur lignes -> écriture, lien PJ) ; niveaux d'affectation précisés : facture/note de frais = GROUPE (document), relevé bancaire = LIGNE du relevé (V-PIPE-1) |
 | 2.28 | 2026-12-15 | Flow | Précision EF-39 (read-only SuperPDP) : Flow ne pousse AUCUN statut vers la plateforme ; en revanche la compta s'adapte aux changements lus — facture refusée/rejetée (fr:210/fr:213) → lignes du groupe en statut 'erreur' + écritures du groupe en etat='erreur' (hors traitements, EF-30), fr:212 payée → affiché seulement (V-PDP-2) |
 | 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
 | 2.26 | 2026-12-15 | Flow | Ajout EF-38 : bouton « ↺ Régénérer » sur un groupe de lignes — après suppression des écritures du groupe (via le lien « Écritures »), les lignes sont régénérées depuis le `donnees_json` source (même pipeline `lignesDepuisFactureJson`) et remises à « proposé » ; si des écritures existent encore, la régénération est refusée avec message (V-REG-1) |
@@ -842,6 +843,19 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   ligne modifiable inline (colonne « État » : brouillon/valide/erreur/doublon/duplicata) ;
   (2) si `duplicata` → bouton **« ↺ »** régénère le groupe (EF-38) ; (3) le statut PDP
   reste lisible/rafraîchi indépendamment. *Vérifié par* : tests Vitest + E2E.
+### EF-40 — Pipeline d'import unique et niveaux d'affectation (V-PIPE-1)
+- **V-PIPE-1a** — **Un seul pipeline** (`app/static/js/import-pipeline.js`) pour toutes les
+  sources : relevé bancaire PDF, Facture-X (XML parsé local / PDF via OCR-LLM serveur),
+  notes de frais PDF, SuperPDP (API). Étapes communes : session d'import → document
+  attaché (store `documents`, `document_id` sur chaque ligne, recopié sur l'écriture à la
+  validation → lien PJ) → lignes proposées groupées (`groupe_id`) → relevé mensuel.
+  *Vérifié par* : tests Vitest communs (superpdp/facturex/notefrais empruntent le même cœur).
+- **V-PIPE-1b** — **Niveaux d'affectation** : **facture et note de frais → au niveau du
+  GROUPE** (une proposition compte/tiers calculée depuis le contenu du document,
+  appliquée à la ligne charge) ; **relevé bancaire → par LIGNE du relevé** (chaque
+  mouvement a sa propre proposition libellé→compte, et chaque ligne du relevé devient
+  une écriture mono-ligne, distincte d'une ligne d'écriture comptable d'une facture).
+  *Vérifié par* : tests Vitest (proposition groupe vs ligne).
 - **V-PDP-2 (read-only SuperPDP)** — Flow **ne pousse jamais** de statut vers SuperPDP
   (aucun POST de statut côté client). À l'inverse, la **compta s'adapte** aux changements
   d'état lus lors du rafraîchissement : facture **refusée ou rejetée** (`fr:210`,

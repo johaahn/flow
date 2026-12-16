@@ -15,8 +15,9 @@ import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
-import { parseFactureXXml, importerFactureX, hashFichier } from './facturex.js';
-import { importerNoteDeFrais, tiersNoteDeFrais } from './notefrais.js';
+import { hashFichier } from './facturex.js';
+import { tiersNoteDeFrais } from './notefrais.js';
+import { importerFichiers } from './import-pipeline.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -1015,40 +1016,13 @@ function setupTraitementSubTabs() {
   async function traiterUploads(files, typeDoc, msgEl, renderFn) {
     const pdfs = [...files].filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
     if (pdfs.length === 0) return;
-    const fd = new FormData();
-    for (const f of pdfs) fd.append('files', f);
-    fd.append('type_document', typeDoc);
-    const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-    const body = await res.json();
-    if (!body.ok) {
-      msgEl.textContent = body.error || `Erreur (${res.status})`;
-      return;
-    }
-    const ecritures = await getAll('ecritures');
-    let nbLignes = 0, nbDuplicata = 0;
-    for (const f of pdfs) {
-      const hash = await sha256File(f);
-      const fournisseur = f.name.replace(/\.pdf$/i, '');
-      const duplicata = findDuplicata(hash, ecritures);
-      const contenu = await f.arrayBuffer();
-      const { document: doc } = await ajouterDocument({ filename: f.name, fournisseur, hash, contenu });
-      for (const ln of body.lignes.filter((l) => l.source === f.name && !l.erreur)) {
-        const prop = await proposerCompte(ln.libelle);
-        await put('releve_lignes', {
-          id: Date.now() + Math.floor(Math.random() * 1e6) + nbLignes,
-          source: f.name, date: ln.date, libelle: ln.libelle,
-          montant: ln.montant, compte_id: prop.compte_id, confiance: prop.confiance,
-          statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
-          document_id: doc.id, piece_hash: hash,
-        });
-        nbLignes++;
-        if (duplicata) nbDuplicata++;
-      }
-    }
+    // Pipeline unique (import-pipeline.js) : OCR/LLM serveur, document attaché,
+    // affectation par ligne du relevé, session + relevé mensuel.
+    const res = await importerFichiers(pdfs, { typeDoc, source: 'pdf' });
     notifyChanged();
     syncNow();
-    msgEl.textContent = `${nbLignes} ligne(s) proposée(s) depuis ${pdfs.length} PDF` +
-      (nbDuplicata ? ` — ${nbDuplicata} en duplicata (pièce déjà connue)` : '') + '.';
+    msgEl.textContent = `${res.nb} ligne(s) proposée(s) depuis ${pdfs.length} PDF` +
+      (res.nbDuplicata ? ` — ${res.nbDuplicata} en duplicata (pièce déjà connue)` : '') + '.';
     renderFn();
   }
 
@@ -1474,20 +1448,8 @@ async function setupNoteFrais() {
     const tiers = (await getAll('tiers')).find((t) => t.id === tiersId) || null;
     if (!tiers) { $('notefrais-msg').textContent = 'Sélectionnez un salarié / gérant / associé.'; return; }
     await withBusy('btn-notefrais-ocr', 'Analyse en cours…', async () => {
-      let nb = 0;
-      for (const f of liste) {
-        const hash = await hashFichier(f);
-        const fd = new FormData();
-        fd.append('files', f);
-        fd.append('type_document', 'note_frais');
-        const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-        const body = await res.json();
-        if (!body.ok) { $('notefrais-msg').textContent = body.error || `Erreur (${res.status})`; continue; }
-        const lignesOcr = (body.lignes || []).filter((l) => l.source === f.name && !l.erreur)
-          .map((l) => ({ date: l.date, libelle: l.libelle, montant: l.montant }));
-        const r = await importerNoteDeFrais({ nom: f.name, hash, lignesOcr, tiers });
-        nb += r.nb;
-      }
+      // Pipeline unique, affectation au niveau du groupe (note = document)
+      const res = await importerFichiers(liste, { typeDoc: 'note_frais', source: 'notefrais', tiers, ocr: true });
       notifyChanged();
       syncNow();
       await loadLocal();
@@ -1496,7 +1458,7 @@ async function setupNoteFrais() {
       renderSuperPDP();
       renderFactureX();
       renderNoteFrais();
-      $('notefrais-msg').textContent = `${nb} ligne(s) proposée(s) depuis ${liste.length} note(s) de frais — non validées en rouge.`;
+      $('notefrais-msg').textContent = `${res.nb} ligne(s) proposée(s) depuis ${liste.length} note(s) de frais — non validées en rouge.`;
     });
   }
 
@@ -1523,28 +1485,8 @@ async function setupFactureX() {
     if (!liste.length) return;
     const typeDoc = $('facturex-type-doc').value;
     await withBusy(modeOcr ? 'btn-facturex-ocr' : 'btn-facturex-inserer', 'Traitement en cours…', async () => {
-      let nb = 0;
-      for (const f of liste) {
-        const hash = await hashFichier(f);
-        if (/\.xml$/i.test(f.name)) {
-          const inv = parseFactureXXml(await f.text());
-          inv.id = inv.id || hash.slice(0, 16);
-          const r = await importerFactureX({ nom: f.name, hash, inv, typeDoc });
-          nb += r.nb;
-        } else if (modeOcr) {
-          // PDF : procès OCR/LLM côté serveur (proxy zéro rétention, rien n'est stocké)
-          const fd = new FormData();
-          fd.append('files', f);
-          fd.append('type_document', typeDoc);
-          const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
-          const body = await res.json();
-          if (!body.ok) { $('facturex-msg').textContent = body.error || `Erreur (${res.status})`; continue; }
-          const lignesOcr = (body.lignes || []).filter((l) => l.source === f.name && !l.erreur)
-            .map((l) => ({ date: l.date, libelle: l.libelle, montant: l.montant }));
-          const r = await importerFactureX({ nom: f.name, hash, lignesOcr, typeDoc });
-          nb += r.nb;
-        }
-      }
+      // Pipeline unique : XML parsé local, PDF via OCR/LLM serveur (si modeOcr)
+      const res = await importerFichiers(liste, { typeDoc, source: 'facturex', ocr: modeOcr });
       notifyChanged();
       syncNow();
       await loadLocal();
@@ -1552,7 +1494,7 @@ async function setupFactureX() {
       renderDocLignes();
       renderSuperPDP();
       renderFactureX();
-      $('facturex-msg').textContent = `${nb} ligne(s) proposée(s) depuis ${liste.length} facture(s) — non validées en rouge.`;
+      $('facturex-msg').textContent = `${res.nb} ligne(s) proposée(s) depuis ${liste.length} facture(s) — non validées en rouge.`;
     });
   }
 

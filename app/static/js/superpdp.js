@@ -9,6 +9,7 @@ import { getAll, put } from './db-local.js';
 import { labelNorm } from './documents-store.js';
 import { creerTiers, rechercherTiers } from './tiers.js';
 import { creerSession, proposerCompteEtTiers, recalculerReleveMensuel } from './imports.js';
+import { ajouterDocument } from './documents-store.js';
 
 export const SUPERPDP_DEFAULT_BASE = 'https://api.superpdp.tech';
 export const CONFIG_ID = 'superpdp';
@@ -192,13 +193,15 @@ export function decomposerFacture(inv, typeDoc) {
 // produit toujours le même groupe de lignes proposées (HT + TVA + tiers), utilisé par
 // SuperPDP (API) et par l'import manuel Facture-X (XML/PDF) -> tests minimisés.
 
-export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, hash, sessionId }) {
+export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, hash, sessionId, documentId = null }) {
   const comptes = await getAll('comptes');
   const compteByNumero = (num) => {
     const c = comptes.find((x) => x.numero === num || String(x.numero || '').startsWith(num));
     return c ? c.id : null;
   };
   const lg = factureVersLigne(inv, typeDoc);
+  // Affectation au niveau du GROUPE (facture/note de frais) : une seule proposition
+  // compte/tiers calculée depuis le contenu du document, appliquée à la ligne charge.
   const { tiers_id, compte_id, confiance } = await identifierTiersEtProposition(lg);
   const tiersList = await getAll('tiers');
   const tr = tiersList.find((x) => x.id === tiers_id);
@@ -214,7 +217,7 @@ export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, 
       confiance: part.role === 'charge' || part.role === 'produit' ? confiance : 0,
       tiers_id, statut: 'propose', ecriture_id: null, session_id: sessionId,
       type_document: typeDoc, donnees_json: JSON.stringify(inv),
-      piece_hash: hash, groupe_id: groupeId,
+      piece_hash: hash, groupe_id: groupeId, document_id: documentId,
       statut_pdp: inv.status || null, statut_pdp_at: inv.status ? new Date().toISOString() : null,
     });
   }
@@ -259,9 +262,16 @@ export async function importerFactures(cfg, direction, fetchImpl = fetch) {
     const hash = await hashExterne(lg.externe_id);
     if (connus.has(hash)) { nbDuplicata++; continue; }
     const groupeId = `superpdp:${lg.externe_id}`;
+    // Attache le document à la facture (JSON brut, ou Factur-X si dispo) -> écriture
+    const { document } = await ajouterDocument({
+      filename: `superpdp_${lg.externe_id}.json`,
+      fournisseur: lg.contrepartie_nom,
+      hash,
+      contenu: new TextEncoder().encode(JSON.stringify(inv)),
+    });
     // Code commun : facture JSON -> groupe de lignes HT + TVA + tiers (IMP-7)
     const parts = await lignesDepuisFactureJson(inv, {
-      typeDoc, source: groupeId, groupeId, hash, sessionId: session.id,
+      typeDoc, source: groupeId, groupeId, hash, sessionId: session.id, documentId: document.id,
     });
     for (const part of parts) {
       await put('releve_lignes', {

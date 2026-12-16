@@ -45,7 +45,7 @@ describe('Facture-X (EF-35)', () => {
     const inv = parseFactureXXml(XML_CII);
     const r = await importerFactureX({ nom: 'fa.pdf', hash: 'h1', inv, typeDoc: 'facture_achat' });
     expect(r.nb).toBe(3);
-    expect(r.session.source).toBe('pdf');
+    expect(r.session.source).toBe('facturex');
     expect(r.groupeId).toBe('facturex:h1');
     const lignes = stores.releve_lignes;
     const parRole = Object.fromEntries(lignes.map((l) => [l.role, l]));
