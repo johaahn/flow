@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.30 | 2026-12-15 | Flow | Ajout EF-41 : TVA intracommunautaire — détection contrepartie UE (n° TVA/code pays), autoliquidation achat UE (44552 débit / 4452 crédit, fournisseur soldé au HT), flag `intracom`, agrégation TVA (tva_due_intracom, TVA à payer = collectée + due intracom − déductible) (V-INTRA-1/2) |
 | 2.29 | 2026-12-15 | Flow | Pipeline d'import unique `app/static/js/import-pipeline.js` (Banque PDF, Facture-X XML/PDF, Notes de frais, SuperPDP) : document toujours attaché (`documents` + `document_id` sur lignes -> écriture, lien PJ) ; niveaux d'affectation précisés : facture/note de frais = GROUPE (document), relevé bancaire = LIGNE du relevé (V-PIPE-1) |
 | 2.28 | 2026-12-15 | Flow | Précision EF-39 (read-only SuperPDP) : Flow ne pousse AUCUN statut vers la plateforme ; en revanche la compta s'adapte aux changements lus — facture refusée/rejetée (fr:210/fr:213) → lignes du groupe en statut 'erreur' + écritures du groupe en etat='erreur' (hors traitements, EF-30), fr:212 payée → affiché seulement (V-PDP-2) |
 | 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
@@ -856,6 +857,16 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   mouvement a sa propre proposition libellé→compte, et chaque ligne du relevé devient
   une écriture mono-ligne, distincte d'une ligne d'écriture comptable d'une facture).
   *Vérifié par* : tests Vitest (proposition groupe vs ligne).
+### EF-41 — TVA intracommunautaire (V-INTRA-1/2)
+- **V-INTRA-1** — À l'import d'une **facture d'achat**, si la contrepartie est **UE hors FR**
+  (`estIntracom` : préfixe du n° TVA ou code pays UE ≠ FR), le groupe est marqué
+  `intracom` et l'autoliquidation est générée : ligne TVA au **44552 (débit)** + ligne
+  **4452 (TVA due intracommunautaire, crédit)** ; le fournisseur (401) est soldé au **HT**
+  (la TVA UE n'est pas payée au fournisseur). Groupe équilibré (somme = 0).
+  *Vérifié par* : tests Vitest (détection DE/ES vs FR, 4 lignes équilibrées).
+- **V-INTRA-2** — Vue TVA : `tva_deductible` inclut 44566/44571 **et 44552** ;
+  `tva_due_intracom` = solde crédit 4452 ; **TVA à payer = collectée (4457) + due
+  intracom (4452) − déductible**. *Vérifié par* : test Vitest de `tva()`.
 - **V-PDP-2 (read-only SuperPDP)** — Flow **ne pousse jamais** de statut vers SuperPDP
   (aucun POST de statut côté client). À l'inverse, la **compta s'adapte** aux changements
   d'état lus lors du rafraîchissement : facture **refusée ou rejetée** (`fr:210`,

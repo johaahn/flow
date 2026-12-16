@@ -11,8 +11,9 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
 import {
   SUPERPDP_DEFAULT_BASE, saveConfig, getConfig, getToken, listerFactures,
   recupererToutesFactures, factureVersLigne, directionVersTypeDoc, importerFactures,
-  statutFacture, rafraichirStatutsPDP, actionStatutPDP,
+  statutFacture, rafraichirStatutsPDP, actionStatutPDP, estIntracom, decomposerFacture,
 } from '../../../app/static/js/superpdp.js';
+import { tva } from '../../../app/static/js/traitements.js';
 
 const CFG = { base_url: 'https://api.superpdp.tech', client_id: 'cid', client_secret: 'sec' };
 
@@ -199,6 +200,54 @@ describe('connecteur SuperPDP (EF-34)', () => {
     expect(stores.releve_lignes.every((l) => l.statut === 'erreur')).toBe(true);
     expect(stores.releve_lignes[0].statut_pdp).toBe('fr:210');
     expect(stores.ecritures.every((e) => e.etat === 'erreur')).toBe(true);
+  });
+
+  it('TVA intracommunautaire (EF-41) : détection UE et autoliquidation 44552/4452', () => {
+    expect(estIntracom('DE123456789')).toBe(true);
+    expect(estIntracom('ESB99123456')).toBe(true);
+    expect(estIntracom('FR12345678901')).toBe(false);
+    expect(estIntracom('', 'BE')).toBe(true);
+    expect(estIntracom('', 'FR')).toBe(false);
+    // facture achat UE (vendeur DE) : HT + 44552 débit + 4452 crédit + fournisseur HT
+    const inv = {
+      id: 'A-UE1', direction: 'inbound', issue_date: '2026-03-10', number: 'FA-UE-1',
+      totals: { net: 1000, tax: 200, gross: 1200 }, total_amount: 1200,
+      seller: { name: 'Berlin GmbH', vat_identifier: 'DE123456789' },
+    };
+    const parts = decomposerFacture(inv, 'facture_achat');
+    expect(parts).toHaveLength(4);
+    const parRole = Object.fromEntries(parts.map((p) => [p.role, p]));
+    expect(parRole.charge.montant).toBe(1000);
+    expect(parRole.tva.compte_numero).toBe('44552');
+    expect(parRole.tva.montant).toBe(200);
+    expect(parRole.tva_due.compte_numero).toBe('4452');
+    expect(parRole.tva_due.montant).toBe(-200);
+    expect(parRole.tiers.montant).toBe(-1000); // fournisseur soldé au HT (pas de TVA UE payée)
+    expect(parts.reduce((s, p) => s + p.montant, 0)).toBe(0); // équilibré
+    expect(parts.every((p) => p.intracom)).toBe(true);
+    // facture achat FR : pas d'intracom, TVA 4456 classique
+    const invFR = { ...inv, seller: { name: 'Acme SARL', vat_identifier: 'FR12345678901' } };
+    const partsFR = decomposerFacture(invFR, 'facture_achat');
+    expect(partsFR.find((p) => p.role === 'tva').compte_numero).toBe('4456');
+    expect(partsFR.some((p) => p.role === 'tva_due')).toBe(false);
+    expect(partsFR.every((p) => !p.intracom)).toBe(true);
+  });
+
+  it('tva() : agrège 44552 en déductible et 4452 en TVA due intracom', () => {
+    const comptes = [
+      { id: 1, numero: '4457' }, { id: 2, numero: '44566' }, { id: 3, numero: '44552' }, { id: 4, numero: '4452' },
+    ];
+    const ecritures = [
+      { compte_id: 1, credit: 500, debit: 0 },   // collectée 500
+      { compte_id: 2, debit: 100, credit: 0 },    // déductible FR 100
+      { compte_id: 3, debit: 200, credit: 0 },    // déductible intracom 200
+      { compte_id: 4, debit: 0, credit: 200 },    // TVA due intracom 200
+    ];
+    const r = tva(ecritures, comptes);
+    expect(r.tva_collectee).toBe(500);
+    expect(r.tva_deductible).toBe(300);
+    expect(r.tva_due_intracom).toBe(200);
+    expect(r.tva_a_payer).toBe(400); // 500 + 200 - 300
   });
 
   it('listerFactures : erreur API propagée', async () => {
