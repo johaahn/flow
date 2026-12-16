@@ -16,6 +16,35 @@ import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerAppr
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures } from './superpdp.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres } from './imports.js';
 import { parseFactureXXml, importerFactureX, hashFichier } from './facturex.js';
+import { importerNoteDeFrais, tiersNoteDeFrais } from './notefrais.js';
+
+// Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
+async function fichiersDepuisDataTransfer(dt) {
+  const out = [];
+  const entries = [];
+  for (const item of dt.items || []) {
+    const e = item.webkitGetAsEntry && item.webkitGetAsEntry();
+    if (e) entries.push(e);
+  }
+  if (entries.length) {
+    const walk = (entry, done) => {
+      if (entry.isFile) {
+        entry.file((f) => done(null, f), () => done(null, null));
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        const readAll = () => reader.readEntries((batch) => {
+          if (!batch.length) return;
+          batch.forEach((b) => walk(b, (err, f) => { if (f) out.push(f); }));
+          readAll();
+        }, () => {});
+        readAll();
+      }
+    };
+    await Promise.all(entries.map((e) => new Promise((res) => walk(e, () => res()))));
+    return out;
+  }
+  return [...(dt.files || [])];
+}
 import { createAutocomplete } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
@@ -969,6 +998,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'documents') renderDocLignes();
       if (btn.dataset.sub === 'superpdp') renderSuperPDP();
       if (btn.dataset.sub === 'facturex') renderFactureX();
+      if (btn.dataset.sub === 'notefrais') renderNoteFrais();
     });
   });
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
@@ -1193,12 +1223,20 @@ async function renderLignes(tbody, lignes, withSource) {
         : [target];
       const ecritures = await getAll('ecritures');
       const fournisseur = String(target.source).replace(/\.pdf$/i, '');
+      // Traitement comptable français : une facture = UNE écriture (même ecriture_num,
+      // même journal AC/VE/OD/BQ) composée de plusieurs lignes équilibrées (IMP-7).
+      const JOURNAL_PAR_TYPE = { facture_achat: 'AC', facture_vente: 'VE', note_frais: 'OD', releve_bancaire: 'BQ' };
+      const codeJournal = JOURNAL_PAR_TYPE[target.type_document] || 'OD';
+      const journal = (await getAll('journaux')).find((j) => j.code === codeJournal) || null;
+      const ecritureNum = target.groupe_id || `L${target.id}`;
       const idsCreees = [];
       let isDoublon = false;
       for (const t of groupe) {
         if (!isDoublon) isDoublon = findDoublon(t.date, t.montant, fournisseur, ecritures);
         const ecriture = {
-          id: Date.now() + idsCreees.length, date: t.date, journal_id: null, compte_id: t.compte_id,
+          id: Date.now() + idsCreees.length, date: t.date,
+          journal_id: journal ? journal.id : null, ecriture_num: ecritureNum,
+          compte_id: t.compte_id,
           libelle: t.libelle, debit: t.montant >= 0 ? t.montant : 0,
           credit: t.montant < 0 ? -t.montant : 0,
           etat: isDoublon ? 'doublon' : 'brouillon', exercice_id: null,
@@ -1330,35 +1368,75 @@ async function renderFactureX() {
   await renderVueLignes('#facturex-table tbody', 'facturex:', true);
 }
 
-async function setupFactureX() {
-  // Drag & drop : multifichier natif + répertoires (webkitGetAsEntry, récursif)
-  async function fichiersDepuisDataTransfer(dt) {
-    const out = [];
-    const entries = [];
-    for (const item of dt.items || []) {
-      const e = item.webkitGetAsEntry && item.webkitGetAsEntry();
-      if (e) entries.push(e);
-    }
-    if (entries.length) {
-      const walk = (entry, done) => {
-        if (entry.isFile) {
-          entry.file((f) => done(null, f), () => done(null, null));
-        } else if (entry.isDirectory) {
-          const reader = entry.createReader();
-          const readAll = () => reader.readEntries((batch) => {
-            if (!batch.length) return;
-            batch.forEach((b) => walk(b, (err, f) => { if (f) out.push(f); }));
-            readAll();
-          }, () => {});
-          readAll();
-        }
-      };
-      await Promise.all(entries.map((e) => new Promise((res) => walk(e, () => res()))));
-      return out;
-    }
-    return [...(dt.files || [])];
+// --- EF-36 : notes de frais (salarié/gérant/associé), même pipeline que Facture-X ---
+
+async function renderNoteFrais() {
+  await renderVueLignes('#notefrais-table tbody', 'notefrais:', true);
+  const sel = $('notefrais-tiers');
+  const courant = sel.value;
+  const tiers = await tiersNoteDeFrais();
+  sel.innerHTML = '';
+  for (const t of tiers) {
+    const o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = `${t.nom} (${t.type}${t.compte_aux ? ', ' + t.compte_aux : ''})`;
+    sel.appendChild(o);
+  }
+  if (courant) sel.value = courant;
+}
+
+async function setupNoteFrais() {
+  async function analyser(files) {
+    const liste = [...files].filter((f) => /\.pdf$/i.test(f.name));
+    if (!liste.length) return;
+    const tiersId = Number($('notefrais-tiers').value) || null;
+    const tiers = (await getAll('tiers')).find((t) => t.id === tiersId) || null;
+    if (!tiers) { $('notefrais-msg').textContent = 'Sélectionnez un salarié / gérant / associé.'; return; }
+    await withBusy('btn-notefrais-ocr', 'Analyse en cours…', async () => {
+      let nb = 0;
+      for (const f of liste) {
+        const hash = await hashFichier(f);
+        const fd = new FormData();
+        fd.append('files', f);
+        fd.append('type_document', 'note_frais');
+        const res = await fetch('/api/banque/ocr', { method: 'POST', body: fd });
+        const body = await res.json();
+        if (!body.ok) { $('notefrais-msg').textContent = body.error || `Erreur (${res.status})`; continue; }
+        const lignesOcr = (body.lignes || []).filter((l) => l.source === f.name && !l.erreur)
+          .map((l) => ({ date: l.date, libelle: l.libelle, montant: l.montant }));
+        const r = await importerNoteDeFrais({ nom: f.name, hash, lignesOcr, tiers });
+        nb += r.nb;
+      }
+      notifyChanged();
+      syncNow();
+      await loadLocal();
+      renderBanque();
+      renderDocLignes();
+      renderSuperPDP();
+      renderFactureX();
+      renderNoteFrais();
+      $('notefrais-msg').textContent = `${nb} ligne(s) proposée(s) depuis ${liste.length} note(s) de frais — non validées en rouge.`;
+    });
   }
 
+  $('notefrais-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await analyser([...$('notefrais-files').files, ...$('notefrais-dir').files]);
+    $('notefrais-files').value = '';
+    $('notefrais-dir').value = '';
+  });
+
+  const dz = $('notefrais-dropzone');
+  dz.addEventListener('dragover', (ev) => { ev.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dz.classList.remove('dragover');
+    await analyser(await fichiersDepuisDataTransfer(ev.dataTransfer));
+  });
+}
+
+async function setupFactureX() {
   async function insererFichiers(files, modeOcr) {
     const liste = [...files].filter((f) => /\.(xml|pdf)$/i.test(f.name));
     if (!liste.length) return;
@@ -1966,6 +2044,7 @@ async function init() {
   setupTraitementSubTabs();
   setupSuperPDP();
   setupFactureX();
+  setupNoteFrais();
   setupEcritureSort();
   setupPagination();
   setupUndo();

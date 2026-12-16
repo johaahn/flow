@@ -114,12 +114,13 @@ export function decomposerFacture(inv, typeDoc) {
   const gross = Number(inv.total_amount ?? inv.total?.amount ?? inv.amount ?? inv.total_ttc ?? t.gross ?? 0) || 0;
   const tax = Number(t.tax ?? inv.tax_amount ?? 0) || 0;
   const net = Number(t.net ?? inv.net_amount ?? (gross - tax)) || 0;
-  const achat = typeDoc === 'facture_achat';
-  const signe = achat ? 1 : -1; // achat: charge/TVA au débit, fournisseur au crédit ; vente: inverse
+  const achat = typeDoc !== 'facture_vente'; // achat ET note_frais : charge/TVA au débit, tiers au crédit
+  const signe = achat ? 1 : -1; // vente: inverse
+  const compteTiers = typeDoc === 'facture_achat' ? '401' : typeDoc === 'facture_vente' ? '411' : '421'; // note_frais -> 421 (salarié), 455 via compte_aux
   const lignes = [
     { role: achat ? 'charge' : 'produit', libelle: `${lg.libelle} — HT`, montant: signe * Math.abs(net) },
     { role: 'tva', libelle: `${lg.libelle} — TVA`, montant: signe * Math.abs(tax), compte_numero: achat ? '4456' : '4457' },
-    { role: 'tiers', libelle: `${lg.libelle} — ${achat ? 'Fournisseur' : 'Client'}`, montant: -signe * Math.abs(gross), compte_numero: achat ? '401' : '411' },
+    { role: 'tiers', libelle: `${lg.libelle} — ${typeDoc === 'facture_vente' ? 'Client' : achat ? 'Fournisseur' : 'Remboursement'}`, montant: -signe * Math.abs(gross), compte_numero: compteTiers },
   ];
   return lignes.filter((l) => l.montant !== 0 || l.role === 'tiers');
 }

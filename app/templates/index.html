@@ -167,6 +167,7 @@
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
         <button type="button" id="subtab-superpdp" class="tab sub-tab" data-sub="superpdp">SuperPDP</button>
         <button type="button" id="subtab-facturex" class="tab sub-tab" data-sub="facturex">Facture-X</button>
+        <button type="button" id="subtab-notefrais" class="tab sub-tab" data-sub="notefrais">Notes de frais</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
@@ -332,6 +333,30 @@
         <p id="facturex-msg" class="hint"></p>
         <h4>Factures insérées — lignes proposées à valider (rouge = non validé)</h4>
         <table id="facturex-table" tabindex="0">
+          <thead>
+            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="sub-notefrais" class="sub-panel" hidden>
+        <h3>Notes de frais — PDF d'un salarié / gérant / associé</h3>
+        <p class="hint">Traitement comptable FR : débit charge 6xx (+ TVA 4456), crédit remboursement 421 (salarié/gérant) ou 455 (associé). PDF analysés par OCR/LLM serveur (zéro rétention). Non validé = rouge.</p>
+        <form id="notefrais-form">
+          <div class="form-row">
+            <label for="notefrais-files">PDF de notes de frais (multiple)</label>
+            <input id="notefrais-files" type="file" accept="application/pdf,.pdf" multiple required />
+            <label for="notefrais-dir">Ou un répertoire</label>
+            <input id="notefrais-dir" type="file" webkitdirectory directory multiple />
+            <label for="notefrais-tiers">Salarié / gérant / associé</label>
+            <select id="notefrais-tiers"></select>
+            <button type="submit" id="btn-notefrais-ocr">Analyser (OCR/LLM serveur)</button>
+          </div>
+        </form>
+        <div id="notefrais-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos PDF de notes de frais ici</div>
+        <p id="notefrais-msg" class="hint"></p>
+        <h4>Lignes proposées — à valider avant insertion en compta (rouge = non validé)</h4>
+        <table id="notefrais-table" tabindex="0">
           <thead>
             <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
           </thead>

@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.24 | 2026-12-15 | Flow | Ajout EF-36 : sous-section « Notes de frais » (PDF salarié/gérant/associé, drop répertoire/multifichier, OCR/LLM serveur, charge 6xx + TVA 4456 au débit, remboursement 421/455 au crédit) ; correction comptable : une facture = UNE écriture (ecriture_num + journal AC/VE/OD/BQ partagés par le groupe) — V-NF-1…V-NF-4 |
 | 2.23 | 2026-12-15 | Flow | Ajout EF-35 : sous-section « Facture-X » dans Traitement — insertion de factures XML (Factur-X/UBL/CII, parsé localement, découpé HT+TVA+tiers) ou PDF (bouton « OCR/LLM serveur », proxy zéro rétention `/api/banque/ocr`) ; lignes non validées surlignées en rouge (V-FX-1…V-FX-5) |
 | 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
 | 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
@@ -798,3 +799,29 @@ paginé via `has_after`).
   ligne au groupe ; validation groupée (IMP-7). *Vérifié par* : tests existants.
 - Implémentation : `app/static/js/facturex.js`, onglet `sub-facturex` + `facturex-table`,
   câblage `main.js` (`setupFactureX`, `renderFactureX`), CSS `ligne-non-validee`.
+
+### EF-36 — Sous-section « Notes de frais » (salarié / gérant / associé)
+Même style que Facture-X, éléments communs mutualisés : drop **répertoire ou multifichier**
+(`fichiersDepuisDataTransfer`, commun), OCR/LLM serveur (`/api/banque/ocr`, zéro rétention),
+rendu commun `renderVueLignes`, édition libre (IMP-11), validation groupée (IMP-7),
+apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
+
+- **V-NF-1** — Onglet **« Notes de frais »** dans Traitement : sélection multifichier PDF +
+  répertoire (`webkitdirectory`) + drag & drop (répertoire/multifichier) + **combo du
+  salarié/gérant/associé** (tiers de type `salarie`/`actionnaire`, avec compte_aux affiché).
+  *Vérifié par* : méta-test EF-16 + tests Vitest (`tiersNoteDeFrais`).
+- **V-NF-2** — Bouton « Analyser (OCR/LLM serveur) » : chaque PDF → lignes OCR →
+  **une ligne de charge par dépense** (débit 6xx, compte proposé par apprentissage) +
+  **une ligne de remboursement** (crédit **421** salarié/gérant, **455** associé via
+  `compte_aux`), groupe `notefrais:<hash>` équilibré (somme = 0). *Vérifié par* : tests
+  Vitest (`importerNoteDeFrais`).
+- **V-NF-3** — **Traitement comptable français des écritures** : une facture/note = **UNE
+  écriture** — toutes les lignes du groupe partagent le même `ecriture_num` (groupe) et le
+  même **journal** (`AC` achat, `VE` vente, `OD` note de frais, `BQ` relevé bancaire) ;
+  sens PCG : achat = débit 6xx + débit 4456 (TVA déductible) + crédit 401 ; vente = débit
+  411 + crédit 7xx + crédit 4457 (TVA collectée) ; note de frais = débit 6xx + débit 4456
+  + crédit 421/455. *Vérifié par* : test Vitest + revue FEC (`ecriture_num`/`journal_id`).
+- **V-NF-4** — Non validé = surligné rouge ; validation groupée insère toutes les lignes de
+  la note en une écriture. *Vérifié par* : tests existants (renderLignes + groupesDesequilibres).
+- Implémentation : `app/static/js/notefrais.js`, onglet `sub-notefrais` + `notefrais-table`,
+  câblage `main.js` (`setupNoteFrais`, `renderNoteFrais`).
