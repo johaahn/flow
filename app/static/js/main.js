@@ -18,6 +18,7 @@ import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
+import { validerLettrageDeLigne, refuserLettrageDeLigne } from './lettrages.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -1135,6 +1136,11 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'statut_pdp', label: 'Statut PDP', type: 'text', editable: false, format: (v) => v || '—' },
     {
+      key: 'lettrage', label: 'Lettrage', type: 'text', editable: false,
+      format: (v, row) => !row.lettre_statut ? '—'
+        : `${row.lettre_statut === 'valide' ? '✓ lettré' : row.lettre_statut === 'refuse' ? '✗ refusé' : '… proposé'} ${Math.abs(Number(row.lettre_montant) || 0).toFixed(2)} €${row.lettre_type ? ` (${row.lettre_type})` : ''}`,
+    },
+    {
       key: 'etat', label: 'État', type: 'select', editable: true,
       options: () => [
         { value: 'brouillon', label: 'brouillon' },
@@ -1157,6 +1163,8 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
     { key: 'regen', label: '', type: 'action', actionLabel: '↺' },
+    { key: 'lettrer_ok', label: '', type: 'action', actionLabel: '✓ lettrer' },
+    { key: 'lettrer_ko', label: '', type: 'action', actionLabel: '✗' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
@@ -1181,6 +1189,17 @@ async function renderLignes(tbody, lignes, withSource) {
     onAction: async (row, key) => {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
+      // EF-42 : valider/refuser une proposition de lettrage (sans toucher à l'écriture)
+      if (key === 'lettrer_ok') {
+        await validerLettrageDeLigne(target.id);
+        renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+        return;
+      }
+      if (key === 'lettrer_ko') {
+        await refuserLettrageDeLigne(target.id);
+        renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+        return;
+      }
       // IMP-11 : ajout libre d'une ligne d'écriture dans le groupe (facture) courant
       if (key === 'ajouter_ligne') {
         await put('releve_lignes', {
@@ -1268,9 +1287,18 @@ async function renderLignes(tbody, lignes, withSource) {
           piece_hash: t.piece_hash || null,
           tiers_id: t.tiers_id ?? null,
           groupe_id: t.groupe_id || null,
+          // EF-42 : le lettrage proposé est validé avec l'écriture (même geste)
+          lettre_avec: t.lettre_avec || null,
+          lettre_montant: t.lettre_montant ?? null,
+          lettre_statut: t.lettre_statut === 'propose' ? 'valide' : (t.lettre_statut || null),
+          lettre_type: t.lettre_type || null,
           fournisseur,
         };
         await put('ecritures', ecriture);
+        if (t.lettre_statut === 'propose') {
+          t.lettre_statut = 'valide';
+          await put('releve_lignes', t);
+        }
         ecritures.push/ecriture);
         idsCreees.push(ecriture.id);
         // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)

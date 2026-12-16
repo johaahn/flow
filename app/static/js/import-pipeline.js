@@ -10,6 +10,7 @@ import { getAll, put } from './db-local.js';
 import { sha256File, ajouterDocument, findDuplicata } from './documents-store.js';
 import { creerSession, recalculerReleveMensuel, proposerCompteEtTiers } from './imports.js';
 import { lignesDepuisFactureJson } from './superpdp.js';
+import { propositionsPourGroupe, propositionsPourLigneBanque, appliquerPropositions } from './lettrages.js';
 
 function nextId(nb) {
   return Date.now() + Math.floor(Math.random() * 1e6) + nb;
@@ -68,6 +69,7 @@ export async function importerDocument({
     return c ? c.id : null;
   };
   let nb = 0;
+  const idsCrees = [];
   const base = {
     source: groupeId, statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
     session_id: sessionId, type_document: typeDoc, piece_hash: hash, groupe_id: groupeId,
@@ -81,7 +83,9 @@ export async function importerDocument({
       typeDoc, source: groupeId, groupeId, hash, sessionId, documentId: document.id,
     });
     for (const p of parts) {
-      await put('releve_lignes', { id: nextId(nb), ...p, statut: duplicata ? 'duplicata' : p.statut, ...base, donnees_json: base.donnees_json, created_at: new Date().toISOString() });
+      const id = nextId(nb);
+      await put('releve_lignes', { id, ...p, statut: duplicata ? 'duplicata' : p.statut, ...base, donnees_json: base.donnees_json, created_at: new Date().toISOString() });
+      idsCrees.push(id);
       nb++;
     }
   } else {
@@ -97,14 +101,16 @@ export async function importerDocument({
       const prop = typeDoc === 'note_frais'
         ? propGroupe
         : await proposerCompteEtTiers({ libelle: ln.libelle, fournisseur });
+      const id = nextId(nb);
       await put('releve_lignes', {
-        id: nextId(nb), ...base,
+        id, ...base,
         date: ln.date, libelle: ln.libelle,
         montant: typeDoc === 'note_frais' ? Math.abs(Number(ln.montant) || 0) : Number(ln.montant) || 0,
         role: typeDoc === 'note_frais' ? 'charge' : 'ligne',
         compte_id: prop.compte_id, confiance: prop.confiance,
         created_at: new Date().toISOString(),
       });
+      idsCrees.push(id);
       nb++;
     }
     if (typeDoc === 'note_frais' && total > 0) {
@@ -117,6 +123,16 @@ export async function importerDocument({
         created_at: new Date().toISOString(),
       });
       nb++;
+    }
+  }
+  // EF-42 : lettrage bidirectionnel — facture avant relevé (groupe) ou relevé avant facture (ligne)
+  const toutes = await getAll('releve_lignes');
+  if (inv) {
+    await appliquerPropositions(propositionsPourGroupe(groupeId, toutes));
+  } else {
+    for (const id of idsCrees) {
+      const l = toutes.find((x) => x.id === id);
+      if (l) await appliquerPropositions(propositionsPourLigneBanque(l, toutes));
     }
   }
   const sessions = await getAll('sessions_import');
