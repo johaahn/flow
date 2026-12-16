@@ -58,6 +58,7 @@
 | 2.23 | 2026-12-15 | Flow | Ajout EF-35 : sous-section « Facture-X » dans Traitement — insertion de factures XML (Factur-X/UBL/CII, parsé localement, découpé HT+TVA+tiers) ou PDF (bouton « OCR/LLM serveur », proxy zéro rétention `/api/banque/ocr`) ; lignes non validées surlignées en rouge (V-FX-1…V-FX-5) |
 | 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
 | 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
+| 2.30 | 2026-12-16 | Flow | Ajout EF-41 : gestion des devises étrangères (doc fils `docs/traitements/devises.md`, DEV-1…DEV-8) — conversion EUR au taux de la date d'opération, écarts de change clôture (476/477) et règlement (666/767), champs Montantdevise/Idevise dans le FEC ; 100 % côté client : store `taux_change`, champs `devise`/`montant_devise`/`taux_change` sur `ecritures` et `releve_lignes` |
 
 ## 1. Contexte
 
@@ -887,3 +888,27 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   **refusée** avec un message invitant à les supprimer d'abord. *Vérifié par* : test E2E
   (suppression → ↺ → lignes de retour à « proposé », groupe rééquilibré) + tests Vitest
   du pipeline commun.
+
+### EF-41 — Gestion des devises étrangères (comptabilisation en EUR)
+Document fils : [traitements/devises.md](traitements/devises.md) (DEV-1…DEV-8, références légales officielles).
+
+- **Cadre légal** : art. L123-22 C. com. (documents comptables en euros) ; règlement ANC
+  n°2014-03 Titre IV (conversion au taux de la date d'opération, art. 321-1 ; réévaluation
+  au cours de clôture, art. 321-5, écarts 476/477 ; écart au dénouement en résultat,
+  art. 322-1, comptes 666/767) ; art. 38-4 CGI (pertes latentes déduites extra-comptablement) ;
+  art. A.47 A-1 LPF + arrêté du 29/07/2013 (FEC : champs Montantdevise/Idevise, code ISO 4217) ;
+  cours de référence Banque de France / BCE.
+- **100 % côté client** (IndexedDB, chiffré dans le blob de synchro) : store `taux_change`
+  (devise ISO 4217, date, taux, source — saisie manuelle, l'app reste offline-first) ; champs
+  `devise`, `montant_devise`, `taux_change` sur `ecritures` et `releve_lignes` (défaut
+  `EUR`/null → comportement actuel inchangé) ; bump de version du schéma local + migration.
+- **Conversion à l'import** : si `currency_code ≠ EUR` (Factur-X `import-pipeline.js`,
+  SuperPDP), convertir HT/TVA/TTC en EUR au taux du jour (table `taux_change`, sinon saisie
+  opérateur obligatoire) et stocker montant d'origine + taux sur chaque ligne/écriture.
+- **Vues** : colonnes Devise / Montant devise / Taux dans les grilles de lignes et
+  d'écritures ; panneau de gestion des taux ; filtre par devise.
+- **Écarts de change** : bouton « Écarts de change de clôture » dans la vue Exercices
+  (réévaluation des comptes auxiliaires 401/411 en devise au cours de clôture → 476/477) ;
+  écart réalisé 666/767 au règlement/lettrage.
+- **Export FEC** : renseigner `Montantdevise` et `Idevise` quand `devise ≠ EUR`.
+- *Vérifié par* : tests Vitest (conversion, écarts de clôture, export FEC, migration de schéma).
