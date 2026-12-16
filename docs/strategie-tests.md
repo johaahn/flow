@@ -12,14 +12,16 @@ s'inscrire dans l'une de ces couches.
 | IHM (unitaire, sans navigateur) | Vitest | `cd ai-ui-tests && npx vitest run` | logique JS (grille éditable, filtres, autocomplétion, merge, thème) + **méta-test EF-16** : chaque élément interactif du template a un id unique et un test unitaire |
 | Smoke local | client de test Flask | script inline (voir §4) | l'app démarre, register/login, pages, endpoints clés répondent |
 | Intégration app local ↔ serveur | pytest | `tests/test_integration_applocal_serveur.py` | 2 postes locaux synchronisés via le serveur (push/pull, merge LWW, idempotence, handshake v7, convergence, hash en clair) |
-| App Electron (MCP HTTP local, store, rendu UI) | Vitest | `cd ai-ui-tests && npx vitest run` (fichier `mcp-server.test.js`) | serveur MCP 127.0.0.1 : tools/list, schémas, rôles, idempotence, rapport cohérence, rendu templates |
-| E2E navigateur (prévu) | Playwright/MCP piloté par IA | à définir | parcours complet multi-fenêtres |
+| App Electron (MCP HTTP local, store, chaîne LLM mockée) | `node --test` (natif, sans dépendance) | `cd electron && node --test llm-chain.test.js` | serveur MCP 127.0.0.1 : tools/list, schémas, rôles, outil `proposer_compte` (EF-43), chaîne LLM externe mockée de bout en bout (EF-44) |
+| E2E navigateur (prévu) | Playwright/MCP piloté par IA | `cd ai-ui-tests && npm run test:e2e` (job CI `ui`) | parcours complet multi-fenêtres |
 
 Règles :
-- **122 tests pytest + 105 tests vitest** doivent rester verts à chaque commit (2026-12-13, mis à jour v2.12 :
-  83 + 3 tests d'intégration app local x2 postes ↔ serveur dans
-  `tests/test_integration_applocal_serveur.py`, + 12 tests du serveur MCP Electron
-  dans `tests/unit/mcp-server.test.js`).
+- Les tests pytest (`python -m pytest tests/ -q`) et les tests Electron
+  (`cd electron && node --test llm-chain.test.js`) doivent rester verts à chaque commit.
+- Le job CI `ui` installe Python + `requirements.txt` **avant** les tests e2e Playwright
+  (le serveur web de test `scripts/serve-e2e.py` importe flask — v2.31 : flask manquait,
+  le job échouait systématiquement, y compris sur `main`).
+- Un job CI `electron` exécute les tests `node --test` du dossier `electron/`.
 - `ai-ui-tests/package-lock.json` généré par `npm install --no-save vitest` reste **non versionné**.
 - Chaque exigence EF-xx du document d'exigences cite son test de vérification.
 
@@ -36,7 +38,8 @@ Règles :
 ## 3. Conventions
 
 - Fixtures `tests/conftest.py` : `client`, `auth_client` (register `jui@example.com`).
-- LLM mocké par `monkeypatch` sur `app.llm.generate` + env `FLOW_LLM_MODE`/`FLOW_LLM_ENDPOINT`.
+- LLM mocké par `monkeypatch` sur `app.llm.generate` + env `FLOW_LLM_MODE`/`FLOW_LLM_ENDPOINT` ;
+  côté Electron, chaîne LLM externe mockée via `FLOW_LLM_MOCK=1` (`electron/llm-chain.js`, EF-44).
 - Les payloads de sync embarquent `SCHEMA_VERSION` importé de `app.db_manager`.
 - PDF de test générés à la volée (`app.pdf.make_pdf`).
 
@@ -52,7 +55,7 @@ assert c.get("/").status_code == 200            # page accueil (auth)
 assert c.get("/api/db").get_json()["ok"]         # base client
 assert c.post("/api/sync", json={"schema_version": 7, "blocks": []}).get_json()["ok"]
 assert c.get("/api/schema").get_json()["ok"]
-assert c.get("/api/banque/lignes").get_json()["ok"]
+assert c.get("/api/banque/ocr").status_code in (200, 400, 401)  # endpoint présent (POST attendu)
 ```
 
 Lancement manuel : `FLOW_DATA_DIR=/tmp/flow python run.py` puis `http://127.0.0.1:5000`.

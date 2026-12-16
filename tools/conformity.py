@@ -37,6 +37,8 @@ CHECKS = [
     ("EF-26", "api_key + base users chiffrée", "X-Flow-Api-Key", None),
     ("EF-27", "script analyse tools/analyze.py", "FLOW_ANALYZE_KEY", None),
     ("EF-28", "SSE /api/sync/events", "sync/events", None),
+    ("EF-43", "matching flou par tokens (apprentissage)", "similarite_tokens", "tests/test_releve_matching.py"),
+    ("EF-44", "proposition LLM externe à la demande (MCP local)", "createPropositionChain", "electron/llm-chain.test.js"),
     ("FEC", "import FEC texte/XML", "/fec/import", "tests/test_fec.py"),
 ]
 

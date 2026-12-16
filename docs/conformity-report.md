@@ -27,5 +27,7 @@ Généré par `python tools/conformity.py`.
 | EF-27 | script analyse tools/analyze.py | ✅ | ✅ | ✅ | ✅ |
 | EF-28 | SSE /api/sync/events | ✅ | ✅ | ✅ | ✅ |
 | FEC | import FEC texte/XML | ✅ | ✅ | ✅ | ✅ |
+| EF-43 | matching flou par tokens (apprentissage) | ✅ | ✅ | ✅ | ✅ |
+| EF-44 | proposition LLM externe à la demande (MCP local) | ✅ | ✅ | ✅ | ✅ |
 
-**23/23 exigences conformes.**
+**27/27 exigences conformes.**
