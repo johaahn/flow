@@ -25,8 +25,10 @@ en comptabilité**. OCR/extraction côté serveur.
 - **BQ-5** — Les lignes proposées sont **éditables dans la vue** (grille EF-9 : date, libellé,
   montant, compte) via `POST /api/banque/lignes/<id>/update`, avant validation.
   *Vérifié par* : test backend + E2E.
-- **BQ-6** — Le libellé est normalisé (casse/accents) pour l'apprentissage. *Vérifié par* : test
-  unitaire de `label_norm`.
+- **BQ-6** — Le libellé est normalisé (casse/accents) pour l'apprentissage, puis comparé
+  **exactement**, avec en repli un **matching flou par tokens** (chiffres/ponctuation/stop-words
+  ignorés, Jaccard + ratio de séquence, seuil 0.5) — cf. **EF-43**. *Vérifié par* : tests
+  unitaires de `label_norm` / `label_tokens` (`tests/test_releve_matching.py`).
 - **BQ-7** — **Post-traitement LLM optionnel** après OCR : le parsing regex reste la voie
   principale (déterministe, gratuite) ; si le texte OCR est trop bruité (aucune ligne reconnue),
   un appel LLM (`app/llm.py`) peut extraire les lignes structurées `{date, libelle, montant}`

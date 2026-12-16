@@ -59,6 +59,8 @@
 | 2.22 | 2026-12-15 | Flow | Ajout EF-34 : connecteur SuperPDP (PA agréée) 100 % côté client — récupération des factures d'achat (inbound) et de vente (outbound) via l'API SuperPDP appelée directement par le navigateur ; credentials stockés en local (store `connecteurs` IndexedDB, chiffrés dans le blob de synchro) ; onglet « SuperPDP » dans Traitement |
 | 2.21 | 2026-12-15 | Flow | Ajout EF-32 (sessions d'import + relevés mensuels, doc fils `docs/traitements/imports.md`, IMP-1…IMP-11 : 4 types de documents, récupération PDF ou numérique, apprentissage compte+tiers 2D depuis le JSON d'entrée, correction opérateur réinjectée) et EF-33 (vue « Tiers » : sous-sections Fournisseurs/Clients/Salariés/Actionnaires, solde + nb écritures, navigation vers la vue Écritures filtrée, V-TRS-1…V-TRS-7) ; 100 % côté client (IndexedDB) : schéma local v10, stores `tiers`/`sessions_import`/`releves_mensuels`, champs `ecritures.tiers_id`, `releve_lignes.*`, `apprentissage.tiers_id`, modules JS `tiers.js`/`imports.js` |
 | 2.30 | 2026-12-16 | Flow | Ajout EF-41 : gestion des devises étrangères (doc fils `docs/traitements/devises.md`, DEV-1…DEV-8) — conversion EUR au taux de la date d'opération, écarts de change clôture (476/477) et règlement (666/767), champs Montantdevise/Idevise dans le FEC ; 100 % côté client : store `taux_change`, champs `devise`/`montant_devise`/`taux_change` sur `ecritures` et `releve_lignes` |
+| 2.31 | 2026-12-16 | Flow | Ajout **EF-43** : matching flou par tokens pour l'apprentissage libellé → compte (remplace le repli sous-chaîne) ; **EF-44** : proposition de compte à la demande par chaîne LLM externe (tool-calling sur le MCP local, mode mock `FLOW_LLM_MOCK=1`) ; EF-5 étendu à tous les champs à liste préétablie/expert (`enhanceSelect`) |
+| 2.32 | 2026-12-16 | Flow | CI : le job `ui` installe désormais Python + `requirements.txt` avant les tests e2e (flask manquait) ; tests Electron exécutés via `node --test` ; stratégie de test mise à jour dans `docs/strategie-tests.md` |
 
 ## 1. Contexte
 
@@ -118,6 +120,12 @@ plusieurs fenêtres/onglets, avec filtres et recherche progressive.
   autocomplétion), champ **libellé** (suggestions issues de l'historique des libellés déjà saisis).
 - Barre de filtres (EF-4) : filtres **journal** et **compte** avec autocomplétion + option « Tous ».
 - L'édition inline (EF-1) réutilise le même composant pour journal/compte.
+- **Tout champ à liste préétablie ou remplie par l'expert comptable** (v2.30) : état, exercice,
+  tiers/fournisseurs, type de document (banque/documents/Facture-X), salarié des notes de frais,
+  rôle utilisateur, formulaire de liasse. *Règle* : composant `enhanceSelect` — le `<select>`
+  d'origine reste dans le DOM (caché) et demeure la **source de vérité** : sa `value` est
+  synchronisée à chaque sélection (événement `change` émis), les écritures programmatiques
+  `select.value = …` sont interceptées et le re-remplissage des options met à jour le libellé.
 
 **5.2 Règles de matching**
 - Normalisation avant comparaison : insensible à la casse et **aux accents** (é→e), espaces normalisés.
@@ -624,6 +632,10 @@ utilisateur a **plusieurs clients** ; chaque client a ses **écritures comptable
 - Édition en masse / copier-coller de plusieurs écritures.
 - Lettrage, pointage, pièces jointes.
 - Gestion de conflits avancée (édition simultanée avec fusion) — LWW suffit à ce stade.
+- **Améliorations de l'apprentissage reportées** (décidées hors périmètre en v2.31, à ne pas
+  réinventer) : confiance calibrée/à seuil configurable, décroissance temporelle (`updated_at`),
+  feedback négatif (correction pénalisante), segmentation par signe/montant ou par `tiers_id`,
+  déduplication front/back de la logique de matching, embeddings sémantiques locaux.
 
 ### EF-30 — Liasse fiscale éditable par type de société + gestion des exercices
 Document fils : [traitements/liasse-fiscale-editable.md](traitements/liasse-fiscale-editable.md).
@@ -912,3 +924,53 @@ Document fils : [traitements/devises.md](traitements/devises.md) (DEV-1…DEV-8,
   écart réalisé 666/767 au règlement/lettrage.
 - **Export FEC** : renseigner `Montantdevise` et `Idevise` quand `devise ≠ EUR`.
 - *Vérifié par* : tests Vitest (conversion, écarts de clôture, export FEC, migration de schéma).
+
+### EF-43 — Apprentissage libellé → compte : match exact puis flou par tokens (V-MATCH-1…4)
+
+Remplace le repli « sous-chaîne » historique (v2.31). Même algorithme côté serveur
+(`app/releve.py`), côté client (`app/static/js/documents-store.js`, `imports.js`) et côté
+app locale (`electron/label-match.js`).
+
+- **V-MATCH-1** — **Match exact d'abord** : clé = `label_norm` (NFKD, ASCII, minuscules, espaces
+  normalisés) ; le compte le plus fréquent pour ce libellé est proposé, confiance = `nb / total`
+  du libellé. Rétrocompatible avec les apprentissages existants (la clé n'a pas changé).
+  *Vérifié par* : `tests/test_releve_matching.py::test_match_exact_confiance_frequence`.
+- **V-MATCH-2** — **Repli flou par tokens** : les tokens sont la normalisation ci-dessus +
+  suppression des chiffres, de la ponctuation et d'une liste de stop-words (articles +
+  termes bancaires génériques : carte, paiement, prélèvement, virement…). « PAIEMENT CARTE
+  12/03 AMAZON.FR » et « FACTURE AMAZON 123 » ont donc des tokens comparables.
+  *Vérifié par* : tests unitaires de `label_tokens` / `labelTokens`.
+- **V-MATCH-3** — **Similarité** = max(Jaccard sur les ensembles de tokens, ratio de séquence
+  type difflib sur les tokens triés joints) ; seuil `SEUIL_FLOU = 0.5`. Score(compte) =
+  Σ `nb × similarité` sur les libellés au-dessus du seuil ; confiance = `score / Σ nb` des
+  libellés retenus, bornée à 1. *Vérifié par* :
+  `tests/test_releve_matching.py::test_flou_chiffres_et_ponctuation`,
+  `test_flou_permutation_tokens`, `test_flou_sous_seuil_ne_match_pas`.
+- **V-MATCH-4** — Aucun match (exact ni flou) → `compte_id = null`, confiance 0 (pas de
+  proposition hasardeuse). *Vérifié par* : `test_flou_sous_seuil_ne_match_pas`.
+
+### EF-44 — Proposition de compte à la demande par chaîne LLM externe (V-LLM-1…5)
+
+Bouton **« ✨ LLM »** sur chaque ligne proposée (vues Banque/Documents), application Electron
+uniquement : le renderer appelle l'IPC `flow:proposition-llm`, le process main exécute une
+**chaîne LLM externe en tool-calling** (style LangChain, `electron/llm-chain.js`) dont les
+outils sont ceux du **serveur MCP local** (127.0.0.1 uniquement, V-MCP-6), notamment le nouvel
+outil **`proposer_compte`** (apprentissage local, EF-43).
+
+- **V-LLM-1** — La chaîne boucle jusqu'à réponse finale JSON
+  `{"compte_id", "confiance", "raisonnement"}` ; les appels d'outils sont exécutés via
+  `tools/call` sur le MCP local avec le **rôle de l'opérateur** (V-MCP-3 s'applique).
+  *Vérifié par* : `electron/llm-chain.test.js` (chaîne mockée de bout en bout, 2 étapes).
+- **V-LLM-2** — **Mode mock** `FLOW_LLM_MOCK=1` : LLM scripté rejouant
+  `tools/list → tools/call proposer_compte → JSON final`, pour tester toute la chaîne sans
+  réseau. **Interdit hors tests/dev** (ne jamais l'activer en production).
+  *Vérifié par* : `node --test electron/llm-chain.test.js`.
+- **V-LLM-3** — Hors mock, le LLM externe est un endpoint **chat completions compatible OpenAI**
+  configuré par variables d'environnement `FLOW_LLM_API_URL`, `FLOW_LLM_API_KEY`,
+  `FLOW_LLM_MODEL_NAME` — la clé n'est **jamais persistée** ni journalisée (pattern EF-27).
+- **V-LLM-4** — Hors Electron (app web), le bouton affiche un message « disponible uniquement
+  dans l'application locale » et ne fait aucun appel réseau.
+- **V-LLM-5** — Le résultat (compte_id, confiance, raisonnement) met à jour la ligne
+  (`compte_id`, `confiance`, `raisonnement_llm`, statut `propose` si non validée) ; la
+  validation opérateur enregistre ensuite l'apprentissage (EF-17/IMP-10), bouclant la boucle.
+  *Vérifié par* : revue de code `main.js` (action `llm`) + test de la chaîne mockée.

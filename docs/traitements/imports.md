@@ -54,7 +54,7 @@ l'opérateur ; une fois validées, les écritures sont insérées en comptabilit
 - **IMP-9** — **Sélection compte + tiers par apprentissage** : la proposition de chaque
   ligne est calculée à partir du `donnees_json` via la table `apprentissage`, clé =
   (contenu normalisé → compte_id, tiers_id), fréquence = confiance (extension 2D de
-  `proposer_compte`, EF-17). Fallback : matching flou, puis valeur vide.
+  `proposer_compte`, EF-17). Fallback : matching flou **par tokens** (EF-43), puis valeur vide.
 - **IMP-10** — **Correction réinjectée** : si l'opérateur modifie le compte ou le tiers
   d'une ligne avant validation, la paire (contenu normalisé → compte, tiers) est
   enregistrée dans `apprentissage` et **resservie telle quelle pour la prochaine
