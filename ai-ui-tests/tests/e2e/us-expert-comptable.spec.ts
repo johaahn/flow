@@ -462,3 +462,144 @@ test('EC-26 écriture dans la période et hors période de l\'exercice', async (
   await expect(page.locator('#ecritures-table')).toContainText('2026-06-15'); // dans la période
   await expect(page.locator('#ecritures-table')).toContainText('2027-03-01'); // hors période, saisie acceptée
 });
+
+// --- 10. Scénarios FEC complets (fichier réel tests/data/123456789FEC20500930.txt) ---
+
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const FEC_REEL = fileURLToPath(new URL('../../../tests/data/123456789FEC20500930.txt', import.meta.url));
+
+function pdfMinimal(ligneTexte: string): Buffer {
+  const stream = `BT /F1 12 Tf 72 720 Td (${ligneTexte}) Tj ET`;
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [];
+  objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('');
+  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(pdf, 'latin1');
+}
+
+async function importerFecReel(page: Page) {
+  await page.locator('#tab-fec').click();
+  await page.locator('#fec-file').setInputFiles(FEC_REEL);
+  await page.locator('#btn-fec-import').click();
+  await expect(page.locator('#fec-result')).toContainText('insérée(s)', { timeout: 120000 }); // FEC réel : ~10 700 lignes
+}
+
+test('EC-27 nouveau client : import du FEC 2022 puis vérification des soldes de chaque compte via le grand livre (vue Bilan)', async ({ page }) => {
+  await login(page, 'fec-soldes');
+  await creerExercice(page, '2022-01-01', '2022-12-31');
+  await importerFecReel(page);
+
+  // Grand livre généré par l'interface (Traitement > Bilan > XML)
+  await page.locator('#tab-traitement').click();
+  await expect(page.locator('#sub-bilan')).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#dl-grand-livre-xml').click(),
+  ]);
+  const xml = await readFile(await download.path(), 'utf8');
+
+  // Soldes affichés (XML) = soldes recalculés depuis les écritures importées
+  const attendu = await page.evaluate(async () => {
+    const db = await import('/static/js/db-local.js');
+    const tr = await import('/static/js/traitements.js');
+    return tr.grandLivre(await db.getAll('ecritures'), await db.getAll('comptes'), await db.getAll('journaux'))
+      .map((g) => [g.compte, g.solde]);
+  });
+  const affiché = new Map(
+    [...xml.matchAll(/<solde compte="([^"]+)"[^>]*solde="([^"]+)"/g)]
+      .map((m) => [m[1], Number(m[2].replace(',', '.'))])
+  );
+  expect(attendu.length).toBeGreaterThan(50);
+  expect(affiché.size).toBe(attendu.length);
+  for (const [compte, solde] of attendu) {
+    expect(affiché.get(compte)).toBeCloseTo(solde, 2);
+  }
+});
+
+test('EC-28 import FEC sur l\'exercice + facture d\'achat + relevé bancaire + lettrage + liasse', async ({ page }) => {
+  await login(page, 'fec-full');
+  await creerExercice(page, '2026-01-01', '2026-12-31');
+  await importerFecReel(page);
+
+  // Facture d'achat (Factur-X) validée -> écriture
+  await insererFactureXml(page, 'facture_achat', FACTURE_XML('FA-100', 'Fournisseur Y', '200.00', '40.00', '240.00'), 'FA-100.xml');
+  await page.locator('#facturex-table button', { hasText: 'Valider' }).first().click();
+  await page.locator('#tab-ecritures').click();
+  await expect(page.locator('#ecritures-table')).toContainText('FA-100');
+
+  // Relevé bancaire correspondant (paiement du fournisseur) -> ligne validée -> écriture
+  await page.locator('#tab-traitement').click();
+  await page.locator('#subtab-banque').click();
+  await page.locator('#banque-file').setInputFiles({
+    name: 'releve.pdf', mimeType: 'application/pdf',
+    buffer: pdfMinimal('15/03/2026 PAIEMENT FOURNISSEUR Y -240,00 EUR'),
+  });
+  await page.locator('#btn-banque-ocr').click();
+  await expect(page.locator('#banque-msg')).toContainText('1 ligne(s)');
+  await page.locator('#banque-table button', { hasText: 'Valider' }).first().click();
+
+  // Lettrage : on rattache au tiers Fournisseur Y uniquement la facture FA-100 (crédit 401)
+  // et son paiement (débit 401) -> solde soldé à 0
+  const solde = await page.evaluate(async () => {
+    const tiers = await import('/static/js/tiers.js');
+    const db = await import('/static/js/db-local.js');
+    const t = (await tiers.creerTiers({ type: 'fournisseur', nom: 'Fournisseur Y', compte_aux: '401000' })).tiers;
+    const ecs = await db.getAll('ecritures');
+    const comptes = await db.getAll('comptes');
+    const lettrables = ecs.filter((e) => /FA-100|PAIEMENT FOURNISSEUR Y/.test(e.libelle || ''));
+    for (const e of lettrables) {
+      const c = comptes.find((x) => x.id === e.compte_id);
+      if (c && String(c.numero).startsWith('401')) { e.tiers_id = t.id; await db.put('ecritures', e); }
+    }
+    return tiers.soldeTiers(lettrables.map((e) => ({ ...e, tiers_id: t.id })), t.id);
+  });
+  expect(solde).toBeCloseTo(0, 2); // facture 240 au crédit 401 soldée par le paiement de 240
+
+  // Liasse fiscale générée depuis l'interface
+  await page.locator('#subtab-liasse').click();
+  await page.locator('#btn-liasse-generer').click();
+  await expect(page.locator('#liasse-edit-table tbody tr').first()).toBeVisible();
+  expect(await page.locator('#liasse-edit-table input.montant-input').count()).toBeGreaterThan(0);
+});
+
+test('EC-29 import FEC puis contrôle cycle par cycle (instancier -> viser -> verrouiller)', async ({ page }) => {
+  await login(page, 'fec-cycles');
+  await creerExercice(page, '2026-01-01', '2026-12-31');
+  await importerFecReel(page);
+
+  const rapport = await page.evaluate(async () => {
+    const m = await import('/static/js/expert.js');
+    const db = await import('/static/js/db-local.js');
+    await m.seedCyclesDefaut();
+    const ex = (await db.getAll('exercices'))[0];
+    const out = [];
+    for (const c of await m.listerCycles()) {
+      const inst = await m.instancierCycle(c.id, ex.id);
+      for (const f of await m.listerFeuilles(c.id)) await m.viserFeuille(f.id, 'M. Réviseur');
+      const lock = await m.verrouillerCycle(c.id);
+      const comptes = await m.comptesDuCycle(c.id);
+      out.push({
+        code: c.code, feuilles: inst.feuilles.length,
+        verrouille: !!(lock.cycle && lock.cycle.verrouille),
+        comptes: comptes.length, soldeTotal: comptes.reduce((s, x) => s + x.solde, 0),
+      });
+    }
+    return out;
+  });
+  expect(rapport.length).toBe(8); // bibliothèque par défaut : 8 cycles
+  expect(rapport.every((r) => r.verrouille)).toBe(true);
+  expect(rapport.every((r) => r.feuilles > 0)).toBe(true);
+  // au moins un cycle a des comptes mouvements (le FEC contient des écritures)
+  expect(rapport.some((r) => r.comptes > 0)).toBe(true);
+});

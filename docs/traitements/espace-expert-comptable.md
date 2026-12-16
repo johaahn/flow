@@ -140,8 +140,13 @@ tenue (vente, achat, banque, filtre par état), TVA, IS, liasse fiscale, bilan, 
 cycle (instancier, comptes du cycle, visa, verrouillage, garde-fou), LCB-FT, clôture et
 ouverture d'exercice, insertion facture achat/vente (XML Factur-X), note de frais, lettrage
 (solde soldé), filtre journal ACH, filtre par fournisseurs, changement de compte, effacement
-d'écriture, écriture dans/hors période. Benchmark (reporter list) : 26 tests ≈ 8,6 s, moyenne
-≈ 330 ms/test ; le coût dominant reste le démarrage du serveur web de test, pas les tests.
+d'écriture, écriture dans/hors période. + **EC-27..29** : scénarios avec le vrai FEC
+`tests/data/123456789FEC20500930.txt` (~10 700 lignes) — EC-27 nouveau client + import FEC 2022
++ vérification des soldes de chaque compte via le grand livre XML de la vue Bilan ; EC-28 import
+FEC + facture d'achat + relevé bancaire + lettrage (solde 401 soldé) + liasse ; EC-29 import FEC
+puis contrôle cycle par cycle (instancier → viser → verrouiller les 8 cycles). Benchmark
+(reporter list) : 26 tests ≈ 8,6 s (≈ 330 ms/test) ; EC-27..29 ≈ 10-15 s chacun, coût dominé par
+l'import du gros FEC (timeout 120 s), pas par l'app.
 
 ## 6. Hors périmètre (v0.3)
 
