@@ -65,6 +65,7 @@
 | 2.34 | 2026-12-16 | Flow | EF-45 v0.2 : chaque exigence EEC détaillée en « travail sur le logiciel » (vues, stores, traitements, tests) avec séparation explicite « hors logiciel » (devoirs de l'expert-comptable non implémentés) ; EEC-16 recentrée sur le journal des bascules + checklist + modèle de courrier (la procédure art. 163 elle-même reste hors logiciel) |
 | 2.35 | 2026-12-16 | Flow | EF-45 v0.3 : le doc fils est désormais une **spec logicielle pure** — toutes les sections « hors logiciel » supprimées des EEC-1…EEC-17 ; périmètre réaffirmé : spec du logiciel de l'expert-comptable, pas de son travail |
 | 2.36 | 2026-12-16 | Flow | EF-45 v0.4 : EEC-4 complétée — vue dédiée par cycle avec onglet « Comptes du cycle » (solde, nb écritures, feuilles de révision liées, navigation vers Écritures filtrées) |
+| 2.37 | 2026-12-16 | Flow | EF-45 v0.5 : **EEC-4 à EEC-9 implémentées** côté client — module `app/static/js/expert.js` (cycles + instanciation + comptes du cycle, feuilles de révision avec visa, verrouillage/réouverture de cycle, fiches LCB-FT avec classification de risque, journal déclarations, indicateurs NPLAB) ; schéma local v11 (DB v7, 4 nouveaux stores) ; 16 tests Vitest `expert.test.js` (203/203 OK) ; EEC-1..3 et EEC-10..17 en standby |
 
 ## 1. Contexte
 

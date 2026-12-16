@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 6;
+const DB_VERSION = 7;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -25,6 +25,11 @@ function openDb() {
       if (!db.objectStoreNames.contains('releves_mensuels')) db.createObjectStore('releves_mensuels', { keyPath: 'id', autoIncrement: true });
       // EF-34 : credentials des connecteurs externes (SuperPDP), locaux uniquement
       if (!db.objectStoreNames.contains('connecteurs')) db.createObjectStore('connecteurs', { keyPath: 'id', autoIncrement: true });
+      // EF-45 (schéma local v11) : espace expert-comptable — EEC-4..9 implémentées
+      if (!db.objectStoreNames.contains('cycles')) db.createObjectStore('cycles', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('feuilles_revision')) db.createObjectStore('feuilles_revision', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('fiches_lcb')) db.createObjectStore('fiches_lcb', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('declarations_lcb')) db.createObjectStore('declarations_lcb', { keyPath: 'id', autoIncrement: true });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -55,7 +60,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);
@@ -199,6 +204,16 @@ export async function applySchemaMigrations(fromVersion, migrations) {
       const apprentissages = await getAll('apprentissage');
       for (const a of apprentissages) {
         if (a.tiers_id === undefined) { a.tiers_id = null; await put('apprentissage', a); }
+      }
+    }
+    // EF-45 (schéma local v11) : stores de l'espace expert-comptable — créés vides,
+    // aucune donnée existante à migrer.
+    if (m.version === 11) {
+      for (const s of ['cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb']) {
+        const rows = await getAll(s);
+        for (const r of rows) {
+          if (r.created_at === undefined) { r.created_at = null; await put(s, r); }
+        }
       }
     }
   }
