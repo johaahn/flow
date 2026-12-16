@@ -66,6 +66,35 @@ export async function listerFactures(cfg, token, { direction = null, starting_af
   return body; // { data: [...], has_after: bool }
 }
 
+// Statut côté SuperPDP d'une facture (cycle de vie PDP : received, validated, paid…).
+export async function statutFacture(cfg, token, externeId, fetchImpl = fetch) {
+  const res = await fetchImpl(`${cfg.base_url}/v1.beta/invoices/${encodeURIComponent(externeId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || `SuperPDP /invoices/${externeId} en erreur (${res.status})`);
+  return body.status || null;
+}
+
+// Rafraîchit le statut PDP de toutes les lignes importées via SuperPDP.
+export async function rafraichirStatutsPDP(cfg, fetchImpl = fetch) {
+  const token = await getToken(cfg, fetchImpl);
+  const lignes = await getAll('releve_lignes');
+  let nb = 0;
+  for (const l of lignes) {
+    const src = String(l.source || '');
+    if (!src.startsWith('superpdp:')) continue;
+    const externeId = src.slice('superpdp:'.length);
+    try {
+      l.statut_pdp = await statutFacture(cfg, token, externeId, fetchImpl);
+      l.statut_pdp_at = new Date().toISOString();
+      await put('releve_lignes', l);
+      nb++;
+    } catch (e) { /* statut indisponible : on garde l'ancien */ }
+  }
+  return { nb };
+}
+
 // Récupère toutes les factures d'une direction (pagination has_after / starting_after_id).
 export async function recupererToutesFactures(cfg, direction, fetchImpl = fetch) {
   const token = await getToken(cfg, fetchImpl);
@@ -152,6 +181,7 @@ export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, 
       tiers_id, statut: 'propose', ecriture_id: null, session_id: sessionId,
       type_document: typeDoc, donnees_json: JSON.stringify(inv),
       piece_hash: hash, groupe_id: groupeId,
+      statut_pdp: inv.status || null, statut_pdp_at: inv.status ? new Date().toISOString() : null,
     });
   }
   return lignes;

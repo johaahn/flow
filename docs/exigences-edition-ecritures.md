@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
 | 2.26 | 2026-12-15 | Flow | Ajout EF-38 : bouton « ↺ Régénérer » sur un groupe de lignes — après suppression des écritures du groupe (via le lien « Écritures »), les lignes sont régénérées depuis le `donnees_json` source (même pipeline `lignesDepuisFactureJson`) et remises à « proposé » ; si des écritures existent encore, la régénération est refusée avec message (V-REG-1) |
 | 2.25 | 2026-12-15 | Flow | Lien facture validée -> vue Écritures filtrée/surlignée sur le groupe (édition/suppression post-validation) : colonne « Écritures » dans les grilles de lignes, filtre `groupe_id` + classe `ecriture-liee` dans la vue Écritures, helper `ecrituresDuGroupe` (V-LIEN-2) |
 | 2.24 | 2026-12-15 | Flow | Ajout EF-36 : sous-section « Notes de frais » (PDF salarié/gérant/associé, drop répertoire/multifichier, OCR/LLM serveur, charge 6xx + TVA 4456 au débit, remboursement 421/455 au crédit) ; correction comptable : une facture = UNE écriture (ecriture_num + journal AC/VE/OD/BQ partagés par le groupe) — V-NF-1…V-NF-4 |
@@ -827,6 +828,19 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   la note en une écriture. *Vérifié par* : tests existants (renderLignes + groupesDesequilibres).
 - Implémentation : `app/static/js/notefrais.js`, onglet `sub-notefrais` + `notefrais-table`,
   câblage `main.js` (`setupNoteFrais`, `renderNoteFrais`).
+
+### EF-39 — Statut SuperPDP des factures importées et changement d'état (V-PDP-1)
+- **V-PDP-1a** — À l'import, le **statut PDP** de la facture (champ `status` : received,
+  validated, paid…) est stocké sur chaque ligne (`statut_pdp` + `statut_pdp_at`) et
+  affiché dans une colonne **« Statut PDP »** des grilles de lignes. *Vérifié par* : test
+  Vitest (import → `statut_pdp` renseigné).
+- **V-PDP-1b** — Bouton **« Rafraîchir les statuts PDP »** : `GET /v1.beta/invoices/{id}`
+  pour chaque facture importée (`source=superpdp:<id>`), met à jour `statut_pdp`.
+  *Vérifié par* : test Vitest avec fetch injecté (`statutFacture`, `rafraichirStatutsPDP`).
+- **V-PDP-1c** — **Changer l'état d'une facture déjà importée** : (1) état local de la
+  ligne modifiable inline (colonne « État » : brouillon/valide/erreur/doublon/duplicata) ;
+  (2) si `duplicata` → bouton **« ↺ »** régénère le groupe (EF-38) ; (3) le statut PDP
+  reste lisible/rafraîchi indépendamment. *Vérifié par* : tests Vitest + E2E.
 
 ### EF-37 — Lien facture validée → vue Écritures de l'opération (V-LIEN-2)
 - **V-LIEN-2a** — À côté de chaque ligne/facture possédant un `groupe_id`, la grille des

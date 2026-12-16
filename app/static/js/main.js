@@ -13,7 +13,7 @@ import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from '
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
-import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson } from './superpdp.js';
+import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
 import { parseFactureXXml, importerFactureX, hashFichier } from './facturex.js';
 import { importerNoteDeFrais, tiersNoteDeFrais } from './notefrais.js';
@@ -1159,6 +1159,7 @@ async function renderLignes(tbody, lignes, withSource) {
       options: () => tiersOptions,
       format: (v, row) => row.tiers_nom || '—',
     },
+    { key: 'statut_pdp', label: 'Statut PDP', type: 'text', editable: false, format: (v) => v || '—' },
     {
       key: 'etat', label: 'État', type: 'select', editable: true,
       options: () => [
@@ -1425,6 +1426,21 @@ async function setupSuperPDP() {
 
   $('btn-superpdp-achat').addEventListener('click', () => recuperer('inbound', 'btn-superpdp-achat'));
   $('btn-superpdp-vente').addEventListener('click', () => recuperer('outbound', 'btn-superpdp-vente'));
+  $('btn-superpdp-statuts').addEventListener('click', async () => {
+    await withBusy('btn-superpdp-statuts', 'Statuts en cours…', async () => {
+      const cfg = await superpdpGetConfig();
+      if (!cfg) { $('superpdp-msg').textContent = 'Connecteur non configuré.'; return; }
+      try {
+        const r = await rafraichirStatutsPDP(cfg);
+        notifyChanged();
+        syncNow();
+        await renderSuperPDP();
+        $('superpdp-msg').textContent = `Statuts PDP rafraîchis pour ${r.nb} facture(s).`;
+      } catch (err) {
+        $('superpdp-msg').textContent = `Erreur SuperPDP : ${err.message}`;
+      }
+    });
+  });
 }
 
 // --- EF-35 : sous-section « Facture-X » (XML local ou PDF via OCR/LLM serveur) ---

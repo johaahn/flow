@@ -11,6 +11,7 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
 import {
   SUPERPDP_DEFAULT_BASE, saveConfig, getConfig, getToken, listerFactures,
   recupererToutesFactures, factureVersLigne, directionVersTypeDoc, importerFactures,
+  statutFacture, rafraichirStatutsPDP,
 } from '../../../app/static/js/superpdp.js';
 
 const CFG = { base_url: 'https://api.superpdp.tech', client_id: 'cid', client_secret: 'sec' };
@@ -150,6 +151,26 @@ describe('connecteur SuperPDP (EF-34)', () => {
   it('importerFactures sans config -> erreur « non configuré »', async () => {
     const r = await importerFactures(null, 'inbound', async () => { throw new Error('ne doit pas être appelé'); });
     expect(r.error).toMatch(/non configuré/);
+  });
+
+  it('statut PDP : affiché à l\'import et rafraîchi via GET /invoices/{id}', async () => {
+    await saveConfig(CFG);
+    const cfg = await getConfig();
+    const inv = { id: 'A9', direction: 'inbound', issue_date: '2026-03-10', number: 'FA-9', total_amount: 50, totals: { net: 50, tax: 0, gross: 50 }, status: 'received', seller: { name: 'Acme' } };
+    const f = async (url) => {
+      if (url.includes('/oauth2/token')) return { ok: true, json: async () => ({ access_token: 't' }) };
+      if (url.includes('/v1.beta/invoices/A9')) return { ok: true, json: async () => ({ id: 'A9', status: 'paid' }) };
+      return { ok: true, json: async () => ({ data: [inv], has_after: false }) };
+    };
+    const r = await importerFactures(cfg, 'inbound', f);
+    expect(r.nb).toBeGreaterThan(0);
+    expect(stores.releve_lignes[0].statut_pdp).toBe('received');
+    const tok = await getToken(cfg, f);
+    expect(await statutFacture(cfg, tok, 'A9', f)).toBe('paid');
+    const rs = await rafraichirStatutsPDP(cfg, f);
+    expect(rs.nb).toBeGreaterThan(0);
+    expect(stores.releve_lignes[0].statut_pdp).toBe('paid');
+    expect(stores.releve_lignes[0].statut_pdp_at).toBeTruthy();
   });
 
   it('listerFactures : erreur API propagée', async () => {
