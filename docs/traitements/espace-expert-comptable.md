@@ -78,7 +78,8 @@ traitements, et le test de vérification.
 
 - **EEC-4 — Cycles comptables configurables**
   - Store `cycles` ; vue « Cycles » (bibliothèque éditable : nom, comptes concernés, programme de travail type) ; bouton « Instancier sur l'exercice » créant les feuilles de révision associées.
-  - *Vérifié par* : test Vitest (instanciation sur un exercice, feuilles créées et liées).
+  - **Vue dédiée par cycle** : à l'ouverture d'un cycle instancié, onglet **« Comptes du cycle »** listant les comptes du périmètre (filtre sur la vue Comptes existante, même pattern que la vue Tiers EF-33) avec pour chacun : solde, nombre d'écritures de l'exercice, feuilles de révision associées (état du workflow) ; navigation vers la vue Écritures filtrée sur le compte et vers les feuilles de révision du cycle.
+  - *Vérifié par* : test Vitest (instanciation sur un exercice, feuilles créées et liées ; liste des comptes du cycle avec soldes corrects).
 - **EEC-5 — Feuille de révision**
   - Store `feuilles_revision` ; écran de feuille (compte, assertion, pièces jointes via le store `documents` existant, conclusion préparateur, visa réviseur) ; workflow EEC-3 appliqué ; après visa, toute modification repasse la feuille à « soumis » et est tracée (EEC-1).
   - *Vérifié par* : test Vitest (création, visa, modification post-visa → retour « soumis » + trace).
