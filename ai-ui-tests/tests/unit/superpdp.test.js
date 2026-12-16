@@ -11,7 +11,7 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
 import {
   SUPERPDP_DEFAULT_BASE, saveConfig, getConfig, getToken, listerFactures,
   recupererToutesFactures, factureVersLigne, directionVersTypeDoc, importerFactures,
-  statutFacture, rafraichirStatutsPDP,
+  statutFacture, rafraichirStatutsPDP, actionStatutPDP,
 } from '../../../app/static/js/superpdp.js';
 
 const CFG = { base_url: 'https://api.superpdp.tech', client_id: 'cid', client_secret: 'sec' };
@@ -171,6 +171,34 @@ describe('connecteur SuperPDP (EF-34)', () => {
     expect(rs.nb).toBeGreaterThan(0);
     expect(stores.releve_lignes[0].statut_pdp).toBe('paid');
     expect(stores.releve_lignes[0].statut_pdp_at).toBeTruthy();
+  });
+
+  it('read-only SuperPDP + compta : facture refusée (fr:210) -> lignes et écritures en erreur', async () => {
+    await saveConfig(CFG);
+    const cfg = await getConfig();
+    expect(actionStatutPDP('fr:210')).toBe('refusee');
+    expect(actionStatutPDP('fr:213')).toBe('refusee');
+    expect(actionStatutPDP('fr:212')).toBe('payee');
+    expect(actionStatutPDP('received')).toBe(null);
+    const inv = { id: 'A7', direction: 'inbound', issue_date: '2026-03-10', number: 'FA-7', total_amount: 80, totals: { net: 80, tax: 0, gross: 80 }, status: 'received', seller: { name: 'Acme' } };
+    let statutPDP = 'received';
+    const f = async (url) => {
+      if (url.includes('/oauth2/token')) return { ok: true, json: async () => ({ access_token: 't' }) };
+      if (url.includes('/v1.beta/invoices/A7')) return { ok: true, json: async () => ({ id: 'A7', status: statutPDP }) };
+      return { ok: true, json: async () => ({ data: [inv], has_after: false }) };
+    };
+    await importerFactures(cfg, 'inbound', f);
+    const groupe = stores.releve_lignes[0].groupe_id;
+    stores.ecritures.push(
+      { id: 1, groupe_id: groupe, etat: 'brouillon' },
+      { id: 2, groupe_id: groupe, etat: 'brouillon' },
+    );
+    statutPDP = 'fr:210'; // la facture est refusée côté PDP
+    const r = await rafraichirStatutsPDP(cfg, f);
+    expect(r.nbRefusees).toBe(1);
+    expect(stores.releve_lignes.every((l) => l.statut === 'erreur')).toBe(true);
+    expect(stores.releve_lignes[0].statut_pdp).toBe('fr:210');
+    expect(stores.ecritures.every((e) => e.etat === 'erreur')).toBe(true);
   });
 
   it('listerFactures : erreur API propagée', async () => {

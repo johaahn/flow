@@ -76,23 +76,57 @@ export async function statutFacture(cfg, token, externeId, fetchImpl = fetch) {
   return body.status || null;
 }
 
-// Rafraîchit le statut PDP de toutes les lignes importées via SuperPDP.
+// Lecture seule côté SuperPDP : Flow ne pousse JAMAIS de statut vers la plateforme.
+// En revanche la compta s'adapte aux changements d'état lus : une facture refusée
+// ou rejetée (fr:210 / fr:213) passe ses lignes en 'erreur' et ses écritures en
+// etat='erreur' (elles sortent des traitements, EF-30) jusqu'à décision de l'opérateur.
+export const STATUTS_PDP_REFUS = ['fr:210', 'fr:213', 'refused', 'rejected'];
+export const STATUTS_PDP_PAYEE = ['fr:212', 'paid'];
+
+export function actionStatutPDP(status) {
+  const s = String(status || '').toLowerCase();
+  if (STATUTS_PDP_REFUS.some((c) => s === c || s.includes(c))) return 'refusee';
+  if (STATUTS_PDP_PAYEE.some((c) => s === c || s.includes(c))) return 'payee';
+  return null;
+}
+
+// Rafraîchit le statut PDP de toutes les lignes importées via SuperPDP et
+// répercute un refus/rejet sur la compta (lignes + écritures du groupe -> erreur).
 export async function rafraichirStatutsPDP(cfg, fetchImpl = fetch) {
   const token = await getToken(cfg, fetchImpl);
   const lignes = await getAll('releve_lignes');
+  const ecritures = await getAll('ecritures');
   let nb = 0;
+  const groupesRefuses = new Set();
   for (const l of lignes) {
     const src = String(l.source || '');
     if (!src.startsWith('superpdp:')) continue;
     const externeId = src.slice('superpdp:'.length);
     try {
-      l.statut_pdp = await statutFacture(cfg, token, externeId, fetchImpl);
+      const statut = await statutFacture(cfg, token, externeId, fetchImpl);
+      const action = actionStatutPDP(statut);
+      const ancien = l.statut_pdp;
+      l.statut_pdp = statut;
       l.statut_pdp_at = new Date().toISOString();
+      if (action === 'refusee' && ancien !== statut) {
+        // Facture refusée/rejetée côté PDP : la compta s'adapte -> groupe en erreur
+        const groupe = l.groupe_id;
+        for (const x of lignes) {
+          if (groupe && x.groupe_id === groupe) { x.statut = 'erreur'; await put('releve_lignes', x); }
+        }
+        for (const e of ecritures) {
+          if (groupe && e.groupe_id === groupe && e.etat !== 'erreur') {
+            e.etat = 'erreur';
+            await put('ecritures', e);
+          }
+        }
+        if (groupe) groupesRefuses.add(groupe);
+      }
       await put('releve_lignes', l);
       nb++;
     } catch (e) { /* statut indisponible : on garde l'ancien */ }
   }
-  return { nb };
+  return { nb, nbRefusees: groupesRefuses.size };
 }
 
 // Récupère toutes les factures d'une direction (pagination has_after / starting_after_id).

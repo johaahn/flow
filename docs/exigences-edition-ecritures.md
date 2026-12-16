@@ -49,6 +49,7 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.28 | 2026-12-15 | Flow | Précision EF-39 (read-only SuperPDP) : Flow ne pousse AUCUN statut vers la plateforme ; en revanche la compta s'adapte aux changements lus — facture refusée/rejetée (fr:210/fr:213) → lignes du groupe en statut 'erreur' + écritures du groupe en etat='erreur' (hors traitements, EF-30), fr:212 payée → affiché seulement (V-PDP-2) |
 | 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
 | 2.26 | 2026-12-15 | Flow | Ajout EF-38 : bouton « ↺ Régénérer » sur un groupe de lignes — après suppression des écritures du groupe (via le lien « Écritures »), les lignes sont régénérées depuis le `donnees_json` source (même pipeline `lignesDepuisFactureJson`) et remises à « proposé » ; si des écritures existent encore, la régénération est refusée avec message (V-REG-1) |
 | 2.25 | 2026-12-15 | Flow | Lien facture validée -> vue Écritures filtrée/surlignée sur le groupe (édition/suppression post-validation) : colonne « Écritures » dans les grilles de lignes, filtre `groupe_id` + classe `ecriture-liee` dans la vue Écritures, helper `ecrituresDuGroupe` (V-LIEN-2) |
@@ -841,6 +842,15 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   ligne modifiable inline (colonne « État » : brouillon/valide/erreur/doublon/duplicata) ;
   (2) si `duplicata` → bouton **« ↺ »** régénère le groupe (EF-38) ; (3) le statut PDP
   reste lisible/rafraîchi indépendamment. *Vérifié par* : tests Vitest + E2E.
+- **V-PDP-2 (read-only SuperPDP)** — Flow **ne pousse jamais** de statut vers SuperPDP
+  (aucun POST de statut côté client). À l'inverse, la **compta s'adapte** aux changements
+  d'état lus lors du rafraîchissement : facture **refusée ou rejetée** (`fr:210`,
+  `fr:213`, achat comme vente) → toutes les lignes du groupe passent en `statut='erreur'`
+  et toutes les écritures du groupe en `etat='erreur'` (elles sortent des traitements
+  bloqués, EF-30) jusqu'à décision de l'opérateur (suppression via le lien « Écritures »,
+  ou remise en état) ; facture **payée** (`fr:212`) → affichée dans « Statut PDP »,
+  sans écriture supplémentaire. *Vérifié par* : test Vitest (fr:210 → lignes + écritures
+  en erreur, comptage par groupe).
 
 ### EF-37 — Lien facture validée → vue Écritures de l'opération (V-LIEN-2)
 - **V-LIEN-2a** — À côté de chaque ligne/facture possédant un `groupe_id`, la grille des
