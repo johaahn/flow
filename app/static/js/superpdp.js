@@ -124,6 +124,38 @@ export function decomposerFacture(inv, typeDoc) {
   return lignes.filter((l) => l.montant !== 0 || l.role === 'tiers');
 }
 
+// --- Code commun de visualisation/traitement : une facture obtenue au format JSON
+// produit toujours le même groupe de lignes proposées (HT + TVA + tiers), utilisé par
+// SuperPDP (API) et par l'import manuel Facture-X (XML/PDF) -> tests minimisés.
+
+export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, hash, sessionId }) {
+  const comptes = await getAll('comptes');
+  const compteByNumero = (num) => {
+    const c = comptes.find((x) => x.numero === num || String(x.numero || '').startsWith(num));
+    return c ? c.id : null;
+  };
+  const lg = factureVersLigne(inv, typeDoc);
+  const { tiers_id, compte_id, confiance } = await identifierTiersEtProposition(lg);
+  const tiersList = await getAll('tiers');
+  const tr = tiersList.find((x) => x.id === tiers_id);
+  const lignes = [];
+  for (const part of decomposerFacture(inv, typeDoc)) {
+    let comptePart = part.role === 'charge' || part.role === 'produit' ? compte_id : compteByNumero(part.compte_numero);
+    if (part.role === 'tiers' && tr && tr.compte_aux) {
+      comptePart = compteByNumero(tr.compte_aux) || comptePart;
+    }
+    lignes.push({
+      source, date: lg.date, libelle: part.libelle, montant: part.montant,
+      role: part.role, compte_id: comptePart,
+      confiance: part.role === 'charge' || part.role === 'produit' ? confiance : 0,
+      tiers_id, statut: 'propose', ecriture_id: null, session_id: sessionId,
+      type_document: typeDoc, donnees_json: JSON.stringify(inv),
+      piece_hash: hash, groupe_id: groupeId,
+    });
+  }
+  return lignes;
+}
+
 async function hashExterne(externeId) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`superpdp:${externeId}`));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -155,44 +187,21 @@ export async function importerFactures(cfg, direction, fetchImpl = fetch) {
   });
   const factures = await recupererToutesFactures(cfg, direction, fetchImpl);
   const lignes = await getAll('releve_lignes');
-  const comptes = await getAll('comptes');
-  const compteByNumero = (num) => {
-    const c = comptes.find((x) => x.numero === num || String(x.numero || '').startsWith(num));
-    return c ? c.id : null;
-  };
   const connus = new Set(lignes.map((l) => l.piece_hash).filter(Boolean));
   let nbImport = 0, nbDuplicata = 0;
   for (const inv of factures) {
     const lg = factureVersLigne(inv, typeDoc);
     const hash = await hashExterne(lg.externe_id);
     if (connus.has(hash)) { nbDuplicata++; continue; }
-    const { tiers_id, compte_id, confiance } = await identifierTiersEtProposition(lg);
     const groupeId = `superpdp:${lg.externe_id}`;
-    // IMP-7 : une facture = plusieurs écritures proposées (HT + TVA + tiers)
-    for (const part of decomposerFacture(inv, typeDoc)) {
-      let comptePart = part.role === 'charge' || part.role === 'produit' ? compte_id : compteByNumero(part.compte_numero);
-      if (part.role === 'tiers') {
-        const tiersList = await getAll('tiers');
-        const tr = tiersList.find((x) => x.id === tiers_id);
-        if (tr && tr.compte_aux) comptePart = compteByNumero(tr.compte_aux) || comptePart;
-      }
+    // Code commun : facture JSON -> groupe de lignes HT + TVA + tiers (IMP-7)
+    const parts = await lignesDepuisFactureJson(inv, {
+      typeDoc, source: groupeId, groupeId, hash, sessionId: session.id,
+    });
+    for (const part of parts) {
       await put('releve_lignes', {
         id: Date.now() + Math.floor(Math.random() * 1e6) + nbImport,
-        source: groupeId,
-        date: lg.date,
-        libelle: part.libelle,
-        montant: part.montant,
-        role: part.role,
-        compte_id: comptePart,
-        confiance: part.role === 'charge' || part.role === 'produit' ? confiance : 0,
-        tiers_id,
-        statut: 'propose',
-        ecriture_id: null,
-        session_id: session.id,
-        type_document: typeDoc,
-        donnees_json: JSON.stringify(lg.donnees_json),
-        piece_hash: hash,
-        groupe_id: groupeId,
+        ...part,
         created_at: new Date().toISOString(),
       });
       nbImport++;

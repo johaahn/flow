@@ -1253,20 +1253,29 @@ document.addEventListener('click', async (ev) => {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
+// Rendu commun à toutes les vues de lignes proposées (Banque, Documents, SuperPDP,
+// Facture-X) : une fois la facture obtenue en JSON, tout passe par le même pipeline
+// (lignesDepuisFactureJson) et le même affichage (renderLignes) -> tests minimisés.
+async function renderVueLignes(tbodySelector, prefixeSource, withSource) {
+  const toutes = await fetchLignes();
+  const lignes = prefixeSource
+    ? toutes.filter((l) => String(l.source || '').startsWith(prefixeSource))
+    : toutes;
+  await renderLignes(document.querySelector(tbodySelector), lignes, withSource);
+}
+
 async function renderBanque() {
-  await renderLignes(document.querySelector('#banque-table tbody'), await fetchLignes(), false);
+  await renderVueLignes('#banque-table tbody', null, false);
 }
 
 async function renderDocLignes() {
-  await renderLignes(document.querySelector('#doc-table tbody'), await fetchLignes(), true);
+  await renderVueLignes('#doc-table tbody', null, true);
 }
 
 // --- EF-34 : connecteur SuperPDP (factures achat & vente par API directe navigateur) ---
 
 async function renderSuperPDP() {
-  const toutes = await fetchLignes();
-  const lignes = toutes.filter((l) => String(l.source || '').startsWith('superpdp:'));
-  await renderLignes(document.querySelector('#superpdp-table tbody'), lignes, true);
+  await renderVueLignes('#superpdp-table tbody', 'superpdp:', true);
   const cfg = await superpdpGetConfig();
   if (cfg) {
     $('superpdp-base').value = cfg.base_url;
@@ -1318,12 +1327,38 @@ async function setupSuperPDP() {
 // --- EF-35 : sous-section « Facture-X » (XML local ou PDF via OCR/LLM serveur) ---
 
 async function renderFactureX() {
-  const toutes = await fetchLignes();
-  const lignes = toutes.filter((l) => String(l.source || '').startsWith('facturex:'));
-  await renderLignes(document.querySelector('#facturex-table tbody'), lignes, true);
+  await renderVueLignes('#facturex-table tbody', 'facturex:', true);
 }
 
 async function setupFactureX() {
+  // Drag & drop : multifichier natif + répertoires (webkitGetAsEntry, récursif)
+  async function fichiersDepuisDataTransfer(dt) {
+    const out = [];
+    const entries = [];
+    for (const item of dt.items || []) {
+      const e = item.webkitGetAsEntry && item.webkitGetAsEntry();
+      if (e) entries.push(e);
+    }
+    if (entries.length) {
+      const walk = (entry, done) => {
+        if (entry.isFile) {
+          entry.file((f) => done(null, f), () => done(null, null));
+        } else if (entry.isDirectory) {
+          const reader = entry.createReader();
+          const readAll = () => reader.readEntries((batch) => {
+            if (!batch.length) return;
+            batch.forEach((b) => walk(b, (err, f) => { if (f) out.push(f); }));
+            readAll();
+          }, () => {});
+          readAll();
+        }
+      };
+      await Promise.all(entries.map((e) => new Promise((res) => walk(e, () => res()))));
+      return out;
+    }
+    return [...(dt.files || [])];
+  }
+
   async function insererFichiers(files, modeOcr) {
     const liste = [...files].filter((f) => /\.(xml|pdf)$/i.test(f.name));
     if (!liste.length) return;
@@ -1362,14 +1397,20 @@ async function setupFactureX() {
     });
   }
 
+  function fichiersSelectionnes() {
+    return [...$('facturex-files').files, ...$('facturex-dir').files];
+  }
+
   $('facturex-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    await insererFichiers($('facturex-files').files, false);
+    await insererFichiers(fichiersSelectionnes(), false);
     $('facturex-files').value = '';
+    $('facturex-dir').value = '';
   });
   $('btn-facturex-ocr').addEventListener('click', async () => {
-    await insererFichiers($('facturex-files').files, true);
+    await insererFichiers(fichiersSelectionnes(), true);
     $('facturex-files').value = '';
+    $('facturex-dir').value = '';
   });
 
   const dz = $('facturex-dropzone');
@@ -1378,7 +1419,7 @@ async function setupFactureX() {
   dz.addEventListener('drop', async (ev) => {
     ev.preventDefault();
     dz.classList.remove('dragover');
-    await insererFichiers(ev.dataTransfer.files, false);
+    await insererFichiers(await fichiersDepuisDataTransfer(ev.dataTransfer), false);
   });
 }
 

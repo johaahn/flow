@@ -6,7 +6,7 @@
 
 import { getAll, put } from './db-local.js';
 import { creerSession } from './imports.js';
-import { decomposerFacture } from './superpdp.js';
+import { lignesDepuisFactureJson } from './superpdp.js';
 import { sha256File } from './documents-store.js';
 
 // Extraction tolérante par regex (CII ou UBL, avec ou sans namespace) — testable sans DOM.
@@ -49,15 +49,15 @@ export async function importerFactureX({ nom, hash, inv, lignesOcr, typeDoc }) {
   const groupeId = `facturex:${hash || nom}`;
   let nb = 0;
   if (inv) {
-    // XML Factur-X : décomposition complète HT + TVA + tiers (IMP-7)
-    for (const part of decomposerFacture(inv, typeDoc)) {
+    // Code commun : facture JSON -> lignes HT + TVA + tiers (IMP-7), comme SuperPDP
+    const parts = await lignesDepuisFactureJson(inv, {
+      typeDoc, source: groupeId, groupeId, hash, sessionId: session.id,
+    });
+    for (const part of parts) {
       await put('releve_lignes', {
         id: Date.now() + Math.floor(Math.random() * 1e6) + nb,
-        source: groupeId, date: inv.issue_date, libelle: part.libelle, montant: part.montant,
-        role: part.role, compte_id: null, confiance: 0, tiers_id: null,
-        statut: 'propose', ecriture_id: null, session_id: session.id,
-        type_document: typeDoc, donnees_json: JSON.stringify(inv),
-        piece_hash: hash, groupe_id: groupeId, created_at: new Date().toISOString(),
+        ...part,
+        created_at: new Date().toISOString(),
       });
       nb++;
     }

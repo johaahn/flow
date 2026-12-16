@@ -317,6 +317,8 @@
           <div class="form-row">
             <label for="facturex-files">Factures XML ou PDF (multiple)</label>
             <input id="facturex-files" type="file" accept=".xml,.pdf,application/pdf,application/xml,text/xml" multiple required />
+            <label for="facturex-dir">Ou un répertoire</label>
+            <input id="facturex-dir" type="file" webkitdirectory directory multiple />
             <label for="facturex-type-doc">Type de document</label>
             <select id="facturex-type-doc">
               <option value="facture_achat" selected>Facture achat</option>

@@ -772,9 +772,17 @@ paginé via `has_after`).
   (`setupSuperPDP`, `renderSuperPDP`), colonne « Tiers » ajoutée aux grilles de lignes.
 
 ### EF-35 — Sous-section « Facture-X » : insertion de factures XML ou PDF (hors SuperPDP)
-- **V-FX-1** — Nouvel onglet **« Facture-X »** dans la vue Traitement : sélection multiple
-  **XML ou PDF** (`accept=".xml,.pdf"`) + drag & drop + combo type (`facture_achat` /
-  `facture_vente`). *Vérifié par* : méta-test EF-16 + test E2E.
+- **V-FX-1** — Nouvel onglet **« Facture-X »** dans la vue Traitement : sélection
+  **multifichier** **XML ou PDF** (`accept=".xml,.pdf"`), sélection **répertoire**
+  (`webkitdirectory`), **drag & drop multifichier ou répertoire** (traversée récursive
+  `webkitGetAsEntry`) + combo type (`facture_achat` / `facture_vente`).
+  *Vérifié par* : méta-test EF-16 + test E2E.
+- **V-FX-0 (code commun)** — Une fois la facture obtenue **au format JSON**, un seul pipeline
+  produit les lignes proposées : `lignesDepuisFactureJson()` (partagé SuperPDP API et
+  import manuel Facture-X) + un seul rendu `renderVueLignes()` pour les 4 vues de lignes
+  (Banque, Documents, SuperPDP, Facture-X) → **une seule suite de tests couvre les deux
+  chemins**. *Vérifié par* : tests Vitest existants (superpdp + facturex passent par le
+  même helper).
 - **V-FX-2** — **XML Factur-X** (CII/UBL) parsé **côté client** (`parseFactureXXml`,
   extraction tolérante des totaux HT/TVA/TTC, vendeur/acheteur) puis découpé en **lignes
   groupées HT + TVA + tiers** (`groupe_id= factures:<hash>`, IMP-7) avec session
