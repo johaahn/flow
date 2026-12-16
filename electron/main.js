@@ -13,6 +13,7 @@ import { createStore } from './store.js';
 import { createMcpServer, MCP_HOST } from './mcp-server.js';
 import { createUiServer } from './ui-server.js';
 import { syncWithServer } from './sync-client.js';
+import { createPropositionChain, createHttpLlm, createMockLlm, mcpCaller } from './llm-chain.js';
 
 // V-ARC-7 : mode debug — FLOW_DEBUG=1 journalise le spawn du sous-processus Python
 // (commande, args, ports, chemins) dans FLOW_LOG (défaut : userData/flow-debug.log)
@@ -101,6 +102,30 @@ app.whenReady().then(() => {
   ipcMain.handle('flow:sync', async (_ev, { serverUrl, username, password }) => {
     if (!activeStore) return { ok: false, error: 'store non initialisé' };
     return syncWithServer({ serverUrl, username, password, store: activeStore });
+  });
+  // Proposition de compte à la demande par chaîne LLM externe (tool-calling sur le
+  // MCP local). Mock si FLOW_LLM_MOCK=1, sinon endpoint chat completions externe
+  // (FLOW_LLM_API_URL + FLOW_LLM_API_KEY + FLOW_LLM_MODEL_NAME).
+  ipcMain.handle('flow:proposition-llm', async (_ev, payload = {}) => {
+    if (!mcp) return { ok: false, error: 'serveur MCP non démarré' };
+    const llm = process.env.FLOW_LLM_MOCK === '1'
+      ? createMockLlm()
+      : createHttpLlm({
+          apiUrl: process.env.FLOW_LLM_API_URL || '',
+          apiKey: process.env.FLOW_LLM_API_KEY || '',
+          model: process.env.FLOW_LLM_MODEL_NAME || '',
+        });
+    const chain = createPropositionChain({ llm, callMcp: mcpCaller(mcp.handleRpc) });
+    try {
+      return await chain.run({
+        libelle: String(payload.libelle || ''),
+        montant: payload.montant ?? null,
+        date: String(payload.date || ''),
+        role: String(payload.role || 'comptable'),
+      });
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
   });
   createWindow();
   app.on('activate', () => {

@@ -19,6 +19,7 @@ const EMPTY = () => ({
   comptes: [],
   exercices: [],
   ecritures: [],
+  apprentissage: [], // {id, label_norm, compte_id, tiers_id, nb, updated_at}
   sync_log: [], // {id, ts, op, ecriture_id, data, hash}
   applied_keys: [], // clés d'idempotence déjà appliquées (persistantes, V-MCP-4)
 });

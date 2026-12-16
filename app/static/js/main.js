@@ -1157,6 +1157,7 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
     { key: 'regen', label: '', type: 'action', actionLabel: '↺' },
+    { key: 'llm', label: '', type: 'action', actionLabel: '✨ LLM' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
   renderEditableGrid(tbody, columns, rows, {
@@ -1198,6 +1199,33 @@ async function renderLignes(tbody, lignes, withSource) {
         renderBanque();
         renderDocLignes();
         renderSuperPDP();
+        return;
+      }
+      // Proposition de compte à la demande par chaîne LLM externe (MCP local) —
+      // disponible uniquement dans l'app Electron (pont flowLocal exposé par le preload).
+      if (key === 'llm') {
+        if (!window.flowLocal?.propositionLlm) {
+          alert('Proposition LLM disponible uniquement dans l\'application locale (Electron).');
+          return;
+        }
+        try {
+          const res = await window.flowLocal.propositionLlm({
+            libelle: target.libelle, montant: target.montant, date: target.date,
+          });
+          if (!res?.ok) { alert(`Proposition LLM : ${res?.error || 'échec'}`); return; }
+          target.compte_id = res.compte_id ?? target.compte_id;
+          target.confiance = res.confiance ?? target.confiance;
+          target.statut = target.statut === 'valide' ? 'valide' : 'propose';
+          target.raisonnement_llm = res.raisonnement || '';
+          await put('releve_lignes', target);
+          notifyChanged();
+          syncNow();
+          renderBanque();
+          renderDocLignes();
+          renderSuperPDP();
+        } catch (e) {
+          alert(`Proposition LLM : ${e.message || e}`);
+        }
         return;
       }
       // EF-21 : duplicata -> aucune écriture créée ; doublon -> créée mais marquée

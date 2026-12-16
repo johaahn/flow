@@ -2,7 +2,7 @@
 // Stocké en IndexedDB local (chiffré dans le blob de synchro) — zéro connaissance serveur.
 
 import { getAll, put } from './db-local.js';
-import { labelNorm } from './documents-store.js';
+import { labelNorm, labelTokens, similariteTokens, SEUIL_FLOU } from './documents-store.js';
 
 export const TYPES_DOCUMENTS = ['releve_bancaire', 'facture_achat', 'note_frais', 'facture_vente'];
 export const SOURCES = ['pdf', 'api_banque', 'api_facture'];
@@ -146,18 +146,30 @@ export async function proposerCompteEtTiers(donneesJson) {
       confiance_tiers: best.tiers_id != null && total ? best.nb / total : 0,
     };
   }
-  const flou = apprentissages.filter(
-    (a) => norm.includes(a.label_norm) || a.label_norm.includes(norm)
-  );
-  if (flou.length) {
-    flou.sort((a, b) => b.nb - a.nb);
-    const best = flou[0];
-    return {
-      compte_id: best.compte_id,
-      confiance: 0.3,
-      tiers_id: best.tiers_id ?? null,
-      confiance_tiers: best.tiers_id != null ? 0.3 : 0,
-    };
+  // correspondance floue par tokens (permutations, chiffres, ponctuation)
+  const tokens = labelTokens(donnees.libelle || donnees.label || norm);
+  if (tokens.length) {
+    const scores = new Map();
+    let total = 0;
+    for (const a of apprentissages) {
+      const sim = similariteTokens(tokens, labelTokens(a.label_norm));
+      if (sim < SEUIL_FLOU) continue;
+      scores.set(a.compte_id, (scores.get(a.compte_id) || 0) + a.nb * sim);
+      total += a.nb;
+    }
+    if (scores.size) {
+      const compteId = [...scores.entries()].sort((x, y) => y[1] - x[1])[0][0];
+      const best = apprentissages
+        .filter((a) => a.compte_id === compteId)
+        .sort((x, y) => y.nb - x.nb)[0];
+      const confiance = total ? Math.min(1, scores.get(compteId) / total) : 0;
+      return {
+        compte_id: compteId,
+        confiance,
+        tiers_id: best.tiers_id ?? null,
+        confiance_tiers: best.tiers_id != null ? confiance : 0,
+      };
+    }
   }
   return vide;
 }
