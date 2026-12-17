@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sqlite3
+import uuid
 
 VAULT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS transmissions (
@@ -80,7 +81,9 @@ def _now() -> str:
 
 def _write_json_atomic(path: str, obj: dict) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
+    # nom temporaire unique par écriture : deux sync concurrentes (SSE + POST)
+    # ne doivent pas partager le même .tmp
+    tmp = f"{path}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f)
     os.replace(tmp, path)

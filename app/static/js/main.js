@@ -1031,7 +1031,12 @@ async function setupClientSelector() {
     setCurrentClient(next);
     // pousse les blocs en attente de l'ancien client, puis tire le nouveau
     await syncNow(prev);
-    await pullAndMerge(next);
+    const pulled = await pullAndMerge(next, true); // force : la base locale a pu être vidée à la bascule précédente
+    if (!pulled) {
+      // client sans blob serveur : base vide côté serveur -> on vide le local
+      const { loadAll } = await import('./db-local.js');
+      await loadAll({});
+    }
     await loadLocal();
     await refreshChangesCount();
     if (!$('panel-clients').hidden) renderClients();

@@ -85,14 +85,14 @@ export async function syncNow(client = currentClient()) {
 
 // Pull du blob distant du client ; s'il est plus récent que le hash local connu,
 // on le déchiffre et on remplace la base locale (merge simple : le blob distant gagne).
-export async function pullAndMerge(client = currentClient()) {
+export async function pullAndMerge(client = currentClient(), force = false) {
   const key = getSessionKey();
   if (!key) return null;
   const res = await fetch(`/api/sync/pull?client=${encodeURIComponent(client)}`);
   if (!res.ok) return null;
   const body = await res.json();
   if (!body.ok || !body.blob) return null;
-  if (body.hash && body.hash === getVaultHash(client)) return body;
+  if (!force && body.hash && body.hash === getVaultHash(client)) return body;
   const dump = await decryptJson(key, body.blob);
   delete dump.schema_version;
   await loadAll(dump);
