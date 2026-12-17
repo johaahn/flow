@@ -32,13 +32,13 @@ def test_sync_stocke_un_blob_chiffre_illisible(client, tmp_path):
     r = client.post("/api/sync", json={"blob": fake_blob, "head": "h1", "schema_version": 1})
     assert r.status_code == 200 and r.get_json()["ok"] is True
 
-    # la base vault ne contient que le blob chiffré + son hash, jamais le contenu
-    conn = sqlite3.connect(str(tmp_path / "data" / "vault.db"))
-    row = conn.execute("SELECT blob FROM vault WHERE user = 'a@b.co'").fetchone()
-    conn.close()
-    assert row[0] == fake_blob
-    assert "ACHAT FOURNITURES" not in row[0]
-    assert secret["ecritures"][0]["libelle"] not in json.dumps(row[0])
+    # EF-48 : un fichier par client du cabinet — ici le client par défaut
+    vault_file = tmp_path / "data" / "cabinets" / "1" / "clients" / "default" / "vault.json"
+    assert vault_file.exists()
+    stored = json.loads(vault_file.read_text(encoding="utf-8"))["blob"]
+    assert stored == fake_blob
+    assert "ACHAT FOURNITURES" not in stored
+    assert secret["ecritures"][0]["libelle"] not in stored
 
 
 def test_get_db_renvoie_le_blob_chiffre(client):
@@ -99,22 +99,30 @@ def test_proxys_zero_retention_existent(client):
 
 
 def test_vault_jamais_de_contenu_en_clair(client, tmp_path):
-    """Aucune table du serveur ne contient de données comptables en clair."""
+    """Aucun fichier du serveur ne contient de données comptables en clair."""
     client.post("/api/sync", json={"blob": "BLOB-SECRET-🔒", "head": "h", "schema_version": 1})
-    data_dir = str(tmp_path / "data")
-    for db_file in os.listdir(data_dir):
-        if not db_file.endswith(".db"):
-            continue
-        conn = sqlite3.connect(os.path.join(data_dir, db_file))
-        tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-        for t in tables:
-            try:
-                rows = conn.execute(f"SELECT * FROM {t}").fetchall()
-            except sqlite3.Error:
-                continue
-            for row in rows:
-                for val in row:
-                    if isinstance(val, (str, bytes)):
-                        s = val.decode("utf-8", "ignore") if isinstance(val, bytes) else val
-                        assert "BLOB-SECRET" not in s or t == "vault"
-        conn.close()
+    data_dir = tmp_path / "data"
+    checked = 0
+    for root, _dirs, files in os.walk(data_dir):
+        for name in files:
+            path = os.path.join(root, name)
+            if name.endswith(".db"):
+                conn = sqlite3.connect(path)
+                tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+                for t in tables:
+                    try:
+                        rows = conn.execute(f"SELECT * FROM {t}").fetchall()
+                    except sqlite3.Error:
+                        continue
+                    for row in rows:
+                        for val in row:
+                            if isinstance(val, (str, bytes)):
+                                s = val.decode("utf-8", "ignore") if isinstance(val, bytes) else val
+                                assert "BLOB-SECRET" not in s
+                                checked += 1
+                conn.close()
+            elif name.endswith(".json"):
+                content = open(path, encoding="utf-8").read()
+                assert "BLOB-SECRET" not in content or json.loads(content).get("blob") == "BLOB-SECRET-🔒"
+                checked += 1
+    assert checked > 0

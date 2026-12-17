@@ -19,10 +19,15 @@ from flask import Blueprint, Response, current_app, jsonify, request, session
 from app import liasse_pdf, ocr, pipeline, releve, teledec, vault
 from app.auth import (
     TYPES_SOCIETE,
+    create_client,
+    delete_client,
     delete_user,
+    get_user_cabinet,
     get_user_profile,
+    list_clients,
     list_users,
     register_user,
+    update_client,
     update_user,
 )
 
@@ -31,6 +36,8 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 VAULT_SCHEMA_VERSION = 1
 MIN_VAULT_VERSION = 1
 
+DEFAULT_CLIENT = "default"
+
 
 def _require_user():
     if "user" not in session:
@@ -38,13 +45,24 @@ def _require_user():
     return session["user"], None
 
 
-def _require_role(*roles):
+def _require_cabinet():
+    """EF-48 : (user, cabinet_id). Le cabinet vient TOUJOURS de la session
+    (token cabinet+utilisateur), jamais de la requête : un client ne peut donc
+    jamais adresser les fichiers d'un autre cabinet."""
     user, err = _require_user()
     if err:
-        return None, err
-    if session.get("role", "comptable") not in roles:
-        return None, (jsonify({"ok": False, "error": "Accès réservé au rôle : " + "/".join(roles)}), 403)
-    return user, None
+        return None, None, err
+    cabinet = get_user_cabinet(current_app.config["DATA_DIR"], user)
+    if not cabinet:
+        return None, None, (jsonify({"ok": False, "error": "Cabinet introuvable"}), 404)
+    return user, cabinet["id"], None
+
+
+def _client_param(payload=None) -> str:
+    """Client courant de la synchro (paramètre `client`, défaut 'default')."""
+    if payload and payload.get("client"):
+        return str(payload["client"])
+    return request.args.get("client") or DEFAULT_CLIENT
 
 
 # --- Schéma (métadonnée publique) ---
@@ -68,11 +86,12 @@ def schema():
 
 @api_bp.route("/db")
 def get_db():
-    """Renvoie le blob chiffré courant de l'utilisateur (illisible côté serveur)."""
-    user, err = _require_user()
+    """Renvoie le blob chiffré courant du client demandé (illisible côté serveur)."""
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
-    v = vault.get_vault(current_app.config["DATA_DIR"], user)
+    client = _client_param()
+    v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client)
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": "", "schema_version": VAULT_SCHEMA_VERSION})
     return jsonify({"ok": True, **v})
@@ -80,24 +99,27 @@ def get_db():
 
 @api_bp.route("/sync", methods=["POST"])
 def sync():
-    """Reçoit un nouveau blob chiffré complet et le stocke.
+    """Reçoit un nouveau blob chiffré complet et le stocke (un fichier par client).
 
-    Payload : {blob, head, label, schema_version, expected_hash (optionnel)}.
+    Payload : {blob, head, label, schema_version, expected_hash (optionnel),
+               client (optionnel, défaut 'default')}.
     L'ancien blob est archivé chiffré dans l'historique avant remplacement.
     """
-    user, err = _require_user()
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
     payload = request.get_json(silent=True) or {}
     blob = payload.get("blob")
     if not blob or not isinstance(blob, str):
         return jsonify({"ok": False, "error": "blob chiffré manquant"}), 400
+    client = _client_param(payload)
     client_version = payload.get("schema_version") or MIN_VAULT_VERSION
     if client_version < MIN_VAULT_VERSION or client_version > VAULT_SCHEMA_VERSION:
         return jsonify({"ok": False, "error": "Version de schéma non supportée"}), 409
     result = vault.put_vault(
         current_app.config["DATA_DIR"],
-        user,
+        cabinet_id,
+        client,
         blob,
         head=payload.get("head", ""),
         label=payload.get("label", ""),
@@ -111,11 +133,12 @@ def sync():
 
 @api_bp.route("/sync/pull")
 def sync_pull():
-    """Renvoie le blob chiffré courant + hash + head (synchro multi-postes)."""
-    user, err = _require_user()
+    """Renvoie le blob chiffré courant du client + hash + head (synchro multi-postes)."""
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
-    v = vault.get_vault(current_app.config["DATA_DIR"], user)
+    client = _client_param()
+    v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client)
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": ""})
     return jsonify({"ok": True, "blob": v["blob"], "hash": v["hash"], "head": v["head"]})
@@ -124,17 +147,18 @@ def sync_pull():
 @api_bp.route("/sync/events")
 def sync_events():
     """Flux SSE : émet le nouveau hash à chaque commit (métadonnée uniquement)."""
-    user, err = _require_user()
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
     data_dir = current_app.config["DATA_DIR"]
+    client = _client_param()
     since = request.args.get("since", "")
 
     def stream():
         last = since
         yield ": connected\n\n"
         while True:
-            v = vault.get_vault(data_dir, user)
+            v = vault.get_vault(data_dir, cabinet_id, client)
             h = v["hash"] if v else ""
             if h and h != last:
                 last = h
@@ -146,19 +170,21 @@ def sync_events():
 
 @api_bp.route("/history")
 def history():
-    user, err = _require_user()
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
-    return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], user)})
+    client = _client_param()
+    return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], cabinet_id, client)})
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])
 def restore(history_id):
     """Restaure un snapshot chiffré à l'aveugle (le serveur recopie le blob)."""
-    user, err = _require_user()
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
-    result = vault.restore_history(current_app.config["DATA_DIR"], user, history_id)
+    client = _client_param()
+    result = vault.restore_history(current_app.config["DATA_DIR"], cabinet_id, client, history_id)
     if result is None:
         return jsonify({"ok": False, "error": "Snapshot introuvable"}), 404
     return jsonify(result)
@@ -169,34 +195,49 @@ def restore(history_id):
 
 @api_bp.route("/users")
 def get_users():
-    user, err = _require_role("administrateur")
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
-    return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"])})
+    if session.get("role", "comptable") != "administrateur":
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
+    return jsonify({"ok": True, "users": list_users(current_app.config["DATA_DIR"], cabinet_id)})
 
 
 @api_bp.route("/users", methods=["POST"])
 def create_user():
-    user, err = _require_role("administrateur")
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    if session.get("role", "comptable") != "administrateur":
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
     data = request.get_json(silent=True) or {}
+    # EF-48 : un utilisateur créé par l'administrateur rejoint le même cabinet
     ok, error = register_user(
         current_app.config["DATA_DIR"],
         data.get("username", ""),
         data.get("password", ""),
         data.get("role", "comptable"),
+        cabinet_id=cabinet_id,
     )
     if not ok:
         return jsonify({"ok": False, "error": error}), 400
     return jsonify({"ok": True})
 
 
+def _same_cabinet(username: str, cabinet_id: int) -> bool:
+    cab = get_user_cabinet(current_app.config["DATA_DIR"], username)
+    return bool(cab) and cab["id"] == cabinet_id
+
+
 @api_bp.route("/users/<username>/update", methods=["POST"])
 def update_user_route(username: str):
-    user, err = _require_role("administrateur")
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    if session.get("role", "comptable") != "administrateur":
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
+    if not _same_cabinet(username, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
     data = request.get_json(silent=True) or {}
     error = update_user(
         current_app.config["DATA_DIR"],
@@ -214,32 +255,56 @@ def update_user_route(username: str):
 
 @api_bp.route("/users/<username>/delete", methods=["POST"])
 def delete_user_route(username: str):
-    user, err = _require_role("administrateur")
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    if session.get("role", "comptable") != "administrateur":
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
+    if not _same_cabinet(username, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
     error = delete_user(current_app.config["DATA_DIR"], username, user)
     if error:
         return jsonify({"ok": False, "error": error}), 400
     return jsonify({"ok": True})
 
 
-@api_bp.route("/clients")
-def get_clients():
-    """Liste des clients (admin/expert) avec taille du blob chiffré — jamais le contenu."""
-    user, err = _require_role("administrateur", "expert-comptable")
+# --- Clients du cabinet (EF-48) ---
+
+
+@api_bp.route("/me/clients")
+def me_clients():
+    """Liste des clients du propre cabinet — accessible à tout utilisateur
+    authentifié (sélecteur de client de l'IHM, V-CAB-8)."""
+    user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    clients = [
+        {"id": c["id"], "societe": c["societe"], "siren": c["siren"],
+         "type_societe": c["type_societe"]}
+        for c in list_clients(current_app.config["DATA_DIR"], cabinet_id)
+    ]
+    return jsonify({"ok": True, "clients": clients})
+
+
+@api_bp.route("/clients")
+def get_clients():
+    """Liste des clients du cabinet (admin/expert) avec état de la base chiffrée
+    de chaque client — jamais le contenu (V-CAB-5 : scoping serveur systématique)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur/expert-comptable"}), 403
     data_dir = current_app.config["DATA_DIR"]
     clients = []
-    for u in list_users(data_dir):
-        v = vault.get_vault(data_dir, u["username"])
-        hist = vault.list_history(data_dir, u["username"])
+    for c in list_clients(data_dir, cabinet_id):
+        v = vault.get_vault(data_dir, cabinet_id, c["id"])
+        hist = vault.list_history(data_dir, cabinet_id, c["id"])
         clients.append({
-            "username": u["username"],
-            "role": u["role"],
-            "societe": u["societe"],
-            "siren": u["siren"],
-            "type_societe": u.get("type_societe", ""),
+            "id": c["id"],
+            "societe": c["societe"],
+            "siren": c["siren"],
+            "type_societe": c["type_societe"],
             "db": {
                 "size_bytes": len(v["blob"]) if v else 0,
                 "schema_version": v["schema_version"] if v else None,
@@ -247,6 +312,58 @@ def get_clients():
             },
         })
     return jsonify({"ok": True, "clients": clients})
+
+
+@api_bp.route("/clients", methods=["POST"])
+def create_client_route():
+    """Crée un client dans le cabinet — administrateur ou expert-comptable (V-CAB-6)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur/expert-comptable"}), 403
+    data = request.get_json(silent=True) or {}
+    cid, error = create_client(
+        current_app.config["DATA_DIR"], cabinet_id,
+        societe=data.get("societe", ""), siren=data.get("siren", ""),
+        type_societe=data.get("type_societe", ""),
+    )
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "id": cid})
+
+
+@api_bp.route("/clients/<client_id>/update", methods=["POST"])
+def update_client_route(client_id: str):
+    """Modifie un client du cabinet — administrateur ou expert-comptable (V-CAB-6)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur/expert-comptable"}), 403
+    data = request.get_json(silent=True) or {}
+    error = update_client(
+        current_app.config["DATA_DIR"], cabinet_id, client_id,
+        societe=data.get("societe"), siren=data.get("siren"),
+        type_societe=data.get("type_societe"),
+    )
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/clients/<client_id>/delete", methods=["POST"])
+def delete_client_route(client_id: str):
+    """Supprime un client du cabinet — administrateur uniquement (V-CAB-6)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    if session.get("role", "comptable") != "administrateur":
+        return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
+    error = delete_client(current_app.config["DATA_DIR"], cabinet_id, client_id)
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
 
 
 @api_bp.route("/me/profile")

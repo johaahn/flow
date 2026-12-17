@@ -16,6 +16,8 @@
       <span id="sync-ahead" class="badge" role="status" hidden></span>
       <progress id="sync-progress" max="1" value="0" hidden style="width:110px" aria-label="Fusion en cours"></progress>
     </div>
+    <label for="client-select" class="visually-hidden">Client</label>
+    <select id="client-select" aria-label="Client du cabinet"></select>
     <span class="user-label">{{ user }}</span>
     <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
     <button id="btn-logout" type="button">Déconnexion</button>
@@ -394,11 +396,22 @@
     </section>
 
     <section id="panel-clients" role="tabpanel" aria-labelledby="tab-clients" hidden>
-      <h2>Clients</h2>
-      <p class="hint">Informations légales et état de la base de données de chaque client.</p>
+      <h2>Clients du cabinet</h2>
+      <p class="hint">Informations légales et état de la base de données de chaque client (un fichier chiffré par client côté serveur).</p>
+      <form id="client-form">
+        <div class="form-row">
+          <label for="new-client-societe">Société</label>
+          <input id="new-client-societe" type="text" required />
+          <label for="new-client-siren">SIREN</label>
+          <input id="new-client-siren" type="text" />
+          <label for="new-client-type">Type de société</label>
+          <select id="new-client-type"></select>
+          <button type="submit" id="btn-client-create">Créer le client</button>
+        </div>
+      </form>
       <table id="clients-table">
         <thead>
-          <tr><th>Utilisateur</th><th>Rôle</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Écritures</th><th>Version schéma</th><th>Dernier snapshot</th></tr>
+          <tr><th>ID</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Version schéma</th><th>Dernier snapshot</th><th>Actions</th></tr>
         </thead>
         <tbody></tbody>
       </table>

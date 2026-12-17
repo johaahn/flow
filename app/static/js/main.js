@@ -5,7 +5,7 @@ import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
   getSchemaVersion, applySchemaMigrations,
 } from './db-local.js';
-import { syncNow, setupAutoSync, pullAndMerge } from './sync.js';
+import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, setVaultHash } from './sync.js';
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
 import { applyChangeBlocks } from './changeblocks.js';
 import { decryptJson } from './crypto-client.js';
@@ -242,7 +242,7 @@ async function loadFromServer() {
   const key = getSessionKey();
   if (!key) return false;
   try {
-    const res = await fetch('/api/db');
+    const res = await fetch(`/api/db?client=${encodeURIComponent(currentClient())}`);
     if (!res.ok) return false;
     const body = await res.json();
     if (body.ok && body.blob) {
@@ -251,9 +251,7 @@ async function loadFromServer() {
       await replaceAll('journaux', dump.journaux || []);
       await replaceAll('exercices', dump.exercices || []);
       await replaceAll('ecritures', dump.ecritures || []);
-      if (body.hash) {
-        try { localStorage.setItem('flow-vault-hash', body.hash); } catch (e) { /* ignore */ }
-      }
+      if (body.hash) setVaultHash(body.hash);
       await loadLocal();
       return true;
     }
@@ -878,7 +876,7 @@ async function renderHistory() {
   const list = $('history-list');
   list.innerHTML = '';
   try {
-    const res = await fetch('/api/history');
+    const res = await fetch(`/api/history?client=${encodeURIComponent(currentClient())}`);
     if (!res.ok) throw new Error('offline');
     const body = await res.json();
     if (!body.ok) throw new Error('err');
@@ -901,7 +899,7 @@ async function renderHistory() {
 }
 
 async function restoreState(historyId) {
-  const res = await fetch(`/api/restore/${historyId}`, { method: 'POST' });
+  const res = await fetch(`/api/restore/${historyId}?client=${encodeURIComponent(currentClient())}`, { method: 'POST' });
   if (!res.ok) return;
   const body = await res.json();
   if (body.ok) {
@@ -1003,28 +1001,64 @@ function setupUserForm() {
   });
 }
 
+// EF-48 : sélecteur de client dans l'en-tête — bascule sans quitter la session.
+async function setupClientSelector() {
+  const sel = $('client-select');
+  if (!sel) return;
+  let clients = [];
+  try {
+    const res = await fetch('/api/me/clients');
+    if (res.ok) clients = (await res.json()).clients || [];
+  } catch (e) { /* hors ligne : on garde le client courant */ }
+  sel.innerHTML = '';
+  const current = currentClient();
+  const known = clients.some((c) => c.id === current);
+  for (const c of clients) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.societe || c.siren || c.id;
+    if (c.id === current) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  if (!known && clients.length > 0) {
+    setCurrentClient(clients[0].id);
+    sel.value = clients[0].id;
+  }
+  sel.onchange = async () => {
+    const prev = currentClient();
+    const next = sel.value;
+    if (next === prev) return;
+    setCurrentClient(next);
+    // pousse les blocs en attente de l'ancien client, puis tire le nouveau
+    await syncNow(prev);
+    await pullAndMerge(next);
+    await loadLocal();
+    await refreshChangesCount();
+    if (!$('panel-clients').hidden) renderClients();
+  };
+}
+
 async function renderClients() {
   const tbody = document.querySelector('#clients-table tbody');
   tbody.innerHTML = '';
   const res = await fetch('/api/clients');
   if (!res.ok) {
-    tbody.innerHTML = '<tr><td colspan="9">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
     return;
   }
   const body = await res.json();
-  const canEditLegal = state.role === 'administrateur' || state.role === 'expert-comptable';
+  const canManage = state.role === 'administrateur' || state.role === 'expert-comptable';
+  const canDelete = state.role === 'administrateur';
   const typesSociete = await (await fetch('/api/cerfa/types-societe')).json();
   const typeOptions = typesSociete.ok ? typesSociete.types : [];
   for (const c of body.clients) {
     const tr = document.createElement('tr');
-    const tdName = document.createElement('td');
-    tdName.textContent = c.username;
-    const tdRole = document.createElement('td');
-    tdRole.textContent = ROLE_LABELS[c.role] || c.role;
+    const tdId = document.createElement('td');
+    tdId.textContent = c.id;
     const tdSociete = document.createElement('td');
     const tdSiren = document.createElement('td');
     const tdType = document.createElement('td');
-    if (canEditLegal) {
+    if (canManage) {
       const s = document.createElement('input');
       s.type = 'text';
       s.value = c.societe || '';
@@ -1039,7 +1073,7 @@ async function renderClients() {
       save.type = 'button';
       save.textContent = 'Enregistrer';
       save.addEventListener('click', async () => {
-        await fetch(`/api/users/${encodeURIComponent(c.username)}/update`, {
+        await fetch(`/api/clients/${encodeURIComponent(c.id)}/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ societe: s.value, siren: n.value, type_societe: sel.value }),
@@ -1048,8 +1082,8 @@ async function renderClients() {
       });
       tdSociete.appendChild(s);
       tdSiren.appendChild(n);
-      tdType.appendChild(sel);
       tdSiren.appendChild(save);
+      tdType.appendChild(sel);
     } else {
       tdSociete.textContent = c.societe || '';
       tdSiren.textContent = c.siren || '';
@@ -1058,15 +1092,56 @@ async function renderClients() {
     }
     const tdSize = document.createElement('td');
     tdSize.textContent = `${(c.db.size_bytes / 1024).toFixed(1)} Ko`;
-    const tdNb = document.createElement('td');
-    tdNb.textContent = String(c.db.nb_ecritures);
     const tdVer = document.createElement('td');
-    tdVer.textContent = `v${c.db.schema_version}`;
+    tdVer.textContent = c.db.schema_version != null ? `v${c.db.schema_version}` : '—';
     const tdHist = document.createElement('td');
     tdHist.textContent = c.db.last_snapshot || '—';
-    for (const td of [tdName, tdRole, tdSociete, tdSiren, tdType, tdSize, tdNb, tdVer, tdHist]) tr.appendChild(td);
+    const tdAct = document.createElement('td');
+    if (canDelete) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = 'Supprimer';
+      delBtn.addEventListener('click', async () => {
+        await fetch(`/api/clients/${encodeURIComponent(c.id)}/delete`, { method: 'POST' });
+        renderClients();
+        setupClientSelector();
+      });
+      tdAct.appendChild(delBtn);
+    }
+    for (const td of [tdId, tdSociete, tdSiren, tdType, tdSize, tdVer, tdHist, tdAct]) tr.appendChild(td);
     tbody.appendChild(tr);
   }
+}
+
+function setupClientForm() {
+  const form = $('client-form');
+  if (!form) return;
+  fetch('/api/cerfa/types-societe')
+    .then((r) => r.json())
+    .then((body) => {
+      const sel = $('new-client-type');
+      if (body.ok && sel) {
+        sel.innerHTML = '<option value="">—</option>' + body.types.map(
+          (t) => `<option value="${t.code}">${t.label}</option>`,
+        ).join('');
+      }
+    })
+    .catch(() => {});
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await fetch('/api/clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        societe: $('new-client-societe').value.trim(),
+        siren: $('new-client-siren').value.trim(),
+        type_societe: $('new-client-type').value,
+      }),
+    });
+    $('client-form').reset();
+    renderClients();
+    setupClientSelector();
+  });
 }
 
 // ---------- EF-13 / EF-14 : vue Traitement et vue Cerfa & EDI ----------
@@ -2204,6 +2279,8 @@ async function init() {
   setupCompteForm();
   setupExerciceForm();
   setupUserForm();
+  setupClientSelector();
+  setupClientForm();
   setupPdfToXmlForm();
   setupDownloads();
   setupLiasseForm();

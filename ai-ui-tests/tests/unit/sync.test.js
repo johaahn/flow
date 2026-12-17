@@ -56,3 +56,38 @@ describe('sync.js — cas limites', () => {
     await expect(syncNow()).rejects.toThrow('offline'); // remonte l'erreur réseau
   });
 });
+
+describe('sync.js — EF-48 scoping client', () => {
+  it('le client courant est envoyé dans le payload et le hash est mémorisé par client', async () => {
+    const store = {};
+    globalThis.localStorage = {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+    };
+    const { syncNow, pullAndMerge, setCurrentClient, currentClient, getVaultHash } = await import('../../../app/static/js/sync.js');
+    setCurrentClient('c-abc');
+    expect(currentClient()).toBe('c-abc');
+
+    let sentBody = null;
+    state.key = 'k';
+    state.fetchImpl = async (url, opts) => {
+      sentBody = JSON.parse(opts.body);
+      return { status: 200, ok: true, json: async () => ({ ok: true, hash: 'H-CLIENT' }) };
+    };
+    const r = await syncNow();
+    expect(r.ok).toBe(true);
+    expect(sentBody.client).toBe('c-abc');
+    expect(getVaultHash('c-abc')).toBe('H-CLIENT');
+    expect(store['flow-vault-hash:c-abc']).toBe('H-CLIENT');
+
+    // pull scoping client : l'URL contient le client
+    let pulledUrl = null;
+    state.fetchImpl = async (url) => {
+      pulledUrl = url;
+      return { ok: true, json: async () => ({ ok: true, blob: 'BLOB', hash: 'H-CLIENT' }) };
+    };
+    await pullAndMerge();
+    expect(pulledUrl).toContain('client=c-abc');
+    delete globalThis.localStorage;
+  });
+});

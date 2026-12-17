@@ -72,6 +72,9 @@
 | 2.43 | 2026-12-16 | Flow | EF-47 exhaustif : +tests synchro/conflit — EC-34 double saisie concurrente (convergence), EC-35 session verrouillée au rechargement (overlay, 0 ligne, restauration au déverrouillage), EC-36 conflit delete-vs-update (convergence) ; unit : `sync.test.js` (session verrouillée, 409, ok, erreur réseau) + `changeblocks.test.js` (replay insert/update/delete) ; fix serveur : `connect()` sqlite timeout 30s + WAL + busy_timeout, schéma vault uniquement à la création (supprime les « database is locked » en multi-postes) ; 19/19 pytest, 217/217 unit, 46/47 e2e (us-filtres préexistant) |
 | 2.42 | 2026-12-16 | Flow | EF-47 : +2 tests e2e de synchro/conflit — EC-32 (hors ligne : file d'attente puis synchro au retour en ligne, blob chiffré non lisible) et EC-33 (conflit 409 entre deux postes : push->pull->replay->push, convergence des deux côtés) ; EC-27 fiabilisé (attente état chargé avant export grand livre) ; 211/211 unit, 43/44 e2e (us-filtres préexistant) |
 | 2.41 | 2026-12-16 | Flow | Ajout **EF-47** : badge « serveur en avance / à jour » (`#sync-ahead`) à côté du statut de synchro + progress de fusion (`#sync-progress`) ; planification des fusions dans `mergeplan.js` : auto à l'authentification, manuel via « Synchroniser », et auto quand l'opérateur « donne la main » (submit, clic onglet, 3 s d'inactivité) — jamais pendant un travail en cours (compteur `busyCount` : withBusy, formulaires dirty, édition de cellule, `asWork` sur tous les handlers de grille) ; conflit 409 : push → pull → réapplication des change_blocks → re-push ; polling 5 s toujours actif en filet de sécurité du SSE ; tests : 5 Vitest `mergeplan.test.js` + e2e EC-31 ; 211/211 unit, 41/42 e2e |
+| 2.44 | 2026-12-17 | Flow | Ajout **EF-48** : modèle multi-cabinets — le serveur gère plusieurs cabinets ; chaque cabinet possède plusieurs clients et plusieurs utilisateurs de différents types ; le token d'identification regroupe cabinet + utilisateur (pas d'identifiant par client) ; seuls les utilisateurs d'un cabinet accèdent aux clients de ce cabinet ; création/modification des clients selon le type d'utilisateur ; bascule de client dans l'IHM sans quitter la session |
+| 2.45 | 2026-12-17 | Flow | EF-48 V-CAB-7 précisée : la base serveur, bien que chiffrée, est **par cabinet et par client** — un fichier dédié par client de chaque cabinet (ex. `data/<cabinet_id>/clients/<client_id>.blob`), jamais de fichier mutualisé entre clients |
+| 2.46 | 2026-12-17 | Flow | **EF-48 implémenté** (V-CAB-1…8) : tables `cabinets`/`clients` + `cabinet_id` sur users (`app/auth.py`) ; token session = (cabinet, user), scoping serveur systématique ; vault **un fichier par client et par cabinet** `data/cabinets/<cab>/clients/<client>/vault.json` + `history/` (`app/vault.py`) ; API `GET /api/me/clients`, `GET/POST /api/clients`, `/api/clients/<id>/update|delete` avec droits par rôle ; `/api/sync*`, `/api/db`, `/api/history`, `/api/restore` scoping `client` ; IHM : sélecteur `#client-select` (bascule = push ancien client → pull nouveau) + formulaire de création de client ; tests : `tests/test_cabinets.py` (V-CAB-1…7) + test Vitest scoping client — 30/30 pytest, 223/223 Vitest |
 
 ## 1. Contexte
 
@@ -985,3 +988,53 @@ outil **`proposer_compte`** (apprentissage local, EF-43).
   (`compte_id`, `confiance`, `raisonnement_llm`, statut `propose` si non validée) ; la
   validation opérateur enregistre ensuite l'apprentissage (EF-17/IMP-10), bouclant la boucle.
   *Vérifié par* : revue de code `main.js` (action `llm`) + test de la chaîne mockée.
+
+### EF-48 — Multi-cabinets : plusieurs cabinets par serveur, clients et utilisateurs scoping cabinet
+
+Modèle cible : le serveur gère **plusieurs cabinets** ; chaque cabinet possède **plusieurs
+clients** et **plusieurs utilisateurs de différents types** (rôles EF-11). L'identification
+regroupe **cabinet + utilisateur** (session ou `flow_api_key` EF-26) : il n'existe **pas
+d'identifiant par client** — l'utilisateur connecté bascule de client au sein de son cabinet.
+
+- **V-CAB-1** — Le serveur gère **plusieurs cabinets** : chaque cabinet a un `cabinet_id`,
+  chaque utilisateur est rattaché à un seul cabinet (`users.cabinet_id`), chaque client
+  appartient à un seul cabinet (`clients.cabinet_id`). *Vérifié par* : test backend — deux
+  cabinets créés, leurs listes respectives isolées.
+- **V-CAB-2** — Chaque cabinet possède **plusieurs clients** : la liste des clients du
+  cabinet (id, société, SIREN, type de société, base associée) est stockée dans la **base users
+  chiffrée du cabinet** (EF-26/EF-27), jamais en clair côté serveur. *Vérifié par* : test —
+  aucun nom de client en clair dans les fichiers serveur.
+- **V-CAB-3** — Chaque cabinet a **plusieurs utilisateurs de types différents** (`administrateur`,
+  `expert-comptable`, `comptable` — EF-11), tous rattachés au même `cabinet_id`. *Vérifié par* :
+  test backend — création de 3 utilisateurs de rôles différents dans un même cabinet.
+- **V-CAB-4** — Le token d'identification porte le **couple (cabinet, utilisateur)** ; toutes
+  les API scopent leurs réponses au cabinet de l'utilisateur authentifié. *Vérifié par* :
+  test — requête avec le token d'un utilisateur du cabinet A sur une ressource du
+  cabinet B → 403.
+- **V-CAB-5** — **Seuls les utilisateurs d'un cabinet ont accès aux clients de ce cabinet** :
+  `GET /api/clients`, `/api/sync*`, `/api/db` et toutes les routes métier renvoient
+  exclusivement les données du cabinet de l'utilisateur authentifié — filtrage **systématique
+  côté serveur**, jamais confié au client. *Vérifié par* : tests backend — accès cross-cabinet
+  → 403 ; listing → uniquement les clients du propre cabinet.
+- **V-CAB-6** — **Création et modification des clients selon le type d'utilisateur** :
+  `administrateur` et `expert-comptable` du cabinet peuvent **créer** un client et **modifier**
+  ses informations légales (société, SIREN, type de société) ; la **suppression** d'un client
+  est réservée à l'`administrateur` ; le rôle `comptable` a un accès **lecture seule** à la
+  liste des clients de son cabinet. *Vérifié par* : tests backend — création/modification par
+  expert-comptable OK ; suppression par expert-comptable → 403 ; création/modification/
+  suppression par comptable → 403.
+- **V-CAB-7** — La base de données serveur, **bien que chiffrée, est par cabinet et par
+  client** : **un fichier dédié par client de chaque cabinet** (ex. blob
+  `data/<cabinet_id>/clients/<client_id>` dans le vault, ou base
+  `data/<cabinet_id>/clients/client_<client_id>.db`), jamais de fichier mutualisé entre
+  clients ni entre cabinets. Chaque blob reste chiffré AES-GCM avec une clé détenue côté
+  client (zéro connaissance, V-ARC-4/5) ; les endpoints de synchro (`/api/sync*`) prennent le
+  client comme paramètre et ne servent que le fichier du client demandé. *Vérifié par* :
+  test — deux clients du même cabinet ont deux fichiers distincts ; le serveur ne peut lire
+  aucun des deux ; pull scoping client → uniquement le blob du client demandé.
+- **V-CAB-8** — Côté IHM, l'utilisateur connecté voit la **liste des clients de son cabinet**
+  et peut **basculer de client** (sélecteur dans l'en-tête, à côté du nom d'utilisateur) :
+  à la bascule, les blocs en attente du client courant sont d'abord poussés (`syncNow`), puis
+  le blob du client visé est tiré et déchiffré (`pullAndMerge`) — sans quitter la session ni
+  se réauthentifier. *Vérifié par* : test E2E — deux clients dans le cabinet, bascule A→B,
+  données de B affichées, retour B→A sans perte.
