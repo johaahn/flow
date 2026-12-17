@@ -82,6 +82,7 @@
 | 2.51 | 2026-12-17 | Flow | **CFE (1447-CFE) / CVAE (1335-CVAE)** générées côté client : module `app/static/js/cfe.js` (base = classe 2, CA = classe 7, CVAE si CA > 500 k€, taux saisis par l'opérateur) ; UI Traitement > CFE/CVAE + EDI `/api/cerfa/1447-CFE/transmettre` ; tests : `cfe.test.js` (3 Vitest) + e2e EC-42 (`us-cfe-cvae.spec.ts`) |
 | 2.52 | 2026-12-17 | Flow | **Paie/DSN (périmètre minimal)** généré côté client : module `app/static/js/paie.js` (brut → charges salariales/patronales → net ; écritures 641/645/421/437 équilibrées ; résumé DSN XML) ; UI Traitement > Paie/DSN ; tests : `paie.test.js` (2 Vitest) + e2e EC-43 (`us-paie-dsn.spec.ts`) |
 | 2.53 | 2026-12-17 | Flow | Fix tests e2e préexistants : us-filtres (selects améliorés enhanceSelect -> setSelect par value+change), EC-31 (clé hash scoping client `flow-vault-hash:default`), us-multi-postes (timeout 15 s) — **54/54 e2e flask, 253/253 Vitest, 30/30 pytest** |
+| 2.54 | 2026-12-17 | Flow | **Recouvrement clients** : module `app/static/js/recouvrement.js` (échéancier des créances 411*, échéance = date + délai, statut en retard, lettres de relance PDF) ; UI Traitement > Recouvrement ; tests : `recouvrement.test.js` (2 Vitest) + e2e EC-44 (`us-recouvrement.spec.ts`) — 259/259 Vitest |
 
 ## 1. Contexte
 

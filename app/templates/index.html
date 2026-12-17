@@ -168,6 +168,7 @@
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
         <button type="button" id="subtab-cfe" class="tab sub-tab" data-sub="cfe">CFE/CVAE</button>
         <button type="button" id="subtab-paie" class="tab sub-tab" data-sub="paie">Paie/DSN</button>
+        <button type="button" id="subtab-recouvrement" class="tab sub-tab" data-sub="recouvrement">Recouvrement</button>
         <button type="button" id="subtab-liasse" class="tab sub-tab" data-sub="liasse">Liasse fiscale</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
@@ -281,6 +282,20 @@
         </div>
         <div id="paie-result" role="status"></div>
         <table id="paie-table"><thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div id="sub-recouvrement" class="sub-panel" hidden>
+        <h3>Recouvrement clients (411*)</h3>
+        <div class="form-row">
+          <label for="recouvrement-delai">Délai de paiement (jours)</label>
+          <input id="recouvrement-delai" type="number" min="0" value="30" />
+          <button id="btn-recouvrement" type="button">Calculer l'échéancier</button>
+          <button id="btn-relance-pdf" type="button">Lettres de relance (PDF)</button>
+        </div>
+        <div id="recouvrement-result" role="status"></div>
+        <table id="recouvrement-table">
+          <thead><tr><th>Compte</th><th>Tiers</th><th>Solde dû</th><th>Date</th><th>Échéance</th><th>Statut</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
       <div id="sub-banque" class="sub-panel" hidden>
         <h3>Banque — transformer des PDF de relevé en écritures</h3>

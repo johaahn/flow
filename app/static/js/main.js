@@ -15,6 +15,7 @@ import { comptesPcg, exerciceParDefaut } from './pcg.js';
 import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
 import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { calculerPaie, dsnXml } from './paie.js';
+import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -1213,6 +1214,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'tva') renderTVA();
       if (btn.dataset.sub === 'cfe') renderCfe();
       if (btn.dataset.sub === 'paie') renderPaie();
+      if (btn.dataset.sub === 'recouvrement') renderRecouvrement();
       if (btn.dataset.sub === 'banque') renderBanque();
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
@@ -1882,6 +1884,47 @@ function setupPaie() {
   });
 }
 
+let recouvrementCourant = null;
+
+async function renderRecouvrement() {
+  const btn = $('btn-recouvrement');
+  if (!btn) return;
+  const delai = parseInt($('recouvrement-delai').value, 10) || 30;
+  const tiers = await getAll('tiers').catch(() => []);
+  recouvrementCourant = calculerRecouvrement(state.ecritures, state.comptes, tiers, { delaiJours: delai });
+  const r = recouvrementCourant;
+  $('recouvrement-result').innerHTML = `<p>Total dû : <strong>${fmtMontantEur(r.total_du)}</strong> — `
+    + `<strong>${r.nb_en_retard}</strong> créance(s) en retard (délai ${r.delai_jours} j, au ${r.date_ref})</p>`;
+  const tbody = document.querySelector('#recouvrement-table tbody');
+  tbody.innerHTML = '';
+  for (const row of r.rows) {
+    const tr = document.createElement('tr');
+    for (const v of [row.compte, row.tiers, fmtMontantEur(row.solde), row.date, row.echeance, row.en_retard ? 'En retard' : 'À jour']) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (row.en_retard && v === 'En retard') td.className = 'cell-error';
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function setupRecouvrement() {
+  const btn = $('btn-recouvrement');
+  if (!btn) return;
+  btn.addEventListener('click', renderRecouvrement);
+  $('recouvrement-delai').addEventListener('change', renderRecouvrement);
+  $('btn-relance-pdf').addEventListener('click', async () => {
+    if (!recouvrementCourant) await renderRecouvrement();
+    const enRetard = recouvrementCourant.rows.filter((r) => r.en_retard);
+    const meta = { societe: state.profile?.societe || '', dateRef: recouvrementCourant.date_ref };
+    const lignes = enRetard.length
+      ? enRetard.flatMap((row, i) => [...lettreRelanceTexte(row, meta), ...(i < enRetard.length - 1 ? ['--- page suivante ---', ''] : [])])
+      : ['Aucune créance en retard.'];
+    downloadBlob('lettres-relance.pdf', new Blob([buildPdf('Lettres de relance', lignes)], { type: 'application/pdf' }));
+  });
+}
+
 let cfeCourant = null;
 
 function renderCfe() {
@@ -2530,6 +2573,7 @@ async function init() {
   setupCa3();
   setupCfe();
   setupPaie();
+  setupRecouvrement();
   setupExercices();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47
