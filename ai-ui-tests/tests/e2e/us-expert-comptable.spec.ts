@@ -866,3 +866,21 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   expect(txtA.includes('Ecriture')).toBe(txtB.includes('Ecriture'));
   await ctxA.close(); await ctxB.close();
 });
+
+// --- 14. EF-48 : normes d'affichage des montants (virgule, espace insécable, € après, négatif entre parenthèses) ---
+
+test('EC-37 affichage des montants : virgule décimale, espace insécable + €, négatif entre parenthèses', async ({ page }) => {
+  await login(page, 'fmt');
+  await creerExercice(page, '2026-01-01', '2026-12-31');
+  // perte : achat 1 500 > vente 1 000 -> résultat -500
+  await saisirEcriture(page, 'VTE', '707000', 'Vente fmt', '0', '1000');
+  await saisirEcriture(page, 'ACH', '606400', 'Achat fmt', '1500', '0');
+  await page.locator('#tab-traitement').click();
+  await page.locator('#subtab-is').click();
+  // bénéfice comptable négatif : entre parenthèses, € après une espace insécable
+  await expect(page.locator('#is-result')).toContainText('(500,00\u00A0€)');
+  // montant positif : espace insécable avant €, pas de parenthèses
+  const txt = await page.locator('#is-result').textContent();
+  expect(txt).toContain('\u00A0€'); // espace insécable avant € (pas une espace coupable)
+  expect(txt).not.toContain('(0,00'); // le zéro positif n'a pas de parenthèses
+});
