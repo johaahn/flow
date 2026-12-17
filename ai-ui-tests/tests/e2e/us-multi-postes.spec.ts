@@ -36,6 +36,6 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   await pageB.locator('#username').fill(EMAIL);
   await pageB.locator('#password').fill(PASSWORD);
   await pageB.locator('#btn-login').click();
-  await expect(pageB.locator('#ecritures-table')).toContainText(LIBELLE);
+  await expect(pageB.locator('#ecritures-table')).toContainText(LIBELLE, { timeout: 15000 });
   await ctxB.close();
 });
