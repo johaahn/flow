@@ -14,7 +14,7 @@ import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
 import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
-import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
+import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
@@ -2171,21 +2171,49 @@ function setupDownloads() {
     ['dl-grand-livre', 'grand-livre', (s, c, j, m) => grandLivreXml(s, c, j, m)],
     ['dl-cr', 'compte-resultat', (s, c, j, m) => compteResultatXml(s, c, j, m)],
     ['dl-plaquette', 'plaquette', (s, c, j, m) => plaquetteXml(s, c, j, m)],
+    ['dl-annexe', 'annexe', (s, c, j, m) => annexeXml(s, c, m)],
   ];
   for (const [prefix, kind, xmlFn] of docs) {
     const xmlLink = $(`${prefix}-xml`);
     const pdfLink = $(`${prefix}-pdf`);
     if (!xmlLink || !pdfLink) continue;
-    xmlLink.addEventListener('click', (ev) => {
+    const metaEnrichie = async () => {
+      const m = { ...meta, exercice: state.exercices[0] || {} };
+      const sauv = (await getAll('liasses')).find((l) => l.cerfa === 'annexe');
+      m.notes = sauv ? sauv.xml : '';
+      return m;
+    };
+    xmlLink.addEventListener('click', async (ev) => {
       ev.preventDefault();
-      const xml = xmlFn(state.ecritures, state.comptes, state.journaux, meta);
+      const m = await metaEnrichie();
+      const xml = xmlFn(state.ecritures, state.comptes, state.journaux, m);
       downloadBlob(`${kind}.xml`, new Blob([xml], { type: 'application/xml' }));
     });
-    pdfLink.addEventListener('click', (ev) => {
+    pdfLink.addEventListener('click', async (ev) => {
       ev.preventDefault();
-      const lignes = documentTexte(kind, state.ecritures, state.comptes, state.journaux, meta);
+      const m = await metaEnrichie();
+      const lignes = documentTexte(kind, state.ecritures, state.comptes, state.journaux, m);
       downloadBlob(`${kind}.pdf`, new Blob([buildPdf(kind, lignes)], { type: 'application/pdf' }));
     });
+  }
+  const btnSave = $('btn-annexe-save');
+  if (btnSave) {
+    btnSave.addEventListener('click', async () => {
+      const notes = $('annexe-notes').value;
+      const sauv = (await getAll('liasses')).find((l) => l.cerfa === 'annexe');
+      if (sauv) {
+        await put('liasses', { ...sauv, xml: notes });
+      } else {
+        await put('liasses', { id: Date.now(), cerfa: 'annexe', xml: notes });
+      }
+      await enqueueChange({ op: 'save_liasse', key: `liasse:annexe`, data: { cerfa: 'annexe', xml: notes } });
+      notifyChanged();
+      syncNow();
+    });
+    getAll('liasses').then((all) => {
+      const sauv = all.find((l) => l.cerfa === 'annexe');
+      if (sauv && $('annexe-notes')) $('annexe-notes').value = sauv.xml || '';
+    }).catch(() => {});
   }
 }
 

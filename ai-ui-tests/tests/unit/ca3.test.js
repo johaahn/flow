@@ -48,3 +48,25 @@ describe('ca3.js — déclaration TVA 3310-CA3', () => {
     expect(periodeDeDate('2026-12-31')).toBe('2026-12');
   });
 });
+
+const { annexeXml, documentTexte } = await import('../../../app/static/js/documents.js');
+
+describe('documents.js — annexe comptable', () => {
+  it('génère une annexe XML avec identité, exercice, méthodes et faits marquants', () => {
+    const xml = annexeXml(
+      [{ id: 1, date: '2026-03-01', compte_id: 1, credit: 100, debit: 0, libelle: 'Vente' }],
+      [{ id: 1, numero: '707000' }],
+      { siren: '123456789', societe: 'Ma Société', exercice: { date_debut: '2026-01-01', date_fin: '2026-12-31' }, notes: 'Cession d\'un immeuble' },
+    );
+    expect(xml).toContain('<annexe siren="123456789" societe="Ma Société">');
+    expect(xml).toContain('date_debut="2026-01-01"');
+    expect(xml).toContain("<fait>Cession d'un immeuble</fait>");
+    expect(xml).toContain('nb_ecritures="1"');
+  });
+
+  it('documentTexte produit les lignes PDF de l\'annexe', () => {
+    const lignes = documentTexte('annexe', [], [], [], { societe: 'Ma Société', exercice: { date_debut: '2026-01-01', date_fin: '2026-12-31' }, notes: '' });
+    expect(lignes.join('\n')).toContain('ANNEXE');
+    expect(lignes.join('\n')).toContain('Aucun fait marquant déclaré.');
+  });
+});
