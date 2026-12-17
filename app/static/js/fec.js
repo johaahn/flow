@@ -2,7 +2,7 @@
 // Comptables (format à plat tab/| 18 champs, ou XML XSD impots.gouv.fr) et insère
 // directement dans IndexedDB. Dédup par clé journal+écriture+compte+montant+libellé.
 
-import { getAll, put } from './db-local.js';
+import { getAll, put, putMany, yieldUi } from './db-local.js';
 
 export const FEC_FIELDS = [
   'JournalCode', 'JournalLib', 'EcritureNum', 'EcritureDate', 'CompteNum',
@@ -95,7 +95,12 @@ export function fecKey(row) {
 }
 
 // Insère les lignes FEC dans IndexedDB. Retourne un rapport {inserees, doublons, ...}.
-export async function importFecRows(rows, filename) {
+// EF-46 : import par batchs (une transaction IDB pour BATCH lignes) avec
+// callback onProgress(done, total) et rendement régulier de la main, pour
+// garder l'IHM fluide pendant l'import d'un gros FEC.
+const FEC_BATCH = 500;
+
+export async function importFecRows(rows, filename, onProgress = null) {
   const journaux = await getAll('journaux');
   const comptes = await getAll('comptes');
   const ecritures = await getAll('ecritures');
@@ -104,7 +109,16 @@ export async function importFecRows(rows, filename) {
   const seen = new Set(ecritures.map((e) => e.fec_key).filter(Boolean));
   let inserees = 0, doublons = 0, journaux_crees = 0, comptes_crees = 0;
   const erreurs = [];
+  let pending = [];
+  let traites = 0;
+  const flush = async () => {
+    if (pending.length) {
+      await putMany('ecritures', pending);
+      pending = [];
+    }
+  };
   for (const row of rows) {
+    traites++;
     let date;
     try { date = parseDateFec(row.EcritureDate); } catch (e) { erreurs.push(String(e)); continue; }
     let j = jByCode.get(row.JournalCode);
@@ -122,7 +136,7 @@ export async function importFecRows(rows, filename) {
     const key = fecKey(row);
     if (seen.has(key)) { doublons++; continue; }
     seen.add(key);
-    await put('ecritures', {
+    pending.push({
       id: Date.now() + Math.floor(Math.random() * 1e6) + inserees,
       date,
       journal_id: j.id,
@@ -137,9 +151,17 @@ export async function importFecRows(rows, filename) {
       fec_key: key,
     });
     inserees++;
+    if (pending.length >= FEC_BATCH) {
+      await flush();
+      if (onProgress) onProgress(traites, rows.length);
+      await yieldUi(); // laisse le navigateur peindre la barre de progression
+    }
   }
+  await flush();
+  if (onProgress) onProgress(traites, rows.length);
   return {
     lignes: rows.length, inserees, doublons, journaux_crees, comptes_crees, erreurs,
     filename, created_at: new Date().toISOString(),
   };
 }
+

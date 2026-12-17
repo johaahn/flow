@@ -48,8 +48,14 @@ def vault_db_path(data_dir: str) -> str:
 
 def _conn(data_dir: str) -> sqlite3.Connection:
     os.makedirs(data_dir, exist_ok=True)
-    conn = sqlite3.connect(vault_db_path(data_dir))
-    conn.executescript(VAULT_SCHEMA)
+    from .db_manager import connect
+    path = vault_db_path(data_dir)
+    fresh = not os.path.exists(path)
+    conn = connect(path)
+    if fresh:
+        # schéma uniquement à la création : exécuter executescript à chaque lecture
+        # posait des verrous sqlite en concurrence avec les écritures (SSE + sync)
+        conn.executescript(VAULT_SCHEMA)
     conn.row_factory = sqlite3.Row
     return conn
 
