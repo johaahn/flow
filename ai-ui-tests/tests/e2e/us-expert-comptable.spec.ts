@@ -500,6 +500,10 @@ test('EC-27 nouveau client : import du FEC 2022 puis vérification des soldes de
   await creerExercice(page, '2022-01-01', '2022-12-31');
   await importerFecReel(page);
 
+  // attendre que la vue Écritures soit peuplée (état local rechargé) avant le téléchargement
+  await page.locator('#tab-ecritures').click();
+  await expect(page.locator('#ecritures-count')).not.toContainText('0 écriture');
+
   // Grand livre généré par l'interface (Traitement > Bilan > XML)
   await page.locator('#tab-traitement').click();
   await expect(page.locator('#sub-bilan')).toBeVisible();
@@ -685,4 +689,66 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await expect.poll(async () => pageB.evaluate(() => localStorage.getItem('flow-vault-hash')), { timeout: 20000 }).toBe(hashServeur);
   await ctxA.close();
   await ctxB.close();
+});
+
+// --- 13. EF-47 : cas de synchro / conflit ---
+
+test('EC-32 hors ligne : la saisie est mise en file, puis synchronisée au retour en ligne', async ({ page }) => {
+  await login(page, 'offline');
+  await page.context().setOffline(true);
+  await saisirEcriture(page, 'VTE', '707000', 'Saisie hors ligne', '0', '111');
+  await expect(page.locator('#sync-status')).toContainText('opération(s) en attente');
+  await expect(page.locator('#conn-status')).toContainText('Hors ligne');
+  await page.context().setOffline(false);
+  await page.locator('#tab-changes').click();
+  await page.locator('#btn-sync').click();
+  await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
+  // le blob serveur contient bien l'écriture (chiffré, non lisible)
+  const blob = await page.evaluate(async () => (await (await fetch('/api/db')).json()).blob);
+  expect(blob).not.toContain('Saisie hors ligne');
+});
+
+test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent', async ({ browser }) => {
+  const email = `expert-conflict-${Date.now()}@example.com`;
+  const password = 'mot-de-passe-conflict-123';
+  const ctxA = await browser.newContext(); const A = await ctxA.newPage();
+  A.on('dialog', (d) => d.accept());
+  await A.goto('/login');
+  await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
+  await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
+  // A saisit et pousse
+  await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture A'); await A.fill('#f-credit', '10');
+  await A.click('#btn-submit-ecriture');
+  await expect(A.locator('#ecritures-table')).toContainText('Ecriture A');
+  await A.click('#tab-changes'); await A.click('#btn-sync');
+  await expect(A.locator('#sync-status')).toContainText('0 opération');
+  // B se connecte, saisit sa propre écriture SANS tirer d'abord (simule un poste en retard)
+  const ctxB = await browser.newContext(); const B = await ctxB.newPage();
+  B.on('dialog', (d) => d.accept());
+  await B.goto('/login');
+  await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
+  await B.waitForSelector('#ecritures-table');
+  await B.fill('#f-journal', 'ACH'); await B.fill('#f-compte', '606400'); await B.fill('#f-libelle', 'Ecriture B'); await B.fill('#f-debit', '20');
+  await B.click('#btn-submit-ecriture');
+  await expect(B.locator('#ecritures-table')).toContainText('Ecriture B');
+  // B pousse : conflit 409 attendu (A a poussé entre-temps) -> résolution push->pull->replay->push
+  await B.click('#tab-changes');
+  for (let i = 0; i < 4; i++) {
+    await B.click('#btn-sync');
+    await B.waitForTimeout(1000);
+    if ((await B.locator('#sync-status').textContent()).includes('0 opération')) break;
+  }
+  await expect(B.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
+  // après fusion, B voit les deux écritures
+  await expect(B.locator('#ecritures-table')).toContainText('Ecriture A', { timeout: 15000 });
+  await expect(B.locator('#ecritures-table')).toContainText('Ecriture B');
+  // et A aussi après sa propre fusion
+  await A.click('#tab-changes');
+  for (let i = 0; i < 4; i++) {
+    await A.click('#btn-sync');
+    await A.waitForTimeout(1000);
+    if ((await A.locator('#sync-status').textContent()).includes('0 opération')) break;
+  }
+  await expect(A.locator('#ecritures-table')).toContainText('Ecriture B', { timeout: 15000 });
+  await ctxA.close(); await ctxB.close();
 });
