@@ -12,6 +12,7 @@ import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
+import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -146,6 +147,7 @@ const state = {
   exercices: [],
   ecritures: [],
   role: 'comptable',
+  profile: null,
   filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '', groupe_id: null },
   sort: { key: 'date', dir: 'desc' },
   page: 1,
@@ -1790,6 +1792,45 @@ async function renderTVA() {
   el.innerHTML = `<p>TVA collectée (4457) : <strong>${fmtMontantEur(t.tva_collectee)}</strong><br>`
     + `TVA déductible (4456) : ${fmtMontantEur(t.tva_deductible)}<br>`
     + `<strong>TVA à payer : ${fmtMontantEur(Math.max(0, t.tva_a_payer))}</strong> — Crédit de TVA : ${fmtMontantEur(credit)}</p>`;
+  const periodeInput = $('tva-periode');
+  if (periodeInput && !periodeInput.value) {
+    const now = new Date();
+    periodeInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+}
+
+let ca3Courant = null;
+
+function setupCa3() {
+  const btn = $('btn-ca3');
+  if (!btn) return;
+  fetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) state.profile = b.profile; }).catch(() => {});
+  const calculer = () => {
+    const periode = $('tva-periode').value || periodeDeDate(new Date().toISOString());
+    ca3Courant = calculerCa3(state.ecritures, state.comptes, periode);
+    $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
+      + `déductible : ${fmtMontantEur(ca3Courant.tva_deductible)}, crédit reporté : ${fmtMontantEur(ca3Courant.credit_reporte)}<br>`
+      + `<strong>TVA à payer : ${fmtMontantEur(ca3Courant.tva_a_payer)}</strong> — Crédit à reporter : ${fmtMontantEur(ca3Courant.credit_a_reporter)}</p>`;
+    const a = $('dl-ca3-xml');
+    if (a && ca3Courant) {
+      const blob = new Blob([ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe })], { type: 'application/xml' });
+      a.href = URL.createObjectURL(blob);
+      a.setAttribute('download', `CA3-${ca3Courant.periode}.xml`);
+    }
+  };
+  btn.addEventListener('click', calculer);
+  $('tva-periode').addEventListener('change', calculer);
+  $('btn-ca3-edi').addEventListener('click', async () => {
+    if (!ca3Courant) calculer();
+    const xml = ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe });
+    const r = await fetch('/api/cerfa/3310-CA3/transmettre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ xml }),
+    });
+    const body = await r.json();
+    $('ca3-result').innerHTML += `<p>${r.ok ? `Accusé EDI reçu (${body.accuse?.id_transmission || ''})` : `Échec EDI : ${body.error || r.status}`}</p>`;
+  });
 }
 
 // --- Liasse fiscale éditable + exercices ---
@@ -2330,6 +2371,7 @@ async function init() {
   setupPdfToXmlForm();
   setupDownloads();
   setupLiasseForm();
+  setupCa3();
   setupExercices();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47

@@ -231,6 +231,15 @@
       <div id="sub-tva" class="sub-panel" hidden>
         <h3>TVA</h3>
         <div id="tva-result">Chargement…</div>
+        <h4>Déclaration CA3 (3310-CA3)</h4>
+        <div class="form-row">
+          <label for="tva-periode">Période (mois)</label>
+          <input id="tva-periode" type="month" />
+          <button id="btn-ca3" type="button">Calculer la CA3</button>
+          <a id="dl-ca3-xml" href="#" download>XML CA3</a>
+          <button id="btn-ca3-edi" type="button">Transmettre (EDI)</button>
+        </div>
+        <div id="ca3-result" role="status"></div>
       </div>
       <div id="sub-banque" class="sub-panel" hidden>
         <h3>Banque — transformer des PDF de relevé en écritures</h3>
