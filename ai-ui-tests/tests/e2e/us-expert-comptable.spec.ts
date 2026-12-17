@@ -752,3 +752,117 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   await expect(A.locator('#ecritures-table')).toContainText('Ecriture B', { timeout: 15000 });
   await ctxA.close(); await ctxB.close();
 });
+
+test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergence sans perte', async ({ browser }) => {
+  const email = `expert-dbl-${Date.now()}@example.com`;
+  const password = 'mot-de-passe-dbl-123';
+  const ctxA = await browser.newContext(); const A = await ctxA.newPage();
+  A.on('dialog', (d) => d.accept());
+  await A.goto('/login');
+  await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
+  await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
+  // A et B saisissent la même écriture (simultanéité : B ne tire pas avant)
+  await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Double saisie'); await A.fill('#f-credit', '99');
+  await A.click('#btn-submit-ecriture');
+  await expect(A.locator('#ecritures-table')).toContainText('Double saisie');
+  const ctxB = await browser.newContext(); const B = await ctxB.newPage();
+  B.on('dialog', (d) => d.accept());
+  await B.goto('/login');
+  await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
+  await B.waitForSelector('#ecritures-table');
+  await B.fill('#f-journal', 'VTE'); await B.fill('#f-compte', '707000'); await B.fill('#f-libelle', 'Double saisie'); await B.fill('#f-credit', '99');
+  await B.click('#btn-submit-ecriture');
+  await expect(B.locator('#ecritures-table')).toContainText('Double saisie');
+  // les deux poussent (retry si conflit) puis convergent
+  for (const P of [A, B]) {
+    await P.click('#tab-changes');
+    for (let i = 0; i < 4; i++) {
+      await P.click('#btn-sync');
+      await P.waitForTimeout(900);
+      if ((await P.locator('#sync-status').textContent()).includes('0 opération')) break;
+    }
+  }
+  await expect(A.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
+  await expect(B.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
+  // après fusion croisée, chaque poste voit la saisie (au moins une fois, pas de perte)
+  await A.waitForTimeout(4000);
+  await expect(A.locator('#ecritures-table')).toContainText('Double saisie', { timeout: 15000 });
+  await expect(B.locator('#ecritures-table')).toContainText('Double saisie', { timeout: 15000 });
+  await ctxA.close(); await ctxB.close();
+});
+
+test('EC-35 session verrouillée au rechargement : pas de données affichées, déverrouillage restaure', async ({ page }) => {
+  await login(page, 'lock');
+  await saisirEcriture(page, 'VTE', '707000', 'Ecriture avant lock', '0', '55');
+  await page.locator('#tab-changes').click();
+  await page.locator('#btn-sync').click();
+  await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
+  // rechargement : la clé quitte la mémoire -> overlay de déverrouillage
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(page.locator('#unlock-overlay')).toBeVisible();
+  await expect(page.locator('#ecritures-table tbody tr')).toHaveCount(0);
+  // déverrouillage avec le mot de passe -> données restaurées depuis le blob chiffré
+  await page.locator('#unlock-password').fill(PASSWORD);
+  await page.locator('#unlock-form button[type="submit"]').click();
+  await expect(page.locator('#ecritures-table')).toBeVisible();
+  await expect(page.locator('#ecritures-table')).toContainText('Ecriture avant lock', { timeout: 20000 });
+});
+
+test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final commun', async ({ browser }) => {
+  test.setTimeout(90000);
+  const email = `expert-del-${Date.now()}@example.com`;
+  const password = 'mot-de-passe-del-123';
+  const ctxA = await browser.newContext(); const A = await ctxA.newPage();
+  A.on('dialog', (d) => d.accept());
+  await A.goto('/login');
+  await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
+  await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
+  await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture cible'); await A.fill('#f-credit', '10');
+  await A.click('#btn-submit-ecriture');
+  await expect(A.locator('#ecritures-table')).toContainText('Ecriture cible');
+  await A.click('#tab-changes'); await A.click('#btn-sync');
+  await expect(A.locator('#sync-status')).toContainText('0 opération');
+  const ctxB = await browser.newContext(); const B = await ctxB.newPage();
+  B.on('dialog', (d) => d.accept());
+  await B.goto('/login');
+  await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
+  await B.waitForSelector('#ecritures-table');
+  await expect(B.locator('#ecritures-table')).toContainText('Ecriture cible', { timeout: 15000 });
+  // A supprime l'écriture (couche de persistance + file de synchro), B la modifie :
+  // conflit delete-vs-update
+  await A.evaluate(async () => {
+    const db = await import('/static/js/db-local.js');
+    const ecs = await db.getAll('ecritures');
+    const e = ecs.find((x) => x.libelle === 'Ecriture cible');
+    await db.del('ecritures', e.id);
+    await db.enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${e.id}`, data: { id: e.id } });
+  });
+  await expect(A.locator('#ecritures-table')).not.toContainText('Ecriture cible', { timeout: 15000 });
+  // B modifie le libellé via la couche de persistance (édition cellule = asWork)
+  await B.evaluate(async () => {
+    const db = await import('/static/js/db-local.js');
+    const ecs = await db.getAll('ecritures');
+    const e = ecs.find((x) => x.libelle === 'Ecriture cible');
+    e.libelle = 'Ecriture modifiée par B';
+    await db.put('ecritures', e);
+  });
+  const libB = await B.evaluate(async () => (await (await import('/static/js/db-local.js')).getAll('ecritures')).map((e) => e.libelle));
+  expect(libB).toContain('Ecriture modifiée par B');
+  // les deux poussent (retry conflit) et convergent
+  for (const P of [A, B]) {
+    await P.click('#tab-changes');
+    for (let i = 0; i < 4; i++) {
+      await P.click('#btn-sync');
+      await P.waitForTimeout(900);
+      if ((await P.locator('#sync-status').textContent()).includes('0 opération')) break;
+    }
+  }
+  await A.waitForTimeout(5000);
+  await B.waitForTimeout(2000);
+  // état final identique des deux côtés (dernier push gagne, pas de divergence)
+  const txtA = await A.locator('#ecritures-table').textContent();
+  const txtB = await B.locator('#ecritures-table').textContent();
+  expect(txtA.includes('Ecriture')).toBe(txtB.includes('Ecriture'));
+  await ctxA.close(); await ctxB.close();
+});

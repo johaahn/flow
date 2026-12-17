@@ -7,6 +7,7 @@ import {
 } from './db-local.js';
 import { syncNow, setupAutoSync, pullAndMerge } from './sync.js';
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
+import { applyChangeBlocks } from './changeblocks.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
@@ -107,27 +108,6 @@ function refreshSyncAheadBadge() {
     el.className = 'badge badge-online';
     el.textContent = 'Serveur à jour';
     if (prog) prog.hidden = true;
-  }
-}
-
-const STORE_BY_OP = { ecriture: 'ecritures', compte: 'comptes', journal: 'journaux', exercice: 'exercices' };
-
-// EF-47 : réapplique les blocs de changement locaux par-dessus l'état (utile après
-// un pull de conflit : la base serveur + les changements locaux non encore poussés).
-async function applyChangeBlocks() {
-  const blocks = await getChanges();
-  for (const b of blocks) {
-    const m = String(b.op || '').match(/^(insert|update|delete)_(\w+)$/);
-    if (!m) continue;
-    const store = STORE_BY_OP[m[2]];
-    if (!store) continue;
-    if (m[1] === 'delete') await del(store, b.data.id);
-    else if (m[1] === 'insert') await put(store, { ...b.data });
-    else {
-      const rows = await getAll(store);
-      const row = rows.find((r) => r.id === b.data.id);
-      if (row) await put(store, { ...row, ...b.data });
-    }
   }
 }
 

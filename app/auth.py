@@ -14,6 +14,12 @@ def _users_db_path(data_dir: str) -> str:
     return os.path.join(data_dir, "users.db")
 
 
+def _users_conn(data_dir: str) -> sqlite3.Connection:
+    from .db_manager import connect
+    return connect(_users_db_path(data_dir))
+
+
+
 ROLES = ("administrateur", "expert-comptable", "comptable")
 
 TYPES_SOCIETE = ("SCI_IR", "SCI_IS", "SAS_IS")
@@ -21,7 +27,7 @@ TYPES_SOCIETE = ("SCI_IR", "SCI_IS", "SAS_IS")
 
 def _init_users_db(data_dir: str) -> None:
     os.makedirs(data_dir, exist_ok=True)
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS users (
@@ -67,7 +73,7 @@ def register_user(
         return False, "Mot de passe trop court (8 caractères min.)"
     if role not in ROLES:
         return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})"
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     if count == 0:
         role = "administrateur"  # le premier inscrit est administrateur
@@ -87,7 +93,7 @@ def register_user(
 
 def _user_count(data_dir: str) -> int:
     _init_users_db(data_dir)
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     conn.close()
     return count
@@ -95,7 +101,7 @@ def _user_count(data_dir: str) -> int:
 
 def list_users(data_dir: str) -> list[dict]:
     _init_users_db(data_dir)
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
         "SELECT username, role, societe, siren, type_societe, created_at FROM users ORDER BY username"
@@ -119,7 +125,7 @@ def update_user(
         return f"Rôle invalide (attendu : {'/'.join(ROLES)})"
     if password is not None and len(password) < 8:
         return "Mot de passe trop court (8 caractères min.)"
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     row = conn.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
     if not row:
         conn.close()
@@ -157,7 +163,7 @@ def delete_user(data_dir: str, username: str, current: str) -> str | None:
     _init_users_db(data_dir)
     if username == current:
         return "Impossible de supprimer son propre compte"
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     row = conn.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
     if not row:
         conn.close()
@@ -178,7 +184,7 @@ def delete_user(data_dir: str, username: str, current: str) -> str | None:
 def get_user_profile(data_dir: str, username: str) -> dict | None:
     """Retourne le profil complet d'un utilisateur (rôle, société, SIREN, type de société)."""
     _init_users_db(data_dir)
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     conn.row_factory = sqlite3.Row
     row = conn.execute(
         "SELECT username, role, societe, siren, type_societe FROM users WHERE username = ?",
@@ -191,7 +197,7 @@ def get_user_profile(data_dir: str, username: str) -> dict | None:
 def verify_user(data_dir: str, username: str, password: str) -> str | None:
     """Retourne le rôle de l'utilisateur si les identifiants sont valides, sinon None."""
     _init_users_db(data_dir)
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     row = conn.execute(
         "SELECT password_hash, salt, role FROM users WHERE username = ?", (username,)
     ).fetchone()
@@ -206,7 +212,7 @@ def verify_user(data_dir: str, username: str, password: str) -> str | None:
 def get_user_salt(data_dir: str, username: str) -> str | None:
     """Sel PBKDF2 public de l'utilisateur (non secret) pour la dérivation de clé côté client."""
     _init_users_db(data_dir)
-    conn = sqlite3.connect(_users_db_path(data_dir))
+    conn = _users_conn(data_dir)
     row = conn.execute("SELECT salt FROM users WHERE username = ?", (username,)).fetchone()
     conn.close()
     return row[0] if row else None

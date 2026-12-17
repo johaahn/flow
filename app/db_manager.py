@@ -253,8 +253,21 @@ def _migrate(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE ecritures ADD COLUMN {col} {decl}")
 
 
+
+
+def connect(path: str) -> sqlite3.Connection:
+    """Connexion sqlite robuste en multi-thread (Flask threaded=True) :
+    timeout d'attente de verrou + mode WAL pour éviter « database is locked »."""
+    conn = sqlite3.connect(path, timeout=30, check_same_thread=False)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=30000")
+    except sqlite3.Error:
+        pass
+    return conn
+
 def ensure_schema(path: str) -> None:
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     conn.executescript(SCHEMA)
     _migrate(conn)
     conn.execute(
@@ -270,7 +283,7 @@ def ensure_schema(path: str) -> None:
 
 def get_schema_version(path: str) -> int:
     """Version de schéma d'une base client (les bases d'avant le versionnage = v1)."""
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     conn.close()
     return version if version >= MIN_SUPPORTED_VERSION else MIN_SUPPORTED_VERSION
@@ -290,7 +303,7 @@ def get_client_db(data_dir: str, username: str) -> str:
 
 
 def save_history_snapshot(path: str, label: str) -> int:
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     row = conn.execute(
         "SELECT COUNT(*) FROM ecritures"
     ).fetchone()
@@ -311,7 +324,7 @@ def save_history_snapshot(path: str, label: str) -> int:
 
 
 def list_history(path: str) -> list[dict]:
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
         "SELECT id, label, created_at FROM history ORDER BY id DESC"
@@ -321,7 +334,7 @@ def list_history(path: str) -> list[dict]:
 
 
 def restore_history(path: str, history_id: int) -> bool:
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     row = conn.execute(
         "SELECT snapshot FROM history WHERE id = ?", (history_id,)
     ).fetchone()
@@ -417,7 +430,7 @@ def pull_actions(path: str, since: str = "") -> dict:
 
     Permet une synchro bidirectionnelle : client↔serveur ou serveur↔serveur.
     """
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     conn.row_factory = sqlite3.Row
     if since:
         row = conn.execute("SELECT id FROM sync_log WHERE hash = ?", (since,)).fetchone()
@@ -450,7 +463,7 @@ def apply_change_blocks(path: str, blocks: list[dict], enc_key: str | None = Non
     errors = []
     seen_keys = set()
     head = ""
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     conn.row_factory = sqlite3.Row
     try:
         head = _head_hash(conn)
@@ -606,7 +619,7 @@ def apply_change_blocks(path: str, blocks: list[dict], enc_key: str | None = Non
 
 def dump_db(path: str) -> list[dict]:
     """Exporte le contenu de la base client en JSON (comptes, journaux, exercices, écritures)."""
-    conn = sqlite3.connect(path)
+    conn = connect(path)
     conn.row_factory = sqlite3.Row
     comptes = [dict(r) for r in conn.execute("SELECT * FROM comptes ORDER BY numero")]
     journaux = [dict(r) for r in conn.execute("SELECT * FROM journaux ORDER BY code")]
