@@ -324,6 +324,18 @@
           </thead>
           <tbody></tbody>
         </table>
+        <h4>Rapprochement bancaire (lignes validées ↔ écritures 512*)</h4>
+        <div class="form-row">
+          <label for="rapprochement-tolerance">Tolérance (jours)</label>
+          <input id="rapprochement-tolerance" type="number" min="0" value="3" />
+          <button id="btn-rapprocher" type="button">Rapprocher</button>
+          <button id="btn-rapprochement-valider" type="button">Marquer les rapprochements</button>
+        </div>
+        <p id="rapprochement-msg" class="hint" role="status"></p>
+        <table id="rapprochement-table">
+          <thead><tr><th>Date relevé</th><th>Libellé</th><th>Montant</th><th>Écriture rapprochée</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
       <div id="sub-documents" class="sub-panel" hidden>
         <h3>Documents comptables — pipeline OCR → LLM → brouillons</h3>

@@ -83,6 +83,7 @@
 | 2.52 | 2026-12-17 | Flow | **Paie/DSN (périmètre minimal)** généré côté client : module `app/static/js/paie.js` (brut → charges salariales/patronales → net ; écritures 641/645/421/437 équilibrées ; résumé DSN XML) ; UI Traitement > Paie/DSN ; tests : `paie.test.js` (2 Vitest) + e2e EC-43 (`us-paie-dsn.spec.ts`) |
 | 2.53 | 2026-12-17 | Flow | Fix tests e2e préexistants : us-filtres (selects améliorés enhanceSelect -> setSelect par value+change), EC-31 (clé hash scoping client `flow-vault-hash:default`), us-multi-postes (timeout 15 s) — **54/54 e2e flask, 253/253 Vitest, 30/30 pytest** |
 | 2.54 | 2026-12-17 | Flow | **Recouvrement clients** : module `app/static/js/recouvrement.js` (échéancier des créances 411*, échéance = date + délai, statut en retard, lettres de relance PDF) ; UI Traitement > Recouvrement ; tests : `recouvrement.test.js` (2 Vitest) + e2e EC-44 (`us-recouvrement.spec.ts`) — 259/259 Vitest |
+| 2.55 | 2026-12-17 | Flow | **Rapprochement bancaire** : module `app/static/js/rapprochement.js` (lignes de relevé validées ↔ écritures 512* par montant + tolérance de jours ; marquage `rapprochement` sur l'écriture, statut `rapprochee` sur la ligne) ; UI Traitement > Banque ; tests : `rapprochement.test.js` (2 Vitest) + e2e EC-45 (`us-rapprochement.spec.ts`) — **55/55 e2e flask, 264/264 Vitest, 30/30 pytest** |
 
 ## 1. Contexte
 

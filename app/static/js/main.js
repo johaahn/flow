@@ -16,6 +16,7 @@ import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
 import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { calculerPaie, dsnXml } from './paie.js';
 import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
+import { rapprocher } from './rapprochement.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -1884,6 +1885,48 @@ function setupPaie() {
   });
 }
 
+let rapprochementCourant = null;
+
+async function executerRapprochement() {
+  const tolerance = parseInt($('rapprochement-tolerance').value, 10) || 3;
+  const lignes = await getAll('releve_lignes');
+  rapprochementCourant = rapprocher(lignes, state.ecritures, state.comptes, { toleranceJours: tolerance });
+  const r = rapprochementCourant;
+  $('rapprochement-msg').textContent =
+    `${r.rapprochees.length} rapprochée(s), ${r.lignes_non_rapprochees.length} ligne(s) non rapprochée(s), ${r.ecritures_non_rapprochees.length} écriture(s) non rapprochée(s).`;
+  const tbody = document.querySelector('#rapprochement-table tbody');
+  tbody.innerHTML = '';
+  for (const p of r.rapprochees) {
+    const tr = document.createElement('tr');
+    const ec = p.ecriture;
+    for (const v of [p.ligne.date, p.ligne.libelle, `${(Number(p.ligne.montant) || 0).toFixed(2)}`, `${ec.date} — ${ec.libelle}`]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function setupRapprochement() {
+  const btn = $('btn-rapprocher');
+  if (!btn) return;
+  btn.addEventListener('click', executerRapprochement);
+  $('btn-rapprochement-valider').addEventListener('click', async () => {
+    if (!rapprochementCourant) await executerRapprochement();
+    for (const p of rapprochementCourant.rapprochees) {
+      await put('releve_lignes', { ...p.ligne, statut: 'rapprochee' });
+      const ec = { ...p.ecriture, rapprochement: p.ligne.id };
+      await put('ecritures', ec);
+      await enqueueChange({ op: 'update_ecriture', key: `upd:ecriture:${ec.id}`, data: { id: ec.id, rapprochement: p.ligne.id } });
+    }
+    notifyChanged();
+    await loadLocal();
+    syncNow();
+    $('rapprochement-msg').textContent += ' — rapprochements marqués.';
+  });
+}
+
 let recouvrementCourant = null;
 
 async function renderRecouvrement() {
@@ -2574,6 +2617,7 @@ async function init() {
   setupCfe();
   setupPaie();
   setupRecouvrement();
+  setupRapprochement();
   setupExercices();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47
