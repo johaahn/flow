@@ -11,6 +11,7 @@ import { applyChangeBlocks } from './changeblocks.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
+import { comptesPcg, exerciceParDefaut } from './pcg.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -1029,17 +1030,21 @@ async function setupClientSelector() {
     const next = sel.value;
     if (next === prev) return;
     setCurrentClient(next);
-    // pousse les blocs en attente de l'ancien client, puis tire le nouveau
-    await syncNow(prev);
-    const pulled = await pullAndMerge(next, true); // force : la base locale a pu être vidée à la bascule précédente
-    if (!pulled) {
-      // client sans blob serveur : base vide côté serveur -> on vide le local
-      const { loadAll } = await import('./db-local.js');
-      await loadAll({});
+    try {
+      // pousse les blocs en attente de l'ancien client, puis tire le nouveau
+      await syncNow(prev);
+      const pulled = await pullAndMerge(next, true); // force : la base locale a pu être vidée à la bascule précédente
+      if (!pulled) {
+        // client sans blob serveur : base vide côté serveur -> on vide le local
+        const { loadAll } = await import('./db-local.js');
+        await loadAll({});
+      }
+      await loadLocal();
+      await refreshChangesCount();
+      if (!$('panel-clients').hidden) renderClients();
+    } finally {
+      window.__clientSwitchDone = (window.__clientSwitchDone || 0) + 1;
     }
-    await loadLocal();
-    await refreshChangesCount();
-    if (!$('panel-clients').hidden) renderClients();
   };
 }
 
@@ -1134,19 +1139,55 @@ function setupClientForm() {
     .catch(() => {});
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    await fetch('/api/clients', {
+    const typeSociete = $('new-client-type').value;
+    const fecFile = $('new-client-fec').files[0] || null;
+    const res = await fetch('/api/clients', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         societe: $('new-client-societe').value.trim(),
         siren: $('new-client-siren').value.trim(),
-        type_societe: $('new-client-type').value,
+        type_societe: typeSociete,
       }),
     });
+    const body = await res.json();
+    if (!res.ok || !body.ok) return;
     $('client-form').reset();
+    await initialiserNouveauClient(body.id, typeSociete, fecFile);
     renderClients();
     setupClientSelector();
   });
+}
+
+// EF-48 : à la création d'un client, on bascule dessus et on initialise sa
+// base : comptes PCG par défaut, exercice comptable de l'année en cours, et
+// optionnellement import du FEC N-1 (écritures d'ouverture).
+async function initialiserNouveauClient(clientId, typeSociete, fecFile) {
+  const prev = currentClient();
+  setCurrentClient(clientId);
+  if (prev !== clientId) await syncNow(prev);
+  const pulled = await pullAndMerge(clientId, true);
+  if (!pulled) {
+    const { loadAll } = await import('./db-local.js');
+    await loadAll({});
+  }
+  const existants = new Set((await getAll('comptes')).map((c) => c.numero));
+  for (const c of comptesPcg(typeSociete)) {
+    if (existants.has(c.numero)) continue;
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    await put('comptes', { id, numero: c.numero, libelle: c.libelle });
+    await enqueueChange({ op: 'insert_compte', key: `ins:compte:${id}`, data: { numero: c.numero, libelle: c.libelle } });
+  }
+  if ((await getAll('exercices')).length === 0) {
+    const ex = exerciceParDefaut();
+    const id = Date.now();
+    await put('exercices', { id, ...ex });
+    await enqueueChange({ op: 'insert_exercice', key: `ins:exercice:${id}`, data: ex });
+  }
+  if (fecFile) await importFec(fecFile);
+  await loadLocal();
+  await refreshChangesCount();
+  await syncNow(clientId);
 }
 
 // ---------- EF-13 / EF-14 : vue Traitement et vue Cerfa & EDI ----------
