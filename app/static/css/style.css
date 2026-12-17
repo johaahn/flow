@@ -247,3 +247,20 @@ tr.ligne-non-validee td { background: #fff4f4; color: var(--err); }
 
 /* Lien facture -> vue Écritures : lignes liées à la facture surlignées */
 tr.ecriture-liee td { outline: 2px solid var(--accent, #2563eb); background: rgba(37, 99, 235, 0.08); }
+
+/* EF-46 : spinner animé sur les boutons en cours de tâche longue */
+button.busy::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.45em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: flow-spin 0.8s linear infinite;
+}
+@keyframes flow-spin {
+  to { transform: rotate(360deg); }
+}

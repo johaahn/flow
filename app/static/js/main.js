@@ -67,11 +67,13 @@ async function withBusy(btnId, busyLabel, fn) {
   if (!btn) return fn();
   const old = btn.textContent;
   btn.disabled = true;
+  btn.classList.add('busy'); // EF-46 : spinner animé pendant la tâche
   btn.textContent = busyLabel;
   try {
     return await fn();
   } finally {
     btn.disabled = false;
+    btn.classList.remove('busy');
     btn.textContent = old;
   }
 }
@@ -173,6 +175,7 @@ async function loadLocal() {
   state.journaux = await getAll('journaux');
   state.exercices = await getAll('exercices');
   state.ecritures = await getAll('ecritures');
+  state.dataVersion = (state.dataVersion || 0) + 1; // EF-46 : invalide le cache des traitements
   renderFilters();
   renderEcritures();
   renderComptes();
@@ -780,17 +783,29 @@ function renderFecResult(result) {
 
 async function importFec(file) {
   const el = $('fec-result');
+  const bar = $('fec-progress'); // EF-46 : vraie barre de progression
+  const barLabel = $('fec-progress-label');
   el.textContent = 'Import en cours…';
   el.dataset.state = '';
+  if (bar) { bar.hidden = false; bar.max = 1; bar.value = 0; }
+  if (barLabel) barLabel.textContent = '';
   try {
     const text = await file.text();
     const { rows, error } = parseFec(text);
     if (error) {
       el.textContent = error;
       el.dataset.state = 'error';
+      if (bar) bar.hidden = true;
       return;
     }
-    const result = await importFecRows(rows, file.name);
+    if (bar) bar.max = rows.length;
+    const result = await importFecRows(rows, file.name, (done, total) => {
+      if (bar) bar.value = done;
+      const pct = total ? Math.round((100 * done) / total) : 100;
+      if (barLabel) barLabel.textContent = `${done} / ${total} lignes (${pct} %)`;
+      el.textContent = `Import en cours… ${done} / ${total} (${pct} %)`;
+    });
+    if (bar) bar.value = bar.max;
     await put('fec_imports', result);
     renderFecResult(result);
     await loadLocal();
@@ -800,6 +815,8 @@ async function importFec(file) {
   } catch (e) {
     el.textContent = 'Import impossible : ' + (e.message || e);
     el.dataset.state = 'error';
+    if (bar) bar.hidden = true;
+    if (barLabel) barLabel.textContent = '';
   }
 }
 
@@ -1567,9 +1584,24 @@ async function setupFactureX() {
   });
 }
 
+// EF-46 : les traitements (CR, TVA, grand livre, bilan) sont mémoïzés et ne sont
+// recalculés que quand les données changent (state.dataVersion) — évite de
+// reparcourir toutes les écritures à chaque affichage d'onglet.
+const traitementsCache = { v: -1, cr: null, tva: null, gl: null, bilan: null };
+function traitements() {
+  if (traitementsCache.v !== state.dataVersion) {
+    traitementsCache.cr = compteResultat(state.ecritures, state.comptes);
+    traitementsCache.tva = tva(state.ecritures, state.comptes);
+    traitementsCache.gl = grandLivre(state.ecritures, state.comptes, state.journaux);
+    traitementsCache.bilan = plaquetteBilan(state.ecritures, state.comptes);
+    traitementsCache.v = state.dataVersion;
+  }
+  return traitementsCache;
+}
+
 async function renderIS() {
   const el = $('is-result');
-  const cr = compteResultat(state.ecritures, state.comptes);
+  const cr = traitements().cr;
   const is = impotSocietes(cr.resultat);
   el.innerHTML = `<p>Bénéfice comptable : <strong>${fmtMontantEur(cr.resultat)}</strong><br>`
     + `Taux réduit PME 15 % jusqu'à ${fmtMontantEur(42500)}, puis 25 %<br>`
@@ -1578,7 +1610,7 @@ async function renderIS() {
 
 async function renderTVA() {
   const el = $('tva-result');
-  const t = tva(state.ecritures, state.comptes);
+  const t = traitements().tva;
   const credit = t.tva_a_payer < 0 ? -t.tva_a_payer : 0;
   el.innerHTML = `<p>TVA collectée (4457) : <strong>${fmtMontantEur(t.tva_collectee)}</strong><br>`
     + `TVA déductible (4456) : ${fmtMontantEur(t.tva_deductible)}<br>`
@@ -1616,8 +1648,7 @@ async function renderLiasse() {
 }
 
 function genererLiasseXmlLocal(cerfa) {
-  const cr = compteResultat(state.ecritures, state.comptes);
-  const bilan = plaquetteBilan(state.ecritures, state.comptes);
+  const { cr, bilan } = traitements();
   const cases = [];
   if (cerfa === '2052' || cerfa === '2053') {
     for (const d of cr.detail) cases.push({ code: d.compte, libelle: `Compte ${d.compte}`, montant: Math.abs(d.montant) });

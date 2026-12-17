@@ -4,10 +4,15 @@
 const DB_NAME = 'flow-local';
 const DB_VERSION = 7;
 
+// EF-46 : le handle IndexedDB est ouvert une seule fois et mis en cache —
+// ouvrir la connexion à chaque put()/getAll() bloquait le thread principal
+// lors des grosses insertions (import FEC).
+let dbPromise = null;
 function openDb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains('comptes')) db.createObjectStore('comptes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('journaux')) db.createObjectStore('journaux', { keyPath: 'id', autoIncrement: true });
@@ -31,9 +36,23 @@ function openDb() {
       if (!db.objectStoreNames.contains('fiches_lcb')) db.createObjectStore('fiches_lcb', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('declarations_lcb')) db.createObjectStore('declarations_lcb', { keyPath: 'id', autoIncrement: true });
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => { dbPromise = null; reject(req.error); };
+    });
+  }
+  return dbPromise;
+}
+
+// EF-46 : une seule transaction pour insérer un lot (import FEC par batchs).
+export async function putMany(store, items) {
+  if (!items.length) return;
+  const db = await openDb();
+  return tx(db, store, 'readwrite', (s) => { for (const it of items) s.put(it); });
+}
+
+// EF-46 : rend la main au navigateur entre deux batchs d'une tâche longue.
+export function yieldUi() {
+  return new Promise((r) => setTimeout(r, 0));
 }
 
 function tx(db, store, mode, fn) {

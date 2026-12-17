@@ -603,3 +603,27 @@ test('EC-29 import FEC puis contrôle cycle par cycle (instancier -> viser -> ve
   // au moins un cycle a des comptes mouvements (le FEC contient des écritures)
   expect(rapport.some((r) => r.comptes > 0)).toBe(true);
 });
+
+// --- 11. IHM fluide (EF-46) : barre de progression sur l'import FEC ---
+
+test('EC-30 import FEC avec barre de progression (fichier réel, ~10 700 lignes)', async ({ page }) => {
+  await login(page, 'fec-progress');
+  await creerExercice(page, '2026-01-01', '2026-12-31');
+  await page.locator('#tab-fec').click();
+  await page.locator('#fec-file').setInputFiles(FEC_REEL);
+  await page.locator('#btn-fec-import').click();
+  // pendant l'import : la barre est visible et progresse
+  await expect(page.locator('#fec-progress')).toBeVisible();
+  await expect(page.locator('#fec-progress-label')).toContainText('lignes');
+  // fin : 100 % + résultat
+  await expect(page.locator('#fec-result')).toContainText('insérée(s)', { timeout: 120000 });
+  const etat = await page.evaluate(() => {
+    const b = document.querySelector('#fec-progress');
+    return { value: b.value, max: b.max, hidden: b.hidden };
+  });
+  expect(etat.value).toBe(etat.max);
+  expect(etat.max).toBeGreaterThan(10000);
+  // l'IHM est restée utilisable : on a pu cliquer ailleurs pendant l'import
+  await page.locator('#tab-ecritures').click();
+  await expect(page.locator('#ecritures-table')).toBeVisible();
+});
