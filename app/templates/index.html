@@ -167,6 +167,7 @@
         <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
         <button type="button" id="subtab-cfe" class="tab sub-tab" data-sub="cfe">CFE/CVAE</button>
+        <button type="button" id="subtab-paie" class="tab sub-tab" data-sub="paie">Paie/DSN</button>
         <button type="button" id="subtab-liasse" class="tab sub-tab" data-sub="liasse">Liasse fiscale</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
@@ -264,6 +265,22 @@
           <button id="btn-cfe-edi" type="button">Transmettre CFE (EDI)</button>
         </div>
         <div id="cfe-result" role="status"></div>
+      </div>
+      <div id="sub-paie" class="sub-panel" hidden>
+        <h3>Paie simplifiée &amp; DSN</h3>
+        <div class="form-row">
+          <label for="paie-brut">Salaire brut (€)</label>
+          <input id="paie-brut" type="number" step="0.01" min="0" value="3000" />
+          <label for="paie-taux-salarial">Taux charges salariales (%)</label>
+          <input id="paie-taux-salarial" type="number" step="0.1" min="0" value="22" />
+          <label for="paie-taux-patronal">Taux charges patronales (%)</label>
+          <input id="paie-taux-patronal" type="number" step="0.1" min="0" value="42" />
+          <button id="btn-paie-calcul" type="button">Calculer</button>
+          <button id="btn-paie-valider" type="button">Valider les écritures</button>
+          <a id="dl-dsn-xml" href="#" download>XML DSN</a>
+        </div>
+        <div id="paie-result" role="status"></div>
+        <table id="paie-table"><thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody></tbody></table>
       </div>
       <div id="sub-banque" class="sub-panel" hidden>
         <h3>Banque — transformer des PDF de relevé en écritures</h3>

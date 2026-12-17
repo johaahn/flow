@@ -14,6 +14,7 @@ import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
 import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
 import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
+import { calculerPaie, dsnXml } from './paie.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -1211,6 +1212,7 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
       if (btn.dataset.sub === 'cfe') renderCfe();
+      if (btn.dataset.sub === 'paie') renderPaie();
       if (btn.dataset.sub === 'banque') renderBanque();
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
@@ -1801,6 +1803,83 @@ async function renderTVA() {
     const now = new Date();
     periodeInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   }
+}
+
+let paieCourante = null;
+
+function renderPaie() {
+  if (paieCourante) afficherPaie(paieCourante);
+}
+
+function afficherPaie(p) {
+  $('paie-result').innerHTML = `<p>Brut : <strong>${fmtMontantEur(p.salaire_brut)}</strong> — `
+    + `charges salariales : ${fmtMontantEur(p.charges_salariales)} — charges patronales : ${fmtMontantEur(p.charges_patronales)}<br>`
+    + `<strong>Net à payer : ${fmtMontantEur(p.net_a_payer)}</strong></p>`;
+  const tbody = document.querySelector('#paie-table tbody');
+  tbody.innerHTML = '';
+  for (const e of p.ecritures) {
+    const tr = document.createElement('tr');
+    for (const v of [e.compte, e.libelle, (Number(e.debit) || 0).toFixed(2), (Number(e.credit) || 0).toFixed(2)]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  const a = $('dl-dsn-xml');
+  if (a) {
+    const now = new Date();
+    const periode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const blob = new Blob([dsnXml(p, { siren: state.profile?.siren, societe: state.profile?.societe, periode })], { type: 'application/xml' });
+    a.href = URL.createObjectURL(blob);
+    a.setAttribute('download', `DSN-${periode}.xml`);
+  }
+}
+
+function setupPaie() {
+  const btn = $('btn-paie-calcul');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    paieCourante = calculerPaie({
+      salaireBrut: parseFloat($('paie-brut').value) || 0,
+      tauxSalarial: (parseFloat($('paie-taux-salarial').value) || 0) / 100,
+      tauxPatronal: (parseFloat($('paie-taux-patronal').value) || 0) / 100,
+    });
+    afficherPaie(paieCourante);
+  });
+  $('btn-paie-valider').addEventListener('click', async () => {
+    if (!paieCourante) return;
+    const now = new Date().toISOString().slice(0, 10);
+    const ex = state.exercices[0] || null;
+    let journal = state.journaux.find((j) => j.code === 'PAI');
+    if (!journal) {
+      const jid = Date.now();
+      journal = { id: jid, code: 'PAI', libelle: 'Paie' };
+      await put('journaux', journal);
+      await enqueueChange({ op: 'insert_journal', key: `ins:journal:${jid}`, data: { code: 'PAI', libelle: 'Paie' } });
+    }
+    for (const e of paieCourante.ecritures) {
+      let compte = state.comptes.find((c) => c.numero === e.compte);
+      if (!compte) {
+        const cid = Date.now() + Math.floor(Math.random() * 1000);
+        compte = { id: cid, numero: e.compte, libelle: e.libelle };
+        await put('comptes', compte);
+        await enqueueChange({ op: 'insert_compte', key: `ins:compte:${cid}`, data: { numero: e.compte, libelle: e.libelle } });
+      }
+      const localId = Date.now() + Math.floor(Math.random() * 1000) + e.compte.length;
+      const data = {
+        date: now, journal_id: journal.id, compte_id: compte.id,
+        libelle: `Paie — ${e.libelle}`, debit: e.debit, credit: e.credit,
+        etat: 'brouillon', exercice_id: ex ? ex.id : null,
+      };
+      await put('ecritures', { ...data, id: localId });
+      await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${localId}`, data });
+    }
+    notifyChanged();
+    await loadLocal();
+    syncNow();
+    $('paie-result').innerHTML += '<p>Écritures de paie enregistrées.</p>';
+  });
 }
 
 let cfeCourant = null;
@@ -2450,6 +2529,7 @@ async function init() {
   setupLiasseForm();
   setupCa3();
   setupCfe();
+  setupPaie();
   setupExercices();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47
