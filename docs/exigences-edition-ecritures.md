@@ -79,6 +79,7 @@
 | 2.48 | 2026-12-17 | Flow | EF-48 création de client : initialisation par défaut de la base du nouveau client — **comptes PCG** (`app/static/js/pcg.js`, classes 1-7 ; comptes IS 444/695 ajoutés seulement pour les régimes `*_IS`, à vérifier selon le régime juridique) + **exercice de l'année en cours** + option **FEC N-1** (champ `#new-client-fec`) pour les écritures d'ouverture ; EC-37 e2e vérifie exercice + PCG + FEC importé (journal ANO) ; test Vitest `pcg.test.js` ; 30/30 pytest, 227/227 Vitest, 3/3 e2e cabinets |
 | 2.49 | 2026-12-17 | Flow | Déclaration TVA **CA3 (3310-CA3)** générée côté client : module `app/static/js/ca3.js` (calcul par période mois depuis les écritures 4457*/4456*, crédit reporté, XML cerfa + EDI via `/api/cerfa/3310-CA3/transmettre`) ; UI sous Traitement > TVA (`#tva-periode`, `#btn-ca3`, `#dl-ca3-xml`, `#btn-ca3-edi`) ; tests : `ca3.test.js` (4 Vitest) + e2e EC-40 (`us-tva-ca3.spec.ts`) — 234/234 Vitest, 30/30 pytest |
 | 2.50 | 2026-12-17 | Flow | **Annexe comptable** jointe à la liasse : `annexeXml`/`documentTexte('annexe')` dans `documents.js` (identité, exercice, méthodes, faits marquants éditables persistés dans le store `liasses`, XML/PDF téléchargeables depuis Traitement > Bilan) ; e2e EC-41 (`us-liasse-annexe.spec.ts`) — 237/237 Vitest, 30/30 pytest |
+| 2.51 | 2026-12-17 | Flow | **CFE (1447-CFE) / CVAE (1335-CVAE)** générées côté client : module `app/static/js/cfe.js` (base = classe 2, CA = classe 7, CVAE si CA > 500 k€, taux saisis par l'opérateur) ; UI Traitement > CFE/CVAE + EDI `/api/cerfa/1447-CFE/transmettre` ; tests : `cfe.test.js` (3 Vitest) + e2e EC-42 (`us-cfe-cvae.spec.ts`) |
 
 ## 1. Contexte
 
@@ -1042,5 +1043,3 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
   le blob du client visé est tiré et déchiffré (`pullAndMerge`) — sans quitter la session ni
   se réauthentifier. *Vérifié par* : test E2E — deux clients dans le cabinet, bascule A→B,
   données de B affichées, retour B→A sans perte.
-
-| 2.51 | 2026-12-17 | Flow | **CFE (1447-CFE) / CVAE (1335-CVAE)** générées côté client : module `app/static/js/cfe.js` (base = classe 2, CA = classe 7, CVAE si CA > 500 k€, taux saisis par l'opérateur) ; UI Traitement > CFE/CVAE + EDI `/api/cerfa/1447-CFE/transmettre` ; tests : `cfe.test.js` (3 Vitest) + e2e EC-42 (`us-cfe-cvae.spec.ts`) |
