@@ -57,7 +57,16 @@ const $ = (id) => document.getElementById(id);
 
 const NF_MONTANT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtMontant = (v) => NF_MONTANT.format(Number(v) || 0);
-const fmtMontantEur = (v) => `${fmtMontant(v)} €`;
+// EF-48 : affichage des montants en euros conforme aux normes françaises :
+// - virgule décimale + espace fine insécable de milliers (déjà fourni par Intl fr-FR)
+// - symbole € APRÈS le montant, précédé d'une espace insécable (U+00A0) — JO 23/12/1975
+// - montant négatif entre parenthèses (convention comptable, autorisée par l'ANC
+//   règlement 2022-06 art. 831-2 : « entre parenthèses ou précédé du signe moins »)
+const fmtMontantEur = (v) => {
+  const n = Number(v) || 0;
+  const s = fmtMontant(Math.abs(n));
+  return n < 0 ? `(${s}\u00A0€)` : `${s}\u00A0€`;
+};
 const fmtDate = (iso) => {
   if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || '';
   const [y, m, d] = iso.slice(0, 10).split('-');
