@@ -627,3 +627,62 @@ test('EC-30 import FEC avec barre de progression (fichier réel, ~10 700 lignes)
   await page.locator('#tab-ecritures').click();
   await expect(page.locator('#ecritures-table')).toBeVisible();
 });
+
+// --- 12. EF-47 : badge serveur-en-avance + fusion auto au login (multi-postes) ---
+
+test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jour »', async ({ browser }) => {
+  const email = `expert-sse-${Date.now()}@example.com`;
+  const password = 'mot-de-passe-sse-123';
+  // Poste A : compte + saisie + synchro
+  const ctxA = await browser.newContext();
+  const pageA = await ctxA.newPage();
+  pageA.on('dialog', (d) => d.accept());
+  await pageA.goto('/login');
+  await pageA.locator('#username').fill(email);
+  await pageA.locator('#password').fill(password);
+  await pageA.locator('#btn-register').click();
+  await expect(pageA.locator('#ecritures-table')).toBeVisible();
+  await pageA.waitForTimeout(500);
+  await pageA.locator('#f-journal').fill('VTE');
+  await pageA.locator('#f-compte').fill('707000');
+  await pageA.locator('#f-libelle').fill('Ecriture poste A SSE');
+  await pageA.locator('#f-credit').fill('77');
+  await pageA.locator('#btn-submit-ecriture').click();
+  await pageA.locator('#tab-changes').click();
+  await pageA.locator('#btn-sync').click();
+  await expect(pageA.locator('#sync-status')).toContainText('0 opération');
+
+  // Poste B : login avec le même compte -> badge « à jour » après fusion auto à l'auth
+  const ctxB = await browser.newContext();
+  const pageB = await ctxB.newPage();
+  await pageB.goto('/login');
+  await pageB.locator('#username').fill(email);
+  await pageB.locator('#password').fill(password);
+  await pageB.locator('#btn-login').click();
+  await expect(pageB.locator('#ecritures-table')).toContainText('Ecriture poste A SSE');
+  await expect(pageB.locator('#sync-ahead')).toContainText('à jour', { timeout: 15000 });
+
+  // Poste A resynchronise une nouvelle écriture -> SSE -> poste B : « en avance » puis fusion auto
+  await pageA.locator('#tab-ecritures').click();
+  await pageA.locator('#f-journal').fill('VTE');
+  await pageA.locator('#f-compte').fill('707000');
+  await pageA.locator('#f-libelle').fill('Deuxieme ecriture A');
+  await pageA.locator('#f-credit').fill('33');
+  await pageA.locator('#btn-submit-ecriture').click();
+  await expect(pageA.locator('#ecritures-table')).toContainText('Deuxieme ecriture A', { timeout: 10000 });
+  await pageA.locator('#tab-changes').click();
+  // retry : si un autre poste a poussé entre-temps (conflit 409), on resynchronise
+  for (let i = 0; i < 3; i++) {
+    await pageA.locator('#btn-sync').click();
+    await pageA.waitForTimeout(800);
+    if ((await pageA.locator('#sync-status').textContent()).includes('0 opération')) break;
+  }
+  await expect(pageA.locator('#sync-status')).toContainText('0 opération', { timeout: 10000 });
+  // B détecte que le serveur est en avance (SSE ou poll 5 s), puis fusionne quand
+  // l'opérateur est inactif : le hash local de B converge vers celui du serveur.
+  const hashServeur = await pageA.evaluate(async () => (await (await fetch('/api/sync/pull')).json()).hash);
+  await expect(pageB.locator('#sync-ahead')).toContainText('à jour', { timeout: 20000 });
+  await expect.poll(async () => pageB.evaluate(() => localStorage.getItem('flow-vault-hash')), { timeout: 20000 }).toBe(hashServeur);
+  await ctxA.close();
+  await ctxB.close();
+});

@@ -6,6 +6,7 @@ import {
   getSchemaVersion, applySchemaMigrations,
 } from './db-local.js';
 import { syncNow, setupAutoSync, pullAndMerge } from './sync.js';
+import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
@@ -69,13 +70,85 @@ async function withBusy(btnId, busyLabel, fn) {
   btn.disabled = true;
   btn.classList.add('busy'); // EF-46 : spinner animé pendant la tâche
   btn.textContent = busyLabel;
+  beginWork(); // EF-47 : aucune fusion auto ne doit interrompre ce travail
   try {
     return await fn();
   } finally {
+    endWork();
     btn.disabled = false;
     btn.classList.remove('busy');
     btn.textContent = old;
   }
+}
+
+// EF-47 : badge « serveur en avance / à jour » + progression de la fusion.
+function refreshSyncAheadBadge() {
+  const el = $('sync-ahead');
+  if (!el) return;
+  const st = mergeState();
+  const prog = $('sync-progress');
+  if (st.merging) {
+    el.hidden = false;
+    el.className = 'badge badge-sync';
+    el.textContent = 'Fusion en cours…';
+    if (prog) { prog.hidden = false; prog.removeAttribute('value'); } // indéterminée
+  } else if (st.serverAhead && st.mergePending) {
+    el.hidden = false;
+    el.className = 'badge badge-warn';
+    el.textContent = 'Serveur en avance — fusion en attente (travail en cours)';
+    if (prog) prog.hidden = true;
+  } else if (st.serverAhead) {
+    el.hidden = false;
+    el.className = 'badge badge-warn';
+    el.textContent = 'Serveur en avance — « Synchroniser maintenant » pour fusionner';
+    if (prog) prog.hidden = true;
+  } else {
+    el.hidden = false;
+    el.className = 'badge badge-online';
+    el.textContent = 'Serveur à jour';
+    if (prog) prog.hidden = true;
+  }
+}
+
+const STORE_BY_OP = { ecriture: 'ecritures', compte: 'comptes', journal: 'journaux', exercice: 'exercices' };
+
+// EF-47 : réapplique les blocs de changement locaux par-dessus l'état (utile après
+// un pull de conflit : la base serveur + les changements locaux non encore poussés).
+async function applyChangeBlocks() {
+  const blocks = await getChanges();
+  for (const b of blocks) {
+    const m = String(b.op || '').match(/^(insert|update|delete)_(\w+)$/);
+    if (!m) continue;
+    const store = STORE_BY_OP[m[2]];
+    if (!store) continue;
+    if (m[1] === 'delete') await del(store, b.data.id);
+    else if (m[1] === 'insert') await put(store, { ...b.data });
+    else {
+      const rows = await getAll(store);
+      const row = rows.find((r) => r.id === b.data.id);
+      if (row) await put(store, { ...row, ...b.data });
+    }
+  }
+}
+
+async function doPullMerge(cause) {
+  // EF-47 : on pousse d'abord (syncNow). En cas de conflit (file non vide après push),
+  // on tire le blob serveur, on réapplique les changements locaux par-dessus, et on
+  // re-pousse — jamais de loadAll qui écraserait une saisie locale.
+  let r = await syncNow();
+  if (!r.ok && (await getChanges()).length > 0) {
+    await pullAndMerge();
+    await applyChangeBlocks();
+    await loadLocal();
+    await syncNow();
+    r = { ok: true };
+  }
+  const pulled = await pullAndMerge();
+  if (pulled && pulled.hash) {
+    await loadLocal();
+    await refreshChangesCount();
+  }
+  return { hash: pulled && pulled.hash };
 }
 
 const ETATS = [
@@ -249,6 +322,7 @@ async function ensureUnlocked() {
       overlay.remove();
       await loadFromServer();
       await loadLocal();
+      await requestMerge('auth'); // EF-47 : fusion auto au déverrouillage
     } catch (e) {
       overlay.querySelector('#unlock-error').textContent = 'Mot de passe incorrect';
     }
@@ -558,7 +632,7 @@ function setupEcritureForm() {
   });
   $('f-date').addEventListener('change', (ev) => autoSelectExercice(ev.target.value));
 
-  $('ecriture-form').addEventListener('submit', async (event) => {
+  $('ecriture-form').addEventListener('submit', (event) => asWork(async () => {
     event.preventDefault();
     const errEl = $('form-error');
     errEl.textContent = '';
@@ -605,7 +679,7 @@ function setupEcritureForm() {
     $('f-debit').value = '0';
     $('f-credit').value = '0';
     await loadLocal();
-  });
+  }));
 }
 
 // ---------- Onglet Comptes ----------
@@ -647,7 +721,7 @@ function renderComptes() {
 }
 
 function setupCompteForm() {
-  $('compte-form').addEventListener('submit', async (event) => {
+  $('compte-form').addEventListener('submit', (event) => asWork(async () => {
     event.preventDefault();
     const id = Date.now();
     const data = { numero: $('c-numero').value.trim(), libelle: $('c-libelle').value.trim() };
@@ -659,7 +733,7 @@ function setupCompteForm() {
     $('c-numero').value = '';
     $('c-libelle').value = '';
     await loadLocal();
-  });
+  }));
 }
 
 // ---------- Onglet Exercices ----------
@@ -708,7 +782,7 @@ function renderExercicesTable() {
 }
 
 function setupExerciceForm() {
-  $('exercice-form').addEventListener('submit', async (event) => {
+  $('exercice-form').addEventListener('submit', (event) => asWork(async () => {
     event.preventDefault();
     const data = { date_debut: $('x-debut').value, date_fin: $('x-fin').value };
     if (!data.date_debut || !data.date_fin) return;
@@ -725,7 +799,7 @@ function setupExerciceForm() {
     $('x-debut').value = '';
     $('x-fin').value = '';
     await loadLocal();
-  });
+  }));
 }
 
 // ---------- Blocs de changement / Historique ----------
@@ -2155,16 +2229,56 @@ async function init() {
   setupLiasseForm();
   setupExercices();
   setConnStatus(navigator.onLine);
+  setMergeFn(doPullMerge); // EF-47
+  onMergeState(refreshSyncAheadBadge);
+  refreshSyncAheadBadge();
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);
     if (extra && extra.data) {
       replaceAll('ecritures', extra.data.ecritures).then(loadLocal);
     }
     refreshChangesCount();
+  }, (hash) => {
+    // EF-47 : un commit SSE = le serveur a de l'avance. On NE fusionne PAS tout de suite :
+    // on met le badge à jour et on attend que l'opérateur « donne la main »
+    // (validation, changement de vue, ou 3 s d'inactivité — voir yieldNow ci-dessous).
+    setServerAhead(true);
+    refreshSyncAheadBadge();
   });
+  // EF-47 : fusion automatique à l'authentification (après chargement initial).
+  requestMerge('auth');
+
+  // EF-47 : « donner la main » = validation d'un formulaire, clic sur un onglet, ou
+  // inactivité de 3 s. Tant que l'opérateur saisit (formulaire dirty / cellule en édition),
+  // busyCount > 0 et la fusion reste en attente.
+  let idleTimer = null;
+  const yieldNow = () => { if (mergeState().serverAhead) requestMerge('yield'); };
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    // le timer se réarme même après exécution : un commit SSE arrivé pendant que
+    // l'opérateur est inactif doit pouvoir fusionner 3 s plus tard
+    idleTimer = setTimeout(() => { yieldNow(); resetIdle(); }, 3000);
+  };
+  for (const ev of ['input', 'keydown', 'click']) window.addEventListener(ev, resetIdle, { passive: true });
+  resetIdle();
+  document.querySelectorAll('.tabs .tab').forEach((t) => t.addEventListener('click', yieldNow));
+  document.querySelectorAll('form').forEach((f) => f.addEventListener('submit', () => setTimeout(yieldNow, 0)));
 
   // EF-2 : une modification dans une autre fenêtre/onglet re-rend l'interface ici.
   onRemoteChange(() => loadLocal());
+
+  // EF-47 : un formulaire rempli mais non soumis = travail en cours — la fusion auto
+  // ne doit pas re-rendre l'interface pendant la saisie manuelle.
+  const dirtyForms = new Set();
+  for (const fid of ['ecriture-form', 'compte-form', 'exercice-form']) {
+    const f = $(fid);
+    if (!f) continue;
+    const mark = () => { if (!dirtyForms.has(fid)) { dirtyForms.add(fid); beginWork(); } };
+    f.addEventListener('input', mark);
+    f.addEventListener('change', mark);
+    f.addEventListener('submit', () => { if (dirtyForms.delete(fid)) endWork(); });
+  }
+  // NB : le submit d'un formulaire est aussi un « donner la main » (voir yieldNow sur 'submit' ci-dessus).
 
   $('btn-export-csv').addEventListener('click', exportEcrituresCsv);
 
@@ -2186,6 +2300,7 @@ async function init() {
       await loadLocal();
     }
     await refreshChangesCount();
+    await requestMerge('manuel'); // EF-47 : le bouton pousse PUIS fusionne si le serveur est en avance
   }));
 
   $('btn-logout').addEventListener('click', async () => {

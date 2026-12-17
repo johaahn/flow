@@ -264,3 +264,7 @@ button.busy::after {
 @keyframes flow-spin {
   to { transform: rotate(360deg); }
 }
+
+/* EF-47 : badge « serveur en avance » et fusion en cours */
+.badge-warn { background: #b45309; color: #fff; }
+.badge-sync { background: #1d4ed8; color: #fff; }

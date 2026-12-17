@@ -6,6 +6,7 @@
 // - Flèches : déplacent la cellule active hors édition
 
 import { createAutocomplete } from './autocomplete.js';
+import { asWork, beginWork, endWork } from './mergeplan.js';
 
 function makeEditor(col, row) {
   if (col.type === 'select') {
@@ -81,7 +82,9 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
         if (err) throw new Error(err);
       }
       editing = null;
-      opts.onCommit(row, col.key, value);
+      endWork(); // EF-47 : fin de l'édition de cellule
+      // EF-47 : toute modification/suppression de ligne est un « travail en cours »
+      opts.onCommit && asWork(() => opts.onCommit(row, col.key, value));
       return true;
     } catch (e) {
       editor.classList.add('cell-error');
@@ -91,6 +94,7 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
   }
 
   function cancel() {
+    if (editing) endWork(); // EF-47 : annulation = fin d'édition
     editing = null;
     render();
   }
@@ -108,6 +112,7 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
     td.appendChild(editor);
     td.classList.add('editing');
     editing = { tr, col, editor, row };
+    beginWork(); // EF-47 : édition de cellule en cours = travail en cours
     focus.row = r;
     focus.col = c;
     editor.focus();
@@ -152,14 +157,14 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
           btn.textContent = 'Supprimer';
           btn.addEventListener('click', () => {
             if (opts.confirmDelete && !window.confirm(opts.confirmDelete(row))) return;
-            opts.onDelete && opts.onDelete(row);
+            opts.onDelete && asWork(() => opts.onDelete(row));
           });
           td.appendChild(btn);
         } else if (col.type === 'action') {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = col.actionLabel || 'Valider';
-          btn.addEventListener('click', () => opts.onAction && opts.onAction(row, col.key));
+          btn.addEventListener('click', () => opts.onAction && asWork(() => opts.onAction(row, col.key)));
           td.appendChild(btn);
         } else if (col.type === 'link') {
           const a = document.createElement('a');

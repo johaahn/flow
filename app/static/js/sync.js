@@ -82,14 +82,14 @@ export async function pullAndMerge() {
   return body;
 }
 
-export function setupAutoSync(onStatus) {
+export function setupAutoSync(onStatus, onCommit) {
   const update = () => {
     const online = navigator.onLine;
     if (onStatus) onStatus(online);
     if (online && getSessionKey()) {
       syncNow().then((r) => {
         if (onStatus && r.ok) onStatus(true, r);
-        if (r.conflict) pullAndMerge().then(() => { if (onStatus) onStatus(true); });
+        if (r.conflict && onCommit) onCommit('conflict');
       });
     }
   };
@@ -98,21 +98,38 @@ export function setupAutoSync(onStatus) {
   update();
 
   let es = null;
-  let pollTimer = null;
+  // EF-47 : le polling 5 s tourne TOUJOURS, en filet de sécurité du SSE (le flux SSE
+  // peut être coupé par un proxy/onglet inactif). Il ne fait que détecter que le
+  // serveur est en avance (hash différent) et passer la main à mergeplan.js.
+  const pollTimer = setInterval(() => {
+    if (!navigator.onLine || !getSessionKey()) return;
+    fetch('/api/sync/pull')
+      .then((r) => r.json())
+      .then((body) => {
+        if (body && body.ok && body.hash && body.hash !== getVaultHash()) {
+          if (onCommit) onCommit(body.hash);
+          else pullAndMerge();
+        }
+      })
+      .catch(() => {});
+  }, 5000);
   if (typeof EventSource !== 'undefined') {
     es = new EventSource('/api/sync/events?since=' + encodeURIComponent(getVaultHash()));
-    es.addEventListener('commit', () => {
-      pullAndMerge().then(() => { if (onStatus) onStatus(true); });
+    es.addEventListener('commit', (ev) => {
+      // EF-47 : on ne fusionne pas directement ici — on signale que le serveur
+      // est en avance ; la planification (auto/manuel/sans interrompre) est dans mergeplan.js.
+      let hash = '';
+      try { hash = JSON.parse(ev.data || '{}').hash || ''; } catch (e) { /* ignore */ }
+      if (onCommit) onCommit(hash);
+      else pullAndMerge();
     });
     es.onerror = () => { /* le navigateur retente la connexion SSE */ };
-  } else {
-    pollTimer = setInterval(() => { if (navigator.onLine && getSessionKey()) pullAndMerge(); }, 5000);
   }
 
   return () => {
     window.removeEventListener('online', update);
     window.removeEventListener('offline', update);
     if (es) es.close();
-    if (pollTimer) clearInterval(pollTimer);
+    clearInterval(pollTimer);
   };
 }
