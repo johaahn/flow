@@ -166,6 +166,7 @@
         <button type="button" id="subtab-bilan" class="tab sub-tab active" data-sub="bilan">Bilan</button>
         <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
+        <button type="button" id="subtab-cfe" class="tab sub-tab" data-sub="cfe">CFE/CVAE</button>
         <button type="button" id="subtab-liasse" class="tab sub-tab" data-sub="liasse">Liasse fiscale</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
@@ -249,6 +250,20 @@
           <button id="btn-ca3-edi" type="button">Transmettre (EDI)</button>
         </div>
         <div id="ca3-result" role="status"></div>
+      </div>
+      <div id="sub-cfe" class="sub-panel" hidden>
+        <h3>CFE (1447) &amp; CVAE (1335)</h3>
+        <div class="form-row">
+          <label for="cfe-exercice">Exercice</label>
+          <select id="cfe-exercice"></select>
+          <label for="cfe-taux">Taux CFE (%)</label>
+          <input id="cfe-taux" type="number" step="0.01" min="0" value="2" />
+          <button id="btn-cfe-calcul" type="button">Calculer</button>
+          <a id="dl-cfe-xml" href="#" download>XML 1447-CFE</a>
+          <a id="dl-cvae-xml" href="#" download>XML 1335-CVAE</a>
+          <button id="btn-cfe-edi" type="button">Transmettre CFE (EDI)</button>
+        </div>
+        <div id="cfe-result" role="status"></div>
       </div>
       <div id="sub-banque" class="sub-panel" hidden>
         <h3>Banque — transformer des PDF de relevé en écritures</h3>

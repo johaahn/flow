@@ -13,6 +13,7 @@ import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
 import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
+import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -1198,6 +1199,8 @@ const CERFA_LIST = [
   { type: 'liasse', label: 'Liasse (2050/2051/2052)' },
   { type: 'is', label: 'IS (2065)' },
   { type: 'tva', label: 'TVA (3310-CA3)' },
+  { type: '1447-CFE', label: 'CFE (1447-CFE)' },
+  { type: '1335-CVAE', label: 'CVAE (1335-CVAE)' },
 ];
 
 function setupTraitementSubTabs() {
@@ -1207,6 +1210,7 @@ function setupTraitementSubTabs() {
       document.querySelectorAll('.sub-panel').forEach((p) => { p.hidden = p.id !== `sub-${btn.dataset.sub}`; });
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
+      if (btn.dataset.sub === 'cfe') renderCfe();
       if (btn.dataset.sub === 'banque') renderBanque();
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
@@ -1797,6 +1801,51 @@ async function renderTVA() {
     const now = new Date();
     periodeInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   }
+}
+
+let cfeCourant = null;
+
+function renderCfe() {
+  const sel = $('cfe-exercice');
+  if (!sel) return;
+  sel.innerHTML = state.exercices.map((e) =>
+    `<option value="${e.id}">${e.date_debut} → ${e.date_fin}</option>`).join('');
+}
+
+function setupCfe() {
+  const btn = $('btn-cfe-calcul');
+  if (!btn) return;
+  const calculer = () => {
+    const exId = $('cfe-exercice').value;
+    const exercice = state.exercices.find((e) => String(e.id) === String(exId)) || state.exercices[0] || {};
+    const tauxCfe = (parseFloat($('cfe-taux').value) || 2) / 100;
+    cfeCourant = calculerCfeCvae(state.ecritures, state.comptes, exercice, { tauxCfe });
+    $('cfe-result').innerHTML = `<p>Exercice ${exercice.date_debut || ''} → ${exercice.date_fin || ''}<br>`
+      + `Base immo (classe 2) : <strong>${fmtMontantEur(cfeCourant.base_immo)}</strong> — `
+      + `<strong>CFE due : ${fmtMontantEur(cfeCourant.cfe)}</strong><br>`
+      + `CA HT (classe 7) : ${fmtMontantEur(cfeCourant.ca_ht)} — <strong>CVAE due : ${fmtMontantEur(cfeCourant.cvae)}</strong></p>`;
+    const id = { siren: state.profile?.siren, societe: state.profile?.societe };
+    for (const [prefix, fn, num] of [['dl-cfe', cfeXml, '1447-CFE'], ['dl-cvae', cvaeXml, '1335-CVAE']]) {
+      const a = $(`${prefix}-xml`);
+      if (a) {
+        const blob = new Blob([fn(cfeCourant, id)], { type: 'application/xml' });
+        a.href = URL.createObjectURL(blob);
+        a.setAttribute('download', `${num}.xml`);
+      }
+    }
+  };
+  btn.addEventListener('click', calculer);
+  $('btn-cfe-edi').addEventListener('click', async () => {
+    if (!cfeCourant) calculer();
+    const xml = cfeXml(cfeCourant, { siren: state.profile?.siren, societe: state.profile?.societe });
+    const r = await fetch('/api/cerfa/1447-CFE/transmettre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ xml }),
+    });
+    const body = await r.json();
+    $('cfe-result').innerHTML += `<p>${r.ok ? `Accusé EDI reçu (${body.accuse?.id_transmission || ''})` : `Échec EDI : ${body.error || r.status}`}</p>`;
+  });
 }
 
 let ca3Courant = null;
@@ -2400,6 +2449,7 @@ async function init() {
   setupDownloads();
   setupLiasseForm();
   setupCa3();
+  setupCfe();
   setupExercices();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47

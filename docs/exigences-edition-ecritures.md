@@ -1042,3 +1042,5 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
   le blob du client visé est tiré et déchiffré (`pullAndMerge`) — sans quitter la session ni
   se réauthentifier. *Vérifié par* : test E2E — deux clients dans le cabinet, bascule A→B,
   données de B affichées, retour B→A sans perte.
+
+| 2.51 | 2026-12-17 | Flow | **CFE (1447-CFE) / CVAE (1335-CVAE)** générées côté client : module `app/static/js/cfe.js` (base = classe 2, CA = classe 7, CVAE si CA > 500 k€, taux saisis par l'opérateur) ; UI Traitement > CFE/CVAE + EDI `/api/cerfa/1447-CFE/transmettre` ; tests : `cfe.test.js` (3 Vitest) + e2e EC-42 (`us-cfe-cvae.spec.ts`) |
