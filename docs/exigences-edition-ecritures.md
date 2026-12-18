@@ -103,6 +103,7 @@
 | 2.72 | 2026-12-18 | Flow | EF-49 : outil `tools/fetch_teledec_schemas.py` — télécharge les JSON schemas TELEDEC (index/envelope/<form>-<millesime>.json) pour chaque liasse dans le cache local hors dépôt (TELEDEC_SCHEMAS_URL/DIR) ; test hors ligne 32/32 pytest |
 | 2.73 | 2026-12-18 | Flow | EF-49 : `tools/fetch_cerfa_dgfip.py` — télécharge les formulaires/notices officiels DGFiP (impots.gouv.fr, ex. 2065-SD 2026 = cerfa 11084*28) dans `specs/cerfa/` hors dépôt ; fixture notice 2065-2026 extraite du PDF officiel — 37/37 pytest |
 | 2.74 | 2026-12-18 | Flow | EF-49 : `fetch_cerfa_dgfip.py --all` couvre **tous les cerfa supportés par TELEDEC** (liasse 2050/2033/2065/2031/2035/2072, TVA 3310-CA3 + 3517-SCA12, DAS2, 2571, 2572) |
+| 2.75 | 2026-12-18 | Flow | EF-49 V-TDC-15 : les JSON `liasses/[id]-[millesime].json` sont **générés depuis les cerfa/notices DGFiP officiels** (publics) par `tools/generate_liasse_json.py` et **commités** ; les schémas TELEDEC restent non commités (fetch à la volée). Deux sources : DGFiP = contenu, TELEDEC = contrat API, cross-validés (V-TDC-14) |
 
 ## 1. Contexte
 
@@ -1192,3 +1193,11 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   lue hors ligne (PDF embarqué ou cache), le schéma TELEDEC seulement en ligne.
   *Vérifié par* : test — génération d'un `[id]-[millesime].json` depuis une notice fixture,
   écart notice/schema détecté.
+- **V-TDC-15** — **Deux sources, deux rôles** : (1) **DGFiP** — formulaires/notices officiels
+  (publics, téléchargés par `tools/fetch_cerfa_dgfip.py`) servent à **générer** les
+  `liasses/[id]-[millesime].json` via `tools/generate_liasse_json.py` (extraction des cases :
+  code, libellé, type) ; ces JSON dérivés d'un document public **sont commités** et servis
+  au client ; (2) **TELEDEC** — schémas `api-doc/schemas` = contrat machine de l'API
+  (validation/transport), **jamais commités**, fetch à la volée + cache hors dépôt
+  (V-TDC-1). Les deux sont cross-validés (V-TDC-14) ; un écart alimente le badge de version.
+  *Vérifié par* : test — génération d'un JSON depuis une notice fixture, écart détecté vs schéma.
