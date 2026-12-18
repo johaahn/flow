@@ -98,6 +98,7 @@
 | 2.67 | 2026-12-18 | Flow | EF-49 V-TDC-1 : le **serveur Flow télécharge les specs TELEDEC à la volée** (endpoint api-doc/schemas / distribution XLSX), les convertit en JSON (tools/xlsx_to_liasse_json.py) avec cache serveur hors dépôt ; jamais de XLSX versionné ni stocké dans le dépôt — le client ne reçoit que du JSON |
 | 2.68 | 2026-12-18 | Flow | EF-49 V-TDC-12 : testabilité sandbox — URLs TELEDEC surchargeables par env (TELEDEC_API_URL, TELEDEC_AUTH_URL, TELEDEC_SCHEMAS_URL/DIR), fixtures XLSX/JSON locales, mock Playwright (page.route) pour auth+API ; tests exécutables hors ligne |
 | 2.69 | 2026-12-18 | Flow | EF-49 V-TDC-1 : source machine preferred = **JSON schemas** servis par `app.teledec.fr/service/api-doc/schemas` (`index.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs » des XLSX ; le convertisseur XLSX n'est qu'un repli si seuls les XLSX sont distribués |
+| 2.70 | 2026-12-18 | Flow | EF-49 V-TDC-1 simplifiée : **pas de XLSX** — le serveur récupère les JSON schemas TELEDEC (`api-doc/schemas`) à la volée et les sert tels quels ; aucun convertisseur XLSX requis |
 
 ## 1. Contexte
 
@@ -1070,16 +1071,14 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
 
 - **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans des fichiers
   **côté serveur** `liasses/[id liasse]-[millesime].json` (ex. `2065-2026.json`),
-  **récupérés à la volée par le serveur Flow** depuis TELEDEC — de préférence les
-  **schémas JSON machine** servis par `…/service/api-doc/schemas` (`index.json`,
-  `envelope.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs »
-  des XLSX (cf. DECISIONS Partiduo : `2033C2-2025.json` identique à la feuille « Champs » de
-  `2033C.xls`) ; à défaut, les XLSX (ex. `2054.xlsx`) convertis en JSON par
-  `tools/xlsx_to_liasse_json.py` (openpyxl, repli). Dans les deux cas : **cache serveur hors dépôt**
-  (répertoire non versionné, surchargeable par variable d'environnement, comme
-  `PARTIDUO_TELEDEC_SCHEMAS_DIR` chez Partiduo). **Aucun XLSX n'est versionné ni stocké dans
-  le dépôt** ; le client ne reçoit et ne cache **que du JSON**
-  (`liasses/[id]-[millesime].json` + `index.json`), servi par le serveur et precache par le SW.
+  **récupérés à la volée par le serveur Flow** depuis TELEDEC : les **schémas JSON machine**
+  servis par `…/service/api-doc/schemas` (`index.json`, `envelope.json`,
+  `<form>-<millesime>.json` — JSON Schema draft-07 standard, voir V-TDC-13), mis en cache
+  serveur **hors dépôt** (répertoire non versionné, surchargeable par env, comme
+  `PARTIDUO_TELEDEC_SCHEMAS_DIR` chez Partiguo). **Pas de XLS/XLSX** : la feuille « Champs »
+  des XLSX n'est qu'une référence humaine ; la version machine est le JSON. Le client ne
+  reçoit et ne cache **que du JSON** (`liasses/[id]-[millesime].json` + `index.json`), servi
+  par le serveur et precache par le SW.
   Exemple de contenu :
   `3310CA3-2026.json`, `DAS2-2026.json`, `2571-2026.json`) plus un `index.json` listant les
   millésimes publiés par formulaire (convention TELEDEC : `<formulaire>-<millésime>.json`).
@@ -1167,3 +1166,11 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   (`page.route('**/auth.partners.teledec.fr/**')`, `**/app.teledec.fr/**`) pour simuler
   jeton, transmission et statuts. Toute la suite EF-49 tourne **sans internet**.
   *Vérifié par* : pytest + Vitest + e2e passent en sandbox offline.
+- **V-TDC-13** — **Décodage des schémas = JSON Schema draft-07 standard** : les fichiers
+  `api-doc/schemas` sont des JSON Schema auto-descriptifs (sous-ensemble constaté sur 127
+  schémas TELEDEC : `type`, `properties`, `required`, `additionalProperties`, `items`,
+  `format` date/date-time/email, `minimum/maximum`, `minLength/maxLength`, `enum`, `const`,
+  `pattern`, etc. ; annotations `$schema`, `title`, `description`, `x-teledec-*` ignorées).
+  Flow valide avec un validateur JSON Schema standard (Ajv côté client, `jsonschema` côté
+  tests serveur), sans réimplémenter de parseur. *Vérifié par* : test — un document valide et
+  un document invalide contre `2065-2026.json`.
