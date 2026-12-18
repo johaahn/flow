@@ -96,6 +96,7 @@
 | 2.65 | 2026-12-18 | Flow | EF-49 V-TDC-1 : la source des specs est le **XLS/XLSX TELEDEC par formulaire et millésime** (feuille « Champs », ex. `2054.xlsx`, `2033C.xls`) ; un convertisseur `tools/xlsx_to_liasse_json.py` produit les `liasses/[id]-[millesime].json` embarqués |
 | 2.66 | 2026-12-18 | Flow | EF-49 V-TDC-1 : les XLSX TELEDEC sources **ne sont pas versionnés** (`specs/teledec/` gitignoré, copie locale privée) — seuls les JSON dérivés `liasses/[id]-[millesime].json` sont commités et servis |
 | 2.67 | 2026-12-18 | Flow | EF-49 V-TDC-1 : le **serveur Flow télécharge les specs TELEDEC à la volée** (endpoint api-doc/schemas / distribution XLSX), les convertit en JSON (tools/xlsx_to_liasse_json.py) avec cache serveur hors dépôt ; jamais de XLSX versionné ni stocké dans le dépôt — le client ne reçoit que du JSON |
+| 2.68 | 2026-12-18 | Flow | EF-49 V-TDC-12 : testabilité sandbox — URLs TELEDEC surchargeables par env (TELEDEC_API_URL, TELEDEC_AUTH_URL, TELEDEC_SCHEMAS_URL/DIR), fixtures XLSX/JSON locales, mock Playwright (page.route) pour auth+API ; tests exécutables hors ligne |
 
 ## 1. Contexte
 
@@ -1155,3 +1156,11 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   `declarations`) nécessitent internet ; hors ligne, l'UI l'indique et met la déclaration en
   file d'attente. *Vérifié par* : test e2e — préparation offline OK, envoi mis en file,
   envoyée au retour en ligne.
+- **V-TDC-12** — **Testabilité hors ligne (sandbox/CI)** : toutes les URLs TELEDEC sont
+  surchargeables par variables d'environnement (`TELEDEC_API_URL`, `TELEDEC_AUTH_URL`,
+  `TELEDEC_SCHEMAS_URL` ou `TELEDEC_SCHEMAS_DIR` pour un cache local) ; des **fixtures**
+  (XLSX de formulaire, JSON de schémas, réponses auth/status mockées) sont fournies dans
+  `tests/fixtures/teledec/` ; côté e2e, Playwright intercepte les appels
+  (`page.route('**/auth.partners.teledec.fr/**')`, `**/app.teledec.fr/**`) pour simuler
+  jeton, transmission et statuts. Toute la suite EF-49 tourne **sans internet**.
+  *Vérifié par* : pytest + Vitest + e2e passent en sandbox offline.
