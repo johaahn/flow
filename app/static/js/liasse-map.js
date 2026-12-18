@@ -87,3 +87,19 @@ export function das2Beneficiaires(ecritures, tiers, comptes) {
   return balanceParTiers(ecritures, tiers, comptes)
     .map(({ tiers, solde }) => ({ tiers_id: tiers.id, nom: tiers.nom, montant: Math.round(Math.abs(solde)) }));
 }
+
+// v2.93 — applique les saisies manuelles (et surcharges du mode avancé) sur les cases
+// calculées. Retourne { cases, surcharges } : `surcharges` journalise toute case dont la
+// valeur transmise diffère de la valeur auto (dernier recours, ex. bug logiciel).
+export function applyOverrides(filled, saisies = {}) {
+  const cases = { ...(filled || {}) };
+  const surcharges = [];
+  for (const [code, v] of Object.entries(saisies.cases || {})) {
+    const auto = String(cases[code] ?? '');
+    if (auto !== String(v)) {
+      surcharges.push({ code, auto, saisie: String(v), date: saisies.date || null });
+      cases[code] = String(v);
+    }
+  }
+  return { cases, surcharges };
+}

@@ -1107,6 +1107,16 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > traitement ultérieur (saisie assistée, ventilation, pièces justificatives). Voir
 > `docs/couverture-liasses-2026.md`.
 
+> **DÉCISION (v2.93 — mode avancé, dernier recours)** : une case à cocher « Mode avancé »
+> dans la liasse marque blanche rend **toute case éditable** avant transmission (ex. bug
+> logiciel avec déclaration urgente). Par défaut, seules les cases `manuel` sont saisissables
+> et les cases calculées restent en lecture seule (méthodologie unique, v2.87). Chaque
+> surcharge est **journalisée localement** (store `liasse_saisies`, clé
+> `form-millesime-exercice`) et transmise dans le payload (`surcharges: [{code, auto,
+> saisie, date}]`) ; la ligne surchargée est surlignée dans la prévisualisation.
+> `applyOverrides` (`liasse-map.js`) fusionne saisies et calcul sans jamais réordonner le
+> calcul automatique.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials

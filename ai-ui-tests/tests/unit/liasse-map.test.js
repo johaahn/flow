@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-const { balanceParCompte, evalSource, fillCases, balanceParTiers, das2Beneficiaires } = await import('../../../app/static/js/liasse-map.js');
+const { balanceParCompte, evalSource, fillCases, balanceParTiers, das2Beneficiaires, applyOverrides } = await import('../../../app/static/js/liasse-map.js');
 
 const comptes = [
   { id: 1, numero: '445710', libelle: 'TVA collectée 20%' },
@@ -97,5 +97,25 @@ describe('source type=resultat', () => {
     const spec = { cases: [{ code: 'RESULTAT', source: { type: 'resultat' } }] };
     // ecritures fixtures : 707000 credit 10000 (produit), 606400 debit 3000 (charge)
     expect(fillCases(spec, ecritures, comptes)).toEqual({ RESULTAT: '7000' });
+  });
+});
+
+describe('applyOverrides (v2.93 — mode avancé)', () => {
+  it('fusionne les saisies manuelles et journalise les surcharges', () => {
+    const filled = { AA: '100', AB: '200', AC: '' };
+    const saisies = { cases: { AA: '150', AC: '42' }, date: '2026-12-18T00:00:00Z' };
+    const { cases, surcharges } = applyOverrides(filled, saisies);
+    expect(cases.AA).toBe('150');
+    expect(cases.AB).toBe('200'); // inchangée
+    expect(cases.AC).toBe('42');
+    expect(surcharges).toEqual([
+      { code: 'AA', auto: '100', saisie: '150', date: '2026-12-18T00:00:00Z' },
+      { code: 'AC', auto: '', saisie: '42', date: '2026-12-18T00:00:00Z' },
+    ]);
+  });
+  it('aucune surcharge si la saisie égale la valeur auto', () => {
+    const { cases, surcharges } = applyOverrides({ AA: '100' }, { cases: { AA: '100' } });
+    expect(cases.AA).toBe('100');
+    expect(surcharges).toEqual([]);
   });
 });

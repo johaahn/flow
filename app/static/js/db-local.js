@@ -22,6 +22,7 @@ function openDb() {
       if (!db.objectStoreNames.contains('fec_imports')) db.createObjectStore('fec_imports', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('releve_lignes')) db.createObjectStore('releve_lignes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('liasses')) db.createObjectStore('liasses', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('liasse_saisies')) db.createObjectStore('liasse_saisies', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('documents')) db.createObjectStore('documents', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('apprentissage')) db.createObjectStore('apprentissage', { keyPath: 'id', autoIncrement: true });
       // EF-32/EF-33 (schéma local v10) : tiers, sessions d'import, relevés mensuels
