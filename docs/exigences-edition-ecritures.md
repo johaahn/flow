@@ -92,6 +92,7 @@
 | 2.60 | 2026-12-18 | Flow | EF-49 V-TDC-9 : listing des déclarations en cours via `GET /service/declarations` (scope `liste-declarations`), affiché dans la vue Cerfa & EDI ; métadonnées seules stockées côté serveur Flow |
 | 2.62 | 2026-12-18 | Flow | EF-49 V-TDC-10 revue : le listing live reste côté TELEDEC (V-TDC-9) ; Flow ne garde qu'un **historique local des déclarations par client** (store `declarations` chiffré : type, client, millésime, référence, statut final, accusé, motifs d'échec, dates) — pas de duplication du statut live |
 | 2.63 | 2026-12-18 | Flow | EF-49 : V-TDC-10 — l'historique local contient la liasse (payload JSON) pour réédition ; V-TDC-11 — module fonctionnel **hors ligne** : préparation des déclarations depuis la compta locale + spec ; seules auth (jeton), transmission et récupération du statut nécessitent internet |
+| 2.64 | 2026-12-18 | Flow | EF-49 V-TDC-10 précisée : l'historique local `declarations` est **commun à tous les canaux** (Teledec marque blanche, EDI XML/PDF actuel, export manuel) — une déclaration préparée y figure quel que soit le mode de transmission choisi |
 
 ## 1. Contexte
 
@@ -1124,13 +1125,17 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   références/statuts sont conservés. *Vérifié par* : test e2e mocké — liste affichée avec
   statuts, lien vers le détail.
 - **V-TDC-10** — **Historique local des déclarations côté Flow, avec la liasse pour
-  réédition** (le listing *live* des déclarations en cours reste celui de TELEDEC,
-  V-TDC-9) : un store local `declarations` (IndexedDB, chiffré dans le blob de synchro)
-  conserve, **rattaché au client**, pour chaque déclaration : type de formulaire, client,
-  millésime, **la liasse/payload JSON préparée (permet de la rééditer et re-préparer)**,
-  référence TELEDEC, statut final, accusé, motifs d'échec (V-TDC-4), dates. Piste d'audit hors
-  ligne + rattachement client. Affiché dans la vue Cerfa & EDI. *Vérifié par* : test e2e —
-  déclaration préparée hors ligne, rééditée depuis l'historique, envoyée : statut « accusée ».
+  réédition, et commun à tous les canaux de transmission** (le listing *live* des
+  déclarations en cours reste celui de TELEDEC, V-TDC-9) : un store local `declarations`
+  (IndexedDB, chiffré dans le blob de synchro) conserve, **rattaché au client**, pour chaque
+  déclaration préparée — **quel que soit le canal choisi ensuite** (Teledec marque blanche,
+  EDI XML/PDF actuel via `/api/cerfa/<type>/transmettre`, ou export manuel EFI) : type de
+  formulaire, client, millésime, canal utilisé, **le contenu préparé (payload JSON marque
+  blanche ou XML/PDF) permettant de rééditer et re-préparer**, référence, statut final,
+  accusé, motifs d'échec (V-TDC-4), dates. Piste d'audit hors ligne + rattachement client.
+  Affiché dans la vue Cerfa & EDI. *Vérifié par* : test e2e — déclaration préparée hors
+  ligne, transmise en XML (canal actuel) : l'historique la montre avec canal « EDI XML » ;
+  idem en marque blanche : canal « Teledec ».
 - **V-TDC-11** — **Fonctionnement hors ligne** : la **préparation** des déclarations
   (lecture compta locale + spec `[id]-[millesime].json` + construction du payload) se fait
   **sans internet**. Seules l'**authentification** (échange du jeton), la **transmission**
