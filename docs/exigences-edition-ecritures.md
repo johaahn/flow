@@ -88,6 +88,7 @@
 | 2.56 | 2026-12-18 | Flow | Ajout **EF-49** : Teledec marque blanche — spec par type de déclaration dans `liasses/[id].json`, auth serveur (échange client_credentials -> jeton au navigateur, appels directs ensuite), polling `declaration-status`, **tous les motifs d'échec** capturés, statut serveur TELEDEC visible **uniquement à l'entrée du traitement Liasse** |
 | 2.57 | 2026-12-18 | Flow | EF-49 V-TDC-7 : **découplage identifiants / déclaration** — les identifiants (credentials OAuth2, compte entreprise TELEDEC, identité SIRET/régime/forme juridique) sont gérés séparément de la déclaration (cases/montants), côté serveur chiffré ; la déclaration reste exclusivement côté client |
 | 2.58 | 2026-12-18 | Flow | EF-49 V-TDC-1 précisée : les specs `liasses/[id]-[millesime].json` sont des définitions de formulaires **publiques, servies côté serveur** (aucune donnée société), avec `index.json` ; le client choisit la variante du millésime de l'exercice (règle TELEDEC : millésime = année suivant la clôture) |
+| 2.59 | 2026-12-18 | Flow | EF-49 V-TDC-8 : **indicateur de version** — si les millésimes publiés changent en cours d'année (nouveau millésime ou schéma révisé dans `index.json`), un badge de version est affiché à l'entrée du traitement Liasse (avec le statut TELEDEC, V-TDC-5) |
 
 ## 1. Contexte
 
@@ -1104,3 +1105,11 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   client**. Aucun fichier serveur ne mélange les deux. *Vérifié par* : test — le blob de
   synchro ne contient aucun credential TELEDEC, et les fichiers serveur ne contiennent aucune
   case de déclaration.
+- **V-TDC-8** — **Indicateur de version en cas de changement en cours d'année** : si les
+  millésimes publiés évoluent pendant l'année (nouveau millésime ajouté, ou schéma révisé pour
+  un millésime existant — détecté par `index.json` / empreinte des `[id]-[millesime].json`),
+  un **badge de version** est affiché à l'entrée du traitement Liasse, à côté du statut
+  TELEDEC (V-TDC-5), ex. « Millésime 2026 — schéma v2 disponible ». L'utilisateur peut
+  alors re-préparer sa déclaration avec la nouvelle variante. Aucun rechargement en
+  arrière-plan : la détection se fait uniquement à l'entrée de l'onglet. *Vérifié par* :
+  test — changement d'`index.json` détecté à l'ouverture de l'onglet, badge affiché.
