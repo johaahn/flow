@@ -7,144 +7,453 @@
   "bloc": "zones_formulaires",
   "cases": [
     {
+      "code": "AB",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "20*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "203*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "205*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "206*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "207*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "21*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AI",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "213*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "215*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "218*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AO",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "23*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "26*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "27*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "274*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "31*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "32*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "33*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "34*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "35*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "40*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BI",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "41*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "50*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "51*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "48*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DR",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "42*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DS",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "44*",
+        "op": "credit-debit"
+      }
+    },
+    {
       "code": "8Y",
       "label": "8X",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9A",
       "label": "8Z",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9C",
       "label": "9B",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9E",
       "label": "9D",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9G",
       "label": "9F",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9J",
       "label": "9H",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9L",
       "label": "9K",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9N",
       "label": "9M",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9R",
       "label": "9P",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "9T",
       "label": "9S",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "ET",
       "label": "",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "I7",
       "label": "Impôt sur les sociétés (cf. page 9 de la notice n° 2032-NOT-SD)",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "INC",
       "label": "Frais d'établissement et de développement",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "TVA",
       "label": "- Montant de la TVA collectée",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "WA",
       "label": "I. RÉINTÉGRATIONS",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "WB",
       "label": "Charges non admises en déduction du résultat fiscal",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "WR",
       "label": "",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XH",
       "label": "III. RÉSULTAT FISCAL",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XI",
       "label": "Résultat fiscal avant imputation des déficits reportables",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XJ",
       "label": "",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XL",
       "label": "",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XN",
       "label": "RÉSULTAT FISCAL",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XO",
       "label": "",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XR",
       "label": "Écarts de valeurs liquidatives sur OPC * (entreprises à l'IS)",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XY",
       "label": "Réintégrations prévues à l'article 155 du CGI",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "YK",
       "label": "du tableau n° 2058-B-SD déposé au titre de l'exercice précédent",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "YO",
       "label": "YN",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "ZY",
       "label": "Mesures d'incitation",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     }
   ]
 }

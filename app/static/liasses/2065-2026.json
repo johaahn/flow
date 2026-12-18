@@ -9,7 +9,10 @@
     {
       "code": "XF",
       "label": "et ventilées obligatoirement dans les cases K9, L2, L5, HT, K3, OV, 1F, XC, PP,",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     }
   ]
 }

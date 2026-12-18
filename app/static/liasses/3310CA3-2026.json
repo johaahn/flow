@@ -9,252 +9,402 @@
     {
       "code": "107D",
       "label": "Contribution sur les publicités et actions promotionnelles due par les opérateur",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "2C",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "2E",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "5B",
       "label": "ainsi qu'à la ligne « Total à payer » de la déclaration.",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "90A",
       "label": "Taxe sur les produits phytopharmaceutiques (code rural de la pêche maritime, art",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "98A",
       "label": "Prélèvement sur les paris hippiques portant sur des épreuves passées (CGI, art.",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "A2",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "A3",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "A4",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "A5",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "AA",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "AB",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "B1",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "B2",
       "label": "** (pour les DOM, cf. III encadré)",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "B3",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "B4",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "B5",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "DE",
       "label": "contenus audiovisuels à titre onéreux à compter du 1er janvier 2024, est calculé",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "DOIT",
       "label": "être complétée uniquement pour les déclarations déposées par le représentant de",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "EST",
       "label": "à compléter du montant d'accise sur les acquisitions de gazole non routier à rég",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F2",
       "label": "(pour les DOM, cf. III encadré)",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F3",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F4",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F5",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F6",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F7",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F8",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "F9",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "LE",
       "label": "montant de la TVA à reverser afin de faire apparaître ligne 25 le crédit effecti",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "M1",
       "label": "correspond au montant de la majoration d'accise sur l'électricité, constaté colo",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "M2",
       "label": "correspond au montant de la majoration d'accise sur les gaz naturels, constaté c",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "M3",
       "label": "correspond au montant de la majoration d'accise sur les charbons, constaté colon",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "M4",
       "label": "correspond au reliquat de crédit à rembourser de majoration d'accise sur l'élect",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "M5",
       "label": "correspond au reliquat de crédit à rembourser de majoration d'accise sur les gaz",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "M6",
       "label": "correspond au reliquat de crédit à rembourser de majoration d'accise sur les cha",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "SUR",
       "label": "le site internet de la DGFIP : impots.gouv.fr",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "TAXE",
       "label": "SUR LA VALEUR AJOUTÉE ET TAXES ASSIMILÉES",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "TD",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "X1",
       "label": "correspond au montant d'accise sur l'électricité, constaté colonne (a), imputé s",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "X2",
       "label": "correspond au montant d'accise sur les gaz naturels, constaté colonne (a), imput",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "X3",
       "label": "correspond au montant d'accise sur les charbons, constaté colonne (a), imputé su",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "X4",
       "label": "correspond au montant total d'accise sur les énergies (somme des lignes X1, X2,",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "XA",
       "label": "correspond au montant d'accise sur les autres produits énergétiques constaté col",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "Y1",
       "label": "correspond au reliquat de crédit à rembourser d'accise sur l'électricité.",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "Y2",
       "label": "correspond au reliquat de crédit à rembourser d'accise sur les gaz naturels.",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "Y3",
       "label": "correspond au reliquat de crédit à rembourser d'accise sur les charbons.",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "Y4",
       "label": "correspond au total d'accise sur les énergies (somme des lignes Y1, Y2, Y3, M4,",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "Y5",
       "label": ":**",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "YA",
       "label": "correspond au reliquat de crédit à rembourser d'accise sur les autres produits é",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "Z4",
       "label": "correspond au total des lignes Z1, Z2, Z3, M7, M8, M9 et ZB. Le montant est à re",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     }
   ]
 }

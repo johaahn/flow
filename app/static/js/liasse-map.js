@@ -40,7 +40,8 @@ export function fillCases(spec, ecritures, comptes) {
   const balance = balanceParCompte(ecritures, comptes);
   const out = {};
   for (const c of spec.cases || []) {
-    if (c.source) out[c.code] = String(evalSource(c.source, balance));
+    if (!c.source || c.source.type === 'manuel') continue; // case non soldée : laissée vide
+    out[c.code] = String(evalSource(c.source, balance));
   }
   return out;
 }

@@ -109,6 +109,7 @@
 | 2.78 | 2026-12-18 | Flow | EF-49 V-TDC-16 complétée : la plupart des cerfa se remplissent depuis la **balance** (écritures agrégées) ; **DAS2, 2065-bis G/H, 2031-bis, 2035, 2072-S** ont besoin des **écritures par tiers** (ecritures.tiers_id + store tiers) pour le détail par bénéficiaire/associé |
 | 2.79 | 2026-12-18 | Flow | EF-49 : **balance par tiers** (`balanceParTiers`, `das2Beneficiaires` dans liasse-map.js) — solde du compte auxiliaire par tiers depuis les écritures (tiers_id ou préfixe compte_aux) — 272/272 Vitest |
 | 2.80 | 2026-12-18 | Flow | **EF-49 implémentée (v1)** : vue Soldes (balance par compte + par tiers), prévisualisation JSON de chaque liasse avant transmission, client TELEDEC marque blanche (`teledec-client.js`), route `/api/teledec/token`, polling statut + **tous les motifs d'erreur** (états TELEDEC, erreurs DGFiP, transport 401/5xx, hors ligne) — e2e EC-46/47/48 mockés : 58/58 e2e, 284/284 Vitest, 40/40 pytest |
+| 2.81 | 2026-12-18 | Flow | EF-49 : `tools/enrich_liasse_json.py` — règles `source` portées depuis nomenclature.py dans les JSON + **% de couverture** (2050: 47%) ; cases non soldées (texte/coches/identité/totaux) marquées `source.type=manuel`, laissées vides par le mapper — 285/285 Vitest, 40/40 pytest |
 
 ## 1. Contexte
 

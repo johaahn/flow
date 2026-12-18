@@ -9,7 +9,10 @@
     {
       "code": "ET",
       "label": "CONTRIBUTIONS ASSIMILEES",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     }
   ]
 }

@@ -66,3 +66,14 @@ describe('balance par tiers (DAS2, répartitions)', () => {
     expect(das2).toContainEqual({ tiers_id: 11, nom: 'Client Dupont', montant: 3000 });
   });
 });
+
+describe('cases non liées à des soldes', () => {
+  it('les cases source type=manuel restent vides', () => {
+    const spec = { cases: [
+      { code: '08', source: { comptes: '4457*', sens: 'credit' } },
+      { code: 'XX', source: { type: 'manuel' } },   // case à cocher / texte / identité
+      { code: 'YY' },                                  // pas de source du tout
+    ] };
+    expect(fillCases(spec, ecritures, comptes)).toEqual({ '08': '2000' });
+  });
+});

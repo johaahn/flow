@@ -9,12 +9,18 @@
     {
       "code": "NOM",
       "label": "ET ADRESSE DU PROPRIETAIRE DU FONDS (en cas de gérance libre)",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     },
     {
       "code": "WV",
       "label": "du formulaire n° 2058-A-SD. Toutefois, en cas de décalage entre l'exercice de ré",
-      "type": "montant"
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
     }
   ]
 }

@@ -59,10 +59,19 @@ def _fetch(url: str) -> bytes:
     raise RuntimeError(f"échec GET {url}: {last}")
 
 
+def _form_page_url(slug: str) -> str | None:
+    """Retrouve la page du formulaire via le sitemap (les slugs seuls 404)."""
+    sm = _fetch(f"{BASE}/sitemap.xml").decode("utf-8", "ignore")
+    pages = re.findall(r"<loc>([^<]*/formulaire/" + re.escape(slug) + r"/[^<]*)</loc>", sm)
+    return pages[0] if pages else None
+
+
 def _pdf_url(slug: str, year: int) -> str | None:
     """Retrouve l'URL du PDF <slug> pour le millésime via la page du formulaire."""
-    page = _fetch(f"{BASE}/formulaire/{slug}")
-    text = page.decode("utf-8", "ignore")
+    page_url = _form_page_url(slug)
+    if not page_url:
+        return None
+    text = _fetch(page_url).decode("utf-8", "ignore")
     links = re.findall(r'/sites/default/files/formulaires/[^"\']*?\.pdf', text)
     year_links = [l for l in links if f"/{year}/" in l and slug in l]
     if not year_links:
@@ -72,15 +81,15 @@ def _pdf_url(slug: str, year: int) -> str | None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cerfa", nargs="?", help="ex. 2065, 2050, 3310-ca3")
-    ap.add_argument("millesime", nargs="?", type=int, help="ex. 2026")
+    ap.add_argument("millesime", type=int, help="ex. 2026")
+    ap.add_argument("cerfa", nargs="?", help="ex. 2065, 2050, 3310-ca3 (défaut: --all)")
     ap.add_argument("--slug", help="slug de la page formulaire (défaut: dérivé du cerfa)")
     ap.add_argument("--all", action="store_true", help="télécharge les formulaires usuels")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv)
 
     dest = Path(DEFAULT_DIR) / str(args.millesime)
-    targets = list(FORMS.items()) if args.all else [(args.cerfa, (args.slug or FORMS.get(args.cerfa, (args.cerfa.lower(), args.cerfa.lower()))[0], args.slug or args.cerfa.lower()))]
+    targets = list(FORMS.items()) if (args.all or not args.cerfa) else [(args.cerfa, (args.slug or FORMS.get(args.cerfa, (args.cerfa, args.cerfa))[0], args.slug or FORMS.get(args.cerfa, (args.cerfa, args.cerfa))[1]))]
     failed = 0
     for cerfa, (slug, prefix) in targets:
         try:
