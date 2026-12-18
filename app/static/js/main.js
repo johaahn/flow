@@ -28,6 +28,22 @@ import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
+import {
+  creerImmobilisation, listerImmobilisations, getImmobilisation,
+  updateImmobilisation, supprimerImmobilisation, cederImmobilisation,
+  tableauAmortissement, vncAu, proposerDotationsAmortissements,
+  CATEGORIES as IMMO_CATEGORIES, MODES_AMORT, STATUTS as IMMO_STATUTS,
+} from './immobilisations.js';
+import {
+  genererEcrituresInventaire, listerSessionsInventaire, listerPropositionsInventaire,
+  creerProvisionRisque, proposerDotationsAmort,
+} from './inventaire.js';
+import {
+  creerSection, listerSections, getSection, updateSection,
+  desactiverSection, supprimerSection, repartirEcriture,
+  repartitionsDeEcriture, balanceAnalytique, compteResultatAnalytique,
+  TYPES_SECTION,
+} from './analytique.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -2866,6 +2882,308 @@ function setupUndo() {
   });
 }
 
+// ===========================================================================
+// EF-50 — Immobilisations
+// ===========================================================================
+
+async function renderImmoExercices() {
+  const sel = $('immo-exercice');
+  const selTab = $('immo-select-tab');
+  const exercices = state.exercices || [];
+  const options = exercices.map((x) => `<option value="${x.id}">${fmtDate(x.date_debut)} – ${fmtDate(x.date_fin)}</option>`).join('');
+  if (sel) sel.innerHTML = `<option value="">Tous</option>${options}`;
+  if (selTab) {
+    const immos = await listerImmobilisations();
+    selTab.innerHTML = immos.length
+      ? immos.map((i) => `<option value="${i.id}">${i.designation}</option>`).join('')
+      : '<option value="">Aucune immobilisation</option>';
+  }
+}
+
+async function renderImmos() {
+  const tbody = document.querySelector('#immos-table tbody');
+  if (!tbody) return;
+  const immos = await listerImmobilisations();
+  tbody.innerHTML = '';
+  for (const immo of immos) {
+    const anneeActuelle = new Date().getFullYear();
+    const vnc = vncAu(immo, anneeActuelle);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${immo.designation}</td>
+      <td>${(IMMO_CATEGORIES.find((c) => c.value === immo.categorie) || {}).label || immo.categorie}</td>
+      <td>${fmtDate(immo.date_acquisition)}</td>
+      <td>${fmtMontantEur(immo.valeur_origine)}</td>
+      <td>${immo.duree_annees} ans</td>
+      <td>${(MODES_AMORT.find((m) => m.value === immo.mode) || {}).label || immo.mode}</td>
+      <td><span class="badge ${immo.statut === 'active' ? 'badge-online' : 'badge-offline'}">${(IMMO_STATUTS.find((s) => s.value === immo.statut) || {}).label || immo.statut}</span></td>
+      <td>${fmtMontantEur(vnc)}</td>
+      <td>
+        ${immo.statut === 'active' ? `<button type="button" class="btn-ceder" data-id="${immo.id}">Céder</button>` : ''}
+        <button type="button" class="btn-del-immo" data-id="${immo.id}">Suppr.</button>
+      </td>`;
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll('.btn-del-immo').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('Supprimer cette immobilisation ?')) return;
+    await supprimerImmobilisation(Number(b.dataset.id));
+    await renderImmos();
+    await renderImmoExercices();
+  }));
+  tbody.querySelectorAll('.btn-ceder').forEach((b) => b.addEventListener('click', async () => {
+    const dateCession = prompt('Date de cession (AAAA-MM-JJ) :', new Date().toISOString().slice(0, 10));
+    if (!dateCession) return;
+    const prix = prompt('Prix de cession (€) :', '0');
+    if (prix === null) return;
+    const r = await cederImmobilisation(Number(b.dataset.id), { date_cession: dateCession, prix_cession: Number(prix) });
+    if (r.error) { alert(r.error); return; }
+    alert(`Cession enregistrée. VNC : ${fmtMontantEur(r.vnc_cession)}, Résultat de cession : ${fmtMontantEur(r.resultat_cession)}`);
+    await renderImmos();
+  }));
+}
+
+function setupImmoForm() {
+  const form = $('immo-form');
+  if (!form) return;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const errEl = $('immo-form-error');
+    errEl.textContent = '';
+    const r = await creerImmobilisation({
+      designation: $('immo-designation').value,
+      categorie: $('immo-categorie').value,
+      date_acquisition: $('immo-date').value,
+      valeur_origine: Number($('immo-valeur').value),
+      duree_annees: parseInt($('immo-duree').value, 10),
+      mode: $('immo-mode').value,
+      taux_degressif: Number($('immo-taux-deg').value),
+      compte_immo: $('immo-compte-immo').value,
+      compte_amort: $('immo-compte-amort').value,
+      compte_dotation: $('immo-compte-dot').value,
+      exercice_id: $('immo-exercice').value ? Number($('immo-exercice').value) : null,
+    });
+    if (r.error) { errEl.textContent = r.error; return; }
+    form.reset();
+    $('immo-duree').value = '5';
+    await renderImmos();
+    await renderImmoExercices();
+  });
+  const btnTab = $('btn-tab-amort');
+  if (btnTab) btnTab.addEventListener('click', async () => {
+    const sel = $('immo-select-tab');
+    const immo = await getImmobilisation(Number(sel.value));
+    const table = $('tab-amort-table');
+    const tbody = table.querySelector('tbody');
+    if (!immo) { table.hidden = true; return; }
+    const tab = tableauAmortissement(immo);
+    tbody.innerHTML = tab.map((l) => `<tr><td>${l.annee}</td><td>${fmtMontantEur(l.dotation)}</td><td>${fmtMontantEur(l.cumul)}</td><td>${fmtMontantEur(l.vnc)}</td></tr>`).join('');
+    table.hidden = false;
+  });
+}
+
+// ===========================================================================
+// EF-50 — Écritures d'inventaire
+// ===========================================================================
+
+async function renderInvExercices() {
+  const sel = $('inv-exercice');
+  if (!sel) return;
+  const exercices = state.exercices || [];
+  sel.innerHTML = exercices.map((x) => `<option value="${x.id}">${fmtDate(x.date_debut)} – ${fmtDate(x.date_fin)}</option>`).join('');
+  if (exercices.length) {
+    const annee = new Date(exercices[0].date_fin).getFullYear();
+    $('inv-annee').value = annee;
+    $('inv-date-cloture').value = exercices[0].date_fin;
+  }
+}
+
+async function renderInventaire() {
+  const sessions = await listerSessionsInventaire();
+  const ul = $('inv-sessions-list');
+  if (ul) {
+    ul.innerHTML = sessions.length
+      ? sessions.map((s) => `<li>${s.annee} — ${s.nb_propositions} proposition(s) — ${s.created_at.slice(0, 19).replace('T', ' ')}</li>`).join('')
+      : '<li>Aucune session d\'inventaire</li>';
+  }
+  const props = await listerPropositionsInventaire();
+  const tbody = document.querySelector('#inv-propositions-table tbody');
+  if (tbody) {
+    tbody.innerHTML = props.length
+      ? props.map((p) => `<tr>
+          <td>${p.type}</td>
+          <td>${p.libelle || ''}</td>
+          <td>${p.debit ? `${p.debit.compte} ${fmtMontantEur(p.debit.montant)}` : ''}</td>
+          <td>${p.credit ? `${p.credit.compte} ${fmtMontantEur(p.credit.montant)}` : ''}</td>
+          <td>${fmtMontantEur(p.montant)}</td>
+          <td><span class="badge">${p.statut}</span></td>
+        </tr>`).join('')
+      : '<tr><td colspan="6">Aucune proposition</td></tr>';
+  }
+}
+
+function setupInventaire() {
+  const btn = $('btn-gen-inventaire');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    const exId = $('inv-exercice').value ? Number($('inv-exercice').value) : null;
+    const annee = parseInt($('inv-annee').value, 10);
+    const dateCloture = $('inv-date-cloture').value;
+    const result = $('inv-result');
+    result.textContent = 'Génération en cours…';
+    const r = await genererEcrituresInventaire(exId, annee, dateCloture, {
+      inclureAmortissements: $('inv-amort').checked,
+      inclureDepreciationCreances: $('inv-creances').checked,
+      tauxDepreciationStock: Number($('inv-taux-stock').value),
+    });
+    result.textContent = `${r.propositions.length} écriture(s) proposée(s) pour l'exercice ${annee}.`;
+    await renderInventaire();
+  });
+}
+
+// ===========================================================================
+// EF-50 — Comptabilité analytique
+// ===========================================================================
+
+async function renderSections() {
+  const tbody = document.querySelector('#sections-table tbody');
+  if (!tbody) return;
+  const sections = await listerSections(false);
+  tbody.innerHTML = '';
+  for (const s of sections) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${s.code}</td>
+      <td>${s.libelle}</td>
+      <td>${(TYPES_SECTION.find((t) => t.value === s.type) || {}).label || s.type}</td>
+      <td><span class="badge ${s.active !== false ? 'badge-online' : 'badge-offline'}">${s.active !== false ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        ${s.active !== false ? `<button type="button" class="btn-desactiver-section" data-id="${s.id}">Désactiver</button>` : ''}
+        <button type="button" class="btn-del-section" data-id="${s.id}">Suppr.</button>
+      </td>`;
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll('.btn-del-section').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('Supprimer cette section et ses répartitions ?')) return;
+    await supprimerSection(Number(b.dataset.id));
+    await renderSections();
+  }));
+  tbody.querySelectorAll('.btn-desactiver-section').forEach((b) => b.addEventListener('click', async () => {
+    await desactiverSection(Number(b.dataset.id));
+    await renderSections();
+  }));
+}
+
+let repLignesCount = 0;
+function addRepLigne(container, sectionId = '', valeur = '') {
+  repLignesCount++;
+  const div = document.createElement('div');
+  div.className = 'form-row rep-ligne';
+  div.innerHTML = `
+    <select class="rep-section">${'<option value="">-- Section --</option>'}</select>
+    <input class="rep-valeur" type="number" step="0.01" min="0" value="${valeur}" style="width:100px" />
+    <button type="button" class="btn-del-rep-ligne">✕</button>`;
+  container.appendChild(div);
+  div.querySelector('.btn-del-rep-ligne').addEventListener('click', () => div.remove());
+  return div;
+}
+
+async function refreshRepSectionOptions(selectEl) {
+  const sections = await listerSections();
+  selectEl.innerHTML = '<option value="">-- Section --</option>' + sections.map((s) => `<option value="${s.id}">${s.code} — ${s.libelle}</option>`).join('');
+}
+
+function setupAnalytique() {
+  const form = $('section-form');
+  if (form) form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const r = await creerSection({
+      code: $('sec-code').value,
+      libelle: $('sec-libelle').value,
+      type: $('sec-type').value,
+    });
+    if (r.error) { alert(r.error); return; }
+    form.reset();
+    await renderSections();
+  });
+
+  const btnBalance = $('btn-balance-analytique');
+  if (btnBalance) btnBalance.addEventListener('click', async () => {
+    const table = $('balance-analytique-table');
+    const tbody = table.querySelector('tbody');
+    const data = await balanceAnalytique();
+    tbody.innerHTML = data.map((d) => `<tr>
+      <td>${d.section.code}</td><td>${d.section.libelle}</td>
+      <td>${fmtMontantEur(d.total_debit)}</td><td>${fmtMontantEur(d.total_credit)}</td>
+      <td>${fmtMontantEur(d.solde)}</td><td>${d.nb_ecritures}</td>
+    </tr>`).join('');
+    table.hidden = false;
+  });
+
+  const btnCR = $('btn-cr-analytique');
+  if (btnCR) btnCR.addEventListener('click', async () => {
+    const table = $('cr-analytique-table');
+    const tbody = table.querySelector('tbody');
+    const data = await compteResultatAnalytique();
+    tbody.innerHTML = data.map((d) => `<tr>
+      <td>${d.section.code}</td><td>${d.section.libelle}</td>
+      <td>${fmtMontantEur(d.produits)}</td><td>${fmtMontantEur(d.charges)}</td>
+      <td>${fmtMontantEur(d.resultat)}</td>
+    </tr>`).join('');
+    table.hidden = false;
+  });
+
+  const btnCharger = $('btn-charger-reps');
+  if (btnCharger) btnCharger.addEventListener('click', async () => {
+    const ecritureId = Number($('rep-ecriture').value);
+    if (!ecritureId) return;
+    const container = $('rep-lignes');
+    container.innerHTML = '';
+    repLignesCount = 0;
+    const reps = await repartitionsDeEcriture(ecritureId);
+    if (!reps.length) {
+      const div = addRepLigne(container);
+      await refreshRepSectionOptions(div.querySelector('.rep-section'));
+    } else {
+      for (const r of reps) {
+        const div = addRepLigne(container, r.section_id, r.mode === 'pourcentage' ? r.pourcentage : r.montant);
+        await refreshRepSectionOptions(div.querySelector('.rep-section'));
+        div.querySelector('.rep-section').value = r.section_id;
+      }
+    }
+    const btnAdd = document.createElement('button');
+    btnAdd.type = 'button';
+    btnAdd.textContent = '+ Ajouter une ligne';
+    btnAdd.id = 'btn-add-rep-ligne';
+    container.appendChild(btnAdd);
+    btnAdd.addEventListener('click', async () => {
+      const div = addRepLigne(container);
+      await refreshRepSectionOptions(div.querySelector('.rep-section'));
+    }, { once: true });
+  });
+
+  const btnSave = $('btn-save-reps');
+  if (btnSave) btnSave.addEventListener('click', async () => {
+    const errEl = $('rep-error');
+    errEl.textContent = '';
+    const ecritureId = Number($('rep-ecriture').value);
+    if (!ecritureId) { errEl.textContent = 'ID écriture requis'; return; }
+    const mode = $('rep-mode').value;
+    const repartitions = [];
+    document.querySelectorAll('#rep-lignes .rep-ligne').forEach((div) => {
+      const sectionId = Number(div.querySelector('.rep-section').value);
+      const valeur = Number(div.querySelector('.rep-valeur').value);
+      if (!sectionId || !isFinite(valeur)) return;
+      if (mode === 'pourcentage') repartitions.push({ section_id: sectionId, pourcentage: valeur });
+      else repartitions.push({ section_id: sectionId, montant: valeur });
+    });
+    if (!repartitions.length) { errEl.textContent = 'Au moins une répartition requise'; return; }
+    const r = await repartirEcriture(ecritureId, repartitions, mode);
+    if (r.error) { errEl.textContent = r.error; return; }
+    errEl.textContent = '';
+    alert(`${r.repartitions.length} répartition(s) enregistrée(s).`);
+  });
+}
+
 function setupTabs() {
   const tabs = [
     ['tab-ecritures', 'panel-ecritures'],
@@ -2879,6 +3197,9 @@ function setupTabs() {
     ['tab-clients', 'panel-clients'],
     ['tab-users', 'panel-users'],
     ['tab-modeles', 'panel-modeles'],
+    ['tab-immobilisations', 'panel-immobilisations'],
+    ['tab-inventaire', 'panel-inventaire'],
+    ['tab-analytique', 'panel-analytique'],
   ];
   for (const [tabId, panelId] of tabs) {
     $(tabId).addEventListener('click', () => {
@@ -2894,6 +3215,9 @@ function setupTabs() {
       if (panelId === 'panel-clients') renderClients();
       if (panelId === 'panel-cerfa') { renderCerfa(); renderTransmissions(); }
       if (panelId === 'panel-modeles') renderModeles();
+      if (panelId === 'panel-immobilisations') { renderImmos(); renderImmoExercices(); }
+      if (panelId === 'panel-inventaire') { renderInventaire(); renderInvExercices(); }
+      if (panelId === 'panel-analytique') { renderSections(); }
     });
   }
   const visibleTabs = () => tabs.map(([t]) => $(t)).filter((b) => b && !b.hidden);
@@ -3009,6 +3333,9 @@ async function init() {
   setupRecouvrement();
   setupRapprochement();
   setupExercices();
+  setupImmoForm();
+  setupInventaire();
+  setupAnalytique();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47
   onMergeState(refreshSyncAheadBadge);

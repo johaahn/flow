@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 
 // EF-46 : le handle IndexedDB est ouvert une seule fois et mis en cache —
 // ouvrir la connexion à chaque put()/getAll() bloquait le thread principal
@@ -39,6 +39,12 @@ function openDb() {
       if (!db.objectStoreNames.contains('feuilles_revision')) db.createObjectStore('feuilles_revision', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('fiches_lcb')) db.createObjectStore('fiches_lcb', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('declarations_lcb')) db.createObjectStore('declarations_lcb', { keyPath: 'id', autoIncrement: true });
+      // EF-50 (schéma local v12) : immobilisations, écritures d'inventaire, analytique
+      if (!db.objectStoreNames.contains('immobilisations')) db.createObjectStore('immobilisations', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('sessions_inventaire')) db.createObjectStore('sessions_inventaire', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('ecritures_inventaire')) db.createObjectStore('ecritures_inventaire', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('sections_analytiques')) db.createObjectStore('sections_analytiques', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('repartitions_analytiques')) db.createObjectStore('repartitions_analytiques', { keyPath: 'id', autoIncrement: true });
     };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => { dbPromise = null; reject(req.error); };
@@ -83,7 +89,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);

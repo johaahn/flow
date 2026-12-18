@@ -35,6 +35,9 @@
     <button role="tab" id="tab-clients" class="tab" aria-selected="false" aria-controls="panel-clients" hidden>Clients</button>
     <button role="tab" id="tab-users" class="tab" aria-selected="false" aria-controls="panel-users" hidden>Utilisateurs</button>
     <button role="tab" id="tab-modeles" class="tab" aria-selected="false" aria-controls="panel-modeles">Modèles</button>
+    <button role="tab" id="tab-immobilisations" class="tab" aria-selected="false" aria-controls="panel-immobilisations">Immobilisations</button>
+    <button role="tab" id="tab-inventaire" class="tab" aria-selected="false" aria-controls="panel-inventaire">Inventaire</button>
+    <button role="tab" id="tab-analytique" class="tab" aria-selected="false" aria-controls="panel-analytique">Analytique</button>
   </nav>
 
   <main id="contenu">
@@ -591,6 +594,157 @@
       <h2>Historique des opérations</h2>
       <p>Restaurer un état passé de la base de données.</p>
       <ul id="history-list"></ul>
+    </section>
+
+    <section id="panel-immobilisations" role="tabpanel" aria-labelledby="tab-immobilisations" hidden>
+      <h2>Immobilisations</h2>
+      <p class="hint">Gestion des biens amortissables : valeur d'origine, mode d'amortissement (linéaire/dégressif), cessions.</p>
+      <form id="immo-form">
+        <div class="form-row">
+          <label for="immo-designation">Désignation</label>
+          <input id="immo-designation" type="text" required maxlength="200" />
+          <label for="immo-categorie">Catégorie</label>
+          <select id="immo-categorie">
+            <option value="corporelle">Corporelle</option>
+            <option value="incorporelle">Incorporelle</option>
+            <option value="financiere">Financière</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="immo-date">Date d'acquisition</label>
+          <input id="immo-date" type="date" required />
+          <label for="immo-valeur">Valeur d'origine (€)</label>
+          <input id="immo-valeur" type="number" step="0.01" min="0.01" required />
+          <label for="immo-duree">Durée (années)</label>
+          <input id="immo-duree" type="number" step="1" min="1" value="5" required />
+        </div>
+        <div class="form-row">
+          <label for="immo-mode">Mode</label>
+          <select id="immo-mode">
+            <option value="lineaire">Linéaire</option>
+            <option value="degressif">Dégressif</option>
+          </select>
+          <label for="immo-taux-deg">Taux dégressif</label>
+          <input id="immo-taux-deg" type="number" step="0.01" min="1" value="1.5" />
+          <label for="immo-exercice">Exercice</label>
+          <select id="immo-exercice"></select>
+        </div>
+        <div class="form-row">
+          <label for="immo-compte-immo">Compte immo.</label>
+          <input id="immo-compte-immo" type="text" required placeholder="ex: 2154" />
+          <label for="immo-compte-amort">Compte amort.</label>
+          <input id="immo-compte-amort" type="text" required placeholder="ex: 28154" />
+          <label for="immo-compte-dot">Compte dotation</label>
+          <input id="immo-compte-dot" type="text" required placeholder="ex: 68114" />
+        </div>
+        <p id="immo-form-error" class="form-error" role="alert"></p>
+        <button type="submit" id="btn-submit-immo">Ajouter l'immobilisation</button>
+      </form>
+
+      <h2>Registre des immobilisations</h2>
+      <table id="immos-table" tabindex="0">
+        <thead>
+          <tr><th>Désignation</th><th>Catégorie</th><th>Date acq.</th><th>Valeur origine</th><th>Durée</th><th>Mode</th><th>Statut</th><th>VNC</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Tableau d'amortissement</h2>
+      <div class="form-row">
+        <label for="immo-select-tab">Immobilisation</label>
+        <select id="immo-select-tab"></select>
+        <button id="btn-tab-amort" type="button">Afficher le tableau</button>
+      </div>
+      <table id="tab-amort-table" hidden>
+        <thead><tr><th>Année</th><th>Dotation</th><th>Cumul</th><th>VNC</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-inventaire" role="tabpanel" aria-labelledby="tab-inventaire" hidden>
+      <h2>Écritures d'inventaire (clôture)</h2>
+      <p class="hint">Générez les écritures de clôture : dotations aux amortissements, dépréciations de créances, dépréciations de stocks, provisions pour risques.</p>
+      <div class="form-row">
+        <label for="inv-exercice">Exercice</label>
+        <select id="inv-exercice"></select>
+        <label for="inv-annee">Année de clôture</label>
+        <input id="inv-annee" type="number" min="2000" max="2100" />
+        <label for="inv-date-cloture">Date de clôture</label>
+        <input id="inv-date-cloture" type="date" />
+      </div>
+      <div class="form-row">
+        <label><input type="checkbox" id="inv-amort" checked /> Dotations aux amortissements</label>
+        <label><input type="checkbox" id="inv-creances" checked /> Dépréciations créances clients</label>
+        <label for="inv-taux-stock">Dépréciation stocks (%)</label>
+        <input id="inv-taux-stock" type="number" step="0.1" min="0" max="100" value="0" style="width:70px" />
+      </div>
+      <button id="btn-gen-inventaire" type="button">Générer les écritures d'inventaire</button>
+      <div id="inv-result" role="status"></div>
+
+      <h2>Propositions en attente de validation</h2>
+      <table id="inv-propositions-table">
+        <thead><tr><th>Type</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Montant</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Sessions d'inventaire</h2>
+      <ul id="inv-sessions-list"></ul>
+    </section>
+
+    <section id="panel-analytique" role="tabpanel" aria-labelledby="tab-analytique" hidden>
+      <h2>Comptabilité analytique</h2>
+      <p class="hint">Sections analytiques (projets, départements, activités) et répartition des écritures.</p>
+
+      <h3>Sections analytiques</h3>
+      <form id="section-form">
+        <div class="form-row">
+          <label for="sec-code">Code</label>
+          <input id="sec-code" type="text" required maxlength="20" />
+          <label for="sec-libelle">Libellé</label>
+          <input id="sec-libelle" type="text" required maxlength="200" />
+          <label for="sec-type">Type</label>
+          <select id="sec-type">
+            <option value="projet">Projet</option>
+            <option value="departement">Département</option>
+            <option value="activite">Activité</option>
+            <option value="autre">Autre</option>
+          </select>
+          <button type="submit" id="btn-submit-section">Ajouter la section</button>
+        </div>
+      </form>
+      <table id="sections-table" tabindex="0">
+        <thead><tr><th>Code</th><th>Libellé</th><th>Type</th><th>Active</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h3>Répartir une écriture</h3>
+      <div class="form-row">
+        <label for="rep-ecriture">Écriture (ID)</label>
+        <input id="rep-ecriture" type="number" min="1" />
+        <label for="rep-mode">Mode</label>
+        <select id="rep-mode">
+          <option value="pourcentage">Pourcentage</option>
+          <option value="montant">Montant</option>
+        </select>
+        <button id="btn-charger-reps" type="button">Charger les répartitions</button>
+      </div>
+      <div id="rep-lignes"></div>
+      <button id="btn-save-reps" type="button">Enregistrer les répartitions</button>
+      <p id="rep-error" class="form-error" role="alert"></p>
+
+      <h3>Balance analytique</h3>
+      <button id="btn-balance-analytique" type="button">Calculer la balance analytique</button>
+      <table id="balance-analytique-table" hidden>
+        <thead><tr><th>Code</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th><th>Nb écritures</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h3>Compte de résultat analytique</h3>
+      <button id="btn-cr-analytique" type="button">Calculer le CR analytique</button>
+      <table id="cr-analytique-table" hidden>
+        <thead><tr><th>Code</th><th>Libellé</th><th>Produits</th><th>Charges</th><th>Résultat</th></tr></thead>
+        <tbody></tbody>
+      </table>
     </section>
   </main>
 
