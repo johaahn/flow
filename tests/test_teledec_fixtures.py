@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-FIX = Path(__file__).resolve().parents[1] / "fixtures" / "teledec"
+FIX = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "teledec"
 
 
 def _notice_cases(path: Path) -> dict[str, str]:
