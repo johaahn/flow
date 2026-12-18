@@ -17,6 +17,8 @@ import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { calculerPaie, dsnXml } from './paie.js';
 import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
 import { rapprocher } from './rapprochement.js';
+import { balanceParCompte, balanceParTiers, fillCases } from './liasse-map.js';
+import { createTeledecClient } from './teledec-client.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -1222,6 +1224,8 @@ function setupTraitementSubTabs() {
       document.querySelectorAll('.sub-panel').forEach((p) => { p.hidden = p.id !== `sub-${btn.dataset.sub}`; });
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
+      if (btn.dataset.sub === 'bilan') renderSoldes();
+      if (btn.dataset.sub === 'liasse') { renderLiasse(); setupTeledec(); }
       if (btn.dataset.sub === 'cfe') renderCfe();
       if (btn.dataset.sub === 'paie') renderPaie();
       if (btn.dataset.sub === 'recouvrement') renderRecouvrement();
@@ -1937,6 +1941,151 @@ function setupRapprochement() {
 }
 
 let recouvrementCourant = null;
+
+function fmtSolde(n) {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+async function renderSoldes() {
+  const btn = $('btn-soldes-refresh');
+  const doRender = async () => {
+    const bal = balanceParCompte(state.ecritures, state.comptes);
+    const tbody = document.querySelector('#soldes-comptes-table tbody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      for (const [num, b] of [...bal.entries()].sort()) {
+        const c = state.comptes.find((x) => String(x.numero) === num);
+        const tr = document.createElement('tr');
+        for (const v of [num, c ? c.libelle : '', fmtSolde(b.debit), fmtSolde(b.credit), fmtSolde(b.credit - b.debit)]) {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+    const tiers = await getAll('tiers').catch(() => []);
+    const tbodyT = document.querySelector('#soldes-tiers-table tbody');
+    if (tbodyT) {
+      tbodyT.innerHTML = '';
+      for (const { tiers: t, solde } of balanceParTiers(state.ecritures, tiers, state.comptes)) {
+        const tr = document.createElement('tr');
+        for (const v of [t.nom, t.compte_aux || '', fmtSolde(solde)]) {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        }
+        tbodyT.appendChild(tr);
+      }
+    }
+  };
+  if (btn) {
+    btn.onclick = doRender;
+    await doRender();
+  }
+}
+
+let tdcClient = null;
+let tdcPollTimer = null;
+
+function setupTeledec() {
+  if (tdcClient) return;
+  tdcClient = createTeledecClient({ apiUrl: (window.TELEDEC_API_URL || 'https://app.teledec.fr') });
+  const sel = $('tdc-millesime');
+  if (sel && !sel.options.length) {
+    for (const m of [2026, 2025]) {
+      const o = document.createElement('option');
+      o.value = m; o.textContent = String(m);
+      sel.appendChild(o);
+    }
+  }
+  const bandeau = $('teledec-bandeau');
+  if (bandeau) {
+    tdcClient.getToken()
+      .then(() => { bandeau.textContent = 'TELEDEC : disponible (jeton obtenu)'; })
+      .catch((e) => { bandeau.textContent = `TELEDEC : indisponible (${e.message})`; });
+  }
+  $('btn-tdc-preview').addEventListener('click', previewLiasseMarqueBlanche);
+  $('btn-tdc-transmettre').addEventListener('click', transmettreLiasseTeledec);
+  $('btn-tdc-statut').addEventListener('click', () => pollStatutTeledec(true));
+}
+
+async function specLiasseCourante() {
+  const form = $('liasse-form-select').value; // ex. "2065"
+  const millesime = Number($('tdc-millesime').value) || 2026;
+  const res = await fetch(`/static/liasses/${form}-${millesime}.json`);
+  if (!res.ok) throw new Error(`spec ${form}-${millesime}.json introuvable`);
+  return res.json();
+}
+
+async function previewLiasseMarqueBlanche() {
+  const form = $('liasse-form-select').value;
+  const spec = await specLiasseCourante();
+  const cases = fillCases(spec, state.ecritures, state.comptes);
+  const pre = $('tdc-preview');
+  pre.hidden = false;
+  pre.textContent = JSON.stringify({ formulaire: form, bloc: spec.bloc, cases }, null, 2);
+  const tbody = document.querySelector('#liasse-edit-table tbody');
+  tbody.innerHTML = '';
+  for (const c of spec.cases || []) {
+    const tr = document.createElement('tr');
+    for (const v of [c.code, c.label || '', cases[c.code] || '']) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+async function transmettreLiasseTeledec() {
+  const st = $('tdc-status');
+  let res;
+  try {
+    const form = $('liasse-form-select').value;
+    const spec = await specLiasseCourante();
+    const cases = fillCases(spec, state.ecritures, state.comptes);
+    const payload = { formulaire: form, bloc: spec.bloc, millesime: Number($('tdc-millesime').value), cases };
+    res = await tdcClient.submitMarqueBlanche(payload);
+  } catch (e) {
+    res = { ok: false, errors: [`transport: ${e.message}`] };
+  }
+  if (res.ok) {
+    st.textContent = `Transmis à TELEDEC — référence ${res.reference || '—'}, statut Sent. Polling du statut…`;
+    pollStatutTeledec();
+  } else {
+    st.textContent = `Échec de transmission (${res.status || 'transport'})`;
+    afficherErreursTeledec(res.errors || []);
+  }
+}
+
+async function pollStatutTeledec(manuel = false) {
+  const form = $('liasse-form-select').value;
+  clearInterval(tdcPollTimer);
+  const tick = async () => {
+    const r = await tdcClient.getStatus(form);
+    const st = $('tdc-status');
+    st.textContent = `Statut TELEDEC [${form}] : ${r.status}${r.ok ? ' — accepté' : ''}`;
+    afficherErreursTeledec(r.errors || []);
+    if (r.ok || r.status === 'ERREUR' || r.status === 'Rejected') clearInterval(tdcPollTimer);
+  };
+  await tick();
+  if (!manuel) tdcPollTimer = setInterval(tick, 10000);
+}
+
+function afficherErreursTeledec(erreurs) {
+  const ul = $('tdc-erreurs');
+  if (!ul) return;
+  ul.innerHTML = '';
+  for (const e of erreurs) {
+    const li = document.createElement('li');
+    li.textContent = e;
+    li.className = 'cell-error';
+    ul.appendChild(li);
+  }
+}
+
 
 async function renderRecouvrement() {
   const btn = $('btn-recouvrement');

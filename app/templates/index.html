@@ -178,6 +178,20 @@
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
+        <h4>Soldes (depuis les écritures)</h4>
+        <div class="form-row">
+          <button type="button" id="btn-soldes-refresh">Recalculer les soldes</button>
+        </div>
+        <h4>Balance par compte</h4>
+        <table id="soldes-comptes-table">
+          <thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <h4>Balance par tiers</h4>
+        <table id="soldes-tiers-table">
+          <thead><tr><th>Tiers</th><th>Compte aux.</th><th>Solde</th></tr></thead>
+          <tbody></tbody>
+        </table>
         <ul class="doc-list">
           <li><span>Grand livre</span><span>
             <a id="dl-grand-livre-xml" href="#" download>XML</a>
@@ -225,6 +239,18 @@
           <tbody></tbody>
         </table>
         <p class="hint">Les montants sont éditables avant sauvegarde et transmission EDI.</p>
+        <h3>Marque blanche TELEDEC (EF-49)</h3>
+        <div id="teledec-bandeau" class="hint" role="status"></div>
+        <div class="form-row">
+          <label for="tdc-millesime">Millésime</label>
+          <select id="tdc-millesime"></select>
+          <button type="button" id="btn-tdc-preview">Prévisualiser (JSON)</button>
+          <button type="button" id="btn-tdc-transmettre">Transmettre à TELEDEC</button>
+          <button type="button" id="btn-tdc-statut">Vérifier le statut</button>
+        </div>
+        <pre id="tdc-preview" hidden></pre>
+        <div id="tdc-status" role="status"></div>
+        <ul id="tdc-erreurs"></ul>
         <h3>Exercices</h3>
         <div class="form-row">
           <button type="button" id="btn-new-exercice">Nouvel exercice</button>
