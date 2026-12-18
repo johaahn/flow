@@ -11,7 +11,11 @@
       "label": "Report à nouveau figurant au bilan de l'exercice antérieur à celui pour lequel la déclaration est établie",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "11*",
+          "12*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -19,7 +23,7 @@
       "label": "Résultat de l'exercice précédant celui pour lequel la déclaration est établie",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -27,7 +31,8 @@
       "label": "Aides perçues ayant donné droit à la réduction d'impôt prévue au 4 de l'article 238 bis du CGI pour l'entreprise donatrice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -35,7 +40,8 @@
       "label": "Montant de l'investissement reçu qui a donné lieu à amortissement exceptionnel chez l'entreprise investisseur dans le cadre de l'article 217 octies du CGI",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -43,7 +49,10 @@
       "label": "Prélèvements sur les réserves",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "11*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -51,7 +60,7 @@
       "label": "Total I de l'affectation du résultat de l'exercice précédent",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -59,7 +68,8 @@
       "label": "Autres impôts, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -67,7 +77,10 @@
       "label": "Montant brut des salaires",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "641*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -75,7 +88,11 @@
       "label": "Montant de la plus value constatée en franchise d'impôt sur les sociétés",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -83,7 +100,8 @@
       "label": "Prix de revient des biens pris en crédit bail",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -91,7 +109,8 @@
       "label": "Loyers des biens pris en location pour une durée supérieure à 6 mois",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -99,7 +118,8 @@
       "label": "Résultat de la société comme si elle n'était pas membre du groupe",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -107,7 +127,8 @@
       "label": "Imputations de la société comme si elle n'était pas membre du groupe",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -115,7 +136,8 @@
       "label": "Résultat d'ensemble du groupe",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -123,7 +145,8 @@
       "label": "Imputations d'ensemble du groupe",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -131,7 +154,8 @@
       "label": "Société mère ou société filiale",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -139,7 +163,9 @@
       "label": "Numéro Siret",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     },
     {
@@ -147,7 +173,8 @@
       "label": "Société: résultat comme si elle n'avait jamais été membre du groupe, plus values à 15%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -155,7 +182,8 @@
       "label": "Société: résultat comme si elle n'avait jamais été membre du groupe, plus-values à 0%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -163,7 +191,8 @@
       "label": "Société: résultat comme si elle n'avait jamais été membre du groupe, plus-values à 19%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -171,7 +200,8 @@
       "label": "Groupe , résultat d'ensemble, plus-values à 15%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -179,7 +209,8 @@
       "label": "Groupe , résultat d'ensemble, plus-values à 0 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -187,7 +218,8 @@
       "label": "Groupe , résultat d'ensemble, plus-values à 19%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -195,7 +227,8 @@
       "label": "Autres comptes, dont cotisations versees aux organisations syndicales et professionnelles",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -203,7 +236,8 @@
       "label": "Rémunérations d'intermédiaires et honoraires hors rétrocessions, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -211,7 +245,8 @@
       "label": "Autres comptes, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -219,7 +254,8 @@
       "label": "Numéro d'agrément du centre de gestion agréé",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -227,7 +263,10 @@
       "label": "Locations, charges locatives et de copropriété exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -235,7 +274,8 @@
       "label": "Engagements de crédit bail mobilier exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -243,7 +283,8 @@
       "label": "Engagements de crédit bail immobilier exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -251,7 +292,8 @@
       "label": "Effets portés à l'escompte et non échus exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
       }
     },
     {
@@ -259,7 +301,8 @@
       "label": "Sous-traitance exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -267,7 +310,8 @@
       "label": "Personnel extérieur à l'entreprise, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -275,7 +319,8 @@
       "label": "Rétrocessions d'honoraires, commissions et courtages, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -283,7 +328,8 @@
       "label": "Taxe professionnelle, CFE, CVAE , exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -291,7 +337,10 @@
       "label": "Total du compte impôts et taxes, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "63*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -299,7 +348,12 @@
       "label": "Montant de la tva collectée, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "44571*",
+          "44572*",
+          "44573*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -307,7 +361,10 @@
       "label": "Montant de la TVA déductible comptabilisée au cours de l'exercice N au titre des biens et services",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "4456*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -315,7 +372,8 @@
       "label": "Affectation à la réserve légale",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -323,7 +381,10 @@
       "label": "Affectation aux autres réserves",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "11*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -331,7 +392,8 @@
       "label": "Dividendes versés",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -339,7 +401,8 @@
       "label": "Autres répartitions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -347,7 +410,11 @@
       "label": "Report à nouveau",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "11*",
+          "12*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -355,7 +422,9 @@
       "label": "Total II des affectations du résultat de exercice précédent",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -363,7 +432,9 @@
       "label": "Total du poste renseignements divers, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -371,7 +442,8 @@
       "label": "Taux d'intérêt le plus élevé servi aux associés à raison des sommes mises à disposition de la société, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -379,7 +451,11 @@
       "label": "Filiales et participations",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -387,7 +463,10 @@
       "label": "dont taxe intérieure de consommation sur les produits énergétiques",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -395,7 +474,8 @@
       "label": "Déposé néant",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
       }
     },
     {
@@ -403,7 +483,10 @@
       "label": "Sommes à réintégrer pour la détermination du revenu brut social",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -411,7 +494,10 @@
       "label": "Sommes à déduire pour la détermination du revenu brut social",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -419,7 +505,8 @@
       "label": "Revenu brut social (si le montant est négatif)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -427,7 +514,8 @@
       "label": "Revenu brut social (si le montant est positif)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -435,7 +523,8 @@
       "label": "Précisions sur l'utilisation des crédits d'impôts (Utilisation de la valeur AUT)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -443,7 +532,8 @@
       "label": "Type de réduction et de crédit d'impôt",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -451,7 +541,9 @@
       "label": "Total par type de réduction et de crédit d'impôt",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -459,7 +551,7 @@
       "label": "Créances de report en arrière des déficits antérieurs des filiales cédées à la mère",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -467,7 +559,7 @@
       "label": "Total des créances de report en arrière des déficits antérieurs des filiales cédées à la mère",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -475,7 +567,7 @@
       "label": "Créances de report en arrière des déficits antérieurs des filiales utilisées par la fille",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -483,7 +575,7 @@
       "label": "Total des créances de report en arrière des déficits antérieurs des filiales utilisées par la fille",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -491,7 +583,8 @@
       "label": "Ventilation des crédits d'impôt, crédits reportables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -499,7 +592,9 @@
       "label": "Ventilation des crédits d'impôt, total des crédits reportables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -507,7 +602,8 @@
       "label": "Ventilation des crédits d'impôt, crédits non reportables et restituables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
       }
     },
     {
@@ -515,7 +611,9 @@
       "label": "Ventilation des crédits d'impôt, total des crédits non reportables et restituables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -523,7 +621,8 @@
       "label": "Ventilation des crédits d'impôt,  crédits non reportables et non restituables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
       }
     },
     {
@@ -531,7 +630,9 @@
       "label": "Ventilation des crédits d'impôt, total des crédits non reportables et non restituables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -539,7 +640,44 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "resultat"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {

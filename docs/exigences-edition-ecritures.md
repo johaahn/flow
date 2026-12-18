@@ -1092,6 +1092,14 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > `impot_societes.py`) est **remplacé** par ce mapping, pas dupliqué : les JSON deviennent
 > la source unique des règles, et le rendu XML/PDF s'appuie dessus.
 
+> **DÉCISION (v2.90)** : le mapping de solde passe au niveau **classe de comptes** : chaque
+> case de liasse reçoit une règle `source` par préfixes PCG (`20*`, `6*`, `445*`, …) calée
+> sur le libellé de la case (`tools/enrich_liasse_json.py`, `CLASS_RULES`) — la liasse n'étant
+> qu'une re-présentation de la balance par groupes de comptes. Seules les cases réellement hors
+> balance (identité, options/checkbox, références légales, saisies libres) restent
+> `manuel`/`option`/`identite` avec raison explicite. Couverture mapping : **63%**
+> (787/1248), 100% des cases avec `source` justifié — voir `docs/couverture-liasses-2026.md`.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials

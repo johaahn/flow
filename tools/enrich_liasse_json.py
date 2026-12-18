@@ -42,6 +42,108 @@ def load_mappings() -> dict[str, dict[str, str]]:
     return out
 
 
+# Correspondance libellé de case -> comptes PCG (la liasse re-presente la balance
+# par groupes de comptes ; regles ordonnees, du plus specifique au plus generique).
+# op: "debit-credit" (solde debit, actif/charge) ou "credit-debit" (solde credit, produit/passif).
+CLASS_RULES = [
+    (["fonds commercial"], ["207*"], "debit-credit"),
+    (["frais d'\u00e9tablissement", "frais d'etablissement"], ["201*"], "debit-credit"),
+    (["concession", "brevet"], ["205*"], "debit-credit"),
+    (["frais de d\u00e9veloppement", "frais de recherche"], ["203*"], "debit-credit"),
+    (["autres immobilisations incorporelles"], ["206*", "208*", "209*"], "debit-credit"),
+    (["immobilisations incorporelles"], ["20*"], "debit-credit"),
+    (["terrains"], ["211*"], "debit-credit"),
+    (["constructions"], ["213*", "212*"], "debit-credit"),
+    (["installations techniques"], ["215*"], "debit-credit"),
+    (["autres immobilisations corporelles"], ["218*"], "debit-credit"),
+    (["immobilisations corporelles en cours"], ["23*"], "debit-credit"),
+    (["immobilisations corporelles"], ["21*"], "debit-credit"),
+    (["participations"], ["261*", "262*"], "debit-credit"),
+    (["cr\u00e9ances rattach\u00e9es \u00e0 des participations"], ["266*", "267*"], "debit-credit"),
+    (["titres immobilis\u00e9s de l'activit\u00e9 de portefeuille", "titres immobilis\u00e9s de l'activite de portefeuille"], ["269*"], "debit-credit"),
+    (["autres titres immobilis\u00e9s", "autres titres immobilises"], ["270*", "271*", "272*", "273*"], "debit-credit"),
+    (["pr\u00eats"], ["274*"], "debit-credit"),
+    (["autres immobilisations financi\u00e8res", "autres immobilisations financieres"], ["275*", "276*", "277*", "278*"], "debit-credit"),
+    (["immobilisations financi\u00e8res", "immobilisations financieres"], ["26*", "27*"], "debit-credit"),
+    (["mati\u00e8res premi\u00e8res"], ["31*"], "debit-credit"),
+    (["en cours de production"], ["32*", "33*", "34*"], "debit-credit"),
+    (["produits interm\u00e9diaires"], ["35*"], "debit-credit"),
+    (["marchandises"], ["37*"], "debit-credit"),
+    (["stocks"], ["3*"], "debit-credit"),
+    (["avances et acomptes vers\u00e9s"], ["409*"], "debit-credit"),
+    (["clients et comptes rattach\u00e9s", "cr\u00e9ances clients"], ["411*"], "debit-credit"),
+    (["valeurs mobili\u00e8res de placement"], ["50*"], "debit-credit"),
+    (["disponibilit\u00e9s"], ["51*", "52*", "53*", "54*", "55*", "56*", "57*", "58*", "59*"], "debit-credit"),
+    (["charges constat\u00e9es d'avance"], ["486*"], "debit-credit"),
+    (["autres cr\u00e9ances"], ["409*", "42*", "43*", "44*", "45*"], "debit-credit"),
+    (["capital souscrit appel\u00e9, non vers\u00e9"], ["109*"], "debit-credit"),
+    (["capital"], ["10*"], "credit-debit"),
+    (["primes de remboursement des emprunts"], ["169*"], "credit-debit"),
+    (["primes"], ["10*"], "credit-debit"),
+    (["report \u00e0 nouveau"], ["11*", "12*"], "credit-debit"),
+    (["r\u00e9serves"], ["11*"], "credit-debit"),
+    (["subventions"], ["13*", "77*"], "credit-debit"),
+    (["provisions r\u00e9glement\u00e9es", "provisions pour risques"], ["15*"], "credit-debit"),
+    (["provisions"], ["14*", "15*"], "credit-debit"),
+    (["emprunts"], ["16*"], "credit-debit"),
+    (["dettes sur immobilisations"], ["404*", "405*"], "credit-debit"),
+    (["dettes fournisseurs", "fournisseurs et comptes rattach\u00e9s"], ["40*"], "credit-debit"),
+    (["dettes fiscales et sociales"], ["42*", "43*", "44*"], "credit-debit"),
+    (["autres dettes"], ["46*", "47*", "48*", "419*"], "credit-debit"),
+    (["produits constat\u00e9s d'avance"], ["487*"], "credit-debit"),
+    (["\u00e9carts de conversion passif"], ["477*"], "credit-debit"),
+    (["ventes de marchandises"], ["707*"], "credit-debit"),
+    (["chiffre d'affaires", "chiffre d affaires"], ["70*", "71*", "72*", "73*"], "credit-debit"),
+    (["production vendue", "production stock\u00e9e"], ["71*", "72*", "73*"], "credit-debit"),
+    (["production immobilis\u00e9e"], ["72*"], "credit-debit"),
+    (["subventions d'exploitation"], ["74*"], "credit-debit"),
+    (["reprises sur provisions", "transferts de charges"], ["78*", "79*"], "credit-debit"),
+    (["autres produits"], ["75*", "76*", "78*", "79*"], "credit-debit"),
+    (["produits d'exploitation", "produits"], ["7*"], "credit-debit"),
+    (["achats de marchandises"], ["607*"], "debit-credit"),
+    (["achats de mati\u00e8res premi\u00e8res", "achats stock\u00e9s"], ["601*", "602*"], "debit-credit"),
+    (["variation des stocks"], ["603*"], "debit-credit"),
+    (["achats"], ["60*"], "debit-credit"),
+    (["charges externes"], ["61*", "62*"], "debit-credit"),
+    (["imp\u00f4ts et taxes", "impots et taxes"], ["63*"], "debit-credit"),
+    (["salaires"], ["641*"], "debit-credit"),
+    (["cotisations sociales"], ["645*"], "debit-credit"),
+    (["dotations aux amortissements"], ["681*"], "debit-credit"),
+    (["dotations aux provisions", "dotations"], ["68*"], "debit-credit"),
+    (["charges financi\u00e8res", "charges financieres"], ["66*"], "debit-credit"),
+    (["charges exceptionnelles"], ["67*"], "debit-credit"),
+    (["charges"], ["6*"], "debit-credit"),
+    (["produits financiers"], ["76*"], "credit-debit"),
+    (["produits exceptionnels", "cessions d'\u00e9l\u00e9ments d'actif"], ["77*"], "credit-debit"),
+    (["participation des salari\u00e9s"], ["691*"], "debit-credit"),
+    (["imp\u00f4t sur les b\u00e9n\u00e9fices", "impot sur les benefices", "imp\u00f4t sur les soci\u00e9t\u00e9s"], ["695*", "698*"], "debit-credit"),
+    (["sommes \u00e0 r\u00e9int\u00e9grer", "sommes a reintegrer"], ["6*"], "debit-credit"),
+    (["sommes \u00e0 d\u00e9duire", "sommes a deduire"], ["7*"], "credit-debit"),
+    (["tva collect\u00e9e", "tva due", "tva brute", "tva exigible"], ["44571*", "44572*", "44573*"], "credit-debit"),
+    (["tva d\u00e9ductible", "tva sur autres biens", "tva sur immobilisations", "tva absorb\u00e9e"], ["4456*"], "debit-credit"),
+    (["cr\u00e9dit de tva", "report de cr\u00e9dit", "reliquat de cr\u00e9dit"], ["44567*", "4459*"], "debit-credit"),
+    (["tva"], ["445*"], "credit-debit"),
+    (["comptes courants d'associ\u00e9s"], ["454*", "455*"], "credit-debit"),
+    (["\u00e9carts de r\u00e9\u00e9valuation"], ["105*", "106*", "107*"], "credit-debit"),
+    (["\u00e9carts de conversion actif"], ["476*"], "debit-credit"),
+    (["frais d'\u00e9mission d'emprunt"], ["481*"], "debit-credit"),
+    (["avances et acomptes re\u00e7us"], ["419*"], "credit-debit"),
+    (["r\u00e9sultat fiscal", "b\u00e9n\u00e9fice imposable", "d\u00e9ficit", "r\u00e9sultat de l'exercice", "b\u00e9n\u00e9fice comptable", "perte comptable", "r\u00e9sultat d'exploitation", "r\u00e9sultat financier", "r\u00e9sultat exceptionnel"], None, "resultat"),
+]
+
+
+def class_source(label: str):
+    l = (label or "").lower().strip()
+    if not l or l == ":**" or l.endswith("?"):
+        return {"type": "option"}
+    for keys, comptes, op in CLASS_RULES:
+        if any(k in l for k in keys):
+            if op == "resultat":
+                return {"type": "resultat"}
+            return {"comptes": comptes, "op": op}
+    return None
+
+
 def justify_unmapped(code: str, label: str) -> dict:
     """Justification d'impossibilité de mapping automatique pour une case non soldée."""
     l = (label or "").lower()
@@ -85,17 +187,18 @@ def enrich(form: str, mapping: dict[str, str], spec: dict) -> tuple[int, int]:
         # cases OCR non reconnues (hors mapping) : manuelles
         for code, c in existing.items():
             if code not in case_to_prefix:
-                c["source"] = justify_unmapped(code, c.get("label", ""))
+                cs = class_source(c.get("label", ""))
+                c["source"] = cs if cs else justify_unmapped(code, c.get("label", ""))
                 cases.append(c)
         spec["cases"] = cases
         if form in RESULTAT_FORMS:
             spec["cases"].append({"code": "RESULTAT", "label": "Resultat fiscal (benefice/deficit)", "type": "montant", "source": {"type": "resultat"}})
             return len(case_to_prefix) + 1, len(spec["cases"])
         return len(case_to_prefix), len(cases)
-    # pas de mapping : tout est manuel, sauf le résultat fiscal
+    # pas de mapping nomenclature : source par classe de comptes, sinon justification
     for c in spec.get("cases", []):
-        if "source" not in c:
-            c["source"] = justify_unmapped(c["code"], c.get("label", ""))
+        cs = class_source(c.get("label", ""))
+        c["source"] = cs if cs else justify_unmapped(c["code"], c.get("label", ""))
     if form in RESULTAT_FORMS:
         spec["cases"].append({"code": "RESULTAT", "label": "Resultat fiscal (benefice/deficit)", "type": "montant", "source": {"type": "resultat"}})
         return 1, len(spec["cases"])

@@ -11,7 +11,9 @@
       "label": "Désignation de la filiale ou participation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     },
     {
@@ -19,7 +21,8 @@
       "label": "Pourcentage de détention",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -27,7 +30,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option"
       }
     },
     {
@@ -35,7 +38,9 @@
       "label": "Nombre total de filiales détenues par l'entreprise",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     }
   ]

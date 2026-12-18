@@ -92,8 +92,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -111,8 +110,10 @@
       "label": "Taxe sur les produits phytopharmaceutiques (code rural de la pêche maritime, art",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -129,8 +130,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -138,8 +138,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -147,8 +146,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -156,8 +154,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -165,8 +162,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -174,8 +170,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -183,8 +178,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -201,8 +195,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -210,8 +203,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -219,8 +211,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -264,8 +255,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -273,8 +263,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -282,8 +271,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -291,8 +279,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -300,8 +287,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -309,8 +295,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -318,8 +303,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -327,8 +311,10 @@
       "label": "montant de la TVA à reverser afin de faire apparaître ligne 25 le crédit effecti",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "445*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -363,8 +349,11 @@
       "label": "correspond au reliquat de crédit à rembourser de majoration d'accise sur l'élect",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "44567*",
+          "4459*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -372,8 +361,11 @@
       "label": "correspond au reliquat de crédit à rembourser de majoration d'accise sur les gaz",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "44567*",
+          "4459*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -381,8 +373,11 @@
       "label": "correspond au reliquat de crédit à rembourser de majoration d'accise sur les cha",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "44567*",
+          "4459*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -408,8 +403,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -454,8 +448,13 @@
       "label": "correspond au montant d'accise sur les autres produits énergétiques constaté col",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -463,8 +462,11 @@
       "label": "correspond au reliquat de crédit à rembourser d'accise sur l'électricité.",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "44567*",
+          "4459*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -472,8 +474,11 @@
       "label": "correspond au reliquat de crédit à rembourser d'accise sur les gaz naturels.",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "44567*",
+          "4459*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -481,8 +486,11 @@
       "label": "correspond au reliquat de crédit à rembourser d'accise sur les charbons.",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "44567*",
+          "4459*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -500,8 +508,7 @@
       "label": ":**",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "option"
       }
     },
     {
@@ -509,8 +516,13 @@
       "label": "correspond au reliquat de crédit à rembourser d'accise sur les autres produits é",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {

@@ -11,7 +11,8 @@
       "label": "Dont amortissement des souscriptions dans des PME innovantes (art. 217 octies)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -19,7 +20,11 @@
       "label": "Dont amortissement exceptionnel de 25% des constructions nouvelles ( art. 39 quinquies D)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "213*",
+          "212*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -27,7 +32,10 @@
       "label": "Produits exceptionnels sur opérations de gestion N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -35,7 +43,10 @@
       "label": "Produits exceptionnels sur opérations en capital N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -43,7 +54,11 @@
       "label": "Reprises sur provisions et transferts de charges N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -51,7 +66,10 @@
       "label": "Produits exceptionnels N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -59,7 +77,10 @@
       "label": "Charges exceptionnelles sur opérations de gestion N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -67,7 +88,10 @@
       "label": "Charges exceptionnelles sur opérations en capital N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -75,7 +99,11 @@
       "label": "Dotations exceptionnelles aux amortissements et provisions N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -83,7 +111,10 @@
       "label": "Charges exceptionnelles N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -91,7 +122,7 @@
       "label": "Résultat exceptionnel N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -99,7 +130,10 @@
       "label": "Participation des salariés aux résultats de l'entreprise N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "691*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -107,7 +141,11 @@
       "label": "Impôt sur les bénéfices N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -115,7 +153,10 @@
       "label": "Total des produits N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -123,7 +164,10 @@
       "label": "Total des charges N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -131,7 +175,8 @@
       "label": "Bénéfice ou perte N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -139,7 +184,10 @@
       "label": "Produits nets partiels sur opérations à long terme N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -147,7 +195,8 @@
       "label": "Crédit bail mobilier N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -155,7 +204,8 @@
       "label": "Crédit bail immobilier N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -163,7 +213,9 @@
       "label": "Dons faits aux organismes d'intérêt général art 238 b du CGI N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -171,7 +223,10 @@
       "label": "Produits de locations immobilières N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -179,7 +234,10 @@
       "label": "Produits d'exploitation afférents à des exercices antérieurs N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -187,7 +245,10 @@
       "label": "Charges d'exploitation afférentes à des exercices antérieurs N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -195,7 +256,10 @@
       "label": "Produits concernant les entreprises liées N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -203,7 +267,8 @@
       "label": "Intérêts concernant les entreprises liées N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -211,7 +276,11 @@
       "label": "Transferts de charges N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -219,7 +288,8 @@
       "label": "Cotisations personnelles de l'exploitant N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -227,7 +297,10 @@
       "label": "Produits de redevances pour concessions de brevets et de licences N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -235,7 +308,10 @@
       "label": "Charges de redevances pour concessions de brevets et de licences N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -243,7 +319,10 @@
       "label": "Primes et cotisations sociales complémentaires personnelles facultatives",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -251,7 +330,10 @@
       "label": "Primes et cotisations sociales complémentaires personnelles obligatoires",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -259,7 +341,10 @@
       "label": "Détail des produits et charges exceptionnels, libellé du produit ou de la charge",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -267,7 +352,10 @@
       "label": "Détail des produits et charges sur exercices antérieurs",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -275,7 +363,10 @@
       "label": "Détail des produits et charges exceptionnels, montant de la charge exceptionnelle",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -283,7 +374,8 @@
       "label": "Montant de la charge antérieure",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -291,7 +383,10 @@
       "label": "Détail des produits et charges exceptionnels, montant du produit exceptionnel",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -299,7 +394,8 @@
       "label": "Produit antérieur",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -307,7 +403,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option"
       }
     },
     {
@@ -315,7 +411,10 @@
       "label": "dont montant des cotisations sociales obligatoires hors CSG/CRDS",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "645*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -323,7 +422,8 @@
       "label": "dont cotisations facultatives Madelin",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -331,7 +431,8 @@
       "label": "dont cotisations facultatives aux nouveaux plans d’épargne retraite",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -339,7 +440,8 @@
       "label": "Dont montant de l'amortissement du fonds de commerce (en application de l'article 39, 1-2°, al.3)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -347,7 +449,10 @@
       "label": "Dont primes et cotisations sociales professionnelles",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     }
   ]

@@ -11,7 +11,10 @@
       "label": "Immobilisations incorporelles, fonds commercial, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -19,7 +22,12 @@
       "label": "Autres immobilisations incorporelles, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "206*",
+          "208*",
+          "209*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -27,7 +35,10 @@
       "label": "Immobilisations corporelles, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -35,7 +46,11 @@
       "label": "Immobilisations financières, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -43,7 +58,9 @@
       "label": "Total I de l'actif immobilisé, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -51,7 +68,10 @@
       "label": "Stocks de matières premières, d'approvisionnements et en cours de production, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "31*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -59,7 +79,10 @@
       "label": "Stocks de marchandises, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -67,7 +90,10 @@
       "label": "Avances et acomptes versés sur commandes, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "409*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -75,7 +101,10 @@
       "label": "Créances clients et comptes rattachés, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "411*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -83,7 +112,14 @@
       "label": "Autres créances, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "409*",
+          "42*",
+          "43*",
+          "44*",
+          "45*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -91,7 +127,10 @@
       "label": "Valeurs mobilières de placement, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -99,7 +138,18 @@
       "label": "Disponibilités, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "51*",
+          "52*",
+          "53*",
+          "54*",
+          "55*",
+          "56*",
+          "57*",
+          "58*",
+          "59*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -107,7 +157,10 @@
       "label": "Charges constatées d'avance, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "486*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -115,7 +168,9 @@
       "label": "Total II de l'actif circulant, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -123,7 +178,9 @@
       "label": "Total général de l'actif, brut",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -131,7 +188,10 @@
       "label": "Immobilisations incorporelles, fonds commercial, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -139,7 +199,12 @@
       "label": "Autres immobilisations incorporelles, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "206*",
+          "208*",
+          "209*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -147,7 +212,10 @@
       "label": "Immobilisations corporelles, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -155,7 +223,11 @@
       "label": "Immobilisations financières, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -163,7 +235,11 @@
       "label": "Total I de l'actif immobilisé, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -171,7 +247,10 @@
       "label": "Stocks de matières premières, d'approvisionnements et en cours de production, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "31*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -179,7 +258,10 @@
       "label": "Stocks de marchandises, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -187,7 +269,10 @@
       "label": "Avances et acomptes versés sur commandes, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "409*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -195,7 +280,10 @@
       "label": "Créances clients et comptes rattachés, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "411*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -203,7 +291,14 @@
       "label": "Autres créances, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "409*",
+          "42*",
+          "43*",
+          "44*",
+          "45*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -211,7 +306,10 @@
       "label": "Valeurs mobilières de placement, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -219,7 +317,18 @@
       "label": "Disponibilités, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "51*",
+          "52*",
+          "53*",
+          "54*",
+          "55*",
+          "56*",
+          "57*",
+          "58*",
+          "59*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -227,7 +336,10 @@
       "label": "Charges constatées d'avance, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "486*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -235,7 +347,11 @@
       "label": "Total II de l'actif circulant, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -243,7 +359,11 @@
       "label": "Total général de l'actif, amortissements et provisions",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -251,7 +371,10 @@
       "label": "Immobilisations incorporelles, fonds commercial, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -259,7 +382,12 @@
       "label": "Autres immobilisations incorporelles, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "206*",
+          "208*",
+          "209*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -267,7 +395,10 @@
       "label": "Immobilisations corporelles, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -275,7 +406,11 @@
       "label": "Immobilisations financières, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -283,7 +418,9 @@
       "label": "Total I de l'actif immobilisé, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -291,7 +428,10 @@
       "label": "Stocks de matières premières, d'approvisionnements et en cours de production, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "31*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -299,7 +439,10 @@
       "label": "Stocks de marchandises, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -307,7 +450,10 @@
       "label": "Avances et acomptes versés sur commandes, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "409*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -315,7 +461,10 @@
       "label": "Créances clients et comptes rattachés, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "411*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -323,7 +472,14 @@
       "label": "Autres créances, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "409*",
+          "42*",
+          "43*",
+          "44*",
+          "45*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -331,7 +487,10 @@
       "label": "Valeurs mobilières de placement, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -339,7 +498,18 @@
       "label": "Disponibilités, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "51*",
+          "52*",
+          "53*",
+          "54*",
+          "55*",
+          "56*",
+          "57*",
+          "58*",
+          "59*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -347,7 +517,10 @@
       "label": "Charges constatées d'avance, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "486*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -355,7 +528,9 @@
       "label": "Total II de l'actif circulant, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -363,7 +538,9 @@
       "label": "Total général de l'actif, net N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -371,7 +548,8 @@
       "label": "Réserve relative à l'achat d'œuvres d'art d'artistes vivants",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -379,7 +557,11 @@
       "label": "Comptes courants d'associés",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "454*",
+          "455*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -387,7 +569,10 @@
       "label": "Capital social ou individuel",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -395,7 +580,12 @@
       "label": "Écarts de réévaluation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "105*",
+          "106*",
+          "107*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -403,7 +593,8 @@
       "label": "Réserve légale",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -411,7 +602,10 @@
       "label": "Réserves réglementées exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "11*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -419,7 +613,8 @@
       "label": "Autres réerves",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -427,7 +622,11 @@
       "label": "Report à nouveau",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "11*",
+          "12*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -435,7 +634,7 @@
       "label": "Résultat de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -443,7 +642,10 @@
       "label": "Provisions réglementées",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -451,7 +653,9 @@
       "label": "Total I des capitaux propres",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -459,7 +663,10 @@
       "label": "Provisions pour risques et charges",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -467,7 +674,10 @@
       "label": "Emprunts et dettes assimilées",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "16*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -475,7 +685,10 @@
       "label": "Avances et acomptes reçus sur commandes en cours",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "419*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -483,7 +696,10 @@
       "label": "Fournisseurs et comptes rattachés",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "40*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -491,7 +707,13 @@
       "label": "Autres dettes",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "46*",
+          "47*",
+          "48*",
+          "419*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -499,7 +721,10 @@
       "label": "Produits constatés d'avance",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "487*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -507,7 +732,9 @@
       "label": "Total III des dettes",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -515,7 +742,9 @@
       "label": "Total général du passif",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -523,7 +752,11 @@
       "label": "Immobilisations financières à moins d'un an",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -531,7 +764,8 @@
       "label": "Créances à plus d'un an",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -539,7 +773,11 @@
       "label": "Comptes courants d'associés débiteurs",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "454*",
+          "455*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -547,7 +785,8 @@
       "label": "Dettes à plus d'un an",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -555,7 +794,8 @@
       "label": "Coût de revient des immobilisations acquises ou créées lors de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -563,7 +803,10 @@
       "label": "Prix de vente hors TVA des immobilisations cédées au cours de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "445*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -571,7 +814,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option"
       }
     },
     {
@@ -579,7 +822,11 @@
       "label": "Subventions d’investissement",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "13*",
+          "77*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -587,7 +834,10 @@
       "label": "dont montant de la TVA",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "445*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -595,7 +845,12 @@
       "label": "Dettes fiscales et sociales",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "42*",
+          "43*",
+          "44*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -603,7 +858,8 @@
       "label": "Crédit bail immobilier",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -611,7 +867,10 @@
       "label": "Autres charges, cotisations versées aux organisations syndicales et professionnelles",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -619,7 +878,11 @@
       "label": "Autres charges externes",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "61*",
+          "62*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -627,7 +890,10 @@
       "label": "Dotations aux amortissements",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "681*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -635,7 +901,10 @@
       "label": "Dotations aux dépréciations",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "68*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -643,7 +912,10 @@
       "label": "Autres charges",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -651,7 +923,10 @@
       "label": "Total des charges d'exploitation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -659,7 +934,7 @@
       "label": "Résultat d'exploitation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -667,7 +942,10 @@
       "label": "Produits financiers",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -675,7 +953,10 @@
       "label": "Produits exceptionnels",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -683,7 +964,10 @@
       "label": "Charges financières",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -691,7 +975,7 @@
       "label": "Déficit de l'exercice reporté en arrière pour entreprises IS",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -699,7 +983,7 @@
       "label": "Report du déficit",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -707,7 +991,8 @@
       "label": "Exonérations ou abattements sur le bénéfice et exonération entreprises nouvelles ou zone franche Corse",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -715,7 +1000,8 @@
       "label": "Déductions diverses",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -723,7 +1009,7 @@
       "label": "Déficit fiscal avant imputation des déficits antérieurs",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -731,7 +1017,7 @@
       "label": "Déficits antérieurs reportables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -739,7 +1025,7 @@
       "label": "Déficit fiscal après imputation des déficits",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -747,7 +1033,8 @@
       "label": "Crédit bail mobilier",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -755,7 +1042,8 @@
       "label": "Investissements et souscriptions outre-mer",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -763,7 +1051,7 @@
       "label": "Détail des divers à réintégrer au résultat fiscal, libellé",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -771,7 +1059,7 @@
       "label": "Détail des divers à réintégrer au résultat fiscal, montant",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -779,7 +1067,7 @@
       "label": "Détail des divers à déduire du résultat fiscal, libellé",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -787,7 +1075,7 @@
       "label": "Détail des divers à déduire du résultat fiscal, montant",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -795,7 +1083,8 @@
       "label": "Déduction pour entreprise nouvelle, art 44 seixes",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -803,7 +1092,8 @@
       "label": "Déduction pour zone franche urbaine , art 44 octies A",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -811,7 +1101,8 @@
       "label": "Déduction pour jeune entreprise innovante, art 44 sexies A",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -819,7 +1110,8 @@
       "label": "Déduction pour zone franche d'activité NG, art 44 quaterdecies",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -827,7 +1119,8 @@
       "label": "Zone de développement prioritaire (44 septdecies)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -835,7 +1128,8 @@
       "label": "Déduction exceptionnelle (art 39 decies B)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -843,7 +1137,8 @@
       "label": "Déduction exceptionnelle (art 39 decies C)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -851,7 +1146,8 @@
       "label": "Déduction exceptionnelle (art 39 decies D)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -859,7 +1155,8 @@
       "label": "Déduction exceptionnelle simulateur de conduite (art. 39 decies E)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -867,7 +1164,8 @@
       "label": "Déduction exceptionnelle (art. 39 decies G)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -875,7 +1173,8 @@
       "label": "France Ruralités Revitalisation (FRR) (art.44 quindecies A)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -883,7 +1182,10 @@
       "label": "Immobilisations incorporelles, fonds commercial, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -891,7 +1193,12 @@
       "label": "Autres immobilisations incorporelles, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "206*",
+          "208*",
+          "209*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -899,7 +1206,10 @@
       "label": "Immobilisations corporelles, terrains, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "211*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -907,7 +1217,11 @@
       "label": "Immobilisations corporelles, constructions, valeur brute en fin d'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "213*",
+          "212*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -915,7 +1229,10 @@
       "label": "Immobilisations corporelles, installations techniques matériel et outillages industriels, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "215*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -923,7 +1240,10 @@
       "label": "Immobilisations corporelles, installations générales et aménagements divers, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -931,7 +1251,10 @@
       "label": "Immobilisations corporelles, matériel de transport, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -939,7 +1262,10 @@
       "label": "Autres immobilisations corporelles, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -947,7 +1273,11 @@
       "label": "Immobilisations financières, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -955,7 +1285,9 @@
       "label": "Total des immobilisations, valeur brute à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -963,7 +1295,10 @@
       "label": "Immobilisations incorporelles, fonds commercial, réévaluation légale, valeur d'origine en fin exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -971,7 +1306,10 @@
       "label": "Immobilisations corporelles, terrains, réévaluation légale, valeur d'origine en fin exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "211*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -979,7 +1317,10 @@
       "label": "Immobilisations corporelles, installations générales et aménagements divers, réévaluation légale, valeur d'origine en fin exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -987,7 +1328,10 @@
       "label": "Immobilisations corporelles, matériel de transport, réévaluation légale, valeur d'origine en fin exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -995,7 +1339,10 @@
       "label": "Autres immobilisations corporelles, réévaluation légale, valeur d'origine en fin exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1003,7 +1350,11 @@
       "label": "Immobilisations financières, réévaluation légale, valeur d'origine en fin exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1011,7 +1362,12 @@
       "label": "Autres immobilisations incorporelles, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "206*",
+          "208*",
+          "209*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1019,7 +1375,10 @@
       "label": "Amortissements sur immobilisations corporelles, terrains, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "211*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1027,7 +1386,11 @@
       "label": "Amortissements sur immobilisations corporelles, constructions, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "213*",
+          "212*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1035,7 +1398,10 @@
       "label": "Amortissements sur immobilisations corporelles, installations techniques, matériel et outillage industriels, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "215*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1043,7 +1409,10 @@
       "label": "Amortissements sur immobilisations corporelles, installations générales, agencements et aménagements divers, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1051,7 +1420,10 @@
       "label": "Amortissements sur immobilisations corporelles, matériel de transport, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1059,7 +1431,10 @@
       "label": "Amortissements sur autres immobilisations corporelles, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1067,7 +1442,10 @@
       "label": "Total des amortissements sur  immobilisations, augmentations : dotations de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "68*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1075,7 +1453,10 @@
       "label": "Amortissements sur immobilisations corporelles, installations techniques, matériel et outillage industriels, diminutions pour éléments sortis de l'actif et reprises",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "215*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1083,7 +1464,10 @@
       "label": "Amortissements sur immobilisations corporelles, installations générales, agencements et aménagements divers, diminutions pour éléments sortis de l'actif et reprises",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1091,7 +1475,10 @@
       "label": "Amortissements sur immobilisations corporelles, matériel de transport, diminutions pour éléments sortis de l'actif et reprises",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1099,7 +1486,10 @@
       "label": "Amortissements sur autres immobilisations corporelles, diminutions pour éléments sortis de l'actif et reprises",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1107,7 +1497,9 @@
       "label": "Total des amortissements sur  immobilisations, diminutions pour éléments sortis de l'actif et reprises",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1115,7 +1507,10 @@
       "label": "Amortissements sur immobilisations corporelles, installations générales, agencements et aménagements divers, montant à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1123,7 +1518,10 @@
       "label": "Amortissements sur immobilisations corporelles, matériel de transport, montant à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "21*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1131,7 +1529,10 @@
       "label": "Amortissements sur autres immobilisations corporelles, montant à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1139,7 +1540,9 @@
       "label": "Total des amortissements sur  immobilisations, montant à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1147,7 +1550,8 @@
       "label": "Nature de l'immobilisation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1155,7 +1559,9 @@
       "label": "Total des valeurs d'actif",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1163,7 +1569,9 @@
       "label": "Total des amortissements",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1171,7 +1579,8 @@
       "label": "Valeur résiduelle",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1179,7 +1588,9 @@
       "label": "Total des valeurs résiduelles",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1187,7 +1598,8 @@
       "label": "Prix de cession",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1195,7 +1607,9 @@
       "label": "Total des prix de cession",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1203,7 +1617,8 @@
       "label": "Plus ou moins value à court terme",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1211,7 +1626,9 @@
       "label": "Total des plus ou moins values à court terme",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1219,7 +1636,8 @@
       "label": "Régularisations sur les plus ou moins values à court terme",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1227,7 +1645,9 @@
       "label": "Total des plus ou moins values nettes à court terme",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1235,7 +1655,8 @@
       "label": "Plus values taxables a 16,5%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1243,7 +1664,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option"
       }
     },
     {
@@ -1251,7 +1672,8 @@
       "label": "Détail plus ou moins value à LT à 15 ou 12,8 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1259,7 +1681,9 @@
       "label": "Total des plus ou moins values à LT à 15 ou 12,8 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1267,7 +1691,8 @@
       "label": "Régularisation sur plus ou moins value à LT à 15 ou 12,8 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1275,7 +1700,9 @@
       "label": "Total des PMVLT à 15 ou 1,28 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1283,7 +1710,8 @@
       "label": "Détail plus ou moins value à LT à 0%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1291,7 +1719,9 @@
       "label": "Total des plus ou moins values à LT à 0%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1299,7 +1729,8 @@
       "label": "Régularisation sur plus ou moins value à LT à 0 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1307,7 +1738,9 @@
       "label": "Total des PMVLT à 0 %",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1315,7 +1748,8 @@
       "label": "Plus ou moins value a long terme a 16,5%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1323,7 +1757,9 @@
       "label": "Total des plus ou moins values a long terme a 16,5%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1331,7 +1767,8 @@
       "label": "Regularisations sur les plus ou moins values a long terme a 16,5%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1339,7 +1776,9 @@
       "label": "Total des plus ou moins values nettes a long terme a 16,5%",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1347,7 +1786,10 @@
       "label": "Provisions réglementées , amortissements dérogatoires, majoration exceptionnelle de 30 %, montant à la fin de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1355,7 +1797,11 @@
       "label": "Détail de la ventilation des dotations aux provisions, libellé",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1363,7 +1809,11 @@
       "label": "Détail de la ventilation des dotations aux provisions, montant",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1371,7 +1821,7 @@
       "label": "Déficits de l'exercice",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -1379,7 +1829,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option"
       }
     },
     {
@@ -1387,7 +1837,7 @@
       "label": "Déficit restant à reporter au titre de l'exercice précédent",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -1395,7 +1845,7 @@
       "label": "Déficits imputés",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -1403,7 +1853,7 @@
       "label": "Déficits reportables",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "resultat"
       }
     },
     {
@@ -1411,7 +1861,8 @@
       "label": "dont montant déductible des cotisations facultatives versées en application du I de l'article 154 bis du CGI dont cotisations facultatives Madelin",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1419,7 +1870,10 @@
       "label": "Sommes à réintégrer pour la détermination du revenu brut social",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1427,7 +1881,10 @@
       "label": "Sommes à déduire pour la détermination du revenu brut social",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1435,7 +1892,8 @@
       "label": "Revenu brut social (si le montant est négatif)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1443,7 +1901,8 @@
       "label": "Revenu brut social (si le montant est positif)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1451,7 +1910,11 @@
       "label": "Transferts de charges déductibles de la valeur ajoutée",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1459,7 +1922,10 @@
       "label": "Redevances pour concessions, brevets, licences et assimilés colonne B",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1467,7 +1933,8 @@
       "label": "Période de référence - du",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1475,7 +1942,8 @@
       "label": "Période de référence - au",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1483,7 +1951,13 @@
       "label": "Chiffre d'affaires de référence CVAE (report de la ligne 106, le cas échéant ajusté à 12 mois)",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": [
+          "70*",
+          "71*",
+          "72*",
+          "73*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1491,7 +1965,8 @@
       "label": "Date de cessation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1499,7 +1974,8 @@
       "label": "Pourcentage de détention de l'associé personne morale",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -1507,7 +1983,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option"
       }
     },
     {
@@ -1515,7 +1991,9 @@
       "label": "Nombre total de personnes morales associés ou actionnaires de l'entreprise",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     },
     {
@@ -1523,7 +2001,9 @@
       "label": "Nombre total de parts ou d'actions détenus par des associés ou actionnaires personnes morales de l'entreprise",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     },
     {
@@ -1531,7 +2011,9 @@
       "label": "Nombre total de personnes physiques associés ou actionnaires de l'entreprise",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     },
     {
@@ -1539,7 +2021,9 @@
       "label": "Nombre total de parts ou d'actions détenus par des associés ou actionnaires personnes physiques de l'entreprise",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
       }
     },
     {
@@ -1547,7 +2031,9 @@
       "label": "Total des lignes 901 + 903",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1555,7 +2041,9 @@
       "label": "Total des lignes 902 + 904",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -1563,7 +2051,44 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "resultat"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {

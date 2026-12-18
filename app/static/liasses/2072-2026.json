@@ -290,8 +290,10 @@
       "label": "Quote-part du montant des produits financiers réalisés par la société immobilière",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -308,8 +310,11 @@
       "label": "Intérêts des comptes courants d'associés",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "454*",
+          "455*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -326,8 +331,10 @@
       "label": "Quote-part des frais et charges déductibles",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -353,8 +360,7 @@
       "label": "Quote-part du revenu net ou déficit",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -408,8 +414,10 @@
       "label": "Primes d'assurances",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -426,8 +434,10 @@
       "label": "Charges récupérables non récupérées au départ du locataire",
       "type": "montant",
       "source": {
-        "type": "option",
-        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -453,8 +463,11 @@
       "label": "Provisions pour charges de copropriété payées par les copropriétaires bailleurs et régularisations éventuelles de provisions antérieures",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -526,8 +539,13 @@
       "label": "Chiffre d'affaires de référence CVAE",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "70*",
+          "71*",
+          "72*",
+          "73*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -562,8 +580,10 @@
       "label": "Frais et charges autres qu' intérêts d'emprunts",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "16*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -571,8 +591,10 @@
       "label": "Intérêts des emprunts",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "16*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -609,8 +631,10 @@
       "label": "Montant global des produits financiers réalisés par la société immobilière",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -618,8 +642,10 @@
       "label": "Montant global des produits exceptionnels (plus-values de cession) réalisés par la société immobilière",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -647,8 +673,10 @@
       "label": "Montant global des charges exceptionnelles (moins-values de cession) réalisées par la société immobilière",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -797,8 +825,7 @@
       "label": "Résultat d'exploitation BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -806,8 +833,7 @@
       "label": "Résultat d'exploitation BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -815,8 +841,7 @@
       "label": "Résultat financier BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -824,8 +849,7 @@
       "label": "Résultat financier BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -833,8 +857,7 @@
       "label": "Résultat exceptionnel BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -842,8 +865,7 @@
       "label": "Résultat exceptionnel BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -851,8 +873,7 @@
       "label": "Résultat fiscal BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -860,8 +881,7 @@
       "label": "Résultat fiscal BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -927,8 +947,13 @@
       "label": "Autres produits de gestion courante BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -936,9 +961,10 @@
       "label": "Total des produits d’exploitation BIC/IS",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -946,8 +972,11 @@
       "label": "Achat et autres charges externes BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "61*",
+          "62*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -964,8 +993,10 @@
       "label": "Charges de personnel BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -973,8 +1004,10 @@
       "label": "Autres charges de gestion courante BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -982,8 +1015,11 @@
       "label": "Dotations aux amortissements et aux provisions BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -991,9 +1027,10 @@
       "label": "Total des charges d’exploitation BIC/IS",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1001,8 +1038,7 @@
       "label": "Résultat d'exploitation BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1010,8 +1046,11 @@
       "label": "Produits des valeurs mobilières et participations BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1019,8 +1058,13 @@
       "label": "Autres produits financiers BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1028,9 +1072,10 @@
       "label": "Total des produits financiers BIC/IS",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1038,8 +1083,10 @@
       "label": "Charges d’intérêts BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1047,8 +1094,10 @@
       "label": "Autres charges financières BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1056,9 +1105,10 @@
       "label": "Total des charges financières BIC/IS",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1066,8 +1116,7 @@
       "label": "Résultat financier BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1075,8 +1124,10 @@
       "label": "Produits de cession d’éléments d’actifs BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1084,8 +1135,13 @@
       "label": "Autres produits exceptionnels BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1093,9 +1149,10 @@
       "label": "Total des produits exceptionnels BIC/IS",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1112,8 +1169,10 @@
       "label": "Autres charges exceptionnelles BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1121,9 +1180,10 @@
       "label": "Total des charges exceptionnelle BIC/IS",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1131,8 +1191,7 @@
       "label": "Résultat exceptionnel BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1186,8 +1245,10 @@
       "label": "Produits financiers BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1232,8 +1293,7 @@
       "label": "Résultat fiscal BIC/IS",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1250,8 +1310,13 @@
       "label": "Autres produits de gestion courante BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1259,9 +1324,10 @@
       "label": "Total des produits d’exploitation BA",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1269,8 +1335,11 @@
       "label": "Achat et autres charges externes BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "61*",
+          "62*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1287,8 +1356,10 @@
       "label": "Charges de personnel BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1296,8 +1367,10 @@
       "label": "Autres charges de gestion courante BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1305,8 +1378,11 @@
       "label": "Dotations aux amortissements et aux provisions BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1314,9 +1390,10 @@
       "label": "Total des charges d’exploitation BA",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1324,8 +1401,7 @@
       "label": "Résultat d'exploitation BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1333,8 +1409,11 @@
       "label": "Produits des valeurs mobilières et participations BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1342,8 +1421,13 @@
       "label": "Autres produits financiers BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1351,9 +1435,10 @@
       "label": "Total des produits financiers BA",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1361,8 +1446,10 @@
       "label": "Charges d’intérêts BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1370,8 +1457,10 @@
       "label": "Autres charges financières BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1379,9 +1468,10 @@
       "label": "Total des charges financières BA",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1389,8 +1479,7 @@
       "label": "Résultat financier BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1398,8 +1487,10 @@
       "label": "Produits de cession d’éléments d’actifs BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1407,8 +1498,13 @@
       "label": "Autres produits exceptionnels BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1416,9 +1512,10 @@
       "label": "Total des produits exceptionnels BA",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1435,8 +1532,10 @@
       "label": "Autres charges exceptionnelles BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1444,9 +1543,10 @@
       "label": "Total des charges exceptionnelle BA",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1454,8 +1554,7 @@
       "label": "Résultat exceptionnel BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1473,8 +1572,10 @@
       "label": "Produits financiers BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1510,8 +1611,7 @@
       "label": "Résultat fiscal BA",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1610,8 +1710,11 @@
       "label": "Recettes brutes diverses. Subventions ANAH, indemnités d'assurance",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "13*",
+          "77*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1628,8 +1731,11 @@
       "label": "Régularisation des provisions pour charges de copropriété déduites au titre de l'année antérieure par les copropriétaires bailleurs",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -1646,8 +1752,7 @@
       "label": "Revenu ou déficit de l'immeuble",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1673,8 +1778,7 @@
       "label": "Revenu net ou déficit de l'immeuble",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1700,8 +1804,11 @@
       "label": "Revenus ou déficits relatifs aux parts détenues dans d'autres sociétés immobilières non passibles de l'impôt sur les sociétés",
       "type": "montant",
       "source": {
-        "type": "option",
-        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1709,8 +1816,7 @@
       "label": "Revenus ou déficits à répartir entre les associés",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -1811,8 +1917,7 @@
       "label": "Quote-part du résultat fiscal de la société",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     }
   ]

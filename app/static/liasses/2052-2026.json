@@ -263,8 +263,10 @@
       "label": "Ventes de marchandises, France",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -272,8 +274,10 @@
       "label": "Ventes de marchandises, exportation et livraison intracommunautaire",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -281,9 +285,10 @@
       "label": "Ventes de marchandises, total",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -347,8 +352,13 @@
       "label": "Chiffre d'affaires net, France",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "70*",
+          "71*",
+          "72*",
+          "73*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -356,8 +366,13 @@
       "label": "Chiffre d'affaires net, exportation et livraison intracommunautaire",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "70*",
+          "71*",
+          "72*",
+          "73*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -365,9 +380,10 @@
       "label": "Total des produits d'exploitation N",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -375,8 +391,11 @@
       "label": "Dotations d'exploitation pour risques et charges, dotations aux provisions N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -384,9 +403,10 @@
       "label": "Total des charges d'exploitation N",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -394,8 +414,7 @@
       "label": "Résultat d'exploitation N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -421,8 +440,10 @@
       "label": "Produits financiers de participation N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -430,8 +451,10 @@
       "label": "Produits des autres valeurs mobilières et créances de l'actif immobilisé N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -439,8 +462,10 @@
       "label": "Autres intérêts et produits assimilés N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -466,8 +491,10 @@
       "label": "Produits nets sur cessions de valeurs mobilières de placement et d’instruments de trésorerie N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -475,9 +502,10 @@
       "label": "Total des produits financiers N",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -485,8 +513,11 @@
       "label": "Dotations financières aux amortissements et provisions N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -494,8 +525,10 @@
       "label": "Charges nettes sur valeurs mobilières de placement N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -503,9 +536,10 @@
       "label": "Total des charges financières N",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -513,8 +547,7 @@
       "label": "Résultat financier N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -531,8 +564,7 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "option",
-        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+        "type": "option"
       }
     },
     {
@@ -540,8 +572,10 @@
       "label": "Produits de cessions d’immobilisation incorporelles et corporelles",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -549,8 +583,10 @@
       "label": "Valeurs comptables des immobilisations incorporelles et corporelles cédées",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "20*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -558,8 +594,11 @@
       "label": "Produits de cessions d’immobilisations financières",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -567,8 +606,11 @@
       "label": "Valeurs comptables des immobilisations financières cédées",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
       }
     }
   ]
