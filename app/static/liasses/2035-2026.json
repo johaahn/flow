@@ -2,29 +2,597 @@
   "id": "2035",
   "label": "Formulaire 2035 (DGFiP 2026)",
   "millesime": 2026,
-  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
   "endpoint": "liasse",
   "bloc": "zones_formulaires",
   "cases": [
     {
-      "code": "CAS",
-      "label": "PARTICULIERS",
+      "code": "AA",
+      "label": "Produits : subvention d'équipement, indemnités d'assurance compensant la perte élément d'actif immobilisé, produits ou recettes ayant la nature de plus-values définies à l'article 39 duodecies",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "DES",
-      "label": "associés des sociétés de personnes, le tableau de répartition des résultats entr",
+      "code": "AB",
+      "label": "Charges : les charges ou dépenses ayant la nature de moins value à l'article 39 duodecies",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "DU",
-      "label": "tableau intitulée « **Report du total de la dernière annexe** » permet le report",
+      "code": "BA",
+      "label": "Adresse des cabinets secondaires, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "En cas de changement, adresse au 1er janvier, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DA",
+      "label": "Adresse du domicile de l'exploitant, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Nature de l'activité",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FA",
+      "label": "Dénomination et adresse du groupement, de la société, désignation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FG",
+      "label": "Bénéfice imposable",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FH",
+      "label": "Déficit déductible",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FJ",
+      "label": "Plus-values nette à long terme imposable au taux de 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FV",
+      "label": "Revenus de capitaux mobiliers, avoirs fiscaux et crédits d'impôts inclus",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Nom et adresse du comptable,  nom et prénom ou désignation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Nom et adresse du conseil, nom et prénom ou désignation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KA",
+      "label": "Nom et adresse de l'AGA, de l'OMGA ou du viseur conventionné, désignation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ME",
+      "label": "Date de début d'exercice de la profession",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MG",
+      "label": "Plus value à long terme dont l'imposition est différée de deux ans, art 39-15-1-1",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NA",
+      "label": "Entreprise nouvelle art 44 sexies?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NB",
+      "label": "Activité exercée en zone franche urbaine - terrictoire entrepreneur, art. 44 octies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NC",
+      "label": "Jeune entreprise innovante art 44 sexies O A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ND",
+      "label": "Date de début d'activité ou de création dans le régime d'exonération ou d'abattement visé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NE",
+      "label": "Autres dispositifs?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NF",
+      "label": "Date de création ou d'entrée dans un des régimes visés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NG",
+      "label": "Exonération ou abattement pratiqué sur le bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NH",
+      "label": "Exonération ou abattement pratiqué sur les PVLT imposables au taux de 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NN",
+      "label": "Plus value à long terme exonérée, art 238 quindecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NP",
+      "label": "Plus value à long terme exonérée, art 151 septies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NQ",
+      "label": "Plus value à long terme exonérée, art 151 septies B",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NR",
+      "label": "Plus value à long terme exonérée, art 151 septies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Zone de revitalisation rurale, art. 44 quindecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PD",
+      "label": "Visa par une AGA ou OMGA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PE",
+      "label": "Visa par viseur conventionné",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "L'entreprise dispose-t-elle d'une comptabilité informatisée ?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "Si oui, indication du logiciel utilisé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Bénéfice - BNC non-professionnels",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Déficit - BNC non-professionnels",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Plus-values - BNC non-professionnels",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Exonérations sur le bénéfice non-professionnel",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "Exonération sur le bénéfice non-professionnel « jeunes artistes »",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Plus-value à long terme imposables au taux de 12,8%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "Plus-value à court-terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Produits : quote-part de subvention d'équipement et indemnités d'assurance compensant la perte d'un élément d'actif immobilisé, produits ou recettes ayant la nature de plus-values définies à l'art. 39 duodécies :",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "Charges : les charges ou dépenses ayant la nature de moins-value définie à l'art. 39 duodécies :",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Résultat net imposé au taux de 10 % :",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "ECF",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "Dénomination du prestataire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Zone France Ruralités Revitalisation, art. 44 quindecies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Recettes, à déduire honoraires rétrocédés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Détail des dépenses professionnelles, pertes diverses, libellé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "Dépenses professionnelles, frais de personnel, salaires nets et avantages en nature",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Dépenses professionnelles, frais de personnel, charge sociales sur salaires, parts patronale et ouvrière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Dépenses professionnelles, impôts et taxes, TVA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Dépenses professionnelles, contribution économique territoriale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Dépenses professionnelles, loyers et charges locatives",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Dépenses professionnelles, location de matériel et de mobilier",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "Dépenses professionnelles, total des travaux, fournitures et services extérieurs",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Dépenses professionnelles, total transports et déplacements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "Dépenses professionnelles, charges sociales personnelles totales",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "Dépenses professionnelles, frais de réception, de représentation et de congrès",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "Dépenses professionnelles,  total des frais de gestion",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "Dépenses professionnelles, frais financiers",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "Dépenses professionnelles, pertes financières",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Total des dépenses professionnelles,",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Dépenses professionnelles, autres impôts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Dépenses professionnelles, charges sociales personnelles obligatoires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BU",
+      "label": "Dépenses professionnelles, charges sociales personnelles – dont facultatives aux nouveaux plans d’épargne retraite",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BV",
+      "label": "Contribution sociale généralisée déductible",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Dépenses professionnelles, entretien et réparations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Dépenses professionnelles, personnel intérimaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "Dépenses professionnelles, petit outillage",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "Dépenses professionnelles, chauffage, eau électricité",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Dépenses professionnelles, honoraire ne constituant pas des rétrocessions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Dépenses professionnelles, primes d'assurance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EJ",
+      "label": "Dépenses professionnelles, autres frais de déplacement, voyages",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Dépenses professionnelles, fournitures de bureau, frais de documentation, de correspondance et de téléphone",
       "type": "montant",
       "source": {
         "type": "manuel"
@@ -32,7 +600,495 @@
     },
     {
       "code": "EL",
-      "label": "ne doit pas comprendre le montant des loyers et redevances.",
+      "label": "Dépenses professionnelles,  frais d'actes et de contentieux",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Dépenses professionnelles, cotisations syndicales et professionnelles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EN",
+      "label": "Dépenses professionnelles, autres frais divers de gestion",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FC",
+      "label": "Montant des salaires nets perçus",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FD",
+      "label": "Nombre de salariés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FF",
+      "label": "Année d'adhésion à l'association agréée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GB",
+      "label": "Comptabilité tenue selon les règles recettes dépenses?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GC",
+      "label": "Comptabilité tenue selon les règles créances dettes?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GD",
+      "label": "Comptabilité tenue hors taxe?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GE",
+      "label": "Comptabilité tenue taxe incluse?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GF",
+      "label": "Frais de véhicule",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GG",
+      "label": "Frais de véhicules, évaluation forfaitaire?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GH",
+      "label": "Si vous êtes adhérent d'une association agréée, veuillez cocher la case",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GJ",
+      "label": "Montant des immobilisations, report du total des bases amortissables hors TVA déductible",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GK",
+      "label": "Non assujetti à la TVA?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GL",
+      "label": "Recettes, à déduire, suppléments rétrocédés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Dépenses professionnelles, charges sociales personnelles – dont facultatives Madelin",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Détermination du résultat, plus value à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Détermination du résultat, divers à réintégrer",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Bénéfice société civile de moyens",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Détermination du résultat, total à intégrer",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Détermination du résultat, insuffisance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Détermination du résultat, frais d'établissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Détermination du résultat, dotations aux amortissements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Détermination du résultat, moins values à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CL",
+      "label": "Détermination du résultat, divers à déduire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CM",
+      "label": "Détermination du résultat, déficit société civile de moyens",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Détermination du résultat, total des déductions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CP",
+      "label": "Détermination du résultat, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CR",
+      "label": "Détermination du résultat, déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CS",
+      "label": "Dont exonération sur le bénéfice Zone Franche Urbaine - territoire entrepreneur",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CT",
+      "label": "Abondement pour l'épargne salariale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CX",
+      "label": "Montant de la TVA afférente aux recettes brutes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CY",
+      "label": "Montant de la TVA afférente aux achats de biens et services autres qu'immobilisations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CZ",
+      "label": "Montant de la TVA afférente aux honoraires rétrocédés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DF",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Divers à déduire, exonération jeune entreprise innovante",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DJ",
+      "label": "Exonération sur le bénéfice, entreprise nouvelle",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DK",
+      "label": "Dont exonération médecins \"zones déficitaires en offre de soins\"",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DL",
+      "label": "Divers à déduire, abattement sur le bénéfice jeunes artistes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DM",
+      "label": "Divers à déduire, déductions médecins conventionnés du secteur I",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FB",
+      "label": "Détail des divers à déduire, montant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "Barème kilométrique, total des amortissements réintégrés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HE",
+      "label": "Barème kilométrique, montant total déduit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Taxe professionnelle, recettes provenant d'activitées exonérées à titre permanent",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CQ",
+      "label": "Motorisation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DP",
+      "label": "Sommes à réintégrer pour la détermination du revenu brut social",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DQ",
+      "label": "Sommes à déduire pour la détermination du revenu brut social",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DR",
+      "label": "Revenu brut social (si le montant est négatif)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DS",
+      "label": "Revenu brut social (si le montant est positif)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DT",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EH",
+      "label": "TVA déductible afférente aux dépenses mentionnées aux lignes EJ à EP",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EI",
+      "label": "Total des recettes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EO",
+      "label": "Frais divers de gestion",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EP",
+      "label": "TVA incluse dans les recettes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ER",
+      "label": "Total des dépenses",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ES",
+      "label": "Valeur ajoutée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ET",
+      "label": "Loyers et redevances, à l'exception de ceux afférents à des immobilisations corporelles mises à disposition dans le cadre  d'une convention de location-gérance ou de crédit-bail ou encore d'une convention de location de plus de 6 mois",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EU",
+      "label": "Taxes sur le chiffre d'affaires et assimilées, contributions indirectes, taxe intérieure de consommation sur les produits énergétiques",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EW",
+      "label": "Dotations aux amortissements afférentes à des immobilisations corporelles mises à disposition dans le cadre d'une convention de location-gérance ou de crédit-bail ou encore d'une convention de location de plus de 6 mois, en proportion de la seule période de location-gérance, de crédit-bail ou de location",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EX",
+      "label": "Moins-values de cession d'éléments d'immobilisations corporelles et incorporelles lorsqu'elles se rapportent à une activité normale et courante",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EY",
+      "label": "Plus-values de cession d'éléments d'immobilisations corporelles et incorporelles lorsqu'elles se rapportent à une activité normale et courante",
       "type": "montant",
       "source": {
         "type": "manuel"
@@ -40,18 +1096,346 @@
     },
     {
       "code": "JU",
-      "label": "de l'annexe n° 2035-E-SD est à reporter sur la déclaration n°1330-CVAE-SD que do",
+      "label": "Valeur ajoutée assujettie à la CVAE (à reporter sur le 1329 et la 1330-CVAE) si différend de zéro",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "LES",
-      "label": "sommes versées à des personnes non salariées dont les services ont été rémunérés",
+      "code": "KB",
+      "label": "Période de référence - du",
       "type": "montant",
       "source": {
         "type": "manuel"
+      }
+    },
+    {
+      "code": "KC",
+      "label": "Période de référence - au",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KD",
+      "label": "Chiffre d'affaires de référence CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KG",
+      "label": "Date de cessation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Pourcentage de détention de l'associé personne morale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Nombre total de personnes associés ou actionnaires personnes morales de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GU",
+      "label": "Nombre total de parts ou d'actions détenus par des associés ou actionnaires personnes morales de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GV",
+      "label": "Nombre total de personnes associés ou actionnaires personnes physiques de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Nombre total de parts ou d'actions détenus par des associés ou actionnaires personnes physiques de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FW",
+      "label": "Détermination des plus ou moins values, prix de cession",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HL",
+      "label": "Détermination des plus ou moins values, plus et moins values à long terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JB",
+      "label": "Détermination des plus ou moins values, plus value nette à long terme imposable",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JC",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JD",
+      "label": "Plus values à court terme exonérées, article 151 septies du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JF",
+      "label": "Plus values à long terme exonérées, article 151 septies du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JH",
+      "label": "Plus values à court terme exonérées, article 151 septies A du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JJ",
+      "label": "Plus values à long terme exonérées, article 151 septies A du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JK",
+      "label": "Plus values à long terme exonérées, article 151 septies B du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JL",
+      "label": "Plus values à court terme exonérées, article 238 quindecies du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JM",
+      "label": "Plus values à long terme exonérées, article 238 quindecies du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KE",
+      "label": "Véhicules inscrits au registre des immobilisations, utilisation du barème forfaitaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KF",
+      "label": "Fraction d'amortissement revenant à l'associé d'une société civile de moyens",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KH",
+      "label": "Détermination des plus ou moins values, date d'acquisition",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KJ",
+      "label": "Détermination des plus ou moins values, valeur d'origine",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KK",
+      "label": "Détermination des plus ou moins values, amortissements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KL",
+      "label": "Détermination des plus ou moins values, valeur résiduelle",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KM",
+      "label": "Détermination des plus ou moins values, si option pour l'étalement de la plus-value à court terme, montant pour lequel  l'imposition est différée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KN",
+      "label": "Détermination des plus ou moins values, date de cession",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LA",
+      "label": "Associé personne morale, Dénomination",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LB",
+      "label": "Associé personne morale, Part dans les résultats en %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LC",
+      "label": "Associé personne morale, Quote-part du résultat fiscal",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LD",
+      "label": "Associé personne physique, Charges professionnelles individuelles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LE",
+      "label": "Associé personne physique, Montant net",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LF",
+      "label": "Associé personne morale, Répartition de la plus value nette à long terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MB",
+      "label": "Répartition des résultats entre les associés, total des parts dans les résultats en %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MC",
+      "label": "Répartition des résultats entre les associés, total des quotes part du résultat",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MF",
+      "label": "Répartition des résultats entre les associés, total des répartitions de la plus value nette à long terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "Associé personne physique, Ville de naissance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Associé personne physique, Associé ayant la qualité de gérant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

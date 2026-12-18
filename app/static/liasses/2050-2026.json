@@ -2,13 +2,13 @@
   "id": "2050",
   "label": "Formulaire 2050 (DGFiP 2026)",
   "millesime": 2026,
-  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
   "endpoint": "liasse",
   "bloc": "zones_formulaires",
   "cases": [
     {
       "code": "AB",
-      "label": "",
+      "label": "Frais d'établissement, brut",
       "type": "montant",
       "source": {
         "comptes": "20*",
@@ -17,7 +17,7 @@
     },
     {
       "code": "AC",
-      "label": "",
+      "label": "Frais d'établissement, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "203*",
@@ -44,7 +44,7 @@
     },
     {
       "code": "AF",
-      "label": "",
+      "label": "Concessions, brevets et droits similaires, brut",
       "type": "montant",
       "source": {
         "comptes": "207*",
@@ -53,7 +53,7 @@
     },
     {
       "code": "AH",
-      "label": "",
+      "label": "Fonds commercial, brut",
       "type": "montant",
       "source": {
         "comptes": "21*",
@@ -62,7 +62,7 @@
     },
     {
       "code": "AI",
-      "label": "",
+      "label": "Fonds commercial,  amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "213*",
@@ -71,7 +71,7 @@
     },
     {
       "code": "AJ",
-      "label": "",
+      "label": "Autres immobilisations incorporelles, brut",
       "type": "montant",
       "source": {
         "comptes": "215*",
@@ -80,7 +80,7 @@
     },
     {
       "code": "AK",
-      "label": "",
+      "label": "Autres immobilisations incorporelles, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "218*",
@@ -89,7 +89,7 @@
     },
     {
       "code": "AO",
-      "label": "",
+      "label": "Terrains, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "23*",
@@ -98,7 +98,7 @@
     },
     {
       "code": "AQ",
-      "label": "",
+      "label": "Constructions, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "26*",
@@ -107,7 +107,7 @@
     },
     {
       "code": "AR",
-      "label": "",
+      "label": "Installations techniques, matériel et outillages industriels, brut",
       "type": "montant",
       "source": {
         "comptes": "27*",
@@ -116,7 +116,7 @@
     },
     {
       "code": "AS",
-      "label": "",
+      "label": "Installations techniques, matériel et outillages industriels, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "274*",
@@ -134,7 +134,7 @@
     },
     {
       "code": "BB",
-      "label": "",
+      "label": "Créances rattachées à des participations, brut",
       "type": "montant",
       "source": {
         "comptes": "32*",
@@ -143,7 +143,7 @@
     },
     {
       "code": "BC",
-      "label": "",
+      "label": "Créances rattachées à des participations, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "33*",
@@ -152,7 +152,7 @@
     },
     {
       "code": "BD",
-      "label": "",
+      "label": "Autres titres immobilisés, brut",
       "type": "montant",
       "source": {
         "comptes": "34*",
@@ -161,7 +161,7 @@
     },
     {
       "code": "BE",
-      "label": "",
+      "label": "Autres titres immobilisés, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "35*",
@@ -170,7 +170,7 @@
     },
     {
       "code": "BH",
-      "label": "",
+      "label": "Autres immobilisations financières, brut",
       "type": "montant",
       "source": {
         "comptes": "40*",
@@ -179,7 +179,7 @@
     },
     {
       "code": "BI",
-      "label": "",
+      "label": "Autres immobilisations financières,  amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "41*",
@@ -188,7 +188,7 @@
     },
     {
       "code": "BK",
-      "label": "",
+      "label": "Total I du bilan actif immobilisé, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "50*",
@@ -197,7 +197,7 @@
     },
     {
       "code": "BL",
-      "label": "",
+      "label": "Matières premières et approvisionnements, brut",
       "type": "montant",
       "source": {
         "comptes": "51*",
@@ -206,7 +206,7 @@
     },
     {
       "code": "BM",
-      "label": "",
+      "label": "Matières premières et approvisionnements, amortissements et provisions",
       "type": "montant",
       "source": {
         "comptes": "48*",
@@ -215,7 +215,7 @@
     },
     {
       "code": "DR",
-      "label": "",
+      "label": "Installations techniques, matériel et outillages industriels, net N",
       "type": "montant",
       "source": {
         "comptes": "42*",
@@ -224,7 +224,7 @@
     },
     {
       "code": "DS",
-      "label": "",
+      "label": "Autres immobilisations corporelles, net N",
       "type": "montant",
       "source": {
         "comptes": "44*",
@@ -232,80 +232,632 @@
       }
     },
     {
-      "code": "8Y",
-      "label": "8X",
+      "code": "AA",
+      "label": "Capital souscrit non appelé brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9A",
-      "label": "8Z",
+      "code": "AG",
+      "label": "Concessions, brevets et droits similaires, amortissements et provisions",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9C",
-      "label": "9B",
+      "code": "AL",
+      "label": "Immobilisations incorporelles en cours, avances et acomptes, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9E",
-      "label": "9D",
+      "code": "AM",
+      "label": "Immobilisations incorporelles en cours, avances et acomptes, amortissements et provisions",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9G",
-      "label": "9F",
+      "code": "AN",
+      "label": "Terrains, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9J",
-      "label": "9H",
+      "code": "AP",
+      "label": "Constructions, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9L",
-      "label": "9K",
+      "code": "AT",
+      "label": "Autres immobilisations corporelles, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9N",
-      "label": "9M",
+      "code": "AU",
+      "label": "Autres immobilisations corporelles, amortissements et provisions",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9R",
-      "label": "9P",
+      "code": "AV",
+      "label": "Immobilisations corporelles en cours, avances et acomptes, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "9T",
-      "label": "9S",
+      "code": "AW",
+      "label": "Immobilisations corporelles en cours, avances et acomptes, amortissements et immobilisations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Avances et acomptes, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "Avances et acomptes, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Prêts, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Prêts, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Total I du bilan actif immobilisé, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "En cours de production de biens, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BO",
+      "label": "En cours de production de biens, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "En cours de production de services, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BQ",
+      "label": "En cours de production de services, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Produits intermédiaires et finis, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Produits intermédiaires et finis, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Marchandises, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BU",
+      "label": "Marchandises, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BV",
+      "label": "Avances et acomptes sur commandes, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BW",
+      "label": "Avances et acomptes sur commandes, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BX",
+      "label": "Clients et comptes rattachés, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BY",
+      "label": "Clients et comptes rattachés, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BZ",
+      "label": "Autres créances, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Autres créances, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Capital souscrit appelé, non versé, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Capital souscrit appelé, non versé, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Valeurs mobilières de placement, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Valeurs mobilières de placement, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Disponibilités, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Disponibilités, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Charges constatées d'avance, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CI",
+      "label": "Charges constatées d'avance, amortissements  et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Total II de l'actif circulant, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Total II de l'actif circulant, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CM",
+      "label": "Primes de remboursement des emprunts, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Écarts de conversion actif  et différences d’évaluation, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CO",
+      "label": "Total général du bilan actif, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CP",
+      "label": "Part à moins d'un an des immobilisations financières nettes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CR",
+      "label": "Part à plus d'un an",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CS",
+      "label": "Participations, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CT",
+      "label": "Participations, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CU",
+      "label": "Titres immobilisés de l’activité de portefeuille, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CV",
+      "label": "Titres immobilisés de l’activité de portefeuille, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Capital souscrit non appelé net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DH",
+      "label": "Frais d'établissement, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DK",
+      "label": "Concessions, brevets et droits similaires, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DL",
+      "label": "Fonds commercial, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DM",
+      "label": "Autres immobilisations incorporelles, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DN",
+      "label": "Immobilisations incorporelles en cours, avances et acomptes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DP",
+      "label": "Terrains,  net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DQ",
+      "label": "Constructions, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DT",
+      "label": "Immobilisations corporelles en cours, avances et acomptes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DU",
+      "label": "Avances et acomptes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DV",
+      "label": "Participations, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DW",
+      "label": "Titres immobilisés de l’activité de portefeuille, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DX",
+      "label": "Créances rattachées à des participations, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DY",
+      "label": "Autres titres immobilisés, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DZ",
+      "label": "Prêts, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Autres immobilisations financières, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Total I du bilan actif immobilisé, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Matières premières et approvisionnements, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "En cours de production de biens, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "En cours de production de services, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Produits intermédiaires et finis, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Marchandises, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EH",
+      "label": "Avances et acomptes sur commandes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EJ",
+      "label": "Clients et comptes rattachés,  net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Autres créances,  net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EL",
+      "label": "Capital souscrit appelé, non versé,  net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Valeurs mobilières de placement, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EN",
+      "label": "Disponibilités, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EP",
+      "label": "Charges constatées d'avance, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EQ",
+      "label": "Total II de l'actif circulant, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ES",
+      "label": "Primes de remboursement des emprunts, net N",
       "type": "montant",
       "source": {
         "type": "manuel"
@@ -313,143 +865,111 @@
     },
     {
       "code": "ET",
-      "label": "",
+      "label": "Écarts de conversion actif  et différences d’évaluation, net N",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "I7",
-      "label": "Impôt sur les sociétés (cf. page 9 de la notice n° 2032-NOT-SD)",
+      "code": "GH",
+      "label": "Total général du bilan actif, amortissements et provisions",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "INC",
-      "label": "Frais d'établissement et de développement",
+      "code": "GJ",
+      "label": "Total général du bilan actif, net N",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "TVA",
-      "label": "- Montant de la TVA collectée",
+      "code": "GL",
+      "label": "Part du fonds commercial représentative du droit au bail",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "WA",
-      "label": "I. RÉINTÉGRATIONS",
+      "code": "GM",
+      "label": "Clause de réserve de propriété, immobilisations",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "WB",
-      "label": "Charges non admises en déduction du résultat fiscal",
+      "code": "GN",
+      "label": "Clause de réserve de propriété, stocks",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "WR",
-      "label": "",
+      "code": "GP",
+      "label": "Clause de réserve de propriété, créances",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XH",
-      "label": "III. RÉSULTAT FISCAL",
+      "code": "GQ",
+      "label": "Valeurs mobilières de placement, actions propres",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XI",
-      "label": "Résultat fiscal avant imputation des déficits reportables",
+      "code": "GR",
+      "label": "Déposé néant?",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XJ",
-      "label": "",
+      "code": "GS",
+      "label": "Frais d'émission d'emprunt, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XL",
-      "label": "",
+      "code": "GT",
+      "label": "Frais d'émission d'emprunt, net N",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XN",
-      "label": "RÉSULTAT FISCAL",
+      "code": "GV",
+      "label": "Frais de développement, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XO",
-      "label": "",
+      "code": "GW",
+      "label": "Frais de développement, amortissements et provisions",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "XR",
-      "label": "Écarts de valeurs liquidatives sur OPC * (entreprises à l'IS)",
-      "type": "montant",
-      "source": {
-        "type": "manuel"
-      }
-    },
-    {
-      "code": "XY",
-      "label": "Réintégrations prévues à l'article 155 du CGI",
-      "type": "montant",
-      "source": {
-        "type": "manuel"
-      }
-    },
-    {
-      "code": "YK",
-      "label": "du tableau n° 2058-B-SD déposé au titre de l'exercice précédent",
-      "type": "montant",
-      "source": {
-        "type": "manuel"
-      }
-    },
-    {
-      "code": "YO",
-      "label": "YN",
-      "type": "montant",
-      "source": {
-        "type": "manuel"
-      }
-    },
-    {
-      "code": "ZY",
-      "label": "Mesures d'incitation",
+      "code": "GX",
+      "label": "Frais de développement, net N",
       "type": "montant",
       "source": {
         "type": "manuel"

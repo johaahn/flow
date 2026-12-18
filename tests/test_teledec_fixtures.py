@@ -29,3 +29,12 @@ def test_cross_validation_notice_vs_schema():
     zones = set(schema["properties"])
     assert all(z.endswith("_2065") for z in zones)   # convention clés suffixées 2065
     assert "2065" in notice                             # la notice couvre bien ce formulaire
+
+
+def test_specs_completes_source_dgfip():
+    """Les specs liasses 2026 sont complètes (dictionnaire TDFC officiel) : ex. 2065 >= 70 cases, 2050 >= 100."""
+    import json
+    for form, min_cases in [("2065", 70), ("2050", 100), ("2033", 150), ("2031", 60)]:
+        d = json.loads((FIX / ".." / ".." / ".." / "app" / "static" / "liasses" / f"{form}-2026.json").resolve().read_text(encoding="utf-8"))
+        assert d["source"].startswith("Dictionnaire EDI-TDFC"), d["source"]
+        assert len(d["cases"]) >= min_cases, (form, len(d["cases"]))

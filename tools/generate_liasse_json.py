@@ -25,6 +25,8 @@ CASE_CELL = re.compile(r"^\|\s*([0-9A-Z]{2,4})\s*\|\s*([^|]{3,80})\|")
 CASE_CODES_ROW = re.compile(r"^(?:\|\s*[0-9A-Z]{2,4}\s*\|?)+\s*$")
 CASE_ROW_END = re.compile(r"^(.{3,80}?)\|[^|]*\|\s*([0-9A-Z]{2,4})\s*\|?\s*$")
 CASE_ROW_END_LETTER = re.compile(r"^(.{3,80}?)\|[^|]*\|\s*\*\*([a-j])\*\*\s*\|?\s*$")
+CASE_LIGNE2 = re.compile(r"(?i)\b(?:case|ligne)\s+([IVX]+-[A-Z][0-9]{2}|[0-9]{2}[A-Z]?)\b[:\s]+(.{3,80})")
+CASE_CELL2 = re.compile(r"(?i)^\|\s*(?:case|ligne)\s+([IVX]+-[A-Z][0-9]{2}|[0-9]{2}[A-Z]?)\s*\|\s*(.{3,80}?)\s*\|")
 CASE_LETTER = re.compile(r"([^|]{3,80}?)\s*\*\*([a-j])\*\*")  # Libellé… **a** (cases en lettres)
 
 
@@ -43,6 +45,15 @@ def extract_cases(text: str) -> list[dict]:
                 code, label = m.group(1).upper(), m.group(2).strip(" *")
                 if code not in cases and _ok(code, label):
                     cases[code] = {"code": code, "label": label, "type": "montant"}
+        for m2 in CASE_LIGNE2.finditer(line):
+            code, label = m2.group(1).upper(), m2.group(2).strip()
+            if code not in cases and _ok(code, label):
+                cases[code] = {"code": code, "label": label[:100], "type": "montant"}
+        m2 = CASE_CELL2.match(line)
+        if m2:
+            code, label = m2.group(1).upper(), m2.group(2).strip(" *")
+            if code not in cases and _ok(code, label):
+                cases[code] = {"code": code, "label": label[:100], "type": "montant"}
         m = CASE_LIGNE.search(line)
         if m and m.group(1).upper() not in cases and _ok(m.group(1).upper(), m.group(2).strip()):
             cases[m.group(1).upper()] = {"code": m.group(1).upper(), "label": m.group(2).strip(), "type": "montant"}

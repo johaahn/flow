@@ -2,16 +2,624 @@
   "id": "2065",
   "label": "Formulaire 2065 (DGFiP 2026)",
   "millesime": 2026,
-  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
   "endpoint": "liasse",
   "bloc": "zones_formulaires",
   "cases": [
     {
-      "code": "XF",
-      "label": "et ventilées obligatoirement dans les cases K9, L2, L5, HT, K3, OV, 1F, XC, PP,",
+      "code": "AC",
+      "label": "Adresse du siège social, complément de distribution",
       "type": "montant",
       "source": {
         "type": "manuel"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Ancienne adresse en cas de changement, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Si vous avez changé d'activité?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "Activités exercées, libellé 1",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "Résultat fiscal, déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Plus values à long terme imposables au taux de 15%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Entreprises nouvelles CGI article 44 sexies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "Bénéfice ou déficit exonéré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Au titre des revenus mobiliers de source française ou étrangères ayant donné lieu à un certificat de crédit d'impôt",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Imputation au titre des revenus étrangers auxquels est attaché un crédit d'impôt représentatif de l'impôt de cet état , territoire ou collectivité",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "Comptable indépendant ou salarié?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BQ",
+      "label": "Conseil indépendant ou salarié?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Nom et adresse du comptable, nom et prénom ou dénomination",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DA",
+      "label": "Nom et adresse du CGA de l'OMGA ou du viseur conventionné, dénomination",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Nom et adresse du conseil, nom et prénom ou dénomination",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Bénéfice imposable au taux normal",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HD",
+      "label": "Zone franche Urbaine – Territoire entrepreneur, art 44 octies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HJ",
+      "label": "Entreprises nouvelles ou zones franches ou zones d'entreprises, autres dispositifs ?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Contribution représentative du droit au bail, recettes nettes soumises à la contribution de 2,5% ou CRL à compter de 2004",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LC",
+      "label": "Bénéfice imposable à 15%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LL",
+      "label": "Société d'investissement immobilier cotées?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LN",
+      "label": "Plus-values à long terme imposables à 0%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LQ",
+      "label": "Jeune entreprise innovante ?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LT",
+      "label": "Plus-values exonérées art 238 quindecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LV",
+      "label": "Abattements et exonerations notamment en faveur des entreprises nouvelles ou implantees en zones d'entreprises ou zones franches -  Plus values exonerees relevant du taux de 15%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LW",
+      "label": "Plus value a long terme imposable a 19%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LX",
+      "label": "Autres plus values imposables a 19%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LY",
+      "label": "Zone franche d'activité nouvelle génération art.44 quaterdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MA",
+      "label": "Zone de restructuration de la défense art.44 terdecies ?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ME",
+      "label": "Visa CGA/AGA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MF",
+      "label": "Visa viseur conventionné",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Date d'entrée dans le groupe de la société déclarante:",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PD",
+      "label": "Désignation société mère",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PE",
+      "label": "Si option pour le régime optionnel de taxation au tonnage, art. 209-0 B (entreprises de transport maritime)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PF",
+      "label": "Option pour le crédit d'impôt outre-mer dans le secteur productif, art. 244 quater W",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PH",
+      "label": "Si PME innovantes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Bassins urbains à dynamiser (BUD), art.44 sexdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "L'entreprise dispose-t-elle d'une comptabilité informatisée ?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Si oui, indication du logiciel utilisé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Zone de développement prioritaire, art. 44 septdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Résultat net de cession, de concession ou de sous-concession des brevets et droits de propriété industrielle assimilés imposable au taux de 10 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "ECF",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Dénomination du prestataire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Zone de revitalisation rurale, art. 44 quindecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "Bassins d’emploi à redynamiser, art.44 duodecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BY",
+      "label": "Zone France Ruralités Revitalisation FRR, art. 44 quindecies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Contribution exceptionnelle sur l’IS – Base d’imposition",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Contribution exceptionnelle sur l’IS – Chiffre d’affaires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "Contribution exceptionnelle sur l’IS – Taux d’imposition",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Contribution pour les grandes entreprises de transport maritime – Base d’imposition",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Contribution pour les grandes entreprises de transport maritime – Taux d’imposition",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AA",
+      "label": "Montant global brut des distributions payées par la société elle-même",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AB",
+      "label": "Montant global brut des distributions payées par un établissement chargé du service des titres",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "Montant des prêts avances et acomptes consentis aux associés, actionnaires et porteurs de parts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "Montant des autres distributions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Sarl, nombre de parts sociales de l'associé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Année de versement des sommes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Sommes versées au titre des traitements et indemnités",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Sommes versées au titre des représentations, missions et déplacements, indemnités forfaitaires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CL",
+      "label": "Sommes versées au titre des représentations, missions et déplacements, remboursements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CM",
+      "label": "Sommes versées au titre des frais professionnels, indemnités forfaitaires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Sommes versées au titre des frais professionnels, remboursements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CP",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CV",
+      "label": "Nom et adresse du propriétaire du fonds, si gérance libre, nom et prénom ou dénomination",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CW",
+      "label": "Adresse des autres établissements, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CX",
+      "label": "Entreprises au RSI,  montant brut des salaires hors apprentis et handicapés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CY",
+      "label": "Entreprises au RSI, rétrocessions d'honoraires, de commissions et de courtages",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CZ",
+      "label": "Moins-value à long terme restant à reporter à l'ouverture de l'exercice au taux de 15%, art. 219 I a ter et a quater (Ne concerne que les sociétés placées sous le régime simplifié d'imposition)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DB",
+      "label": "Moins-value à long terme réalisée au cours de l'exercice au taux de 15%, art. 219 I a ter et a quater (Ne concerne que les sociétés placées sous le régime simplifié d'imposition)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DC",
+      "label": "Moins-value à long terme restant à reporter au taux de 15%, art. 219 I a ter et a quater (Ne concerne que les sociétés placées sous le régime simplifié d'imposition)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Nombre de reçus, attestations ou tous autres docuements délivrés au titre de l’exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "MVLT réalisée au cours de l'exercice à 0 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "Date de clôture de l’exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "Date d’ouverture de l’exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AZ",
+      "label": "Si vous êtes la société tête de groupe et que vous avez désigné une autre entité du groupe pour souscrire la déclaration n° 2258, cocher la case ci-contre",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

@@ -1,0 +1,1582 @@
+{
+  "id": "2072",
+  "label": "Formulaire 2072 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "R1",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "613*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "R2",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "615*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "R3",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "616*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "R4",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "622*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "LV",
+      "label": "Associé personne morale, Désignation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LW",
+      "label": "Associé personne physique, Nom",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LX",
+      "label": "Associé personne physique,  Date de naissance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LY",
+      "label": "Associé personne physique, Lieu de naissance numéro, type et nom voie",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LZ",
+      "label": "Nombre de parts détenues dans la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MB",
+      "label": "Montant nominal des parts au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MC",
+      "label": "Acquisition de parts de la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ME",
+      "label": "Date d'entrée dans la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MF",
+      "label": "Cession de parts de la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MH",
+      "label": "Date de sortie de la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MQ",
+      "label": "Nombre de titres détenus en nue-propriété",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QM",
+      "label": "Adresse à la clôture de l’exercice clos déclaré en cas de changement d'adresse au cours de l’année déclarée numéro, type et nom voie",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PE",
+      "label": "Associé ou usufruitier cédant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DH",
+      "label": "Holding cédant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PG",
+      "label": "Associé ou usufruitier cessionnaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DJ",
+      "label": "Holding cessionnaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DE",
+      "label": "Date de cession des parts de la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DF",
+      "label": "Nombre de parts acquises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Jouissance gratuite de tout ou partie d'un immeuble détenu par la société",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LK",
+      "label": "Céssionnaire bénéficiant de la jouissance gratuite de tout ou partie d'un immeuble détenu par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AA",
+      "label": "N° Associé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "Immeuble(s) dont l'associé à la jouissance gratuite",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Nombre de titres détenus en usufruit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Quote-part du montant de la moins-value de cession réalisée par la société immobilière en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Quote-part du montant de la plus-value de cession réalisée par la société immobilière en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Détenteur de l'usufruit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "Quote-part du montant des produits financiers réalisés par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Montant des rémunérations et avantages en nature attribués",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Intérêts des comptes courants d'associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Quote-part des revenus bruts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "Quote-part des frais et charges déductibles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "Quote-part des intérêts d’emprunt",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Quote-part de l'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "Quote-part du revenu net ou déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Dont quote-part des dépenses de travaux de rénovation énergétique",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AB",
+      "label": "Effectifs au sens de la CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Montant brut des fermages ou des loyers encaissés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Dépenses par nature déductibles de l'impôt sur le revenu incombant normalement à la société, la collectivité ou l'organisme sans but lucratif mises par convention à la charge des locataires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "Total A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Primes d'assurances",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Dépenses spécifiques aux monuments historiques",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EL",
+      "label": "Charges récupérables non récupérées au départ du locataire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Indeminités d'éviction, frais de relogement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EN",
+      "label": "Déductions spécifiques du revenu brut (diminuées des éventuelles réintégrations)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EP",
+      "label": "Provisions pour charges de copropriété payées par les copropriétaires bailleurs et régularisations éventuelles de provisions antérieures",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EQ",
+      "label": "Total B",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ER",
+      "label": "Calcul de la valeur ajoutée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ES",
+      "label": "Montant de la déduction au titre de l'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EU",
+      "label": "Valeur ajoutée rentrant dans le dispositif de la CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KA",
+      "label": "Mono-etablissement au sens de la CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KB",
+      "label": "Période de référence - du",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KC",
+      "label": "Période de référence - au",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KD",
+      "label": "Chiffre d'affaires de référence CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KG",
+      "label": "Date de cessation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "Revenu brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "Paiement sur travaux",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Frais et charges autres qu' intérêts d'emprunts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Intérêts des emprunts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Résultat net",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Nombre d'associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Nombre total de parts de la société à la date d’ouverture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Montant global des produits financiers réalisés par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "Montant global des produits exceptionnels (plus-values de cession) réalisés par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "Montant nominal des parts à la date d’ouverture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DL",
+      "label": "Immeuble nouveau numéro, type et nom voie",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MW",
+      "label": "Montant global des charges exceptionnelles (moins-values de cession) réalisées par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MY",
+      "label": "Nombre de locaux",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "Déduction spécifique",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Nature de l'immeuble - A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PB",
+      "label": "Nature de l'immeuble - B",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PC",
+      "label": "N° d'immeuble",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PF",
+      "label": "Le cédant est une holding",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PH",
+      "label": "Le cessionnaire est une holding",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PJ",
+      "label": "Date des cessions de parts de la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PK",
+      "label": "Nombre de parts cédées au cours de l'année déclarée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PL",
+      "label": "Cédant bénéficiant de la jouissance gratuite de tout ou partie d’un immeuble détenu par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PM",
+      "label": "Cessionnaire bénéficiant de la jouissance gratuite de tout ou partie d'un immeuble détenu par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZA",
+      "label": "Nom, prénom ou dénomination du gérant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZB",
+      "label": "Nom, prénom ou dénomination du comptable",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZC",
+      "label": "Nom, prénom ou dénomination du conseil",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZD",
+      "label": "Nom, prénom ou dénomination de l'administrateur de biens",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Résultat d'exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Résultat d'exploitation BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "Résultat financier BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "Résultat financier BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Résultat exceptionnel BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Résultat exceptionnel BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Résultat fiscal BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "Résultat fiscal BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZE",
+      "label": "Numéro, type et nom voie du siège social à la date d’ouverture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZF",
+      "label": "Numéro, type et nom voie du siège social en cas de changement au cours de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "Montant nominal des parts à la date de clôture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Déduction au titre de l'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Numéro, type et nom voie si l'adresse est différente de celle de l'immeuble dont il détient gratuitement la jouissance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Revenus des immeubles BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GB",
+      "label": "Autres produits de gestion courante BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GC",
+      "label": "Total des produits d’exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GD",
+      "label": "Achat et autres charges externes BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GE",
+      "label": "Impôts, taxes et versements assimilés BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GF",
+      "label": "Charges de personnel BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GG",
+      "label": "Autres charges de gestion courante BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GH",
+      "label": "Dotations aux amortissements et aux provisions BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GJ",
+      "label": "Total des charges d’exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GK",
+      "label": "Résultat d'exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GL",
+      "label": "Produits des valeurs mobilières et participations BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GM",
+      "label": "Autres produits financiers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GN",
+      "label": "Total des produits financiers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GP",
+      "label": "Charges d’intérêts BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GQ",
+      "label": "Autres charges financières BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Total des charges financières BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Résultat financier BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Produits de cession d’éléments d’actifs BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GU",
+      "label": "Autres produits exceptionnels BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GV",
+      "label": "Total des produits exceptionnels BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Valeurs comptables des éléments d’actifs cédés BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GX",
+      "label": "Autres charges exceptionnelles BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GY",
+      "label": "Total des charges exceptionnelle BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GZ",
+      "label": "Résultat exceptionnel BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Résultat comptable BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HB",
+      "label": "Moins-values nettes à long terme de l’exercice BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "Plus-values nettes à court terme réalisées au cours des exercices antérieurs à rapporter aux résultats de l’exercice BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HD",
+      "label": "Divers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HE",
+      "label": "Total des réintégrations extra-comptables BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HF",
+      "label": "Produits financiers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HG",
+      "label": "Plus-values à long terme de l’exercice BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HH",
+      "label": "Fraction des plus-values nettes à court terme dont l’imposition est différée BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HJ",
+      "label": "Divers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HK",
+      "label": "Total des déductions extra-comptables BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HR",
+      "label": "Résultat fiscal BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Revenus des immeubles BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JB",
+      "label": "Autres produits de gestion courante BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JC",
+      "label": "Total des produits d’exploitation BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JD",
+      "label": "Achat et autres charges externes BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JE",
+      "label": "Impôts, taxes et versements assimilés BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JF",
+      "label": "Charges de personnel BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JG",
+      "label": "Autres charges de gestion courante BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JH",
+      "label": "Dotations aux amortissements et aux provisions BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JJ",
+      "label": "Total des charges d’exploitation BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JK",
+      "label": "Résultat d'exploitation BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JL",
+      "label": "Produits des valeurs mobilières et participations BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JM",
+      "label": "Autres produits financiers BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JN",
+      "label": "Total des produits financiers BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JP",
+      "label": "Charges d’intérêts BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JQ",
+      "label": "Autres charges financières BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JR",
+      "label": "Total des charges financières BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JS",
+      "label": "Résultat financier BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JT",
+      "label": "Produits de cession d’éléments d’actifs BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JU",
+      "label": "Autres produits exceptionnels BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JV",
+      "label": "Total des produits exceptionnels BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JW",
+      "label": "Valeurs comptables des éléments d’actifs cédés BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JX",
+      "label": "Autres charges exceptionnelles BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JY",
+      "label": "Total des charges exceptionnelle BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JZ",
+      "label": "Résultat exceptionnel BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KE",
+      "label": "Total des réintégrations extra-comptables BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KF",
+      "label": "Produits financiers BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KH",
+      "label": "Fraction des plus-values nettes à court terme dont l’imposition est différée BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KJ",
+      "label": "Divers BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KK",
+      "label": "Total des déductions extra-comptables BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KR",
+      "label": "Résultat fiscal BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HN",
+      "label": "Divers à réintégrer - Montant - BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HQ",
+      "label": "Divers à déduire - Montant - BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KN",
+      "label": "Divers à réintégrer - Montant - BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KQ",
+      "label": "Divers à déduire - Montant - BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HM",
+      "label": "Divers à réintégrer - Libellé - BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HP",
+      "label": "Divers à déduire - Libellé - BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZG",
+      "label": "Dénomination",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "Recettes nettes imposables à la CRL perçues au cours de l’année d’imposition",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "Montant brut des fermages ou des loyers encaissés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Dépenses par nature déductibles incombant normalement à la société immobilière et mises par convention à la charge des locataires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Recettes brutes diverses. Subventions ANAH, indemnités d'assurance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "Indemnités d'éviction, frais de relogement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BQ",
+      "label": "Régularisation des provisions pour charges de copropriété déduites au titre de l'année antérieure par les copropriétaires bailleurs",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Montant de la déduction spécifique (sauf mobilité professionnelle)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BU",
+      "label": "Revenu ou déficit de l'immeuble",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BV",
+      "label": "Réintégration du supplément de déduction",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BW",
+      "label": "Rémunérations et avantages en nature attribués aux associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Revenu net ou déficit de l'immeuble",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Date de la cession réalisée par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Montant de la cession réalisée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Revenus ou déficits relatifs aux parts détenues dans d'autres sociétés immobilières non passibles de l'impôt sur les sociétés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Revenus ou déficits à répartir entre les associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DC",
+      "label": "Dépenses spécifiques relatives aux immeubles spéciaux",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DD",
+      "label": "Montant de la déduction au titre de l'amortissement au titre de l'année considérée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EV",
+      "label": "Montant cumulé des déductions pratiquées au titre de l’amortissement de 1996 à l’année considérée en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EW",
+      "label": "Montant total de la déduction pratiquée au titre de l’amortissement pour l’année considérée en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DA",
+      "label": "Dont dépenses de travaux de rénovation énergétique permettant à un bien de passer d’une classe énergétique E, F ou G à une classe A, B, C ou D",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Nombre de parts détenues en pleine propriété dans la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Montant nominal des parts au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AZ",
+      "label": "Cession de parts de la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "Immeuble(s) dont l'associé à la jouissance gratuite",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Intérêts des comptes courant d'associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Quote-part du résultat fiscal de la société",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    }
+  ]
+}

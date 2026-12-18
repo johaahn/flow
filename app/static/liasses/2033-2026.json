@@ -2,48 +2,1576 @@
   "id": "2033",
   "label": "Formulaire 2033 (DGFiP 2026)",
   "millesime": 2026,
-  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
   "endpoint": "liasse",
   "bloc": "zones_formulaires",
   "cases": [
     {
-      "code": "AFIN",
-      "label": "de permettre à l'entreprise concernée de renseigner l'amortissement de son fonds",
+      "code": "AA",
+      "label": "Immobilisations incorporelles, fonds commercial, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "EST",
-      "label": "à compléter par les entreprises qui donnent des biens corporels en crédit-bail o",
+      "code": "AB",
+      "label": "Autres immobilisations incorporelles, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "LE",
-      "label": "montant des investissements productifs, des investissements réalisés dans les se",
+      "code": "AC",
+      "label": "Immobilisations corporelles, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "NE",
-      "label": "concerne que les personnes morales soumises à l'impôt sur les sociétés.",
+      "code": "AD",
+      "label": "Immobilisations financières, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
       }
     },
     {
-      "code": "SUR",
-      "label": "le site impots.gouv.fr.",
+      "code": "AE",
+      "label": "Total I de l'actif immobilisé, brut",
       "type": "montant",
       "source": {
         "type": "manuel"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Stocks de matières premières, d'approvisionnements et en cours de production, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Stocks de marchandises, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "Avances et acomptes versés sur commandes, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Créances clients et comptes rattachés, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Autres créances, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Valeurs mobilières de placement, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Disponibilités, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Charges constatées d'avance, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "Total II de l'actif circulant, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "Total général de l'actif, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "Immobilisations incorporelles, fonds commercial, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "Autres immobilisations incorporelles, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Immobilisations corporelles, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Immobilisations financières, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Total I de l'actif immobilisé, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Stocks de matières premières, d'approvisionnements et en cours de production, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Stocks de marchandises, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "Avances et acomptes versés sur commandes, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Créances clients et comptes rattachés, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "Autres créances, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "Valeurs mobilières de placement, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "Disponibilités, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "Charges constatées d'avance, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BQ",
+      "label": "Total II de l'actif circulant, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Total général de l'actif, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Immobilisations incorporelles, fonds commercial, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Autres immobilisations incorporelles, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Immobilisations corporelles, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Immobilisations financières, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Total I de l'actif immobilisé, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Stocks de matières premières, d'approvisionnements et en cours de production, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Stocks de marchandises, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Avances et acomptes versés sur commandes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Créances clients et comptes rattachés, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Autres créances, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CL",
+      "label": "Valeurs mobilières de placement, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CM",
+      "label": "Disponibilités, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CP",
+      "label": "Charges constatées d'avance, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CQ",
+      "label": "Total II de l'actif circulant, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CR",
+      "label": "Total général de l'actif, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Réserve relative à l'achat d'œuvres d'art d'artistes vivants",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "Comptes courants d'associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FA",
+      "label": "Capital social ou individuel",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FB",
+      "label": "Écarts de réévaluation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FC",
+      "label": "Réserve légale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FD",
+      "label": "Réserves réglementées exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FE",
+      "label": "Autres réerves",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FF",
+      "label": "Report à nouveau",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FG",
+      "label": "Résultat de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FH",
+      "label": "Provisions réglementées",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FJ",
+      "label": "Total I des capitaux propres",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FK",
+      "label": "Provisions pour risques et charges",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FL",
+      "label": "Emprunts et dettes assimilées",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FM",
+      "label": "Avances et acomptes reçus sur commandes en cours",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FN",
+      "label": "Fournisseurs et comptes rattachés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FP",
+      "label": "Autres dettes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FQ",
+      "label": "Produits constatés d'avance",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FR",
+      "label": "Total III des dettes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FS",
+      "label": "Total général du passif",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Immobilisations financières à moins d'un an",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HB",
+      "label": "Créances à plus d'un an",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "Comptes courants d'associés débiteurs",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Dettes à plus d'un an",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JB",
+      "label": "Coût de revient des immobilisations acquises ou créées lors de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JC",
+      "label": "Prix de vente hors TVA des immobilisations cédées au cours de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JD",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Subventions d’investissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "dont montant de la TVA",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Dettes fiscales et sociales",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "Crédit bail immobilier",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "Autres charges, cotisations versées aux organisations syndicales et professionnelles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "Autres charges externes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Dotations aux amortissements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Dotations aux dépréciations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BU",
+      "label": "Autres charges",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BV",
+      "label": "Total des charges d'exploitation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BW",
+      "label": "Résultat d'exploitation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BX",
+      "label": "Produits financiers",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BY",
+      "label": "Produits exceptionnels",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BZ",
+      "label": "Charges financières",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Déficit de l'exercice reporté en arrière pour entreprises IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "Report du déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Exonérations ou abattements sur le bénéfice et exonération entreprises nouvelles ou zone franche Corse",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EL",
+      "label": "Déductions diverses",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Déficit fiscal avant imputation des déficits antérieurs",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EP",
+      "label": "Déficits antérieurs reportables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ER",
+      "label": "Déficit fiscal après imputation des déficits",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GN",
+      "label": "Crédit bail mobilier",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HL",
+      "label": "Investissements et souscriptions outre-mer",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LA",
+      "label": "Détail des divers à réintégrer au résultat fiscal, libellé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LB",
+      "label": "Détail des divers à réintégrer au résultat fiscal, montant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MA",
+      "label": "Détail des divers à déduire du résultat fiscal, libellé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MB",
+      "label": "Détail des divers à déduire du résultat fiscal, montant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MC",
+      "label": "Déduction pour entreprise nouvelle, art 44 seixes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MD",
+      "label": "Déduction pour zone franche urbaine , art 44 octies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MF",
+      "label": "Déduction pour jeune entreprise innovante, art 44 sexies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MH",
+      "label": "Déduction pour zone franche d'activité NG, art 44 quaterdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "Zone de développement prioritaire (44 septdecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AZ",
+      "label": "Déduction exceptionnelle (art 39 decies B)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CX",
+      "label": "Déduction exceptionnelle (art 39 decies C)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CY",
+      "label": "Déduction exceptionnelle (art 39 decies D)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CZ",
+      "label": "Déduction exceptionnelle simulateur de conduite (art. 39 decies E)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Déduction exceptionnelle (art. 39 decies G)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EU",
+      "label": "France Ruralités Revitalisation (FRR) (art.44 quindecies A)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DA",
+      "label": "Immobilisations incorporelles, fonds commercial, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DB",
+      "label": "Autres immobilisations incorporelles, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DC",
+      "label": "Immobilisations corporelles, terrains, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DD",
+      "label": "Immobilisations corporelles, constructions, valeur brute en fin d'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DE",
+      "label": "Immobilisations corporelles, installations techniques matériel et outillages industriels, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DF",
+      "label": "Immobilisations corporelles, installations générales et aménagements divers, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Immobilisations corporelles, matériel de transport, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DH",
+      "label": "Autres immobilisations corporelles, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DJ",
+      "label": "Immobilisations financières, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DK",
+      "label": "Total des immobilisations, valeur brute à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Immobilisations incorporelles, fonds commercial, réévaluation légale, valeur d'origine en fin exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Immobilisations corporelles, terrains, réévaluation légale, valeur d'origine en fin exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Immobilisations corporelles, installations générales et aménagements divers, réévaluation légale, valeur d'origine en fin exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Immobilisations corporelles, matériel de transport, réévaluation légale, valeur d'origine en fin exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EH",
+      "label": "Autres immobilisations corporelles, réévaluation légale, valeur d'origine en fin exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EJ",
+      "label": "Immobilisations financières, réévaluation légale, valeur d'origine en fin exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Autres immobilisations incorporelles, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GB",
+      "label": "Amortissements sur immobilisations corporelles, terrains, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GC",
+      "label": "Amortissements sur immobilisations corporelles, constructions, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GD",
+      "label": "Amortissements sur immobilisations corporelles, installations techniques, matériel et outillage industriels, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GE",
+      "label": "Amortissements sur immobilisations corporelles, installations générales, agencements et aménagements divers, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GF",
+      "label": "Amortissements sur immobilisations corporelles, matériel de transport, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GG",
+      "label": "Amortissements sur autres immobilisations corporelles, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GH",
+      "label": "Total des amortissements sur  immobilisations, augmentations : dotations de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HD",
+      "label": "Amortissements sur immobilisations corporelles, installations techniques, matériel et outillage industriels, diminutions pour éléments sortis de l'actif et reprises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HE",
+      "label": "Amortissements sur immobilisations corporelles, installations générales, agencements et aménagements divers, diminutions pour éléments sortis de l'actif et reprises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HF",
+      "label": "Amortissements sur immobilisations corporelles, matériel de transport, diminutions pour éléments sortis de l'actif et reprises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HG",
+      "label": "Amortissements sur autres immobilisations corporelles, diminutions pour éléments sortis de l'actif et reprises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HH",
+      "label": "Total des amortissements sur  immobilisations, diminutions pour éléments sortis de l'actif et reprises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JE",
+      "label": "Amortissements sur immobilisations corporelles, installations générales, agencements et aménagements divers, montant à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JF",
+      "label": "Amortissements sur immobilisations corporelles, matériel de transport, montant à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JG",
+      "label": "Amortissements sur autres immobilisations corporelles, montant à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JH",
+      "label": "Total des amortissements sur  immobilisations, montant à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KA",
+      "label": "Nature de l'immobilisation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "LL",
+      "label": "Total des valeurs d'actif",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ML",
+      "label": "Total des amortissements",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NA",
+      "label": "Valeur résiduelle",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NL",
+      "label": "Total des valeurs résiduelles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Prix de cession",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PL",
+      "label": "Total des prix de cession",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QA",
+      "label": "Plus ou moins value à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QL",
+      "label": "Total des plus ou moins values à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QM",
+      "label": "Régularisations sur les plus ou moins values à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QN",
+      "label": "Total des plus ou moins values nettes à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QP",
+      "label": "Plus values taxables a 16,5%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "RQ",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SA",
+      "label": "Détail plus ou moins value à LT à 15 ou 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SL",
+      "label": "Total des plus ou moins values à LT à 15 ou 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SM",
+      "label": "Régularisation sur plus ou moins value à LT à 15 ou 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SN",
+      "label": "Total des PMVLT à 15 ou 1,28 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "TA",
+      "label": "Détail plus ou moins value à LT à 0%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "TL",
+      "label": "Total des plus ou moins values à LT à 0%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "TM",
+      "label": "Régularisation sur plus ou moins value à LT à 0 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "TN",
+      "label": "Total des PMVLT à 0 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "UA",
+      "label": "Plus ou moins value a long terme a 16,5%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "UL",
+      "label": "Total des plus ou moins values a long terme a 16,5%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "UM",
+      "label": "Regularisations sur les plus ou moins values a long terme a 16,5%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "UN",
+      "label": "Total des plus ou moins values nettes a long terme a 16,5%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DN",
+      "label": "Provisions réglementées , amortissements dérogatoires, majoration exceptionnelle de 30 %, montant à la fin de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GJ",
+      "label": "Détail de la ventilation des dotations aux provisions, libellé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "HJ",
+      "label": "Détail de la ventilation des dotations aux provisions, montant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "MG",
+      "label": "Déficits de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PF",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PG",
+      "label": "Déficit restant à reporter au titre de l'exercice précédent",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PH",
+      "label": "Déficits imputés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PJ",
+      "label": "Déficits reportables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "dont montant déductible des cotisations facultatives versées en application du I de l'article 154 bis du CGI dont cotisations facultatives Madelin",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DP",
+      "label": "Sommes à réintégrer pour la détermination du revenu brut social",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DQ",
+      "label": "Sommes à déduire pour la détermination du revenu brut social",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DR",
+      "label": "Revenu brut social (si le montant est négatif)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DS",
+      "label": "Revenu brut social (si le montant est positif)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EQ",
+      "label": "Transferts de charges déductibles de la valeur ajoutée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EN",
+      "label": "Redevances pour concessions, brevets, licences et assimilés colonne B",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KB",
+      "label": "Période de référence - du",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KC",
+      "label": "Période de référence - au",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KD",
+      "label": "Chiffre d'affaires de référence CVAE (report de la ligne 106, le cas échéant ajusté à 12 mois)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "KG",
+      "label": "Date de cessation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Pourcentage de détention de l'associé personne morale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Nombre total de personnes morales associés ou actionnaires de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GU",
+      "label": "Nombre total de parts ou d'actions détenus par des associés ou actionnaires personnes morales de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GV",
+      "label": "Nombre total de personnes physiques associés ou actionnaires de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Nombre total de parts ou d'actions détenus par des associés ou actionnaires personnes physiques de l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GX",
+      "label": "Total des lignes 901 + 903",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GY",
+      "label": "Total des lignes 902 + 904",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

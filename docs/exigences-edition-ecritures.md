@@ -114,6 +114,7 @@
 | 2.83 | 2026-12-18 | Flow | EF-49 : maximum en mapping — COMPTE_TO_CASE_3310CA3 porte de tva.py, source `resultat` (classe 7-6) pour 2065/2031/2033/2035 ; couverture: 2050 47%, 2065 50%, CA3 8%, globale ~27% (reste = cases TELEDEC/notice) — 287/287 Vitest |
 | 2.84 | 2026-12-18 | Flow | **Décision EF-49** : une seule méthodologie de calcul — le calcul existant (XML/PDF) est conservé ; le document généré **remplace la télédéclaration TELEDEC** (transport seul, proxy EDI existant) ; **pas de réimplémentation du calcul** côté marque blanche (les règles `source` JSON restent de la validation/référence, pas un 2e moteur) |
 | 2.85 | 2026-12-18 | Flow | EF-49 : rapport de couverture avec justification de chaque case non mappée → `docs/couverture-liasses-2026.md` (couverture globale 25% ; le reste = schéma TELEDEC à la volée / profil / totaux / nettoyage bruit OCR) |
+| 2.86 | 2026-12-18 | Flow | EF-49 : specs liasses **complètes** depuis le dictionnaire EDI-TDFC officiel DGFiP (campagne 2026) + notices DGFiP — 914 cases, zéro justification « schéma à la volée »/« bruit OCR » ; `tools/tdfc_dict_to_liasse_json.py` — 41/41 pytest, 287/287 Vitest, 3/3 e2e |
 
 ## 1. Contexte
 
