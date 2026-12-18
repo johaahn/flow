@@ -24,7 +24,10 @@ FORM_TO_MAPPING = {
     "2051": "COMPTE_TO_CASE_2051",
     "2052": "COMPTE_TO_CASE_2052",
     "2072": "COMPTE_TO_CASE_2072",
+    "3310CA3": "COMPTE_TO_CASE_3310CA3",
 }
+
+RESULTAT_FORMS = {"2065", "2031", "2033", "2035"}
 
 
 def load_mappings() -> dict[str, dict[str, str]]:
@@ -69,10 +72,16 @@ def enrich(form: str, mapping: dict[str, str], spec: dict) -> tuple[int, int]:
                 c.setdefault("source", {"type": "manuel"})
                 cases.append(c)
         spec["cases"] = cases
+        if form in RESULTAT_FORMS:
+            spec["cases"].append({"code": "RESULTAT", "label": "Resultat fiscal (benefice/deficit)", "type": "montant", "source": {"type": "resultat"}})
+            return len(case_to_prefix) + 1, len(spec["cases"])
         return len(case_to_prefix), len(cases)
-    # pas de mapping : tout est manuel
+    # pas de mapping : tout est manuel, sauf le résultat fiscal
     for c in spec.get("cases", []):
         c.setdefault("source", {"type": "manuel"})
+    if form in RESULTAT_FORMS:
+        spec["cases"].append({"code": "RESULTAT", "label": "Resultat fiscal (benefice/deficit)", "type": "montant", "source": {"type": "resultat"}})
+        return 1, len(spec["cases"])
     return 0, len(spec.get("cases", []))
 
 

@@ -47,6 +47,15 @@ export function fillCases(spec, ecritures, comptes, profil = {}) {
       out[c.code] = String((s.cases || []).reduce((t, k) => t + (Number(out[k]) || 0), 0));
       continue;
     }
+    if (s.type === 'resultat') {                         // résultat fiscal = classe 7 crédit − classe 6 débit
+      let r = 0;
+      for (const [num, b] of balance) {
+        if (num.startsWith('7')) r += b.credit - b.debit;
+        if (num.startsWith('6')) r -= b.debit - b.credit;
+      }
+      out[c.code] = String(Math.round(r));
+      continue;
+    }
     out[c.code] = String(evalSource(s, balance));
   }
   return out;

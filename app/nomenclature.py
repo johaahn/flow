@@ -265,3 +265,11 @@ TYPE_SOCIETE_LABELS = {
     "SCI_IS": "SCI à l'IS (2065 + 2050-2059)",
     "SAS_IS": "SAS à l'IS (2065 + 2050-2059)",
 }
+
+# --- EF-49 : mapping CA3 (porte de tva.py) ---
+COMPTE_TO_CASE_3310CA3 = {
+    "4457": "08",
+    "4456": "20",
+    "4455": "15",
+    "445": "2C",
+}

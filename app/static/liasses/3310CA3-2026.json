@@ -7,16 +7,44 @@
   "bloc": "3310CA3",
   "cases": [
     {
-      "code": "107D",
-      "label": "Contribution sur les publicités et actions promotionnelles due par les opérateur",
+      "code": "08",
+      "label": "",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "comptes": "4457*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "15",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "4455*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "20",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "4456*",
+        "op": "credit-debit"
       }
     },
     {
       "code": "2C",
       "label": ":**",
+      "type": "montant",
+      "source": {
+        "comptes": "445*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "107D",
+      "label": "Contribution sur les publicités et actions promotionnelles due par les opérateur",
       "type": "montant",
       "source": {
         "type": "manuel"

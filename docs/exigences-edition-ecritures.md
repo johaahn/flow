@@ -111,6 +111,7 @@
 | 2.80 | 2026-12-18 | Flow | **EF-49 implémentée (v1)** : vue Soldes (balance par compte + par tiers), prévisualisation JSON de chaque liasse avant transmission, client TELEDEC marque blanche (`teledec-client.js`), route `/api/teledec/token`, polling statut + **tous les motifs d'erreur** (états TELEDEC, erreurs DGFiP, transport 401/5xx, hors ligne) — e2e EC-46/47/48 mockés : 58/58 e2e, 284/284 Vitest, 40/40 pytest |
 | 2.81 | 2026-12-18 | Flow | EF-49 : `tools/enrich_liasse_json.py` — règles `source` portées depuis nomenclature.py dans les JSON + **% de couverture** (2050: 47%) ; cases non soldées (texte/coches/identité/totaux) marquées `source.type=manuel`, laissées vides par le mapper — 285/285 Vitest, 40/40 pytest |
 | 2.82 | 2026-12-18 | Flow | EF-49 : `fillCases` couvre **tous les types de cases** via balances+mapping : solde de compte (comptes+op), `total` (somme de cases), `identite` (profil client), `manuel` (reste vide) — 286/286 Vitest, 40/40 pytest, e2e TELEDEC 3/3 |
+| 2.83 | 2026-12-18 | Flow | EF-49 : maximum en mapping — COMPTE_TO_CASE_3310CA3 porte de tva.py, source `resultat` (classe 7-6) pour 2065/2031/2033/2035 ; couverture: 2050 47%, 2065 50%, CA3 8%, globale ~27% (reste = cases TELEDEC/notice) — 287/287 Vitest |
 
 ## 1. Contexte
 

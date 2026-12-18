@@ -91,3 +91,11 @@ describe('fillCases — total et identite', () => {
     expect(out).toEqual({ '08': '2000', '20': '500', '16': '2000', 'ID': 'Ma Société SARL' });
   });
 });
+
+describe('source type=resultat', () => {
+  it('résultat fiscal = classe 7 credit-debit - classe 6 debit-credit', () => {
+    const spec = { cases: [{ code: 'RESULTAT', source: { type: 'resultat' } }] };
+    // ecritures fixtures : 707000 credit 10000 (produit), 606400 debit 3000 (charge)
+    expect(fillCases(spec, ecritures, comptes)).toEqual({ RESULTAT: '7000' });
+  });
+});
