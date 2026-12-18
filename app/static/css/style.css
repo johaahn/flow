@@ -277,3 +277,9 @@ button.busy::after {
 /* EF-47 : badge « serveur en avance » et fusion en cours */
 .badge-warn { background: #b45309; color: #fff; }
 .badge-sync { background: #1d4ed8; color: #fff; }
+
+/* EF-49 v2.93 — mode avancé : cases surchargées et cases auto non éditables */
+tr.liasse-surchargée td { background: #fff3cd; }
+td.liasse-auto { color: #666; font-style: italic; }
+td.col-n1 { color: #555; font-size: 0.9em; }
+td.liasse-delta { color: #b45309; font-weight: 600; }

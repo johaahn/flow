@@ -418,6 +418,44 @@ def cerfa_transmettre(cerfa_type: str):
     return jsonify({"ok": True, "accuse": accuse})
 
 
+@api_bp.route("/teledec/token", methods=["POST"])
+def teledec_token():
+    """EF-49 : échange les credentials OAuth2 (client_credentials) contre un jeton.
+
+    Le secret ne quitte jamais le serveur ; le navigateur reçoit un jeton à durée
+    limitée et appelle TELEDEC directement (zéro connaissance sur les déclarations).
+    """
+    user, err = _require_user()
+    if err:
+        return err
+    import os
+    import urllib.request
+
+    auth_url = os.environ.get("TELEDEC_AUTH_URL", "https://auth.partners.teledec.fr/oauth2/token")
+    client_id = os.environ.get("TELEDEC_CLIENT_ID", "")
+    client_secret = os.environ.get("TELEDEC_CLIENT_SECRET", "")
+    env = os.environ.get("TELEDEC_ENV", "stage")
+    if not client_id or not client_secret:
+        return jsonify({"ok": False, "error": "TELEDEC_CLIENT_ID/SECRET non configurés"}), 502
+    import base64
+    body = f"grant_type=client_credentials&scope={env}/liasse+{env}/marque-blanche+{env}/declaration-status+{env}/liste-declarations"
+    req = urllib.request.Request(
+        auth_url,
+        data=body.encode(),
+        headers={
+            "Authorization": "Basic " + base64.b64encode(f"{client_id}:{client_secret}".encode()).decode(),
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            import json as _json
+            return jsonify({"ok": True, **_json.loads(resp.read())})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"auth TELEDEC: {exc}"}), 502
+
+
 @api_bp.route("/cerfa/transmissions")
 def cerfa_transmissions():
     user, err = _require_user()

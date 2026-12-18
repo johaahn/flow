@@ -1,0 +1,49 @@
+{
+  "id": "2059G",
+  "label": "Formulaire 2059G (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "GA",
+      "label": "Désignation de la filiale ou participation",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Pourcentage de détention",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Nombre total de filiales détenues par l'entreprise",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    }
+  ]
+}

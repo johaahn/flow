@@ -8,6 +8,39 @@ export function periodeDeDate(dateStr) {
   return String(dateStr || '').slice(0, 7);
 }
 
+// 'YYYY-MM-DD' -> 'YYYY-Tn' (trimestre 1..4)
+export function periodeTrimestreOf(dateStr) {
+  const m = periodeDeDate(dateStr).slice(5, 7);
+  const mm = parseInt(m, 10);
+  if (!mm || mm < 1 || mm > 12) return '';
+  return `${periodeDeDate(dateStr).slice(0, 4)}-T${Math.ceil(mm / 3)}`;
+}
+
+// Liste des mois 'YYYY-MM' couverts par une période 'YYYY-MM' (mensuelle) ou 'YYYY-Tn' (trimestrielle).
+export function moisDePeriode(periode) {
+  const p = String(periode || '');
+  const t = p.match(/^(\d{4})-T([1-4])$/);
+  if (t) {
+    const q = parseInt(t[2], 10);
+    return [0, 1, 2].map((i) => `${t[1]}-${String((q - 1) * 3 + i + 1).padStart(2, '0')}`);
+  }
+  return /^\d{4}-\d{2}$/.test(p) ? [p] : [];
+}
+
+// La période (mois ou trimestre) couvre-t-elle cette date ?
+export function periodeContient(periode, dateStr) {
+  return moisDePeriode(periode).includes(periodeDeDate(dateStr));
+}
+
+// Crédit de TVA reporté en entrée de période = crédit à reporter de la dernière
+// déclaration CA3 antérieure (déclarations enregistrées localement, clé = période).
+export function calculerCreditReporte(declarations, periode) {
+  const anterieures = (declarations || [])
+    .filter((d) => d.id && d.id < periode && typeof d.credit_a_reporter === 'number')
+    .sort((a, b) => (b.id < a.id ? -1 : 1));
+  return anterieures.length ? anterieures[0].credit_a_reporter : 0;
+}
+
 function numeroCompte(comptes, compteId) {
   const c = (comptes || []).find((x) => x.id === compteId);
   return c ? String(c.numero) : '';
@@ -19,7 +52,7 @@ export function calculerCa3(ecritures, comptes, periode, creditReporte = 0) {
   let collectee = 0;
   let deductible = 0;
   for (const e of ecritures || []) {
-    if (periodeDeDate(e.date) !== periode) continue;
+    if (!periodeContient(periode, e.date)) continue;
     const num = numeroCompte(comptes, e.compte_id);
     const solde = (Number(e.credit) || 0) - (Number(e.debit) || 0);
     if (num.startsWith('4457')) collectee += solde;

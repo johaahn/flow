@@ -4,6 +4,23 @@
 
 import { test, expect } from '@playwright/test';
 
+
+async function loginOrRegister(page: import('@playwright/test').Page, email: string, password: string) {
+  await page.goto('/login');
+  await page.locator('#username').fill(email);
+  await page.locator('#password').fill(password);
+  await page.locator('#btn-login').click();
+  try {
+    await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 4000 });
+  } catch {
+    await page.goto('/login');
+    await page.locator('#username').fill(email);
+    await page.locator('#password').fill(password);
+    await page.locator('#btn-register').click();
+    await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 8000 });
+  }
+}
+
 const EMAIL = 'tva-ca3@example.com';
 const PASSWORD = 'mot-de-passe-tva-1';
 
@@ -57,4 +74,42 @@ test('EC-40 : calcul CA3 mensuelle et XML 3310-CA3 depuis les écritures TVA', a
   expect(xml).toContain('numero="3310-CA3"');
   expect(xml).toContain(`periode="${periode}"`);
   expect(xml).toContain('montant="100.00"');
+});
+
+
+test('EC-41 : CA3 en saisie manuelle (compta non à jour) — montants surchargés et journalisés', async ({ page }) => {
+  const EMAIL41 = `ca3-manuel-${Date.now()}@example.com`;
+  let xmlTransmis = null;
+  await page.route('**/api/cerfa/3310-CA3/transmettre', async (r) => {
+    xmlTransmis = r.request().postDataJSON().xml;
+    await r.fulfill({ json: { ok: true, accuse: { id_transmission: 'CA3-MANUEL-1' } } });
+  });
+  await loginOrRegister(page, EMAIL41, PASSWORD);
+  await expect(page.locator('#ecritures-table')).toBeVisible();
+  await page.waitForTimeout(500);
+
+  const now = new Date();
+  const periode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const today = `${periode}-15`;
+  await page.locator('#f-date').fill(today);
+  await saisirEcriture(page, 'VTE', '707000', 'Vente', '0', '1000');
+  await page.locator('#f-date').fill(today);
+  await saisirEcriture(page, 'VTE', '44571', 'TVA vente', '0', '200');
+
+  await page.locator('#tab-traitement').click();
+  await page.locator('#subtab-tva').click();
+  await page.locator('#tva-periode').fill(periode);
+  await page.locator('#btn-ca3').click();
+  await expect(page.locator('#ca3-result')).toContainText('200,00');
+
+  // mode saisie manuelle : on corrige la collectée (compta non à jour)
+  await page.locator('#ca3-mode-manuel').check();
+  await page.locator('#ca3-manuel-collectee').fill('350');
+  await page.locator('#btn-ca3').click();
+  await expect(page.locator('#ca3-result')).toContainText('saisie manuelle');
+  await expect(page.locator('#ca3-result')).toContainText('350,00');
+
+  await page.locator('#btn-ca3-edi').click();
+  await expect(page.locator('#ca3-result')).toContainText('CA3-MANUEL-1');
+  expect(xmlTransmis).toContain('montant="350.00"');
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-const { calculerCa3, ca3Xml, periodeDeDate } = await import('../../../app/static/js/ca3.js');
+const { periodeDeDate, periodeTrimestreOf, moisDePeriode, periodeContient, calculerCreditReporte, calculerCa3, ca3Xml } = await import('../../../app/static/js/ca3.js');
 
 const comptes = [
   { id: 1, numero: '707000', libelle: 'Ventes' },
@@ -68,5 +68,49 @@ describe('documents.js — annexe comptable', () => {
     const lignes = documentTexte('annexe', [], [], [], { societe: 'Ma Société', exercice: { date_debut: '2026-01-01', date_fin: '2026-12-31' }, notes: '' });
     expect(lignes.join('\n')).toContain('ANNEXE');
     expect(lignes.join('\n')).toContain('Aucun fait marquant déclaré.');
+  });
+});
+
+describe('periodes TVA (v2.97)', () => {
+  it('periodeTrimestreOf', () => {
+    expect(periodeTrimestreOf('2026-01-15')).toBe('2026-T1');
+    expect(periodeTrimestreOf('2026-04-01')).toBe('2026-T2');
+    expect(periodeTrimestreOf('2026-12-31')).toBe('2026-T4');
+  });
+  it('moisDePeriode mensuel vs trimestriel', () => {
+    expect(moisDePeriode('2026-03')).toEqual(['2026-03']);
+    expect(moisDePeriode('2026-T2')).toEqual(['2026-04', '2026-05', '2026-06']);
+    expect(moisDePeriode('2026-T4')).toEqual(['2026-10', '2026-11', '2026-12']);
+  });
+  it('periodeContient', () => {
+    expect(periodeContient('2026-T1', '2026-02-10')).toBe(true);
+    expect(periodeContient('2026-T1', '2026-04-10')).toBe(false);
+    expect(periodeContient('2026-05', '2026-05-31')).toBe(true);
+  });
+});
+
+describe('credit reporte TVA (v2.97)', () => {
+  const comptes = [{ id: 1, numero: '445711' }, { id: 2, numero: '445661' }];
+  const ecritures = [
+    { date: '2026-01-10', compte_id: 1, debit: 0, credit: 1000 },
+    { date: '2026-01-12', compte_id: 2, debit: 1300, credit: 0 },
+    { date: '2026-04-05', compte_id: 1, debit: 0, credit: 500 },
+    { date: '2026-04-06', compte_id: 2, debit: 900, credit: 0 },
+  ];
+  it('calcule la CA3 trimestrielle sur 3 mois', () => {
+    const r = calculerCa3(ecritures, comptes, '2026-T2', 0);
+    expect(r.tva_collectee).toBe(500);
+    expect(r.tva_deductible).toBe(900);
+    expect(r.credit_a_reporter).toBe(400);
+  });
+  it('reprend le crédit déclaré de la période antérieure', () => {
+    const decls = [
+      { id: '2026-T1', credit_a_reporter: 300 },
+      { id: '2026-01', credit_a_reporter: 50 },
+    ];
+    expect(calculerCreditReporte(decls, '2026-T2')).toBe(300); // dernière période < T2 au format comparable
+    const r = calculerCa3(ecritures, comptes, '2026-T2', calculerCreditReporte(decls, '2026-T2'));
+    expect(r.credit_reporte).toBe(300);
+    expect(r.credit_a_reporter).toBe(700);
   });
 });

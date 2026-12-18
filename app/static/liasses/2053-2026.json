@@ -1,0 +1,481 @@
+{
+  "id": "2053",
+  "label": "Formulaire 2053 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "AM",
+      "label": "Dont amortissement des souscriptions dans des PME innovantes (art. 217 octies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "Dont amortissement exceptionnel de 25% des constructions nouvelles ( art. 39 quinquies D)",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "213*",
+          "212*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Produits exceptionnels sur opérations de gestion N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HB",
+      "label": "Produits exceptionnels sur opérations en capital N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "Reprises sur provisions et transferts de charges N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HD",
+      "label": "Produits exceptionnels N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HE",
+      "label": "Charges exceptionnelles sur opérations de gestion N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HF",
+      "label": "Charges exceptionnelles sur opérations en capital N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HG",
+      "label": "Dotations exceptionnelles aux amortissements et provisions N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HH",
+      "label": "Charges exceptionnelles N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HI",
+      "label": "Résultat exceptionnel N",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "HJ",
+      "label": "Participation des salariés aux résultats de l'entreprise N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "691*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HK",
+      "label": "Impôt sur les bénéfices N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HL",
+      "label": "Total des produits N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HM",
+      "label": "Total des charges N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HN",
+      "label": "Bénéfice ou perte N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HO",
+      "label": "Produits nets partiels sur opérations à long terme N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HP",
+      "label": "Crédit bail mobilier N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HQ",
+      "label": "Crédit bail immobilier N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HX",
+      "label": "Dons faits aux organismes d'intérêt général art 238 b du CGI N",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "HY",
+      "label": "Produits de locations immobilières N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "KA",
+      "label": "Produits d'exploitation afférents à des exercices antérieurs N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "KB",
+      "label": "Charges d'exploitation afférentes à des exercices antérieurs N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "KC",
+      "label": "Produits concernant les entreprises liées N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "KD",
+      "label": "Intérêts concernant les entreprises liées N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "LH",
+      "label": "Transferts de charges N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "LJ",
+      "label": "Cotisations personnelles de l'exploitant N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "LK",
+      "label": "Produits de redevances pour concessions de brevets et de licences N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "LL",
+      "label": "Charges de redevances pour concessions de brevets et de licences N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "LM",
+      "label": "Primes et cotisations sociales complémentaires personnelles facultatives",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "LN",
+      "label": "Primes et cotisations sociales complémentaires personnelles obligatoires",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "MA",
+      "label": "Détail des produits et charges exceptionnels, libellé du produit ou de la charge",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "MF",
+      "label": "Détail des produits et charges sur exercices antérieurs",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "NA",
+      "label": "Détail des produits et charges exceptionnels, montant de la charge exceptionnelle",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "NF",
+      "label": "Montant de la charge antérieure",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Détail des produits et charges exceptionnels, montant du produit exceptionnel",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "PF",
+      "label": "Produit antérieur",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PG",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "dont montant des cotisations sociales obligatoires hors CSG/CRDS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "645*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "dont cotisations facultatives Madelin",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "dont cotisations facultatives aux nouveaux plans d’épargne retraite",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AA",
+      "label": "Dont montant de l'amortissement du fonds de commerce (en application de l'article 39, 1-2°, al.3)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "LP",
+      "label": "Dont primes et cotisations sociales professionnelles",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    }
+  ]
+}

@@ -1,0 +1,905 @@
+{
+  "id": "2031",
+  "label": "Formulaire 2031 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "AA",
+      "label": "Option pour la comptabilité super-simplifiée ?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "AB",
+      "label": "Activité exercée, première ligne",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "identite-periode",
+        "categorie_label": "Identité / période / informations déclarant — profil client ou champ libre",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "Soumission à la TVA?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "Quote-part de subvention d'équipement, d'indemnités d'assurance compensant la perte d'un élément de l'actif immobilisé et des plus-values à court terme définies à l'article 39 duodecies du CGI :",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Charges ou dépenses ayant la nature de moins-values définies à l'article 39 duodecies :",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Adresse du domicile du déclarant, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "Ancienne adresse du déclarant en cas de changement, numéro type nom voie",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Inscription à la chambre des métiers?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Récapitulation des éléments d'imposition, résultat fiscal, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Récapitulation des éléments d'imposition, résultat fiscal, déficit",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Revenus de valeurs et capitaux mobiliers exonérés de l'impôt sur le revenu",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Quote part de frais et charges correspondants à déduire des revenus de valeurs et capitaux mobiliers",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Revenus de valeurs et capitaux mobiliers nets exonérés",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Revenus de valeurs et capitaux mobiliers soumis à l'impôt sur le revenu",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "montant-annexe",
+        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Total des revenus de valeurs et capitaux mobiliers à reporter",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Total éléments d'imposition 3, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Total éléments d'imposition 3 ,déficit",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "CL",
+      "label": "Bénéfice imposable",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "CM",
+      "label": "Déficit déductible",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Plus values à long terme imposables à 12,8  %",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CP",
+      "label": "Plus values imposables selon les règles appliquées aux particuliers",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CQ",
+      "label": "Exonération ou abattement pratiqué sur les plus-values à long terme à 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CR",
+      "label": "Exonération ou abattement pratiqué sur le bénéfice professionnel",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CV",
+      "label": "Plus values à long terme imposables selon l'article 39 quindecies I.1",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CW",
+      "label": "Bic non professionnels, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "CX",
+      "label": "Bic non professionnels, déficit",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "DA",
+      "label": "Comptable salarié ou indépendant?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "DC",
+      "label": "Nom et adresse du comptable ou du viseur conventionné:, nom et prénom ou désignation",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Nom et adresse du CGA, de l'OMGA, du viseur ou du certificateur conventionné, désignation",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "FA",
+      "label": "Conseil salarié ou indépendant?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "FC",
+      "label": "Nom et adresse du conseil, nom et prénom ou dénomination",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Entreprise nouvelle selon l'article 44 sexies",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "JB",
+      "label": "Zone franche urbaine article 44 octies ou 44 octies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "JK",
+      "label": "Résultat fiscal du mode de calcul de l'impôt sur les sociétés",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JL",
+      "label": "Enterprise nouvelle, autres dispositifs?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "KG",
+      "label": "Plus-values à court terme et à long terme exonérées",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KK",
+      "label": "Jeunes entreprises innovnates art 44 sexies OA?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "KM",
+      "label": "Plus values à long terme exonérées selon l'art 151 septies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KQ",
+      "label": "Zone franche d'activités nouvelle génération art.44 quaterdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KR",
+      "label": "Zone de restructuration de défense art;44 terdecies ?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "KV",
+      "label": "Visa : CGA/OMGA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KW",
+      "label": "Visa : viseur ou certificateur conventionné",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KX",
+      "label": "ZRR art. 44 quindecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KY",
+      "label": "Si option pour le régime optionnel de taxation au tonnage (entreprises de transport maritime)",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "KZ",
+      "label": "Option pour le crédit d'impôt outre-mer dans le secteur productif, art. 244 quater W",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Bassins urbains à dynamiser (BUD) art. 44 sexdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "L'entreprise dispose-t-elle d'une comptabilité informatisée ?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Si oui, indication du logiciel utilisé",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "4bis Résultat net de cession, de concession ou de sous-concession des brevets et droits de propriété industrielle assimilés au taux de 10 %",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "dont plus-value à court terme exonérée (Art. 151 septies, 151 septies A et  238 quindecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "PV à court terme, subventions d'équipement et indemnités d'assurance pour perte d'un élément d'actif (Art. 39 duodecies)",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "13*",
+          "77*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Moins-values à court terme (art 39 duodécies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Exonération ou abattement pratiqué sur le bénéfice non professionnel",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "Zone de développement prioritaire art. 44 septdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "PV nettes à long terme imposable à 12,8 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "ECF",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Dénomination du prestataire",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Assiette de la contribution temporaire de solidarité au taux de 33 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "taxe-annexe",
+        "categorie_label": "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "France Ruralités Revitalisation art.44 quindecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Exercice du relevé de frais généraux",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Montant des cadeaux de toute nature à l'exception des objets conçus spécialement pour la publicité, et dont la valeur unitaire toutes taxes comprises ne dépasse pas 73 € par bénéficiaire",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Année de distribution des bénéfices de la société en commandite simple",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "montant-annexe",
+        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Montant des bénéfices distribués par la société en commandite simple",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "montant-annexe",
+        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Nom et adresse du propriétaire du fonds, si gérance libre, titre et nom",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Entreprises RSI, montant brut des salaires, figurant sur la DADS1 ou modèle 2460 de mil-1",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "641*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HB",
+      "label": "Entreprises RSI, rétrocessions d'honoraires, de commissions ou de courtages",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6226*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "Entreprises RSI, montant des prélèvements effectués à titre personnel au cours de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "montant-annexe",
+        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HD",
+      "label": "Entreprises RSI, montant des apports en capital ou versements effectués au cours de l'exercice",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JC",
+      "label": "Plus values acquises en franchise d'impôt, prix d'acquisition de l'immobilisation non amortissable 1",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "JD",
+      "label": "Plus values acquises en franchise d'impôt, plus value sur l'immobilisation non amortissable 1",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "KA",
+      "label": "Plus values acquises en franchise d'impôt, nature des immobilisations non amortissables",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "KB",
+      "label": "Plus values acquises en franchise d'impôt, valeur réévaluée",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KC",
+      "label": "Plus values acquises en franchise d'impôt, Prix d'acquisition",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KD",
+      "label": "Plus values acquises en franchise d'impôt, plus value",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "SA",
+      "label": "Bénéfice – Membres non professionnel de copropriété de cheval de course ou d'étalon",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "SB",
+      "label": "Autres BIC non professionnels, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "SC",
+      "label": "Résultat avant imputation des déficits antérieurs, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "TA",
+      "label": "Déficit -  – Membres non professionnel de copropriété de cheval de course ou d'étalon",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "TB",
+      "label": "Autres BIC non professionnels, déficit",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "TC",
+      "label": "Résultat avant imputation des déficits antérieurs, déficit",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Associé personne physique, Associé ayant la qualité de gérant",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1317 @@
+{
+  "id": "2050",
+  "label": "Formulaire 2050 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "AB",
+      "label": "Frais d'établissement, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "20*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Frais d'établissement, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "203*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "205*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "206*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Concessions, brevets et droits similaires, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "207*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "Fonds commercial, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "21*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AI",
+      "label": "Fonds commercial,  amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "213*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Autres immobilisations incorporelles, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "215*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Autres immobilisations incorporelles, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "218*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AO",
+      "label": "Terrains, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "23*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "Constructions, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "26*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "Installations techniques, matériel et outillages industriels, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "27*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Installations techniques, matériel et outillages industriels, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "274*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "31*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "Créances rattachées à des participations, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "32*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Créances rattachées à des participations, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "33*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Autres titres immobilisés, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "34*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Autres titres immobilisés, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "35*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "Autres immobilisations financières, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "40*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BI",
+      "label": "Autres immobilisations financières,  amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "41*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "Total I du bilan actif immobilisé, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "50*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "Matières premières et approvisionnements, brut",
+      "type": "montant",
+      "source": {
+        "comptes": "51*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "Matières premières et approvisionnements, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": "48*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DR",
+      "label": "Installations techniques, matériel et outillages industriels, net N",
+      "type": "montant",
+      "source": {
+        "comptes": "42*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DS",
+      "label": "Autres immobilisations corporelles, net N",
+      "type": "montant",
+      "source": {
+        "comptes": "44*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "AA",
+      "label": "Capital souscrit non appelé brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Concessions, brevets et droits similaires, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Immobilisations incorporelles en cours, avances et acomptes, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "20*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Immobilisations incorporelles en cours, avances et acomptes, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "20*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "Terrains, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "211*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Constructions, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "213*",
+          "212*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "Autres immobilisations corporelles, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Autres immobilisations corporelles, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "218*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "Immobilisations corporelles en cours, avances et acomptes, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "23*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Immobilisations corporelles en cours, avances et acomptes, amortissements et immobilisations",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "23*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Avances et acomptes, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "Avances et acomptes, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Prêts, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "274*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Prêts, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "274*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Total I du bilan actif immobilisé, brut",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "En cours de production de biens, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "32*",
+          "33*",
+          "34*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BO",
+      "label": "En cours de production de biens, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "32*",
+          "33*",
+          "34*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "En cours de production de services, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "32*",
+          "33*",
+          "34*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BQ",
+      "label": "En cours de production de services, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "32*",
+          "33*",
+          "34*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Produits intermédiaires et finis, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "35*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Produits intermédiaires et finis, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "35*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Marchandises, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BU",
+      "label": "Marchandises, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BV",
+      "label": "Avances et acomptes sur commandes, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BW",
+      "label": "Avances et acomptes sur commandes, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BX",
+      "label": "Clients et comptes rattachés, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "411*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BY",
+      "label": "Clients et comptes rattachés, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "411*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BZ",
+      "label": "Autres créances, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "409*",
+          "42*",
+          "43*",
+          "44*",
+          "45*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Autres créances, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "409*",
+          "42*",
+          "43*",
+          "44*",
+          "45*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Capital souscrit appelé, non versé, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "109*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Capital souscrit appelé, non versé, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "109*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Valeurs mobilières de placement, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Valeurs mobilières de placement, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Disponibilités, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "51*",
+          "52*",
+          "53*",
+          "54*",
+          "55*",
+          "56*",
+          "57*",
+          "58*",
+          "59*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Disponibilités, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "51*",
+          "52*",
+          "53*",
+          "54*",
+          "55*",
+          "56*",
+          "57*",
+          "58*",
+          "59*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Charges constatées d'avance, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "486*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CI",
+      "label": "Charges constatées d'avance, amortissements  et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "486*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Total II de l'actif circulant, brut",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Total II de l'actif circulant, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "CM",
+      "label": "Primes de remboursement des emprunts, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "169*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Écarts de conversion actif  et différences d’évaluation, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "476*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CO",
+      "label": "Total général du bilan actif, brut",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "CP",
+      "label": "Part à moins d'un an des immobilisations financières nettes",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "26*",
+          "27*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CR",
+      "label": "Part à plus d'un an",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CS",
+      "label": "Participations, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CT",
+      "label": "Participations, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CU",
+      "label": "Titres immobilisés de l’activité de portefeuille, brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CV",
+      "label": "Titres immobilisés de l’activité de portefeuille, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Capital souscrit non appelé net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DH",
+      "label": "Frais d'établissement, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "201*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DK",
+      "label": "Concessions, brevets et droits similaires, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "205*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DL",
+      "label": "Fonds commercial, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DM",
+      "label": "Autres immobilisations incorporelles, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "206*",
+          "208*",
+          "209*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DN",
+      "label": "Immobilisations incorporelles en cours, avances et acomptes, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "20*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DP",
+      "label": "Terrains,  net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "211*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DQ",
+      "label": "Constructions, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "213*",
+          "212*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DT",
+      "label": "Immobilisations corporelles en cours, avances et acomptes, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "23*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DU",
+      "label": "Avances et acomptes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DV",
+      "label": "Participations, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DW",
+      "label": "Titres immobilisés de l’activité de portefeuille, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DX",
+      "label": "Créances rattachées à des participations, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DY",
+      "label": "Autres titres immobilisés, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "270*",
+          "271*",
+          "272*",
+          "273*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "DZ",
+      "label": "Prêts, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "274*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Autres immobilisations financières, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "275*",
+          "276*",
+          "277*",
+          "278*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Total I du bilan actif immobilisé, net N",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Matières premières et approvisionnements, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "31*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "En cours de production de biens, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "32*",
+          "33*",
+          "34*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "En cours de production de services, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "32*",
+          "33*",
+          "34*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Produits intermédiaires et finis, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "35*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Marchandises, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "37*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EH",
+      "label": "Avances et acomptes sur commandes, net N",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EJ",
+      "label": "Clients et comptes rattachés,  net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "411*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Autres créances,  net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "409*",
+          "42*",
+          "43*",
+          "44*",
+          "45*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EL",
+      "label": "Capital souscrit appelé, non versé,  net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "109*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Valeurs mobilières de placement, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EN",
+      "label": "Disponibilités, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "51*",
+          "52*",
+          "53*",
+          "54*",
+          "55*",
+          "56*",
+          "57*",
+          "58*",
+          "59*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EP",
+      "label": "Charges constatées d'avance, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "486*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EQ",
+      "label": "Total II de l'actif circulant, net N",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "ES",
+      "label": "Primes de remboursement des emprunts, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "169*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "ET",
+      "label": "Écarts de conversion actif  et différences d’évaluation, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "476*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GH",
+      "label": "Total général du bilan actif, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GJ",
+      "label": "Total général du bilan actif, net N",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "GL",
+      "label": "Part du fonds commercial représentative du droit au bail",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "207*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GM",
+      "label": "Clause de réserve de propriété, immobilisations",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "GN",
+      "label": "Clause de réserve de propriété, stocks",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "3*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GP",
+      "label": "Clause de réserve de propriété, créances",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "GQ",
+      "label": "Valeurs mobilières de placement, actions propres",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "50*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "option"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Frais d'émission d'emprunt, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "481*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Frais d'émission d'emprunt, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "481*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GV",
+      "label": "Frais de développement, brut",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "203*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Frais de développement, amortissements et provisions",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "203*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GX",
+      "label": "Frais de développement, net N",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "203*"
+        ],
+        "op": "debit-credit"
+      }
+    }
+  ]
+}

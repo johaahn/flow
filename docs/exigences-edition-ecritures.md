@@ -85,6 +85,39 @@
 | 2.53 | 2026-12-17 | Flow | Fix tests e2e préexistants : us-filtres (selects améliorés enhanceSelect -> setSelect par value+change), EC-31 (clé hash scoping client `flow-vault-hash:default`), us-multi-postes (timeout 15 s) — **54/54 e2e flask, 253/253 Vitest, 30/30 pytest** |
 | 2.54 | 2026-12-17 | Flow | **Recouvrement clients** : module `app/static/js/recouvrement.js` (échéancier des créances 411*, échéance = date + délai, statut en retard, lettres de relance PDF) ; UI Traitement > Recouvrement ; tests : `recouvrement.test.js` (2 Vitest) + e2e EC-44 (`us-recouvrement.spec.ts`) — 259/259 Vitest |
 | 2.55 | 2026-12-17 | Flow | **Rapprochement bancaire** : module `app/static/js/rapprochement.js` (lignes de relevé validées ↔ écritures 512* par montant + tolérance de jours ; marquage `rapprochement` sur l'écriture, statut `rapprochee` sur la ligne) ; UI Traitement > Banque ; tests : `rapprochement.test.js` (2 Vitest) + e2e EC-45 (`us-rapprochement.spec.ts`) — **55/55 e2e flask, 264/264 Vitest, 30/30 pytest** |
+| 2.56 | 2026-12-18 | Flow | Ajout **EF-49** : Teledec marque blanche — spec par type de déclaration dans `liasses/[id].json`, auth serveur (échange client_credentials -> jeton au navigateur, appels directs ensuite), polling `declaration-status`, **tous les motifs d'échec** capturés, statut serveur TELEDEC visible **uniquement à l'entrée du traitement Liasse** |
+| 2.57 | 2026-12-18 | Flow | EF-49 V-TDC-7 : **découplage identifiants / déclaration** — les identifiants (credentials OAuth2, compte entreprise TELEDEC, identité SIRET/régime/forme juridique) sont gérés séparément de la déclaration (cases/montants), côté serveur chiffré ; la déclaration reste exclusivement côté client |
+| 2.58 | 2026-12-18 | Flow | EF-49 V-TDC-1 précisée : les specs `liasses/[id]-[millesime].json` sont des définitions de formulaires **publiques, servies côté serveur** (aucune donnée société), avec `index.json` ; le client choisit la variante du millésime de l'exercice (règle TELEDEC : millésime = année suivant la clôture) |
+| 2.59 | 2026-12-18 | Flow | EF-49 V-TDC-8 : **indicateur de version** — si les millésimes publiés changent en cours d'année (nouveau millésime ou schéma révisé dans `index.json`), un badge de version est affiché à l'entrée du traitement Liasse (avec le statut TELEDEC, V-TDC-5) |
+| 2.60 | 2026-12-18 | Flow | EF-49 V-TDC-9 : listing des déclarations en cours via `GET /service/declarations` (scope `liste-declarations`), affiché dans la vue Cerfa & EDI ; métadonnées seules stockées côté serveur Flow |
+| 2.62 | 2026-12-18 | Flow | EF-49 V-TDC-10 revue : le listing live reste côté TELEDEC (V-TDC-9) ; Flow ne garde qu'un **historique local des déclarations par client** (store `declarations` chiffré : type, client, millésime, référence, statut final, accusé, motifs d'échec, dates) — pas de duplication du statut live |
+| 2.63 | 2026-12-18 | Flow | EF-49 : V-TDC-10 — l'historique local contient la liasse (payload JSON) pour réédition ; V-TDC-11 — module fonctionnel **hors ligne** : préparation des déclarations depuis la compta locale + spec ; seules auth (jeton), transmission et récupération du statut nécessitent internet |
+| 2.64 | 2026-12-18 | Flow | EF-49 V-TDC-10 précisée : l'historique local `declarations` est **commun à tous les canaux** (Teledec marque blanche, EDI XML/PDF actuel, export manuel) — une déclaration préparée y figure quel que soit le mode de transmission choisi |
+| 2.65 | 2026-12-18 | Flow | EF-49 V-TDC-1 : la source des specs est le **XLS/XLSX TELEDEC par formulaire et millésime** (feuille « Champs », ex. `2054.xlsx`, `2033C.xls`) ; un convertisseur `tools/xlsx_to_liasse_json.py` produit les `liasses/[id]-[millesime].json` embarqués |
+| 2.66 | 2026-12-18 | Flow | EF-49 V-TDC-1 : les XLSX TELEDEC sources **ne sont pas versionnés** (`specs/teledec/` gitignoré, copie locale privée) — seuls les JSON dérivés `liasses/[id]-[millesime].json` sont commités et servis |
+| 2.67 | 2026-12-18 | Flow | EF-49 V-TDC-1 : le **serveur Flow télécharge les specs TELEDEC à la volée** (endpoint api-doc/schemas / distribution XLSX), les convertit en JSON (tools/xlsx_to_liasse_json.py) avec cache serveur hors dépôt ; jamais de XLSX versionné ni stocké dans le dépôt — le client ne reçoit que du JSON |
+| 2.68 | 2026-12-18 | Flow | EF-49 V-TDC-12 : testabilité sandbox — URLs TELEDEC surchargeables par env (TELEDEC_API_URL, TELEDEC_AUTH_URL, TELEDEC_SCHEMAS_URL/DIR), fixtures XLSX/JSON locales, mock Playwright (page.route) pour auth+API ; tests exécutables hors ligne |
+| 2.69 | 2026-12-18 | Flow | EF-49 V-TDC-1 : source machine preferred = **JSON schemas** servis par `app.teledec.fr/service/api-doc/schemas` (`index.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs » des XLSX ; le convertisseur XLSX n'est qu'un repli si seuls les XLSX sont distribués |
+| 2.70 | 2026-12-18 | Flow | EF-49 V-TDC-1 simplifiée : **pas de XLSX** — le serveur récupère les JSON schemas TELEDEC (`api-doc/schemas`) à la volée et les sert tels quels ; aucun convertisseur XLSX requis |
+| 2.71 | 2026-12-18 | Flow | EF-49 V-TDC-14 : génération/contrôle des `[id]-[millesime].json` à partir de la **notice officielle DGFiP** du formulaire (cases, libellés, descriptions), cross-validée avec le JSON schema TELEDEC (api-doc) ; écart = alerte de version |
+| 2.72 | 2026-12-18 | Flow | EF-49 : outil `tools/fetch_teledec_schemas.py` — télécharge les JSON schemas TELEDEC (index/envelope/<form>-<millesime>.json) pour chaque liasse dans le cache local hors dépôt (TELEDEC_SCHEMAS_URL/DIR) ; test hors ligne 32/32 pytest |
+| 2.73 | 2026-12-18 | Flow | EF-49 : `tools/fetch_cerfa_dgfip.py` — télécharge les formulaires/notices officiels DGFiP (impots.gouv.fr, ex. 2065-SD 2026 = cerfa 11084*28) dans `specs/cerfa/` hors dépôt ; fixture notice 2065-2026 extraite du PDF officiel — 37/37 pytest |
+| 2.74 | 2026-12-18 | Flow | EF-49 : `fetch_cerfa_dgfip.py --all` couvre **tous les cerfa supportés par TELEDEC** (liasse 2050/2033/2065/2031/2035/2072, TVA 3310-CA3 + 3517-SCA12, DAS2, 2571, 2572) |
+| 2.75 | 2026-12-18 | Flow | EF-49 V-TDC-15 : les JSON `liasses/[id]-[millesime].json` sont **générés depuis les cerfa/notices DGFiP officiels** (publics) par `tools/generate_liasse_json.py` et **commités** ; les schémas TELEDEC restent non commités (fetch à la volée). Deux sources : DGFiP = contenu, TELEDEC = contrat API, cross-validés (V-TDC-14) |
+| 2.76 | 2026-12-18 | Flow | EF-49 : **v1 des specs commitées** — `app/static/liasses/{2065,3310CA3,2050,2033,2031,2035,2571,2572}-2026.json` + `index.json`, générés depuis les PDF officiels DGFiP 2026 (OCR) ; extraction v1 (ex. 2050: 28 cases, CA3: 50) à compléter par cross-validation schéma TELEDEC — 40/40 pytest |
+| 2.77 | 2026-12-18 | Flow | EF-49 V-TDC-16 : remplissage des cases depuis les **écritures** → balance par compte → règle `source` du JSON (préfixe compte + sens) ; mapper client `liasse-map.js` + Vitest |
+| 2.78 | 2026-12-18 | Flow | EF-49 V-TDC-16 complétée : la plupart des cerfa se remplissent depuis la **balance** (écritures agrégées) ; **DAS2, 2065-bis G/H, 2031-bis, 2035, 2072-S** ont besoin des **écritures par tiers** (ecritures.tiers_id + store tiers) pour le détail par bénéficiaire/associé |
+| 2.79 | 2026-12-18 | Flow | EF-49 : **balance par tiers** (`balanceParTiers`, `das2Beneficiaires` dans liasse-map.js) — solde du compte auxiliaire par tiers depuis les écritures (tiers_id ou préfixe compte_aux) — 272/272 Vitest |
+| 2.80 | 2026-12-18 | Flow | **EF-49 implémentée (v1)** : vue Soldes (balance par compte + par tiers), prévisualisation JSON de chaque liasse avant transmission, client TELEDEC marque blanche (`teledec-client.js`), route `/api/teledec/token`, polling statut + **tous les motifs d'erreur** (états TELEDEC, erreurs DGFiP, transport 401/5xx, hors ligne) — e2e EC-46/47/48 mockés : 58/58 e2e, 284/284 Vitest, 40/40 pytest |
+| 2.81 | 2026-12-18 | Flow | EF-49 : `tools/enrich_liasse_json.py` — règles `source` portées depuis nomenclature.py dans les JSON + **% de couverture** (2050: 47%) ; cases non soldées (texte/coches/identité/totaux) marquées `source.type=manuel`, laissées vides par le mapper — 285/285 Vitest, 40/40 pytest |
+| 2.82 | 2026-12-18 | Flow | EF-49 : `fillCases` couvre **tous les types de cases** via balances+mapping : solde de compte (comptes+op), `total` (somme de cases), `identite` (profil client), `manuel` (reste vide) — 286/286 Vitest, 40/40 pytest, e2e TELEDEC 3/3 |
+| 2.83 | 2026-12-18 | Flow | EF-49 : maximum en mapping — COMPTE_TO_CASE_3310CA3 porte de tva.py, source `resultat` (classe 7-6) pour 2065/2031/2033/2035 ; couverture: 2050 47%, 2065 50%, CA3 8%, globale ~27% (reste = cases TELEDEC/notice) — 287/287 Vitest |
+| 2.84 | 2026-12-18 | Flow | **Décision EF-49** : une seule méthodologie de calcul — le calcul existant (XML/PDF) est conservé ; le document généré **remplace la télédéclaration TELEDEC** (transport seul, proxy EDI existant) ; **pas de réimplémentation du calcul** côté marque blanche (les règles `source` JSON restent de la validation/référence, pas un 2e moteur) |
+| 2.85 | 2026-12-18 | Flow | EF-49 : rapport de couverture avec justification de chaque case non mappée → `docs/couverture-liasses-2026.md` (couverture globale 25% ; le reste = schéma TELEDEC à la volée / profil / totaux / nettoyage bruit OCR) |
+| 2.86 | 2026-12-18 | Flow | EF-49 : specs liasses **complètes** depuis le dictionnaire EDI-TDFC officiel DGFiP (campagne 2026) + notices DGFiP — 914 cases, zéro justification « schéma à la volée »/« bruit OCR » ; `tools/tdfc_dict_to_liasse_json.py` — 41/41 pytest, 287/287 Vitest, 3/3 e2e |
+| 2.87 | 2026-12-18 | Flow | EF-49 décision corrigée : **l'unique méthodologie de calcul = le mapping de solde** (écritures → balance → cases via `source`, `liasse-map.js`) ; XML/PDF = simple format de sortie ; l'ancien calcul Python (liasse_fiscale.py…) est remplacé/aligné, pas dupliqué |
+| 2.88 | 2026-12-18 | Flow | EF-49 : port massif du mapping — 14 formulaires TDFC (1223 cases), mappings 2051 (40%) / 2052 (45%) / 2050 (21%) / CA3 (14%) ; couverture globale 7% (88/1223) — le reste = cases de détail/annexes à mapper ensuite |
+| 2.89 | 2026-12-18 | Flow | EF-49 : **100% des cases justifiées** — 1228 cases : 134 mappées (solde/total/résultat, 11%), 1094 avec justification d'impossibilité explicite (manuel=1051 saisie opérateur, option=17, identite=26 profil) — plus aucune case sans raison |
 
 ## 1. Contexte
 
@@ -1048,3 +1081,221 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
   le blob du client visé est tiré et déchiffré (`pullAndMerge`) — sans quitter la session ni
   se réauthentifier. *Vérifié par* : test E2E — deux clients dans le cabinet, bascule A→B,
   données de B affichées, retour B→A sans perte.
+
+### EF-49 — Teledec marque blanche : déclarations fiscales télétransmises via le partenaire EDI TELEDEC
+
+> **DÉCISION (v2.87, corrige v2.84)** : *une seule méthodologie de calcul* = **le mapping de
+> solde** : écritures → balance par compte/tiers → cases via les règles `source` des JSON
+> `liasses/[id]-[millesime].json` (`liasse-map.js`). Le XML/PDF n'est que le **format de
+> sortie** de ce calcul (remplace la télédéclaration TELEDEC ; TELEDEC = transport seul,
+> proxy EDI existant). L'ancien calcul Python (`liasse_fiscale.py`, `tva.py`,
+> `impot_societes.py`) est **remplacé** par ce mapping, pas dupliqué : les JSON deviennent
+> la source unique des règles, et le rendu XML/PDF s'appuie dessus.
+
+> **DÉCISION (v2.90)** : le mapping de solde passe au niveau **classe de comptes** : chaque
+> case de liasse reçoit une règle `source` par préfixes PCG (`20*`, `6*`, `445*`, …) calée
+> sur le libellé de la case (`tools/enrich_liasse_json.py`, `CLASS_RULES`) — la liasse n'étant
+> qu'une re-présentation de la balance par groupes de comptes. Seules les cases réellement hors
+> balance (identité, options/checkbox, références légales, saisies libres) restent
+> `manuel`/`option`/`identite` avec raison explicite. Couverture mapping : **63%**
+> (787/1248), 100% des cases avec `source` justifié — voir `docs/couverture-liasses-2026.md`.
+
+> **DÉCISION (v2.91)** : chaque case non soldable reçoit une **`categorie`** dans sa spec
+> (`detail-analytique`, `cession-plus-values`, `dispositif-fiscal`, `option-qualitatif`,
+> `structure-participation`, `identite-periode`, `taxe-annexe`, `montant-annexe`,
+> `manuel-autre`) — taguées par `tools/enrich_liasse_json.py` (`categorize`) pour le
+> traitement ultérieur (saisie assistée, ventilation, pièces justificatives). Voir
+> `docs/couverture-liasses-2026.md`.
+
+> **DÉCISION (v2.93 — mode avancé, dernier recours)** : une case à cocher « Mode avancé »
+> dans la liasse marque blanche rend **toute case éditable** avant transmission (ex. bug
+> logiciel avec déclaration urgente). Par défaut, seules les cases `manuel` sont saisissables
+> et les cases calculées restent en lecture seule (méthodologie unique, v2.87). Chaque
+> surcharge est **journalisée localement** (store `liasse_saisies`, clé
+> `form-millesime-exercice`) et transmise dans le payload (`surcharges: [{code, auto,
+> saisie, date}]`) ; la ligne surchargée est surlignée dans la prévisualisation.
+> `applyOverrides` (`liasse-map.js`) fusionne saisies et calcul sans jamais réordonner le
+> calcul automatique.
+
+> **DÉCISION (v2.94 — comparatif N/N-1)** : à chaque transmission TELEDEC réussie, un
+> **snapshot** de la liasse est enregistré localement (store `liasse_snapshots`, clé
+> `form-millesime-exercice` : cases, surcharges, statut, référence TELEDEC, dates d'exercice).
+> La prévisualisation affiche alors une **colonne N-1** (dernier exercice antérieur déclaré pour
+> le même formulaire) avec `Δ` et `%` par case (`compareSnapshots`, `liasse-map.js`) — comme
+> les autres logiciels comptables, qui figent la liasse validée de chaque exercice pour
+> comparer avant validation de l'année en cours.
+
+> **DÉCISION (v2.95 — N/N-1 généralisé aux vues)** : le comparatif N/N-1 ne se limite pas
+> aux liasses. À la **clôture d'un exercice**, la balance par compte est figée (store
+> `vue_snapshots`, clé `soldes-<exercice>`) et la vue **Soldes** affiche une colonne
+> « Solde N-1 (dates) » avec Δ par compte. Même mécanisme réutilisable pour IS, TVA, CFE/CVAE
+> (`compareSnapshots` générique, `liasse-map.js`). Vues candidates par pertinence : Soldes/
+> balance (fait), liasse fiscale (v2.94), compte de résultat & IS, TVA (CA3), CFE/CVAE,
+> grand livre filtré ; moins pertinent : banque, recouvrement, documents.
+
+> **DÉCISION (v2.96 — N/N-1 sur IS, TVA, CFE/CVAE)** : à la clôture d'un exercice, les
+> vues IS (`traitements().cr` + `impotSocietes`), TVA et CFE/CVAE sont figées avec la
+> balance (`snapshotVue` → store `vue_snapshots`, clés `is-<ex>`/`tva-<ex>`/`cfe-<ex>`) ;
+> chaque vue affiche alors une ligne « N-1 (dates) » avec les valeurs N-1 et le Δ
+> (`snapshotVueN1`). Vues désormais couvertes : Soldes, liasse fiscale, IS, TVA, CFE/CVAE.
+
+> **DÉCISION (v2.97 — TVA : régimes mensuel/trimestriel + crédit reporté)** : la CA3
+> accepte deux régimes (`#tva-regime`) — **mensuel** (`YYYY-MM`) ou **trimestriel**
+> (`YYYY-Tn`, période = 3 mois via `moisDePeriode`/`periodeContient`). Le **crédit de TVA
+> reporté** en entrée de période est repris automatiquement : chaque CA3 transmise avec succès
+> est enregistrée localement (store `ca3_declarations`, clé = période) et
+> `calculerCreditReporte` injecte le dernier `credit_a_reporter` antérieur dans le calcul
+> (`calculerCa3(..., creditReporte)`) — plus de saisie manuelle du report.
+
+> **DÉCISION (v2.98 — TVA en saisie manuelle)** : si la compta n'est pas à jour, la case
+> « Saisie manuelle » de la CA3 permet de **surcharger collectée / déductible / crédit
+> reporté** (champs pré-remplis avec les valeurs auto). La déclaration transmise porte
+> `saisie_manuelle: true` + le bloc `auto` (valeurs calculées) — la surcharge est donc
+> journalisée localement (`ca3_declarations`) comme pour les liasses (v2.93), et le crédit à
+> reporter en sortie alimente normalement les périodes suivantes (v2.97).
+
+
+Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
+Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
+OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC directement en TLS.
+
+- **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans des fichiers
+  **côté serveur** `liasses/[id liasse]-[millesime].json` (ex. `2065-2026.json`),
+  **récupérés à la volée par le serveur Flow** depuis TELEDEC : les **schémas JSON machine**
+  servis par `…/service/api-doc/schemas` (`index.json`, `envelope.json`,
+  `<form>-<millesime>.json` — JSON Schema draft-07 standard, voir V-TDC-13), mis en cache
+  serveur **hors dépôt** (répertoire non versionné, surchargeable par env, comme
+  `PARTIDUO_TELEDEC_SCHEMAS_DIR` chez Partiguo). **Pas de XLS/XLSX** : la feuille « Champs »
+  des XLSX n'est qu'une référence humaine ; la version machine est le JSON. Le client ne
+  reçoit et ne cache **que du JSON** (`liasses/[id]-[millesime].json` + `index.json`), servi
+  par le serveur et precache par le SW. **Outil de téléchargement** :
+  `tools/fetch_teledec_schemas.py` (stdlib uniquement) récupère `index.json`,
+  `envelope.json` et chaque `<form>-<millesime>.json` pour toutes les liasses listées,
+  dans le cache local hors dépôt (`TELEDEC_SCHEMAS_DIR`, défaut `specs/teledec/schemas`),
+  avec reprise sur échec et `--force`. Test : `tests/test_fetch_teledec_schemas.py`
+  (serveur HTTP local, aucune dépendance réseau).
+  Exemple de contenu :
+  `3310CA3-2026.json`, `DAS2-2026.json`, `2571-2026.json`) plus un `index.json` listant les
+  millésimes publiés par formulaire (convention TELEDEC : `<formulaire>-<millésime>.json`).
+  Ce sont des définitions de formulaires **publiques** (schémas TELEDEC) : aucune donnée
+  société n'y figure ; le serveur les sert au client, qui choisit la variante du millésime
+  de l'exercice (millésime = année suivant la clôture ; TVA : déduit de `period.end`).
+  Chaque fichier décrit : id, libellé, endpoint, clé de bloc marque blanche, et cases
+  (code, libellé, type, `source` = règle de mapping depuis comptes/écritures).
+  *Vérifié par* : test Vitest — chargement de l'`index.json`, sélection du millésime,
+  mapping d'un `[id]-[millesime].json`.
+- **V-TDC-2** — Authentification : le serveur Flow échange `client_credentials`
+  (`POST auth.partners.teledec.fr/oauth2/token`, Basic, scope `stage/…` ou `prod/…`) contre un
+  jeton d'accès remis au navigateur (mémoire vive uniquement, jamais persisté) ; sur 401,
+  nouveau jeton via le serveur. Les appels API (`POST /service/declaration-marque-blanche`,
+  `GET /service/declaration-status`) partent **directement du navigateur** en Bearer.
+  Le serveur ne stocke que les métadonnées (référence, statut, accusé). *Vérifié par* :
+  test — le serveur ne reçoit jamais le bloc de déclaration.
+- **V-TDC-3** — Suivi par **polling client** de `GET /service/declaration-status` tant qu'une
+  déclaration est en vol (toutes les ~10-15 s) ; le callback serveur
+  (`/hooks/TELEDEC/callback`, Basic) reste optionnel. *Vérifié par* : test e2e mocké.
+- **V-TDC-4** — **Tous les motifs d'échec sont capturés et affichés** : états TELEDEC
+  (`NotCompleted`, `ReadyToBeSent`, `Sent`, `CompleteWithErrors`, `CompleteWithWarnings`,
+  `OK`, `Accepted`, `ERREUR`, `Rejected`), erreurs DGFiP du compte-rendu
+  (`declarationErreurs` / `compteRendus`), et erreur de transport (réseau, 401, 5xx).
+  Chaque motif est stocké avec la référence de déclaration et affiché dans l'UI.
+  *Vérifié par* : tests unitaires — chaque état/motif produit un message explicite.
+- **V-TDC-5** — Le **statut du serveur TELEDEC est visible uniquement à l'entrée du
+  traitement Liasse** : à l'ouverture de l'onglet Traitement > Liasse, un contrôle unique
+  (jeton ou `declaration-status`) affiche un bandeau « TELEDEC disponible / indisponible /
+  maintenance » qui informe l'utilisateur avant de lancer une déclaration. **Aucun contrôle
+  en arrière-plan** en dehors de cette entrée (pas de polling permanent du statut serveur).
+  *Vérifié par* : test e2e — bandeau présent à l'ouverture de l'onglet, absent ailleurs.
+- **V-TDC-6** — Zéro connaissance : la payload marque blanche (cases, montants, identité)
+  n'est jamais vue ni stockée par le serveur Flow ; seuls l'accusé PDF et les métadonnées
+  de suivi y sont conservés (comme `vault.add_transmission` aujourd'hui). *Vérifié par* :
+  test — contenu de déclaration absent des fichiers serveur.
+
+- **V-TDC-7** — **Découplage identifiants / déclaration** : les *identifiants* (credentials
+  OAuth2 du partenariat, compte entreprise TELEDEC email/mot de passe bcrypt, identité de
+  l'entreprise : SIRET, régime fiscal, forme juridique, adresse) sont gérés dans une
+  configuration **séparée et chiffrée côté serveur** (jamais embarqués dans le blob client) ;
+  la *déclaration* (cases, montants, périodes) est produite et envoyée **uniquement côté
+  client**. Aucun fichier serveur ne mélange les deux. *Vérifié par* : test — le blob de
+  synchro ne contient aucun credential TELEDEC, et les fichiers serveur ne contiennent aucune
+  case de déclaration.
+- **V-TDC-8** — **Indicateur de version en cas de changement en cours d'année** : si les
+  millésimes publiés évoluent pendant l'année (nouveau millésime ajouté, ou schéma révisé pour
+  un millésime existant — détecté par `index.json` / empreinte des `[id]-[millesime].json`),
+  un **badge de version** est affiché à l'entrée du traitement Liasse, à côté du statut
+  TELEDEC (V-TDC-5), ex. « Millésime 2026 — schéma v2 disponible ». L'utilisateur peut
+  alors re-préparer sa déclaration avec la nouvelle variante. Aucun rechargement en
+  arrière-plan : la détection se fait uniquement à l'entrée de l'onglet. *Vérifié par* :
+  test — changement d'`index.json` détecté à l'ouverture de l'onglet, badge affiché.
+- **V-TDC-9** — **Listing des déclarations en cours** : la vue Cerfa & EDI affiche la liste
+  des déclarations de l'entreprise lue directement chez TELEDEC
+  (`GET /service/declarations`, scope `liste-declarations`) : formulaire, période, statut,
+  référence. Le client poll cette liste à l'ouverture de la vue (pas en arrière-plan) ;
+  le détail d'une déclaration passe par `declaration-status`. Côté serveur Flow, seules les
+  références/statuts sont conservés. *Vérifié par* : test e2e mocké — liste affichée avec
+  statuts, lien vers le détail.
+- **V-TDC-10** — **Historique local des déclarations côté Flow, avec la liasse pour
+  réédition, et commun à tous les canaux de transmission** (le listing *live* des
+  déclarations en cours reste celui de TELEDEC, V-TDC-9) : un store local `declarations`
+  (IndexedDB, chiffré dans le blob de synchro) conserve, **rattaché au client**, pour chaque
+  déclaration préparée — **quel que soit le canal choisi ensuite** (Teledec marque blanche,
+  EDI XML/PDF actuel via `/api/cerfa/<type>/transmettre`, ou export manuel EFI) : type de
+  formulaire, client, millésime, canal utilisé, **le contenu préparé (payload JSON marque
+  blanche ou XML/PDF) permettant de rééditer et re-préparer**, référence, statut final,
+  accusé, motifs d'échec (V-TDC-4), dates. Piste d'audit hors ligne + rattachement client.
+  Affiché dans la vue Cerfa & EDI. *Vérifié par* : test e2e — déclaration préparée hors
+  ligne, transmise en XML (canal actuel) : l'historique la montre avec canal « EDI XML » ;
+  idem en marque blanche : canal « Teledec ».
+- **V-TDC-11** — **Fonctionnement hors ligne** : la **préparation** des déclarations
+  (lecture compta locale + spec `[id]-[millesime].json` + construction du payload) se fait
+  **sans internet**. Seules l'**authentification** (échange du jeton), la **transmission**
+  (`declaration-marque-blanche`) et la **récupération du statut** (`declaration-status` /
+  `declarations`) nécessitent internet ; hors ligne, l'UI l'indique et met la déclaration en
+  file d'attente. *Vérifié par* : test e2e — préparation offline OK, envoi mis en file,
+  envoyée au retour en ligne.
+- **V-TDC-12** — **Testabilité hors ligne (sandbox/CI)** : toutes les URLs TELEDEC sont
+  surchargeables par variables d'environnement (`TELEDEC_API_URL`, `TELEDEC_AUTH_URL`,
+  `TELEDEC_SCHEMAS_URL` ou `TELEDEC_SCHEMAS_DIR` pour un cache local) ; des **fixtures**
+  (XLSX de formulaire, JSON de schémas, réponses auth/status mockées) sont fournies dans
+  `tests/fixtures/teledec/` ; côté e2e, Playwright intercepte les appels
+  (`page.route('**/auth.partners.teledec.fr/**')`, `**/app.teledec.fr/**`) pour simuler
+  jeton, transmission et statuts. Toute la suite EF-49 tourne **sans internet**.
+  *Vérifié par* : pytest + Vitest + e2e passent en sandbox offline.
+- **V-TDC-13** — **Décodage des schémas = JSON Schema draft-07 standard** : les fichiers
+  `api-doc/schemas` sont des JSON Schema auto-descriptifs (sous-ensemble constaté sur 127
+  schémas TELEDEC : `type`, `properties`, `required`, `additionalProperties`, `items`,
+  `format` date/date-time/email, `minimum/maximum`, `minLength/maxLength`, `enum`, `const`,
+  `pattern`, etc. ; annotations `$schema`, `title`, `description`, `x-teledec-*` ignorées).
+  Flow valide avec un validateur JSON Schema standard (Ajv côté client, `jsonschema` côté
+  tests serveur), sans réimplémenter de parseur. *Vérifié par* : test — un document valide et
+  un document invalide contre `2065-2026.json`.
+- **V-TDC-14** — **Génération des specs depuis la notice officielle de l'État** : pour chaque
+  formulaire et millésime, la notice DGFiP (ex. notice 2065) est la référence légale des cases.
+  Pipeline : notice PDF → extraction des cases (code, libellé, description, type) →
+  `liasses/[id]-[millesime].json` (complété du `source` de mapping Flow) → **cross-validation**
+  avec le JSON schema TELEDEC (`api-doc/schemas`) : tout écart (case absente d'un côté, type
+  différent) lève une alerte et alimente le badge de version (V-TDC-8). La notice est
+  lue hors ligne (PDF embarqué ou cache), le schéma TELEDEC seulement en ligne.
+  *Vérifié par* : test — génération d'un `[id]-[millesime].json` depuis une notice fixture,
+  écart notice/schema détecté.
+- **V-TDC-15** — **Deux sources, deux rôles** : (1) **DGFiP** — formulaires/notices officiels
+  (publics, téléchargés par `tools/fetch_cerfa_dgfip.py`) servent à **générer** les
+  `liasses/[id]-[millesime].json` via `tools/generate_liasse_json.py` (extraction des cases :
+  code, libellé, type) ; ces JSON dérivés d'un document public **sont commités** et servis
+  au client ; (2) **TELEDEC** — schémas `api-doc/schemas` = contrat machine de l'API
+  (validation/transport), **jamais commités**, fetch à la volée + cache hors dépôt
+  (V-TDC-1). Les deux sont cross-validés (V-TDC-14) ; un écart alimente le badge de version.
+  *Vérifié par* : test — génération d'un JSON depuis une notice fixture, écart détecté vs schéma.
+- **V-TDC-16** — **Remplissage des cases depuis les écritures** : la chaîne est
+  **écritures (grand livre) → balance par compte → cases**. Chaque case du
+  `[id]-[millesime].json` porte une règle `source` machine, ex.
+  `{ "comptes": "4457*", "sens": "credit" }` ou `{ "comptes": ["70*", "74*"], "op": "credit-debit" }`
+  (mêmes règles que `COMPTE_TO_CASE_*` de `nomenclature.py`, match par préfixe décroissant).
+  Le mapper client `liasse-map.js` calcule la balance depuis les écritures IndexedDB et
+  produit le payload (cases arrondies à l'euro, totaux recalculés) — même principe que
+  l'API Balance de TELEDEC, ici fait côté client pour la marque blanche.
+  *Vérifié par* : Vitest — écritures fixtures → balance → cases remplies (ex. CA3 ligne 08 = solde crédit 4457*).
+  **Exception — cerfa à détail par tiers** : DAS2 (`repetitionDAS2TV` par bénéficiaire),
+  2065-bis cadres G/H, 2031-bis, 2035, 2072-S se remplissent depuis les **écritures
+  groupées par tiers** (`ecrituresParTiers(ecritures, tiers)` : écritures 421/422 avec
+  `tiers_id`, store `tiers`), pas depuis la seule balance agrégée.

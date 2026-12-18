@@ -1,0 +1,2083 @@
+{
+  "id": "2072",
+  "label": "Formulaire 2072 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "R1",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "613*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "R2",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "615*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "R3",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "616*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "R4",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "622*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "LV",
+      "label": "Associé personne morale, Désignation",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "LW",
+      "label": "Associé personne physique, Nom",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "LX",
+      "label": "Associé personne physique,  Date de naissance",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "LY",
+      "label": "Associé personne physique, Lieu de naissance numéro, type et nom voie",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "LZ",
+      "label": "Nombre de parts détenues dans la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "MB",
+      "label": "Montant nominal des parts au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "MC",
+      "label": "Acquisition de parts de la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "ME",
+      "label": "Date d'entrée dans la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "MF",
+      "label": "Cession de parts de la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "MH",
+      "label": "Date de sortie de la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "MQ",
+      "label": "Nombre de titres détenus en nue-propriété",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "QM",
+      "label": "Adresse à la clôture de l’exercice clos déclaré en cas de changement d'adresse au cours de l’année déclarée numéro, type et nom voie",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "PE",
+      "label": "Associé ou usufruitier cédant",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DH",
+      "label": "Holding cédant",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PG",
+      "label": "Associé ou usufruitier cessionnaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DJ",
+      "label": "Holding cessionnaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DE",
+      "label": "Date de cession des parts de la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DF",
+      "label": "Nombre de parts acquises",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Jouissance gratuite de tout ou partie d'un immeuble détenu par la société",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "LK",
+      "label": "Céssionnaire bénéficiant de la jouissance gratuite de tout ou partie d'un immeuble détenu par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "AA",
+      "label": "N° Associé",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "Immeuble(s) dont l'associé à la jouissance gratuite",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Nombre de titres détenus en usufruit",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "CC",
+      "label": "Quote-part du montant de la moins-value de cession réalisée par la société immobilière en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CD",
+      "label": "Quote-part du montant de la plus-value de cession réalisée par la société immobilière en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Détenteur de l'usufruit",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "Quote-part du montant des produits financiers réalisés par la société immobilière",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "CH",
+      "label": "Montant des rémunérations et avantages en nature attribués",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CN",
+      "label": "Intérêts des comptes courants d'associés",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "454*",
+          "455*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BJ",
+      "label": "Quote-part des revenus bruts",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "Quote-part des frais et charges déductibles",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "Quote-part des intérêts d’emprunt",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Quote-part de l'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BP",
+      "label": "Quote-part du revenu net ou déficit",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Dont quote-part des dépenses de travaux de rénovation énergétique",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AB",
+      "label": "Effectifs au sens de la CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "taxe-annexe",
+        "categorie_label": "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Montant brut des fermages ou des loyers encaissés",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "montant-annexe",
+        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Dépenses par nature déductibles de l'impôt sur le revenu incombant normalement à la société, la collectivité ou l'organisme sans but lucratif mises par convention à la charge des locataires",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "Total A",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Primes d'assurances",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "10*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Dépenses spécifiques aux monuments historiques",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EL",
+      "label": "Charges récupérables non récupérées au départ du locataire",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Indeminités d'éviction, frais de relogement",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EN",
+      "label": "Déductions spécifiques du revenu brut (diminuées des éventuelles réintégrations)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EP",
+      "label": "Provisions pour charges de copropriété payées par les copropriétaires bailleurs et régularisations éventuelles de provisions antérieures",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "EQ",
+      "label": "Total B",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "ER",
+      "label": "Calcul de la valeur ajoutée",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "taxe-annexe",
+        "categorie_label": "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "ES",
+      "label": "Montant de la déduction au titre de l'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EU",
+      "label": "Valeur ajoutée rentrant dans le dispositif de la CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "taxe-annexe",
+        "categorie_label": "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KA",
+      "label": "Mono-etablissement au sens de la CVAE",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "taxe-annexe",
+        "categorie_label": "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KB",
+      "label": "Période de référence - du",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "identite-periode",
+        "categorie_label": "Identité / période / informations déclarant — profil client ou champ libre",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KC",
+      "label": "Période de référence - au",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "identite-periode",
+        "categorie_label": "Identité / période / informations déclarant — profil client ou champ libre",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KD",
+      "label": "Chiffre d'affaires de référence CVAE",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "70*",
+          "71*",
+          "72*",
+          "73*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "KG",
+      "label": "Date de cessation",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "identite-periode",
+        "categorie_label": "Identité / période / informations déclarant — profil client ou champ libre",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "Revenu brut",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "Paiement sur travaux",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Frais et charges autres qu' intérêts d'emprunts",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "16*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Intérêts des emprunts",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "16*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Résultat net",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Nombre d'associés",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Nombre total de parts de la société à la date d’ouverture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Montant global des produits financiers réalisés par la société immobilière",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "Montant global des produits exceptionnels (plus-values de cession) réalisés par la société immobilière",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "Montant nominal des parts à la date d’ouverture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "DL",
+      "label": "Immeuble nouveau numéro, type et nom voie",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "MW",
+      "label": "Montant global des charges exceptionnelles (moins-values de cession) réalisées par la société immobilière",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "MY",
+      "label": "Nombre de locaux",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AY",
+      "label": "Déduction spécifique",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Nature de l'immeuble - A",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PB",
+      "label": "Nature de l'immeuble - B",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PC",
+      "label": "N° d'immeuble",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PF",
+      "label": "Le cédant est une holding",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PH",
+      "label": "Le cessionnaire est une holding",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PJ",
+      "label": "Date des cessions de parts de la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "PK",
+      "label": "Nombre de parts cédées au cours de l'année déclarée",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "PL",
+      "label": "Cédant bénéficiant de la jouissance gratuite de tout ou partie d’un immeuble détenu par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "PM",
+      "label": "Cessionnaire bénéficiant de la jouissance gratuite de tout ou partie d'un immeuble détenu par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "ZA",
+      "label": "Nom, prénom ou dénomination du gérant",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "ZB",
+      "label": "Nom, prénom ou dénomination du comptable",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "ZC",
+      "label": "Nom, prénom ou dénomination du conseil",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "ZD",
+      "label": "Nom, prénom ou dénomination de l'administrateur de biens",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Résultat d'exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Résultat d'exploitation BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "Résultat financier BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "Résultat financier BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AU",
+      "label": "Résultat exceptionnel BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Résultat exceptionnel BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Résultat fiscal BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "Résultat fiscal BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "ZE",
+      "label": "Numéro, type et nom voie du siège social à la date d’ouverture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "ZF",
+      "label": "Numéro, type et nom voie du siège social en cas de changement au cours de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "Montant nominal des parts à la date de clôture de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Déduction au titre de l'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Numéro, type et nom voie si l'adresse est différente de celle de l'immeuble dont il détient gratuitement la jouissance",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Revenus des immeubles BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "GB",
+      "label": "Autres produits de gestion courante BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GC",
+      "label": "Total des produits d’exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GD",
+      "label": "Achat et autres charges externes BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "61*",
+          "62*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GE",
+      "label": "Impôts, taxes et versements assimilés BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "GF",
+      "label": "Charges de personnel BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GG",
+      "label": "Autres charges de gestion courante BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GH",
+      "label": "Dotations aux amortissements et aux provisions BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GJ",
+      "label": "Total des charges d’exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GK",
+      "label": "Résultat d'exploitation BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "GL",
+      "label": "Produits des valeurs mobilières et participations BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GM",
+      "label": "Autres produits financiers BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GN",
+      "label": "Total des produits financiers BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GP",
+      "label": "Charges d’intérêts BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GQ",
+      "label": "Autres charges financières BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Total des charges financières BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Résultat financier BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Produits de cession d’éléments d’actifs BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GU",
+      "label": "Autres produits exceptionnels BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GV",
+      "label": "Total des produits exceptionnels BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Valeurs comptables des éléments d’actifs cédés BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "GX",
+      "label": "Autres charges exceptionnelles BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GY",
+      "label": "Total des charges exceptionnelle BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GZ",
+      "label": "Résultat exceptionnel BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "Résultat comptable BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HB",
+      "label": "Moins-values nettes à long terme de l’exercice BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "Plus-values nettes à court terme réalisées au cours des exercices antérieurs à rapporter aux résultats de l’exercice BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HD",
+      "label": "Divers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HE",
+      "label": "Total des réintégrations extra-comptables BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "HF",
+      "label": "Produits financiers BIC/IS",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "HG",
+      "label": "Plus-values à long terme de l’exercice BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HH",
+      "label": "Fraction des plus-values nettes à court terme dont l’imposition est différée BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HJ",
+      "label": "Divers BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HK",
+      "label": "Total des déductions extra-comptables BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "HR",
+      "label": "Résultat fiscal BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Revenus des immeubles BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "JB",
+      "label": "Autres produits de gestion courante BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JC",
+      "label": "Total des produits d’exploitation BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JD",
+      "label": "Achat et autres charges externes BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "61*",
+          "62*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JE",
+      "label": "Impôts, taxes et versements assimilés BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "JF",
+      "label": "Charges de personnel BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JG",
+      "label": "Autres charges de gestion courante BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JH",
+      "label": "Dotations aux amortissements et aux provisions BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JJ",
+      "label": "Total des charges d’exploitation BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JK",
+      "label": "Résultat d'exploitation BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "JL",
+      "label": "Produits des valeurs mobilières et participations BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "261*",
+          "262*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JM",
+      "label": "Autres produits financiers BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JN",
+      "label": "Total des produits financiers BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JP",
+      "label": "Charges d’intérêts BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JQ",
+      "label": "Autres charges financières BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JR",
+      "label": "Total des charges financières BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JS",
+      "label": "Résultat financier BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "JT",
+      "label": "Produits de cession d’éléments d’actifs BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JU",
+      "label": "Autres produits exceptionnels BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "75*",
+          "76*",
+          "78*",
+          "79*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JV",
+      "label": "Total des produits exceptionnels BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "JW",
+      "label": "Valeurs comptables des éléments d’actifs cédés BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "JX",
+      "label": "Autres charges exceptionnelles BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "67*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JY",
+      "label": "Total des charges exceptionnelle BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "6*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "JZ",
+      "label": "Résultat exceptionnel BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "KE",
+      "label": "Total des réintégrations extra-comptables BA",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "KF",
+      "label": "Produits financiers BA",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "7*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "KH",
+      "label": "Fraction des plus-values nettes à court terme dont l’imposition est différée BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KJ",
+      "label": "Divers BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KK",
+      "label": "Total des déductions extra-comptables BA",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "KR",
+      "label": "Résultat fiscal BA",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "HN",
+      "label": "Divers à réintégrer - Montant - BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HQ",
+      "label": "Divers à déduire - Montant - BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KN",
+      "label": "Divers à réintégrer - Montant - BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "KQ",
+      "label": "Divers à déduire - Montant - BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HM",
+      "label": "Divers à réintégrer - Libellé - BIC/IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "HP",
+      "label": "Divers à déduire - Libellé - BA",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "ZG",
+      "label": "Dénomination",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AV",
+      "label": "Recettes nettes imposables à la CRL perçues au cours de l’année d’imposition",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BB",
+      "label": "Montant brut des fermages ou des loyers encaissés",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "montant-annexe",
+        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Dépenses par nature déductibles incombant normalement à la société immobilière et mises par convention à la charge des locataires",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Recettes brutes diverses. Subventions ANAH, indemnités d'assurance",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "13*",
+          "77*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BM",
+      "label": "Indemnités d'éviction, frais de relogement",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BQ",
+      "label": "Régularisation des provisions pour charges de copropriété déduites au titre de l'année antérieure par les copropriétaires bailleurs",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "14*",
+          "15*"
+        ],
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "BS",
+      "label": "Montant de la déduction spécifique (sauf mobilité professionnelle)",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BU",
+      "label": "Revenu ou déficit de l'immeuble",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "BV",
+      "label": "Réintégration du supplément de déduction",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BW",
+      "label": "Rémunérations et avantages en nature attribués aux associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CE",
+      "label": "Revenu net ou déficit de l'immeuble",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "CF",
+      "label": "Date de la cession réalisée par la société immobilière",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CG",
+      "label": "Montant de la cession réalisée",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CJ",
+      "label": "Revenus ou déficits relatifs aux parts détenues dans d'autres sociétés immobilières non passibles de l'impôt sur les sociétés",
+      "type": "montant",
+      "source": {
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "CK",
+      "label": "Revenus ou déficits à répartir entre les associés",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "DC",
+      "label": "Dépenses spécifiques relatives aux immeubles spéciaux",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "DD",
+      "label": "Montant de la déduction au titre de l'amortissement au titre de l'année considérée",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EV",
+      "label": "Montant cumulé des déductions pratiquées au titre de l’amortissement de 1996 à l’année considérée en €",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "EW",
+      "label": "Montant total de la déduction pratiquée au titre de l’amortissement pour l’année considérée en €",
+      "type": "montant",
+      "source": {
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "DA",
+      "label": "Dont dépenses de travaux de rénovation énergétique permettant à un bien de passer d’une classe énergétique E, F ou G à une classe A, B, C ou D",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Nombre de parts détenues en pleine propriété dans la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Montant nominal des parts au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "identite",
+        "champ": "profile",
+        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+      }
+    },
+    {
+      "code": "AZ",
+      "label": "Cession de parts de la société immobilière au titre de l’exercice clos déclaré",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "Immeuble(s) dont l'associé à la jouissance gratuite",
+      "type": "montant",
+      "source": {
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "CA",
+      "label": "Intérêts des comptes courant d'associés",
+      "type": "montant",
+      "source": {
+        "type": "manuel",
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "CB",
+      "label": "Quote-part du résultat fiscal de la société",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    }
+  ]
+}

@@ -12,11 +12,13 @@ import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
-import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
+import { calculerCa3, ca3Xml, periodeDeDate, periodeTrimestreOf, calculerCreditReporte } from './ca3.js';
 import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { calculerPaie, dsnXml } from './paie.js';
 import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
 import { rapprocher } from './rapprochement.js';
+import { balanceParCompte, balanceParTiers, fillCases, applyOverrides, compareSnapshots } from './liasse-map.js';
+import { createTeledecClient } from './teledec-client.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
@@ -155,6 +157,10 @@ const ETATS = [
 const PAGE_SIZE = 100;
 
 const state = {
+  liasseSaisies: {},
+  liasseSnapshots: {},
+  vueSnapshots: {},
+  ca3Declarations: [],
   comptes: [],
   journaux: [],
   exercices: [],
@@ -240,6 +246,10 @@ async function refreshChangesCount() {
 // ---------- Données ----------
 
 async function loadLocal() {
+  state.liasseSaisies = Object.fromEntries((await getAll('liasse_saisies')).map((r) => [r.id, r]));
+  state.liasseSnapshots = Object.fromEntries((await getAll('liasse_snapshots')).map((r) => [r.id, r]));
+  state.vueSnapshots = Object.fromEntries((await getAll('vue_snapshots')).map((r) => [r.id, r]));
+  state.ca3Declarations = await getAll('ca3_declarations');
   state.comptes = await getAll('comptes');
   state.journaux = await getAll('journaux');
   state.exercices = await getAll('exercices');
@@ -1222,6 +1232,8 @@ function setupTraitementSubTabs() {
       document.querySelectorAll('.sub-panel').forEach((p) => { p.hidden = p.id !== `sub-${btn.dataset.sub}`; });
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
+      if (btn.dataset.sub === 'bilan') renderSoldes();
+      if (btn.dataset.sub === 'liasse') { renderLiasse(); setupTeledec(); }
       if (btn.dataset.sub === 'cfe') renderCfe();
       if (btn.dataset.sub === 'paie') renderPaie();
       if (btn.dataset.sub === 'recouvrement') renderRecouvrement();
@@ -1801,6 +1813,13 @@ async function renderIS() {
   el.innerHTML = `<p>Bénéfice comptable : <strong>${fmtMontantEur(cr.resultat)}</strong><br>`
     + `Taux réduit PME 15 % jusqu'à ${fmtMontantEur(42500)}, puis 25 %<br>`
     + `<strong>IS dû : ${fmtMontantEur(is.is)}</strong> (taux moyen ${is.taux_moyen.toFixed(1)} %)</p>`;
+  { // v2.96 : comparatif N-1
+    const s1 = snapshotVueN1('is');
+    if (s1) {
+      const dIs = Math.round(is.is) - (Number(s1.data.is) || 0);
+      el.innerHTML += `<p class="col-n1">N-1 (${s1.date_debut} → ${s1.date_fin}) : bénéfice ${fmtMontantEur(s1.data.resultat)}, IS ${fmtMontantEur(s1.data.is)} — Δ IS ${dIs >= 0 ? '+' : ''}${fmtMontantEur(dIs)}</p>`;
+    }
+  }
 }
 
 async function renderTVA() {
@@ -1810,6 +1829,13 @@ async function renderTVA() {
   el.innerHTML = `<p>TVA collectée (4457) : <strong>${fmtMontantEur(t.tva_collectee)}</strong><br>`
     + `TVA déductible (4456) : ${fmtMontantEur(t.tva_deductible)}<br>`
     + `<strong>TVA à payer : ${fmtMontantEur(Math.max(0, t.tva_a_payer))}</strong> — Crédit de TVA : ${fmtMontantEur(credit)}</p>`;
+  { // v2.96 : comparatif N-1
+    const s1 = snapshotVueN1('tva');
+    if (s1) {
+      const d = Math.round(t.tva_a_payer) - (Number(s1.data.tva_a_payer) || 0);
+      el.innerHTML += `<p class="col-n1">N-1 (${s1.date_debut} → ${s1.date_fin}) : collectée ${fmtMontantEur(s1.data.tva_collectee)}, à payer ${fmtMontantEur(s1.data.tva_a_payer)} — Δ ${d >= 0 ? '+' : ''}${fmtMontantEur(d)}</p>`;
+    }
+  }
   const periodeInput = $('tva-periode');
   if (periodeInput && !periodeInput.value) {
     const now = new Date();
@@ -1938,6 +1964,314 @@ function setupRapprochement() {
 
 let recouvrementCourant = null;
 
+function fmtSolde(n) {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function vueSnapshotKey(vue, exerciceId) { return `${vue}-${exerciceId}`; }
+
+async function snapshotSoldes(exercice) {
+  const bal = balanceParCompte(state.ecritures, state.comptes);
+  const soldes = {};
+  for (const [num, b] of bal.entries()) soldes[num] = Math.round(b.credit - b.debit);
+  const row = { id: vueSnapshotKey('soldes', exercice.id), vue: 'soldes', exercice_id: exercice.id,
+    date_debut: exercice.date_debut, date_fin: exercice.date_fin, soldes, saved_at: new Date().toISOString() };
+  await put('vue_snapshots', row);
+  state.vueSnapshots[row.id] = row;
+  return row;
+}
+
+function snapshotSoldesN1() {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  if (!actif) return null;
+  const anterieurs = (state.exercices || [])
+    .filter((e) => e.id !== actif.id && e.date_debut && e.date_debut < (actif.date_debut || ''))
+    .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
+  const ex1 = anterieurs[0];
+  return ex1 ? (state.vueSnapshots[vueSnapshotKey('soldes', ex1.id)] || null) : null;
+}
+
+async function snapshotVue(vue, exercice, data) {
+  const row = { id: vueSnapshotKey(vue, exercice.id), vue, exercice_id: exercice.id,
+    date_debut: exercice.date_debut, date_fin: exercice.date_fin, data, saved_at: new Date().toISOString() };
+  await put('vue_snapshots', row);
+  state.vueSnapshots[row.id] = row;
+  return row;
+}
+
+function snapshotVueN1(vue) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  if (!actif) return null;
+  const anterieurs = (state.exercices || [])
+    .filter((e) => e.id !== actif.id && e.date_debut && e.date_debut < (actif.date_debut || ''))
+    .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
+  const ex1 = anterieurs[0];
+  return ex1 ? (state.vueSnapshots[vueSnapshotKey(vue, ex1.id)] || null) : null;
+}
+
+async function renderSoldes() {
+  const btn = $('btn-soldes-refresh');
+  const doRender = async () => {
+    const bal = balanceParCompte(state.ecritures, state.comptes);
+    const snap1 = snapshotSoldesN1(); // v2.95 : comparatif N-1 des soldes
+    const cmp = snap1 ? compareSnapshots(Object.fromEntries([...bal.entries()].map(([n, b]) => [n, String(Math.round(b.credit - b.debit))])), Object.fromEntries(Object.entries(snap1.soldes).map(([n, v]) => [n, String(v)]))) : null;
+    const thead = document.querySelector('#soldes-comptes-table thead tr');
+    if (thead && !thead.querySelector('.col-n1')) {
+      const th = document.createElement('th');
+      th.className = 'col-n1';
+      th.textContent = snap1 ? `Solde N-1 (${snap1.date_debut} → ${snap1.date_fin})` : 'N-1';
+      thead.appendChild(th);
+    }
+    const tbody = document.querySelector('#soldes-comptes-table tbody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      for (const [num, b] of [...bal.entries()].sort()) {
+        const c = state.comptes.find((x) => String(x.numero) === num);
+        const tr = document.createElement('tr');
+        for (const v of [num, c ? c.libelle : '', fmtSolde(b.debit), fmtSolde(b.credit), fmtSolde(b.credit - b.debit)]) {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        }
+        if (cmp) {
+          const td1 = document.createElement('td');
+          td1.className = 'col-n1';
+          const cc = cmp[num];
+          if (cc) {
+            td1.textContent = cc.n1 !== 0 || cc.n !== 0 ? `${cc.n1} (Δ ${cc.delta >= 0 ? '+' : ''}${cc.delta})` : '';
+            if (cc.delta !== 0) td1.classList.add('liasse-delta');
+          }
+          tr.appendChild(td1);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+    const tiers = await getAll('tiers').catch(() => []);
+    const tbodyT = document.querySelector('#soldes-tiers-table tbody');
+    if (tbodyT) {
+      tbodyT.innerHTML = '';
+      for (const { tiers: t, solde } of balanceParTiers(state.ecritures, tiers, state.comptes)) {
+        const tr = document.createElement('tr');
+        for (const v of [t.nom, t.compte_aux || '', fmtSolde(solde)]) {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        }
+        tbodyT.appendChild(tr);
+      }
+    }
+  };
+  if (btn) {
+    btn.onclick = doRender;
+    await doRender();
+  }
+}
+
+let tdcClient = null;
+let tdcPollTimer = null;
+
+function setupTeledec() {
+  if (tdcClient) return;
+  tdcClient = createTeledecClient({ apiUrl: (window.TELEDEC_API_URL || 'https://app.teledec.fr') });
+  const sel = $('tdc-millesime');
+  if (sel && !sel.options.length) {
+    for (const m of [2026, 2025]) {
+      const o = document.createElement('option');
+      o.value = m; o.textContent = String(m);
+      sel.appendChild(o);
+    }
+  }
+  const bandeau = $('teledec-bandeau');
+  if (bandeau) {
+    tdcClient.getToken()
+      .then(() => { bandeau.textContent = 'TELEDEC : disponible (jeton obtenu)'; })
+      .catch((e) => { bandeau.textContent = `TELEDEC : indisponible (${e.message})`; });
+  }
+  $('btn-tdc-preview').addEventListener('click', previewLiasseMarqueBlanche);
+  $('btn-tdc-transmettre').addEventListener('click', transmettreLiasseTeledec);
+  $('btn-tdc-statut').addEventListener('click', () => pollStatutTeledec(true));
+}
+
+async function specLiasseCourante() {
+  const form = $('liasse-form-select').value; // ex. "2065"
+  const millesime = Number($('tdc-millesime').value) || 2026;
+  const res = await fetch(`/static/liasses/${form}-${millesime}.json`);
+  if (!res.ok) throw new Error(`spec ${form}-${millesime}.json introuvable`);
+  return res.json();
+}
+
+function saisiesKey(form, millesime) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  return `${form}-${millesime}-${actif ? actif.id : 'courant'}`;
+}
+
+async function getSaisies(form, millesime) {
+  const key = saisiesKey(form, millesime);
+  return state.liasseSaisies[key] || { id: key, cases: {}, date: null };
+}
+
+async function saveSaisieCase(form, millesime, code, value) {
+  const key = saisiesKey(form, millesime);
+  const row = state.liasseSaisies[key] || { id: key, cases: {}, date: null };
+  if (value === '' || value == null) delete row.cases[code]; else row.cases[code] = String(value);
+  row.date = new Date().toISOString();
+  await put('liasse_saisies', row);
+  state.liasseSaisies[key] = row;
+}
+
+function snapshotKey(form, millesime, exerciceId) {
+  return `${form}-${millesime}-${exerciceId}`;
+}
+
+async function saveSnapshotLiasse(form, millesime, payload, statut, reference) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  const id = snapshotKey(form, millesime, actif ? actif.id : 'courant');
+  const row = { id, form, millesime, exercice_id: actif ? actif.id : null,
+    date_debut: actif ? actif.date_debut : null, date_fin: actif ? actif.date_fin : null,
+    cases: payload.cases, surcharges: payload.surcharges || [], statut, reference: reference || null,
+    saved_at: new Date().toISOString() };
+  await put('liasse_snapshots', row);
+  state.liasseSnapshots[id] = row;
+  return row;
+}
+
+function snapshotN1(form, millesime) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  if (!actif) return null;
+  const anterieurs = (state.exercices || [])
+    .filter((e) => e.id !== actif.id && e.date_debut && e.date_debut < (actif.date_debut || ''))
+    .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
+  const ex1 = anterieurs[0];
+  if (!ex1) return null;
+  return state.liasseSnapshots[snapshotKey(form, millesime, ex1.id)] || null;
+}
+
+function modeAvanceActif() {
+  const cb = $('tdc-mode-avance');
+  return !!(cb && cb.checked);
+}
+
+async function previewLiasseMarqueBlanche() {
+  const form = $('liasse-form-select').value;
+  const millesime = Number($('tdc-millesime').value) || 2026;
+  const spec = await specLiasseCourante();
+  const filled = fillCases(spec, state.ecritures, state.comptes, state.profile || {});
+  const saisies = await getSaisies(form, millesime);
+  const { cases, surcharges } = applyOverrides(filled, saisies);
+  const snap1 = snapshotN1(form, millesime); // v2.94 : comparatif N-1
+  const cmp = snap1 ? compareSnapshots(cases, snap1.cases) : null;
+  const pre = $('tdc-preview');
+  pre.hidden = false;
+  pre.textContent = JSON.stringify({ formulaire: form, bloc: spec.bloc, cases, surcharges,
+    n_1: snap1 ? { date_debut: snap1.date_debut, date_fin: snap1.date_fin, statut: snap1.statut, reference: snap1.reference } : null }, null, 2);
+  const thead = document.querySelector('#liasse-edit-table thead tr');
+  if (thead && !thead.querySelector('.col-n1')) {
+    const th = document.createElement('th');
+    th.className = 'col-n1';
+    th.textContent = snap1 ? `N-1 (${snap1.date_debut} → ${snap1.date_fin})` : 'N-1';
+    thead.appendChild(th);
+  }
+  const tbody = document.querySelector('#liasse-edit-table tbody');
+  tbody.innerHTML = '';
+  for (const c of spec.cases || []) {
+    const src = c.source || {};
+    const manuel = src.type === 'manuel';
+    const editable = manuel || modeAvanceActif(); // v2.93 : mode avancé = toute case éditable (dernier recours)
+    const tr = document.createElement('tr');
+    if (surcharges.some((s) => s.code === c.code)) tr.classList.add('liasse-surchargée');
+    for (const v of [c.code, c.label || '']) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    const td = document.createElement('td');
+    if (src.type === 'option') {
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = saisies.cases[c.code] === '1' || saisies.cases[c.code] === 'true';
+      cb.addEventListener('change', () => saveSaisieCase(form, millesime, c.code, cb.checked ? '1' : ''));
+      td.appendChild(cb);
+    } else if (editable) {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = '1';
+      inp.value = saisies.cases[c.code] ?? cases[c.code] ?? '';
+      if (manuel) inp.dataset.categorie = src.categorie || '';
+      inp.addEventListener('change', () => saveSaisieCase(form, millesime, c.code, inp.value));
+      td.appendChild(inp);
+    } else {
+      td.textContent = cases[c.code] || '';
+      td.classList.add('liasse-auto');
+    }
+    tr.appendChild(td);
+    if (cmp) { // v2.94 : colonne N-1 + écart
+      const td1 = document.createElement('td');
+      td1.className = 'col-n1';
+      const c = cmp[c.code];
+      if (c) {
+        td1.textContent = c.n1 !== 0 || c.n !== 0 ? `${c.n1} (Δ ${c.delta >= 0 ? '+' : ''}${c.delta}${c.pct != null ? `, ${c.pct}%` : ''})` : '';
+        if (c.delta !== 0) td1.classList.add('liasse-delta');
+      }
+      tr.appendChild(td1);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+async function transmettreLiasseTeledec() {
+  const st = $('tdc-status');
+  const form = $('liasse-form-select').value;
+  const millesime = Number($('tdc-millesime').value) || 2026;
+  let res;
+  let payload = null;
+  try {
+    const spec = await specLiasseCourante();
+    const filled = fillCases(spec, state.ecritures, state.comptes, state.profile || {});
+    const saisies = await getSaisies(form, millesime);
+    const { cases, surcharges } = applyOverrides(filled, saisies); // v2.93 : saisies + surcharges mode avancé
+    payload = { formulaire: form, bloc: spec.bloc, millesime, cases, surcharges };
+    res = await tdcClient.submitMarqueBlanche(payload);
+  } catch (e) {
+    res = { ok: false, errors: [`transport: ${e.message}`] };
+  }
+  if (res.ok) {
+    if (payload) await saveSnapshotLiasse(form, millesime, payload, 'Sent', res.reference || null); // v2.94 : snapshot N pour futur comparatif
+    st.textContent = `Transmis à TELEDEC — référence ${res.reference || '—'}, statut Sent. Polling du statut…`;
+    pollStatutTeledec();
+  } else {
+    st.textContent = `Échec de transmission (${res.status || 'transport'})`;
+    afficherErreursTeledec(res.errors || []);
+  }
+}
+
+async function pollStatutTeledec(manuel = false) {
+  const form = $('liasse-form-select').value;
+  clearInterval(tdcPollTimer);
+  const tick = async () => {
+    const r = await tdcClient.getStatus(form);
+    const st = $('tdc-status');
+    st.textContent = `Statut TELEDEC [${form}] : ${r.status}${r.ok ? ' — accepté' : ''}`;
+    afficherErreursTeledec(r.errors || []);
+    if (r.ok || r.status === 'ERREUR' || r.status === 'Rejected') clearInterval(tdcPollTimer);
+  };
+  await tick();
+  if (!manuel) tdcPollTimer = setInterval(tick, 10000);
+}
+
+function afficherErreursTeledec(erreurs) {
+  const ul = $('tdc-erreurs');
+  if (!ul) return;
+  ul.innerHTML = '';
+  for (const e of erreurs) {
+    const li = document.createElement('li');
+    li.textContent = e;
+    li.className = 'cell-error';
+    ul.appendChild(li);
+  }
+}
+
+
 async function renderRecouvrement() {
   const btn = $('btn-recouvrement');
   if (!btn) return;
@@ -1998,6 +2332,14 @@ function setupCfe() {
       + `Base immo (classe 2) : <strong>${fmtMontantEur(cfeCourant.base_immo)}</strong> — `
       + `<strong>CFE due : ${fmtMontantEur(cfeCourant.cfe)}</strong><br>`
       + `CA HT (classe 7) : ${fmtMontantEur(cfeCourant.ca_ht)} — <strong>CVAE due : ${fmtMontantEur(cfeCourant.cvae)}</strong></p>`;
+    { // v2.96 : comparatif N-1
+      const s1 = snapshotVueN1('cfe');
+      if (s1) {
+        const dCfe = Math.round(cfeCourant.cfe) - (Number(s1.data.cfe) || 0);
+        const dCvae = Math.round(cfeCourant.cvae) - (Number(s1.data.cvae) || 0);
+        $('cfe-result').innerHTML += `<p class="col-n1">N-1 (${s1.date_debut} → ${s1.date_fin}) : CFE ${fmtMontantEur(s1.data.cfe)} (Δ ${dCfe >= 0 ? '+' : ''}${fmtMontantEur(dCfe)}), CVAE ${fmtMontantEur(s1.data.cvae)} (Δ ${dCvae >= 0 ? '+' : ''}${fmtMontantEur(dCvae)})</p>`;
+      }
+    }
     const id = { siren: state.profile?.siren, societe: state.profile?.societe };
     for (const [prefix, fn, num] of [['dl-cfe', cfeXml, '1447-CFE'], ['dl-cvae', cvaeXml, '1335-CVAE']]) {
       const a = $(`${prefix}-xml`);
@@ -2029,11 +2371,36 @@ function setupCa3() {
   if (!btn) return;
   fetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) state.profile = b.profile; }).catch(() => {});
   const calculer = () => {
-    const periode = $('tva-periode').value || periodeDeDate(new Date().toISOString());
-    ca3Courant = calculerCa3(state.ecritures, state.comptes, periode);
-    $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
+    const brut = $('tva-periode').value || periodeDeDate(new Date().toISOString());
+    // v2.97 : régime trimestriel -> période 'YYYY-Tn'
+    const periode = ($('tva-regime').value === 'trimestriel') ? periodeTrimestreOf(`${brut}-15`) : brut;
+    // v2.97 : crédit de TVA reporté = dernier crédit à reporter déclaré avant la période
+    const credit = calculerCreditReporte(state.ca3Declarations || [], periode);
+    const auto = calculerCa3(state.ecritures, state.comptes, periode, credit);
+    // v2.98 : saisie manuelle (compta non à jour) — on surcharge les montants, journalisés vs auto
+    if ($('ca3-mode-manuel').checked) {
+      const val = (id) => { const el = $(id); return el ? Number(el.value) || 0 : null; };
+      const c = val('ca3-manuel-collectee'), d = val('ca3-manuel-deductible'), r = val('ca3-manuel-credit');
+      const { cases } = applyOverrides(
+        { tva_collectee: auto.tva_collectee, tva_deductible: auto.tva_deductible, credit_reporte: auto.credit_reporte },
+        { cases: { tva_collectee: String(c ?? auto.tva_collectee), tva_deductible: String(d ?? auto.tva_deductible), credit_reporte: String(r ?? auto.credit_reporte) } });
+      const nette = +(Number(cases.tva_collectee) - Number(cases.tva_deductible) - Number(cases.credit_reporte)).toFixed(2);
+      ca3Courant = { ...auto, tva_collectee: +Number(cases.tva_collectee).toFixed(2), tva_deductible: +Number(cases.tva_deductible).toFixed(2),
+        credit_reporte: +Number(cases.credit_reporte).toFixed(2), tva_nette: nette,
+        tva_a_payer: nette > 0 ? nette : 0, credit_a_reporter: nette < 0 ? -nette : 0,
+        saisie_manuelle: true, auto: { tva_collectee: auto.tva_collectee, tva_deductible: auto.tva_deductible, credit_reporte: auto.credit_reporte } };
+    } else {
+      ca3Courant = auto;
+    }
+    $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode}${ca3Courant.saisie_manuelle ? ' — <strong>saisie manuelle</strong> (compta non à jour ; auto : collectée ' + fmtMontantEur(ca3Courant.auto.tva_collectee) + ', déductible ' + fmtMontantEur(ca3Courant.auto.tva_deductible) + ', crédit ' + fmtMontantEur(ca3Courant.auto.credit_reporte) + ')' : ''} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
       + `déductible : ${fmtMontantEur(ca3Courant.tva_deductible)}, crédit reporté : ${fmtMontantEur(ca3Courant.credit_reporte)}<br>`
       + `<strong>TVA à payer : ${fmtMontantEur(ca3Courant.tva_a_payer)}</strong> — Crédit à reporter : ${fmtMontantEur(ca3Courant.credit_a_reporter)}</p>`;
+    if ($('ca3-mode-manuel').checked) { // v2.98 : champs de saisie manuelle (après le rendu du résultat)
+      const champs = [['ca3-manuel-collectee', 'Collectée (4457)', ca3Courant.tva_collectee], ['ca3-manuel-deductible', 'Déductible (4456)', ca3Courant.tva_deductible], ['ca3-manuel-credit', 'Crédit reporté', ca3Courant.credit_reporte]];
+      let html = '';
+      for (const [id, lib, v] of champs) html += `<label>${lib} <input type="number" step="0.01" id="${id}" value="${v}"></label> `;
+      $('ca3-result').insertAdjacentHTML('beforeend', `<p class="ca3-manuel">${html}</p>`);
+    }
     const a = $('dl-ca3-xml');
     if (a && ca3Courant) {
       const blob = new Blob([ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe })], { type: 'application/xml' });
@@ -2043,6 +2410,8 @@ function setupCa3() {
   };
   btn.addEventListener('click', calculer);
   $('tva-periode').addEventListener('change', calculer);
+  $('tva-regime').addEventListener('change', calculer);
+  $('ca3-mode-manuel').addEventListener('change', () => calculer());
   $('btn-ca3-edi').addEventListener('click', async () => {
     if (!ca3Courant) calculer();
     const xml = ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe });
@@ -2053,6 +2422,11 @@ function setupCa3() {
     });
     const body = await r.json();
     $('ca3-result').innerHTML += `<p>${r.ok ? `Accusé EDI reçu (${body.accuse?.id_transmission || ''})` : `Échec EDI : ${body.error || r.status}`}</p>`;
+    if (r.ok && ca3Courant) { // v2.97 : déclare -> servira de crédit reporté aux périodes suivantes
+      const decl = { id: ca3Courant.periode, ...ca3Courant, statut: 'Sent', reference: body.accuse?.id_transmission || null, saved_at: new Date().toISOString() };
+      await put('ca3_declarations', decl);
+      state.ca3Declarations = (state.ca3Declarations || []).filter((d) => d.id !== decl.id).concat([decl]);
+    }
   });
 }
 
@@ -2254,6 +2628,13 @@ function setupExercices() {
     const actif = exercices.find((e) => e.statut === 'ouvert');
     if (!actif) { alert('Aucun exercice ouvert.'); return; }
     if (!confirm(`Clôturer l'exercice du ${actif.date_debut} au ${actif.date_fin} ?`)) return;
+    await snapshotSoldes(actif); // v2.95 : fige la balance N avant clôture pour le comparatif N/N-1
+    { // v2.96 : fige aussi IS / TVA / CFE-CVAE de l'exercice clôturé
+      const tr = traitements();
+      await snapshotVue('is', actif, { resultat: tr.cr.resultat, is: impotSocietes(tr.cr.resultat).is, taux_moyen: impotSocietes(tr.cr.resultat).taux_moyen });
+      await snapshotVue('tva', actif, tr.tva);
+      await snapshotVue('cfe', actif, calculerCfeCvae(state.ecritures, state.comptes, actif, {}));
+    }
     actif.statut = 'cloture';
     actif.cloture_at = new Date().toISOString();
     await put('exercices', actif);

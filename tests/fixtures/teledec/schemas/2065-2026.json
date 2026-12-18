@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "2065 — millésime 2026 (fixture)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "HA_2065": { "type": "string", "description": "Bénéfice comptable de l'exercice" },
+    "HB_2065": { "type": "string", "description": "Perte comptable de l'exercice" },
+    "JA_2065": { "type": "string", "description": "Résultat fiscal (bénéfice)" },
+    "JB_2065": { "type": "string", "description": "Déficit fiscal" }
+  }
+}
