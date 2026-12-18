@@ -97,6 +97,7 @@
 | 2.66 | 2026-12-18 | Flow | EF-49 V-TDC-1 : les XLSX TELEDEC sources **ne sont pas versionnés** (`specs/teledec/` gitignoré, copie locale privée) — seuls les JSON dérivés `liasses/[id]-[millesime].json` sont commités et servis |
 | 2.67 | 2026-12-18 | Flow | EF-49 V-TDC-1 : le **serveur Flow télécharge les specs TELEDEC à la volée** (endpoint api-doc/schemas / distribution XLSX), les convertit en JSON (tools/xlsx_to_liasse_json.py) avec cache serveur hors dépôt ; jamais de XLSX versionné ni stocké dans le dépôt — le client ne reçoit que du JSON |
 | 2.68 | 2026-12-18 | Flow | EF-49 V-TDC-12 : testabilité sandbox — URLs TELEDEC surchargeables par env (TELEDEC_API_URL, TELEDEC_AUTH_URL, TELEDEC_SCHEMAS_URL/DIR), fixtures XLSX/JSON locales, mock Playwright (page.route) pour auth+API ; tests exécutables hors ligne |
+| 2.69 | 2026-12-18 | Flow | EF-49 V-TDC-1 : source machine preferred = **JSON schemas** servis par `app.teledec.fr/service/api-doc/schemas` (`index.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs » des XLSX ; le convertisseur XLSX n'est qu'un repli si seuls les XLSX sont distribués |
 
 ## 1. Contexte
 
@@ -1069,10 +1070,12 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
 
 - **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans des fichiers
   **côté serveur** `liasses/[id liasse]-[millesime].json` (ex. `2065-2026.json`),
-  **récupérés à la volée par le serveur Flow** depuis TELEDEC (endpoint
-  `…/service/api-doc/schemas…` / distribution XLSX par formulaire et millésime, ex.
-  `2054.xlsx`, `2033C.xls` — feuille « Champs » : code case, libellé, type), puis convertis
-  en JSON par `tools/xlsx_to_liasse_json.py` (openpyxl), avec **cache serveur hors dépôt**
+  **récupérés à la volée par le serveur Flow** depuis TELEDEC — de préférence les
+  **schémas JSON machine** servis par `…/service/api-doc/schemas` (`index.json`,
+  `envelope.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs »
+  des XLSX (cf. DECISIONS Partiduo : `2033C2-2025.json` identique à la feuille « Champs » de
+  `2033C.xls`) ; à défaut, les XLSX (ex. `2054.xlsx`) convertis en JSON par
+  `tools/xlsx_to_liasse_json.py` (openpyxl, repli). Dans les deux cas : **cache serveur hors dépôt**
   (répertoire non versionné, surchargeable par variable d'environnement, comme
   `PARTIDUO_TELEDEC_SCHEMAS_DIR` chez Partiduo). **Aucun XLSX n'est versionné ni stocké dans
   le dépôt** ; le client ne reçoit et ne cache **que du JSON**
