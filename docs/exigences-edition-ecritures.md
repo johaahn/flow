@@ -115,6 +115,7 @@
 | 2.84 | 2026-12-18 | Flow | **Décision EF-49** : une seule méthodologie de calcul — le calcul existant (XML/PDF) est conservé ; le document généré **remplace la télédéclaration TELEDEC** (transport seul, proxy EDI existant) ; **pas de réimplémentation du calcul** côté marque blanche (les règles `source` JSON restent de la validation/référence, pas un 2e moteur) |
 | 2.85 | 2026-12-18 | Flow | EF-49 : rapport de couverture avec justification de chaque case non mappée → `docs/couverture-liasses-2026.md` (couverture globale 25% ; le reste = schéma TELEDEC à la volée / profil / totaux / nettoyage bruit OCR) |
 | 2.86 | 2026-12-18 | Flow | EF-49 : specs liasses **complètes** depuis le dictionnaire EDI-TDFC officiel DGFiP (campagne 2026) + notices DGFiP — 914 cases, zéro justification « schéma à la volée »/« bruit OCR » ; `tools/tdfc_dict_to_liasse_json.py` — 41/41 pytest, 287/287 Vitest, 3/3 e2e |
+| 2.87 | 2026-12-18 | Flow | EF-49 décision corrigée : **l'unique méthodologie de calcul = le mapping de solde** (écritures → balance → cases via `source`, `liasse-map.js`) ; XML/PDF = simple format de sortie ; l'ancien calcul Python (liasse_fiscale.py…) est remplacé/aligné, pas dupliqué |
 
 ## 1. Contexte
 
@@ -1081,13 +1082,13 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 
 ### EF-49 — Teledec marque blanche : déclarations fiscales télétransmises via le partenaire EDI TELEDEC
 
-> **DÉCISION (v2.84)** : *une seule méthodologie de calcul*. Le calcul des déclarations
-> reste celui existant (génération XML/PDF côté client/serveur, modules
-> `liasse_fiscale.py`, `tva.py`, `impot_societes.py`). Le document XML/PDF généré
-> **remplace la télédéclaration TELEDEC** : TELEDEC n'est plus qu'un **transport**
-> (proxy EDI existant `/api/cerfa/<type>/transmettre`). **On ne réimplémente pas le calcul**
-> dans la marque blanche : les règles `source` des JSON `liasses/[id]-[millesime].json`
-> servent de **référence/validation** (cross-check V-TDC-14), pas de second moteur de calcul.
+> **DÉCISION (v2.87, corrige v2.84)** : *une seule méthodologie de calcul* = **le mapping de
+> solde** : écritures → balance par compte/tiers → cases via les règles `source` des JSON
+> `liasses/[id]-[millesime].json` (`liasse-map.js`). Le XML/PDF n'est que le **format de
+> sortie** de ce calcul (remplace la télédéclaration TELEDEC ; TELEDEC = transport seul,
+> proxy EDI existant). L'ancien calcul Python (`liasse_fiscale.py`, `tva.py`,
+> `impot_societes.py`) est **remplacé** par ce mapping, pas dupliqué : les JSON deviennent
+> la source unique des règles, et le rendu XML/PDF s'appuie dessus.
 
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
