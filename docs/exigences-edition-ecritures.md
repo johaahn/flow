@@ -1117,6 +1117,14 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > `applyOverrides` (`liasse-map.js`) fusionne saisies et calcul sans jamais réordonner le
 > calcul automatique.
 
+> **DÉCISION (v2.94 — comparatif N/N-1)** : à chaque transmission TELEDEC réussie, un
+> **snapshot** de la liasse est enregistré localement (store `liasse_snapshots`, clé
+> `form-millesime-exercice` : cases, surcharges, statut, référence TELEDEC, dates d'exercice).
+> La prévisualisation affiche alors une **colonne N-1** (dernier exercice antérieur déclaré pour
+> le même formulaire) avec `Δ` et `%` par case (`compareSnapshots`, `liasse-map.js`) — comme
+> les autres logiciels comptables, qui figent la liasse validée de chaque exercice pour
+> comparer avant validation de l'année en cours.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials

@@ -17,7 +17,7 @@ import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { calculerPaie, dsnXml } from './paie.js';
 import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
 import { rapprocher } from './rapprochement.js';
-import { balanceParCompte, balanceParTiers, fillCases, applyOverrides } from './liasse-map.js';
+import { balanceParCompte, balanceParTiers, fillCases, applyOverrides, compareSnapshots } from './liasse-map.js';
 import { createTeledecClient } from './teledec-client.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
 import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
@@ -158,6 +158,7 @@ const PAGE_SIZE = 100;
 
 const state = {
   liasseSaisies: {},
+  liasseSnapshots: {},
   comptes: [],
   journaux: [],
   exercices: [],
@@ -244,6 +245,7 @@ async function refreshChangesCount() {
 
 async function loadLocal() {
   state.liasseSaisies = Object.fromEntries((await getAll('liasse_saisies')).map((r) => [r.id, r]));
+  state.liasseSnapshots = Object.fromEntries((await getAll('liasse_snapshots')).map((r) => [r.id, r]));
   state.comptes = await getAll('comptes');
   state.journaux = await getAll('journaux');
   state.exercices = await getAll('exercices');
@@ -2040,6 +2042,33 @@ async function saveSaisieCase(form, millesime, code, value) {
   state.liasseSaisies[key] = row;
 }
 
+function snapshotKey(form, millesime, exerciceId) {
+  return `${form}-${millesime}-${exerciceId}`;
+}
+
+async function saveSnapshotLiasse(form, millesime, payload, statut, reference) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  const id = snapshotKey(form, millesime, actif ? actif.id : 'courant');
+  const row = { id, form, millesime, exercice_id: actif ? actif.id : null,
+    date_debut: actif ? actif.date_debut : null, date_fin: actif ? actif.date_fin : null,
+    cases: payload.cases, surcharges: payload.surcharges || [], statut, reference: reference || null,
+    saved_at: new Date().toISOString() };
+  await put('liasse_snapshots', row);
+  state.liasseSnapshots[id] = row;
+  return row;
+}
+
+function snapshotN1(form, millesime) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  if (!actif) return null;
+  const anterieurs = (state.exercices || [])
+    .filter((e) => e.id !== actif.id && e.date_debut && e.date_debut < (actif.date_debut || ''))
+    .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
+  const ex1 = anterieurs[0];
+  if (!ex1) return null;
+  return state.liasseSnapshots[snapshotKey(form, millesime, ex1.id)] || null;
+}
+
 function modeAvanceActif() {
   const cb = $('tdc-mode-avance');
   return !!(cb && cb.checked);
@@ -2052,9 +2081,19 @@ async function previewLiasseMarqueBlanche() {
   const filled = fillCases(spec, state.ecritures, state.comptes, state.profile || {});
   const saisies = await getSaisies(form, millesime);
   const { cases, surcharges } = applyOverrides(filled, saisies);
+  const snap1 = snapshotN1(form, millesime); // v2.94 : comparatif N-1
+  const cmp = snap1 ? compareSnapshots(cases, snap1.cases) : null;
   const pre = $('tdc-preview');
   pre.hidden = false;
-  pre.textContent = JSON.stringify({ formulaire: form, bloc: spec.bloc, cases, surcharges }, null, 2);
+  pre.textContent = JSON.stringify({ formulaire: form, bloc: spec.bloc, cases, surcharges,
+    n_1: snap1 ? { date_debut: snap1.date_debut, date_fin: snap1.date_fin, statut: snap1.statut, reference: snap1.reference } : null }, null, 2);
+  const thead = document.querySelector('#liasse-edit-table thead tr');
+  if (thead && !thead.querySelector('.col-n1')) {
+    const th = document.createElement('th');
+    th.className = 'col-n1';
+    th.textContent = snap1 ? `N-1 (${snap1.date_debut} → ${snap1.date_fin})` : 'N-1';
+    thead.appendChild(th);
+  }
   const tbody = document.querySelector('#liasse-edit-table tbody');
   tbody.innerHTML = '';
   for (const c of spec.cases || []) {
@@ -2088,26 +2127,38 @@ async function previewLiasseMarqueBlanche() {
       td.classList.add('liasse-auto');
     }
     tr.appendChild(td);
+    if (cmp) { // v2.94 : colonne N-1 + écart
+      const td1 = document.createElement('td');
+      td1.className = 'col-n1';
+      const c = cmp[c.code];
+      if (c) {
+        td1.textContent = c.n1 !== 0 || c.n !== 0 ? `${c.n1} (Δ ${c.delta >= 0 ? '+' : ''}${c.delta}${c.pct != null ? `, ${c.pct}%` : ''})` : '';
+        if (c.delta !== 0) td1.classList.add('liasse-delta');
+      }
+      tr.appendChild(td1);
+    }
     tbody.appendChild(tr);
   }
 }
 
 async function transmettreLiasseTeledec() {
   const st = $('tdc-status');
+  const form = $('liasse-form-select').value;
+  const millesime = Number($('tdc-millesime').value) || 2026;
   let res;
+  let payload = null;
   try {
-    const form = $('liasse-form-select').value;
-    const millesime = Number($('tdc-millesime').value) || 2026;
     const spec = await specLiasseCourante();
     const filled = fillCases(spec, state.ecritures, state.comptes, state.profile || {});
     const saisies = await getSaisies(form, millesime);
     const { cases, surcharges } = applyOverrides(filled, saisies); // v2.93 : saisies + surcharges mode avancé
-    const payload = { formulaire: form, bloc: spec.bloc, millesime, cases, surcharges };
+    payload = { formulaire: form, bloc: spec.bloc, millesime, cases, surcharges };
     res = await tdcClient.submitMarqueBlanche(payload);
   } catch (e) {
     res = { ok: false, errors: [`transport: ${e.message}`] };
   }
   if (res.ok) {
+    if (payload) await saveSnapshotLiasse(form, millesime, payload, 'Sent', res.reference || null); // v2.94 : snapshot N pour futur comparatif
     st.textContent = `Transmis à TELEDEC — référence ${res.reference || '—'}, statut Sent. Polling du statut…`;
     pollStatutTeledec();
   } else {

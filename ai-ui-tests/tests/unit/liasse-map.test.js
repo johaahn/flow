@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-const { balanceParCompte, evalSource, fillCases, balanceParTiers, das2Beneficiaires, applyOverrides } = await import('../../../app/static/js/liasse-map.js');
+const { balanceParCompte, evalSource, fillCases, balanceParTiers, das2Beneficiaires, applyOverrides, compareSnapshots } = await import('../../../app/static/js/liasse-map.js');
 
 const comptes = [
   { id: 1, numero: '445710', libelle: 'TVA collectée 20%' },
@@ -117,5 +117,18 @@ describe('applyOverrides (v2.93 — mode avancé)', () => {
     const { cases, surcharges } = applyOverrides({ AA: '100' }, { cases: { AA: '100' } });
     expect(cases.AA).toBe('100');
     expect(surcharges).toEqual([]);
+  });
+});
+
+describe('compareSnapshots (v2.94 — comparatif N/N-1)', () => {
+  it('calcule delta et pourcentage par case', () => {
+    const cmp = compareSnapshots({ AA: '150', AB: '200' }, { AA: '100', AB: '250' });
+    expect(cmp.AA).toEqual({ n: 150, n1: 100, delta: 50, pct: 50 });
+    expect(cmp.AB).toEqual({ n: 200, n1: 250, delta: -50, pct: -20 });
+  });
+  it('pct null quand N-1 est nul', () => {
+    const cmp = compareSnapshots({ AA: '10' }, { AA: '0' });
+    expect(cmp.AA.pct).toBeNull();
+    expect(cmp.AA.delta).toBe(10);
   });
 });

@@ -103,3 +103,16 @@ export function applyOverrides(filled, saisies = {}) {
   }
   return { cases, surcharges };
 }
+
+// v2.94 — comparatif N/N-1 : delta par case entre la liasse courante et le snapshot
+// de l'exercice précédent. Retourne { code: { n, n1, delta, pct } }.
+export function compareSnapshots(casesN = {}, casesN1 = {}) {
+  const out = {};
+  for (const code of new Set([...Object.keys(casesN), ...Object.keys(casesN1)])) {
+    const n = Number(casesN[code]) || 0;
+    const n1 = Number(casesN1[code]) || 0;
+    const delta = n - n1;
+    out[code] = { n, n1, delta, pct: n1 !== 0 ? Math.round((delta / Math.abs(n1)) * 100) : null };
+  }
+  return out;
+}
