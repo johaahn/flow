@@ -86,6 +86,7 @@
 | 2.54 | 2026-12-17 | Flow | **Recouvrement clients** : module `app/static/js/recouvrement.js` (échéancier des créances 411*, échéance = date + délai, statut en retard, lettres de relance PDF) ; UI Traitement > Recouvrement ; tests : `recouvrement.test.js` (2 Vitest) + e2e EC-44 (`us-recouvrement.spec.ts`) — 259/259 Vitest |
 | 2.55 | 2026-12-17 | Flow | **Rapprochement bancaire** : module `app/static/js/rapprochement.js` (lignes de relevé validées ↔ écritures 512* par montant + tolérance de jours ; marquage `rapprochement` sur l'écriture, statut `rapprochee` sur la ligne) ; UI Traitement > Banque ; tests : `rapprochement.test.js` (2 Vitest) + e2e EC-45 (`us-rapprochement.spec.ts`) — **55/55 e2e flask, 264/264 Vitest, 30/30 pytest** |
 | 2.56 | 2026-12-18 | Flow | Ajout **EF-49** : Teledec marque blanche — spec par type de déclaration dans `liasses/[id].json`, auth serveur (échange client_credentials -> jeton au navigateur, appels directs ensuite), polling `declaration-status`, **tous les motifs d'échec** capturés, statut serveur TELEDEC visible **uniquement à l'entrée du traitement Liasse** |
+| 2.57 | 2026-12-18 | Flow | EF-49 V-TDC-7 : **découplage identifiants / déclaration** — les identifiants (credentials OAuth2, compte entreprise TELEDEC, identité SIRET/régime/forme juridique) sont gérés séparément de la déclaration (cases/montants), côté serveur chiffré ; la déclaration reste exclusivement côté client |
 
 ## 1. Contexte
 
@@ -1087,3 +1088,12 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   n'est jamais vue ni stockée par le serveur Flow ; seuls l'accusé PDF et les métadonnées
   de suivi y sont conservés (comme `vault.add_transmission` aujourd'hui). *Vérifié par* :
   test — contenu de déclaration absent des fichiers serveur.
+
+- **V-TDC-7** — **Découplage identifiants / déclaration** : les *identifiants* (credentials
+  OAuth2 du partenariat, compte entreprise TELEDEC email/mot de passe bcrypt, identité de
+  l'entreprise : SIRET, régime fiscal, forme juridique, adresse) sont gérés dans une
+  configuration **séparée et chiffrée côté serveur** (jamais embarqués dans le blob client) ;
+  la *déclaration* (cases, montants, périodes) est produite et envoyée **uniquement côté
+  client**. Aucun fichier serveur ne mélange les deux. *Vérifié par* : test — le blob de
+  synchro ne contient aucun credential TELEDEC, et les fichiers serveur ne contiennent aucune
+  case de déclaration.
