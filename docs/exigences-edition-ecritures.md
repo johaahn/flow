@@ -99,6 +99,7 @@
 | 2.68 | 2026-12-18 | Flow | EF-49 V-TDC-12 : testabilité sandbox — URLs TELEDEC surchargeables par env (TELEDEC_API_URL, TELEDEC_AUTH_URL, TELEDEC_SCHEMAS_URL/DIR), fixtures XLSX/JSON locales, mock Playwright (page.route) pour auth+API ; tests exécutables hors ligne |
 | 2.69 | 2026-12-18 | Flow | EF-49 V-TDC-1 : source machine preferred = **JSON schemas** servis par `app.teledec.fr/service/api-doc/schemas` (`index.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs » des XLSX ; le convertisseur XLSX n'est qu'un repli si seuls les XLSX sont distribués |
 | 2.70 | 2026-12-18 | Flow | EF-49 V-TDC-1 simplifiée : **pas de XLSX** — le serveur récupère les JSON schemas TELEDEC (`api-doc/schemas`) à la volée et les sert tels quels ; aucun convertisseur XLSX requis |
+| 2.71 | 2026-12-18 | Flow | EF-49 V-TDC-14 : génération/contrôle des `[id]-[millesime].json` à partir de la **notice officielle DGFiP** du formulaire (cases, libellés, descriptions), cross-validée avec le JSON schema TELEDEC (api-doc) ; écart = alerte de version |
 
 ## 1. Contexte
 
@@ -1174,3 +1175,12 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   Flow valide avec un validateur JSON Schema standard (Ajv côté client, `jsonschema` côté
   tests serveur), sans réimplémenter de parseur. *Vérifié par* : test — un document valide et
   un document invalide contre `2065-2026.json`.
+- **V-TDC-14** — **Génération des specs depuis la notice officielle de l'État** : pour chaque
+  formulaire et millésime, la notice DGFiP (ex. notice 2065) est la référence légale des cases.
+  Pipeline : notice PDF → extraction des cases (code, libellé, description, type) →
+  `liasses/[id]-[millesime].json` (complété du `source` de mapping Flow) → **cross-validation**
+  avec le JSON schema TELEDEC (`api-doc/schemas`) : tout écart (case absente d'un côté, type
+  différent) lève une alerte et alimente le badge de version (V-TDC-8). La notice est
+  lue hors ligne (PDF embarqué ou cache), le schéma TELEDEC seulement en ligne.
+  *Vérifié par* : test — génération d'un `[id]-[millesime].json` depuis une notice fixture,
+  écart notice/schema détecté.
