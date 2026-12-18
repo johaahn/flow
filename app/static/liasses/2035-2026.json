@@ -1,0 +1,40 @@
+{
+  "id": "2035",
+  "label": "Formulaire 2035 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "CAS",
+      "label": "PARTICULIERS",
+      "type": "montant"
+    },
+    {
+      "code": "DES",
+      "label": "associés des sociétés de personnes, le tableau de répartition des résultats entr",
+      "type": "montant"
+    },
+    {
+      "code": "DU",
+      "label": "tableau intitulée « **Report du total de la dernière annexe** » permet le report",
+      "type": "montant"
+    },
+    {
+      "code": "EL",
+      "label": "ne doit pas comprendre le montant des loyers et redevances.",
+      "type": "montant"
+    },
+    {
+      "code": "JU",
+      "label": "de l'annexe n° 2035-E-SD est à reporter sur la déclaration n°1330-CVAE-SD que do",
+      "type": "montant"
+    },
+    {
+      "code": "LES",
+      "label": "sommes versées à des personnes non salariées dont les services ont été rémunérés",
+      "type": "montant"
+    }
+  ]
+}

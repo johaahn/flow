@@ -1,0 +1,15 @@
+{
+  "id": "2065",
+  "label": "Formulaire 2065 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "XF",
+      "label": "et ventilées obligatoirement dans les cases K9, L2, L5, HT, K3, OV, 1F, XC, PP,",
+      "type": "montant"
+    }
+  ]
+}

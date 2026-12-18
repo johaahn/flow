@@ -1,0 +1,20 @@
+{
+  "id": "2031",
+  "label": "Formulaire 2031 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "NOM",
+      "label": "ET ADRESSE DU PROPRIETAIRE DU FONDS (en cas de gérance libre)",
+      "type": "montant"
+    },
+    {
+      "code": "WV",
+      "label": "du formulaire n° 2058-A-SD. Toutefois, en cas de décalage entre l'exercice de ré",
+      "type": "montant"
+    }
+  ]
+}

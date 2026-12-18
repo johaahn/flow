@@ -104,6 +104,7 @@
 | 2.73 | 2026-12-18 | Flow | EF-49 : `tools/fetch_cerfa_dgfip.py` — télécharge les formulaires/notices officiels DGFiP (impots.gouv.fr, ex. 2065-SD 2026 = cerfa 11084*28) dans `specs/cerfa/` hors dépôt ; fixture notice 2065-2026 extraite du PDF officiel — 37/37 pytest |
 | 2.74 | 2026-12-18 | Flow | EF-49 : `fetch_cerfa_dgfip.py --all` couvre **tous les cerfa supportés par TELEDEC** (liasse 2050/2033/2065/2031/2035/2072, TVA 3310-CA3 + 3517-SCA12, DAS2, 2571, 2572) |
 | 2.75 | 2026-12-18 | Flow | EF-49 V-TDC-15 : les JSON `liasses/[id]-[millesime].json` sont **générés depuis les cerfa/notices DGFiP officiels** (publics) par `tools/generate_liasse_json.py` et **commités** ; les schémas TELEDEC restent non commités (fetch à la volée). Deux sources : DGFiP = contenu, TELEDEC = contrat API, cross-validés (V-TDC-14) |
+| 2.76 | 2026-12-18 | Flow | EF-49 : **v1 des specs commitées** — `app/static/liasses/{2065,3310CA3,2050,2033,2031,2035,2571,2572}-2026.json` + `index.json`, générés depuis les PDF officiels DGFiP 2026 (OCR) ; extraction v1 (ex. 2050: 28 cases, CA3: 50) à compléter par cross-validation schéma TELEDEC — 40/40 pytest |
 
 ## 1. Contexte
 

@@ -1,0 +1,35 @@
+{
+  "id": "2033",
+  "label": "Formulaire 2033 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "AFIN",
+      "label": "de permettre à l'entreprise concernée de renseigner l'amortissement de son fonds",
+      "type": "montant"
+    },
+    {
+      "code": "EST",
+      "label": "à compléter par les entreprises qui donnent des biens corporels en crédit-bail o",
+      "type": "montant"
+    },
+    {
+      "code": "LE",
+      "label": "montant des investissements productifs, des investissements réalisés dans les se",
+      "type": "montant"
+    },
+    {
+      "code": "NE",
+      "label": "concerne que les personnes morales soumises à l'impôt sur les sociétés.",
+      "type": "montant"
+    },
+    {
+      "code": "SUR",
+      "label": "le site impots.gouv.fr.",
+      "type": "montant"
+    }
+  ]
+}

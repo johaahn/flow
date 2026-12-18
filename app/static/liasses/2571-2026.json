@@ -1,0 +1,40 @@
+{
+  "id": "2571",
+  "label": "Formulaire 2571 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "declaration-marque-blanche",
+  "bloc": "2571",
+  "cases": [
+    {
+      "code": "B01",
+      "label": "n'excède pas 100 €, vous êtes dispensé du paiement de cet acompte. La contributi",
+      "type": "montant"
+    },
+    {
+      "code": "B04",
+      "label": "le montant de cette régularisation selon que le montant provisoirement calculé d",
+      "type": "montant"
+    },
+    {
+      "code": "B07",
+      "label": "de la contribution exceptionnelle estimé au titre de l'exercice ou de la période",
+      "type": "montant"
+    },
+    {
+      "code": "B10",
+      "label": "de la contribution exceptionnelle estimé au titre de l'exercice ou de la période",
+      "type": "montant"
+    },
+    {
+      "code": "C02",
+      "label": ":**",
+      "type": "montant"
+    },
+    {
+      "code": "ET",
+      "label": "CONTRIBUTIONS ASSIMILEES",
+      "type": "montant"
+    }
+  ]
+}

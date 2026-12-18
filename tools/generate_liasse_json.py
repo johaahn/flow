@@ -20,21 +20,43 @@ from pathlib import Path
 
 CASE_MD = re.compile(r"^\|\s*([0-9A-Z]{1,4})\s*\|\s*(.+?)\s*\|\s*([a-zé ]+)?\|?\s*$", re.I)
 CASE_TXT = re.compile(r"^\s*([0-9A-Z]{2,4})\s+([A-ZÀ-Ü][^|]{3,80})$")
+CASE_LIGNE = re.compile(r"(?i)\bLIGNE\s+([0-9A-Z]{2,4})\b[:\s]+(.{3,80})")
+CASE_CELL = re.compile(r"^\|\s*([0-9A-Z]{2,4})\s*\|\s*([^|]{3,80})\|")
+CASE_CODES_ROW = re.compile(r"^(?:\|\s*[0-9A-Z]{2,4}\s*\|?)+\s*$")
+CASE_ROW_END = re.compile(r"^(.{3,80}?)\|[^|]*\|\s*([0-9A-Z]{2,4})\s*\|?\s*$")
+
+
+def _ok(code: str, label: str) -> bool:
+    if "|" in label or len(label) > 100:
+        return False
+    return bool(re.fullmatch(r"[0-9A-Z]{2,4}", code)) and not code.isdigit()
 
 
 def extract_cases(text: str) -> list[dict]:
     cases = {}
     for line in text.splitlines():
         line = line.strip()
-        m = CASE_MD.match(line)
-        if m and not set(m.group(1)) <= {"-"}:
-            code, label = m.group(1).upper(), m.group(2).strip(" *")
-            cases[code] = {"code": code, "label": label, "type": "montant"}
-            continue
+        for m in (CASE_MD.match(line), CASE_CELL.match(line)):
+            if m and not set(m.group(1)) <= {"-"}:
+                code, label = m.group(1).upper(), m.group(2).strip(" *")
+                if code not in cases and _ok(code, label):
+                    cases[code] = {"code": code, "label": label, "type": "montant"}
+        m = CASE_LIGNE.search(line)
+        if m and m.group(1).upper() not in cases and _ok(m.group(1).upper(), m.group(2).strip()):
+            cases[m.group(1).upper()] = {"code": m.group(1).upper(), "label": m.group(2).strip(), "type": "montant"}
         m = CASE_TXT.match(line)
         if m:
             code, label = m.group(1).upper(), m.group(2).strip()
-            if code not in cases and len(label) < 80:
+            if code not in cases and _ok(code, label):
+                cases[code] = {"code": code, "label": label, "type": "montant"}
+        if CASE_CODES_ROW.match(line):  # ligne de cases seules : | AA |  | AC |
+            for code in re.findall(r"([0-9A-Z]{2,4})", line):
+                if _ok(code, "") and code not in cases:
+                    cases[code] = {"code": code, "label": "", "type": "montant"}
+        m = CASE_ROW_END.match(line)  # libellé ... | code en dernière cellule
+        if m:
+            code, label = m.group(2).upper(), m.group(1).strip(" *|")
+            if code not in cases and _ok(code, label):
                 cases[code] = {"code": code, "label": label, "type": "montant"}
     return [cases[k] for k in sorted(cases)]
 

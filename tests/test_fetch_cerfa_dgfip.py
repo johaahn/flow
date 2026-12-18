@@ -16,7 +16,12 @@ PDF = b"%PDF-1.6 fake fixture"
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/formulaire/2065-sd":
+        if self.path == "/sitemap.xml":
+            body = (f"<urlset><url><loc>http://127.0.0.1:{self.server.server_port}"
+                    f"/formulaire/2065-sd/impot-sur-les-societes</loc></url></urlset>").encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/xml")
+        elif self.path == "/formulaire/2065-sd/impot-sur-les-societes":
             body = b'<a href="/sites/default/files/formulaires/2065-sd/2026/2065-sd_9999.pdf">x</a>'
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
@@ -47,7 +52,7 @@ def server(monkeypatch, tmp_path):
 
 
 def test_fetch_cerfa_2065(server):
-    rc = mod.main(["2065", "2026"])
+    rc = mod.main(["2026", "2065"])
     assert rc == 0
     files = list((Path(mod.DEFAULT_DIR) / "2026").glob("*.pdf"))
     assert len(files) == 1

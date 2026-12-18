@@ -1,0 +1,150 @@
+{
+  "id": "2050",
+  "label": "Formulaire 2050 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "8Y",
+      "label": "8X",
+      "type": "montant"
+    },
+    {
+      "code": "9A",
+      "label": "8Z",
+      "type": "montant"
+    },
+    {
+      "code": "9C",
+      "label": "9B",
+      "type": "montant"
+    },
+    {
+      "code": "9E",
+      "label": "9D",
+      "type": "montant"
+    },
+    {
+      "code": "9G",
+      "label": "9F",
+      "type": "montant"
+    },
+    {
+      "code": "9J",
+      "label": "9H",
+      "type": "montant"
+    },
+    {
+      "code": "9L",
+      "label": "9K",
+      "type": "montant"
+    },
+    {
+      "code": "9N",
+      "label": "9M",
+      "type": "montant"
+    },
+    {
+      "code": "9R",
+      "label": "9P",
+      "type": "montant"
+    },
+    {
+      "code": "9T",
+      "label": "9S",
+      "type": "montant"
+    },
+    {
+      "code": "ET",
+      "label": "",
+      "type": "montant"
+    },
+    {
+      "code": "I7",
+      "label": "Impôt sur les sociétés (cf. page 9 de la notice n° 2032-NOT-SD)",
+      "type": "montant"
+    },
+    {
+      "code": "INC",
+      "label": "Frais d'établissement et de développement",
+      "type": "montant"
+    },
+    {
+      "code": "TVA",
+      "label": "- Montant de la TVA collectée",
+      "type": "montant"
+    },
+    {
+      "code": "WA",
+      "label": "I. RÉINTÉGRATIONS",
+      "type": "montant"
+    },
+    {
+      "code": "WB",
+      "label": "Charges non admises en déduction du résultat fiscal",
+      "type": "montant"
+    },
+    {
+      "code": "WR",
+      "label": "",
+      "type": "montant"
+    },
+    {
+      "code": "XH",
+      "label": "III. RÉSULTAT FISCAL",
+      "type": "montant"
+    },
+    {
+      "code": "XI",
+      "label": "Résultat fiscal avant imputation des déficits reportables",
+      "type": "montant"
+    },
+    {
+      "code": "XJ",
+      "label": "",
+      "type": "montant"
+    },
+    {
+      "code": "XL",
+      "label": "",
+      "type": "montant"
+    },
+    {
+      "code": "XN",
+      "label": "RÉSULTAT FISCAL",
+      "type": "montant"
+    },
+    {
+      "code": "XO",
+      "label": "",
+      "type": "montant"
+    },
+    {
+      "code": "XR",
+      "label": "Écarts de valeurs liquidatives sur OPC * (entreprises à l'IS)",
+      "type": "montant"
+    },
+    {
+      "code": "XY",
+      "label": "Réintégrations prévues à l'article 155 du CGI",
+      "type": "montant"
+    },
+    {
+      "code": "YK",
+      "label": "du tableau n° 2058-B-SD déposé au titre de l'exercice précédent",
+      "type": "montant"
+    },
+    {
+      "code": "YO",
+      "label": "YN",
+      "type": "montant"
+    },
+    {
+      "code": "ZY",
+      "label": "Mesures d'incitation",
+      "type": "montant"
+    }
+  ]
+}

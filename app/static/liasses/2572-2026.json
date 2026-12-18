@@ -1,0 +1,15 @@
+{
+  "id": "2572",
+  "label": "Formulaire 2572 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "DGFiP — formulaire/notice officiel impots.gouv.fr",
+  "endpoint": "declaration-marque-blanche",
+  "bloc": "2572",
+  "cases": [
+    {
+      "code": "ET",
+      "label": "CONTRIBUTIONS ASSIMILEES",
+      "type": "montant"
+    }
+  ]
+}
