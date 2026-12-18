@@ -93,6 +93,7 @@
 | 2.62 | 2026-12-18 | Flow | EF-49 V-TDC-10 revue : le listing live reste côté TELEDEC (V-TDC-9) ; Flow ne garde qu'un **historique local des déclarations par client** (store `declarations` chiffré : type, client, millésime, référence, statut final, accusé, motifs d'échec, dates) — pas de duplication du statut live |
 | 2.63 | 2026-12-18 | Flow | EF-49 : V-TDC-10 — l'historique local contient la liasse (payload JSON) pour réédition ; V-TDC-11 — module fonctionnel **hors ligne** : préparation des déclarations depuis la compta locale + spec ; seules auth (jeton), transmission et récupération du statut nécessitent internet |
 | 2.64 | 2026-12-18 | Flow | EF-49 V-TDC-10 précisée : l'historique local `declarations` est **commun à tous les canaux** (Teledec marque blanche, EDI XML/PDF actuel, export manuel) — une déclaration préparée y figure quel que soit le mode de transmission choisi |
+| 2.65 | 2026-12-18 | Flow | EF-49 V-TDC-1 : la source des specs est le **XLS/XLSX TELEDEC par formulaire et millésime** (feuille « Champs », ex. `2054.xlsx`, `2033C.xls`) ; un convertisseur `tools/xlsx_to_liasse_json.py` produit les `liasses/[id]-[millesime].json` embarqués |
 
 ## 1. Contexte
 
@@ -1064,7 +1065,12 @@ Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange l
 OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC directement en TLS.
 
 - **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans des fichiers
-  **côté serveur** `liasses/[id liasse]-[millesime].json` (ex. `2065-2026.json`,
+  **côté serveur** `liasses/[id liasse]-[millesime].json` (ex. `2065-2026.json`),
+  **générés depuis les conventions XLS/XLSX publiées par TELEDEC** (un fichier par
+  formulaire et millésime, ex. `2054.xlsx`, `2033C.xls` — feuille « Champs » : code case,
+  libellé, type) par un convertisseur dédié (`tools/xlsx_to_liasse_json.py`, openpyxl).
+  Le JSON produit est embarqué/servi tel quel ; le XLSX reste la source de vérité amont.
+  Exemple de contenu :
   `3310CA3-2026.json`, `DAS2-2026.json`, `2571-2026.json`) plus un `index.json` listant les
   millésimes publiés par formulaire (convention TELEDEC : `<formulaire>-<millésime>.json`).
   Ce sont des définitions de formulaires **publiques** (schémas TELEDEC) : aucune donnée
