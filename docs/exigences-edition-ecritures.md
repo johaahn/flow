@@ -106,6 +106,7 @@
 | 2.75 | 2026-12-18 | Flow | EF-49 V-TDC-15 : les JSON `liasses/[id]-[millesime].json` sont **générés depuis les cerfa/notices DGFiP officiels** (publics) par `tools/generate_liasse_json.py` et **commités** ; les schémas TELEDEC restent non commités (fetch à la volée). Deux sources : DGFiP = contenu, TELEDEC = contrat API, cross-validés (V-TDC-14) |
 | 2.76 | 2026-12-18 | Flow | EF-49 : **v1 des specs commitées** — `app/static/liasses/{2065,3310CA3,2050,2033,2031,2035,2571,2572}-2026.json` + `index.json`, générés depuis les PDF officiels DGFiP 2026 (OCR) ; extraction v1 (ex. 2050: 28 cases, CA3: 50) à compléter par cross-validation schéma TELEDEC — 40/40 pytest |
 | 2.77 | 2026-12-18 | Flow | EF-49 V-TDC-16 : remplissage des cases depuis les **écritures** → balance par compte → règle `source` du JSON (préfixe compte + sens) ; mapper client `liasse-map.js` + Vitest |
+| 2.78 | 2026-12-18 | Flow | EF-49 V-TDC-16 complétée : la plupart des cerfa se remplissent depuis la **balance** (écritures agrégées) ; **DAS2, 2065-bis G/H, 2031-bis, 2035, 2072-S** ont besoin des **écritures par tiers** (ecritures.tiers_id + store tiers) pour le détail par bénéficiaire/associé |
 
 ## 1. Contexte
 
@@ -1212,3 +1213,7 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   produit le payload (cases arrondies à l'euro, totaux recalculés) — même principe que
   l'API Balance de TELEDEC, ici fait côté client pour la marque blanche.
   *Vérifié par* : Vitest — écritures fixtures → balance → cases remplies (ex. CA3 ligne 08 = solde crédit 4457*).
+  **Exception — cerfa à détail par tiers** : DAS2 (`repetitionDAS2TV` par bénéficiaire),
+  2065-bis cadres G/H, 2031-bis, 2035, 2072-S se remplissent depuis les **écritures
+  groupées par tiers** (`ecrituresParTiers(ecritures, tiers)` : écritures 421/422 avec
+  `tiers_id`, store `tiers`), pas depuis la seule balance agrégée.
