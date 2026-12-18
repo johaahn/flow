@@ -1811,6 +1811,13 @@ async function renderIS() {
   el.innerHTML = `<p>Bénéfice comptable : <strong>${fmtMontantEur(cr.resultat)}</strong><br>`
     + `Taux réduit PME 15 % jusqu'à ${fmtMontantEur(42500)}, puis 25 %<br>`
     + `<strong>IS dû : ${fmtMontantEur(is.is)}</strong> (taux moyen ${is.taux_moyen.toFixed(1)} %)</p>`;
+  { // v2.96 : comparatif N-1
+    const s1 = snapshotVueN1('is');
+    if (s1) {
+      const dIs = Math.round(is.is) - (Number(s1.data.is) || 0);
+      el.innerHTML += `<p class="col-n1">N-1 (${s1.date_debut} → ${s1.date_fin}) : bénéfice ${fmtMontantEur(s1.data.resultat)}, IS ${fmtMontantEur(s1.data.is)} — Δ IS ${dIs >= 0 ? '+' : ''}${fmtMontantEur(dIs)}</p>`;
+    }
+  }
 }
 
 async function renderTVA() {
@@ -1820,6 +1827,13 @@ async function renderTVA() {
   el.innerHTML = `<p>TVA collectée (4457) : <strong>${fmtMontantEur(t.tva_collectee)}</strong><br>`
     + `TVA déductible (4456) : ${fmtMontantEur(t.tva_deductible)}<br>`
     + `<strong>TVA à payer : ${fmtMontantEur(Math.max(0, t.tva_a_payer))}</strong> — Crédit de TVA : ${fmtMontantEur(credit)}</p>`;
+  { // v2.96 : comparatif N-1
+    const s1 = snapshotVueN1('tva');
+    if (s1) {
+      const d = Math.round(t.tva_a_payer) - (Number(s1.data.tva_a_payer) || 0);
+      el.innerHTML += `<p class="col-n1">N-1 (${s1.date_debut} → ${s1.date_fin}) : collectée ${fmtMontantEur(s1.data.tva_collectee)}, à payer ${fmtMontantEur(s1.data.tva_a_payer)} — Δ ${d >= 0 ? '+' : ''}${fmtMontantEur(d)}</p>`;
+    }
+  }
   const periodeInput = $('tva-periode');
   if (periodeInput && !periodeInput.value) {
     const now = new Date();
@@ -1974,6 +1988,24 @@ function snapshotSoldesN1() {
     .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
   const ex1 = anterieurs[0];
   return ex1 ? (state.vueSnapshots[vueSnapshotKey('soldes', ex1.id)] || null) : null;
+}
+
+async function snapshotVue(vue, exercice, data) {
+  const row = { id: vueSnapshotKey(vue, exercice.id), vue, exercice_id: exercice.id,
+    date_debut: exercice.date_debut, date_fin: exercice.date_fin, data, saved_at: new Date().toISOString() };
+  await put('vue_snapshots', row);
+  state.vueSnapshots[row.id] = row;
+  return row;
+}
+
+function snapshotVueN1(vue) {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  if (!actif) return null;
+  const anterieurs = (state.exercices || [])
+    .filter((e) => e.id !== actif.id && e.date_debut && e.date_debut < (actif.date_debut || ''))
+    .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
+  const ex1 = anterieurs[0];
+  return ex1 ? (state.vueSnapshots[vueSnapshotKey(vue, ex1.id)] || null) : null;
 }
 
 async function renderSoldes() {
@@ -2298,6 +2330,14 @@ function setupCfe() {
       + `Base immo (classe 2) : <strong>${fmtMontantEur(cfeCourant.base_immo)}</strong> — `
       + `<strong>CFE due : ${fmtMontantEur(cfeCourant.cfe)}</strong><br>`
       + `CA HT (classe 7) : ${fmtMontantEur(cfeCourant.ca_ht)} — <strong>CVAE due : ${fmtMontantEur(cfeCourant.cvae)}</strong></p>`;
+    { // v2.96 : comparatif N-1
+      const s1 = snapshotVueN1('cfe');
+      if (s1) {
+        const dCfe = Math.round(cfeCourant.cfe) - (Number(s1.data.cfe) || 0);
+        const dCvae = Math.round(cfeCourant.cvae) - (Number(s1.data.cvae) || 0);
+        $('cfe-result').innerHTML += `<p class="col-n1">N-1 (${s1.date_debut} → ${s1.date_fin}) : CFE ${fmtMontantEur(s1.data.cfe)} (Δ ${dCfe >= 0 ? '+' : ''}${fmtMontantEur(dCfe)}), CVAE ${fmtMontantEur(s1.data.cvae)} (Δ ${dCvae >= 0 ? '+' : ''}${fmtMontantEur(dCvae)})</p>`;
+      }
+    }
     const id = { siren: state.profile?.siren, societe: state.profile?.societe };
     for (const [prefix, fn, num] of [['dl-cfe', cfeXml, '1447-CFE'], ['dl-cvae', cvaeXml, '1335-CVAE']]) {
       const a = $(`${prefix}-xml`);
@@ -2555,6 +2595,12 @@ function setupExercices() {
     if (!actif) { alert('Aucun exercice ouvert.'); return; }
     if (!confirm(`Clôturer l'exercice du ${actif.date_debut} au ${actif.date_fin} ?`)) return;
     await snapshotSoldes(actif); // v2.95 : fige la balance N avant clôture pour le comparatif N/N-1
+    { // v2.96 : fige aussi IS / TVA / CFE-CVAE de l'exercice clôturé
+      const tr = traitements();
+      await snapshotVue('is', actif, { resultat: tr.cr.resultat, is: impotSocietes(tr.cr.resultat).is, taux_moyen: impotSocietes(tr.cr.resultat).taux_moyen });
+      await snapshotVue('tva', actif, tr.tva);
+      await snapshotVue('cfe', actif, calculerCfeCvae(state.ecritures, state.comptes, actif, {}));
+    }
     actif.statut = 'cloture';
     actif.cloture_at = new Date().toISOString();
     await put('exercices', actif);

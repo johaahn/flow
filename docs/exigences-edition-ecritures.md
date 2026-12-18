@@ -1133,6 +1133,12 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > balance (fait), liasse fiscale (v2.94), compte de résultat & IS, TVA (CA3), CFE/CVAE,
 > grand livre filtré ; moins pertinent : banque, recouvrement, documents.
 
+> **DÉCISION (v2.96 — N/N-1 sur IS, TVA, CFE/CVAE)** : à la clôture d'un exercice, les
+> vues IS (`traitements().cr` + `impotSocietes`), TVA et CFE/CVAE sont figées avec la
+> balance (`snapshotVue` → store `vue_snapshots`, clés `is-<ex>`/`tva-<ex>`/`cfe-<ex>`) ;
+> chaque vue affiche alors une ligne « N-1 (dates) » avec les valeurs N-1 et le Δ
+> (`snapshotVueN1`). Vues désormais couvertes : Soldes, liasse fiscale, IS, TVA, CFE/CVAE.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
