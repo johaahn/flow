@@ -12,7 +12,7 @@ import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
-import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
+import { calculerCa3, ca3Xml, periodeDeDate, periodeTrimestreOf, calculerCreditReporte } from './ca3.js';
 import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
 import { calculerPaie, dsnXml } from './paie.js';
 import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
@@ -160,6 +160,7 @@ const state = {
   liasseSaisies: {},
   liasseSnapshots: {},
   vueSnapshots: {},
+  ca3Declarations: [],
   comptes: [],
   journaux: [],
   exercices: [],
@@ -248,6 +249,7 @@ async function loadLocal() {
   state.liasseSaisies = Object.fromEntries((await getAll('liasse_saisies')).map((r) => [r.id, r]));
   state.liasseSnapshots = Object.fromEntries((await getAll('liasse_snapshots')).map((r) => [r.id, r]));
   state.vueSnapshots = Object.fromEntries((await getAll('vue_snapshots')).map((r) => [r.id, r]));
+  state.ca3Declarations = await getAll('ca3_declarations');
   state.comptes = await getAll('comptes');
   state.journaux = await getAll('journaux');
   state.exercices = await getAll('exercices');
@@ -2369,8 +2371,12 @@ function setupCa3() {
   if (!btn) return;
   fetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) state.profile = b.profile; }).catch(() => {});
   const calculer = () => {
-    const periode = $('tva-periode').value || periodeDeDate(new Date().toISOString());
-    ca3Courant = calculerCa3(state.ecritures, state.comptes, periode);
+    const brut = $('tva-periode').value || periodeDeDate(new Date().toISOString());
+    // v2.97 : régime trimestriel -> période 'YYYY-Tn'
+    const periode = ($('tva-regime').value === 'trimestriel') ? periodeTrimestreOf(`${brut}-15`) : brut;
+    // v2.97 : crédit de TVA reporté = dernier crédit à reporter déclaré avant la période
+    const credit = calculerCreditReporte(state.ca3Declarations || [], periode);
+    ca3Courant = calculerCa3(state.ecritures, state.comptes, periode, credit);
     $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
       + `déductible : ${fmtMontantEur(ca3Courant.tva_deductible)}, crédit reporté : ${fmtMontantEur(ca3Courant.credit_reporte)}<br>`
       + `<strong>TVA à payer : ${fmtMontantEur(ca3Courant.tva_a_payer)}</strong> — Crédit à reporter : ${fmtMontantEur(ca3Courant.credit_a_reporter)}</p>`;
@@ -2393,6 +2399,11 @@ function setupCa3() {
     });
     const body = await r.json();
     $('ca3-result').innerHTML += `<p>${r.ok ? `Accusé EDI reçu (${body.accuse?.id_transmission || ''})` : `Échec EDI : ${body.error || r.status}`}</p>`;
+    if (r.ok && ca3Courant) { // v2.97 : déclare -> servira de crédit reporté aux périodes suivantes
+      const decl = { id: ca3Courant.periode, ...ca3Courant, statut: 'Sent', reference: body.accuse?.id_transmission || null, saved_at: new Date().toISOString() };
+      await put('ca3_declarations', decl);
+      state.ca3Declarations = (state.ca3Declarations || []).filter((d) => d.id !== decl.id).concat([decl]);
+    }
   });
 }
 

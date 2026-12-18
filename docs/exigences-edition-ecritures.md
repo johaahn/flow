@@ -1139,6 +1139,14 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > chaque vue affiche alors une ligne « N-1 (dates) » avec les valeurs N-1 et le Δ
 > (`snapshotVueN1`). Vues désormais couvertes : Soldes, liasse fiscale, IS, TVA, CFE/CVAE.
 
+> **DÉCISION (v2.97 — TVA : régimes mensuel/trimestriel + crédit reporté)** : la CA3
+> accepte deux régimes (`#tva-regime`) — **mensuel** (`YYYY-MM`) ou **trimestriel**
+> (`YYYY-Tn`, période = 3 mois via `moisDePeriode`/`periodeContient`). Le **crédit de TVA
+> reporté** en entrée de période est repris automatiquement : chaque CA3 transmise avec succès
+> est enregistrée localement (store `ca3_declarations`, clé = période) et
+> `calculerCreditReporte` injecte le dernier `credit_a_reporter` antérieur dans le calcul
+> (`calculerCa3(..., creditReporte)`) — plus de saisie manuelle du report.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
