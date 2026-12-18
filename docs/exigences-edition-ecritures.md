@@ -94,6 +94,7 @@
 | 2.63 | 2026-12-18 | Flow | EF-49 : V-TDC-10 — l'historique local contient la liasse (payload JSON) pour réédition ; V-TDC-11 — module fonctionnel **hors ligne** : préparation des déclarations depuis la compta locale + spec ; seules auth (jeton), transmission et récupération du statut nécessitent internet |
 | 2.64 | 2026-12-18 | Flow | EF-49 V-TDC-10 précisée : l'historique local `declarations` est **commun à tous les canaux** (Teledec marque blanche, EDI XML/PDF actuel, export manuel) — une déclaration préparée y figure quel que soit le mode de transmission choisi |
 | 2.65 | 2026-12-18 | Flow | EF-49 V-TDC-1 : la source des specs est le **XLS/XLSX TELEDEC par formulaire et millésime** (feuille « Champs », ex. `2054.xlsx`, `2033C.xls`) ; un convertisseur `tools/xlsx_to_liasse_json.py` produit les `liasses/[id]-[millesime].json` embarqués |
+| 2.66 | 2026-12-18 | Flow | EF-49 V-TDC-1 : les XLSX TELEDEC sources **ne sont pas versionnés** (`specs/teledec/` gitignoré, copie locale privée) — seuls les JSON dérivés `liasses/[id]-[millesime].json` sont commités et servis |
 
 ## 1. Contexte
 
@@ -1069,7 +1070,9 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   **générés depuis les conventions XLS/XLSX publiées par TELEDEC** (un fichier par
   formulaire et millésime, ex. `2054.xlsx`, `2033C.xls` — feuille « Champs » : code case,
   libellé, type) par un convertisseur dédié (`tools/xlsx_to_liasse_json.py`, openpyxl).
-  Le JSON produit est embarqué/servi tel quel ; le XLSX reste la source de vérité amont.
+  **Les XLSX sources ne sont jamais versionnés** (documents TELEDEC non redistribuables) :
+  ils restent en copie locale privée dans `specs/teledec/` (gitignoré) ; **seuls les JSON
+  dérivés** `liasses/[id]-[millesime].json` + `index.json` sont commités, embarqués et servis.
   Exemple de contenu :
   `3310CA3-2026.json`, `DAS2-2026.json`, `2571-2026.json`) plus un `index.json` listant les
   millésimes publiés par formulaire (convention TELEDEC : `<formulaire>-<millésime>.json`).
