@@ -89,6 +89,7 @@
 | 2.57 | 2026-12-18 | Flow | EF-49 V-TDC-7 : **découplage identifiants / déclaration** — les identifiants (credentials OAuth2, compte entreprise TELEDEC, identité SIRET/régime/forme juridique) sont gérés séparément de la déclaration (cases/montants), côté serveur chiffré ; la déclaration reste exclusivement côté client |
 | 2.58 | 2026-12-18 | Flow | EF-49 V-TDC-1 précisée : les specs `liasses/[id]-[millesime].json` sont des définitions de formulaires **publiques, servies côté serveur** (aucune donnée société), avec `index.json` ; le client choisit la variante du millésime de l'exercice (règle TELEDEC : millésime = année suivant la clôture) |
 | 2.59 | 2026-12-18 | Flow | EF-49 V-TDC-8 : **indicateur de version** — si les millésimes publiés changent en cours d'année (nouveau millésime ou schéma révisé dans `index.json`), un badge de version est affiché à l'entrée du traitement Liasse (avec le statut TELEDEC, V-TDC-5) |
+| 2.60 | 2026-12-18 | Flow | EF-49 V-TDC-9 : listing des déclarations en cours via `GET /service/declarations` (scope `liste-declarations`), affiché dans la vue Cerfa & EDI ; métadonnées seules stockées côté serveur Flow |
 
 ## 1. Contexte
 
@@ -1113,3 +1114,10 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   alors re-préparer sa déclaration avec la nouvelle variante. Aucun rechargement en
   arrière-plan : la détection se fait uniquement à l'entrée de l'onglet. *Vérifié par* :
   test — changement d'`index.json` détecté à l'ouverture de l'onglet, badge affiché.
+- **V-TDC-9** — **Listing des déclarations en cours** : la vue Cerfa & EDI affiche la liste
+  des déclarations de l'entreprise lue directement chez TELEDEC
+  (`GET /service/declarations`, scope `liste-declarations`) : formulaire, période, statut,
+  référence. Le client poll cette liste à l'ouverture de la vue (pas en arrière-plan) ;
+  le détail d'une déclaration passe par `declaration-status`. Côté serveur Flow, seules les
+  références/statuts sont conservés. *Vérifié par* : test e2e mocké — liste affichée avec
+  statuts, lien vers le détail.
