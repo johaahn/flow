@@ -2376,8 +2376,23 @@ function setupCa3() {
     const periode = ($('tva-regime').value === 'trimestriel') ? periodeTrimestreOf(`${brut}-15`) : brut;
     // v2.97 : crédit de TVA reporté = dernier crédit à reporter déclaré avant la période
     const credit = calculerCreditReporte(state.ca3Declarations || [], periode);
-    ca3Courant = calculerCa3(state.ecritures, state.comptes, periode, credit);
-    $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
+    const auto = calculerCa3(state.ecritures, state.comptes, periode, credit);
+    // v2.98 : saisie manuelle (compta non à jour) — on surcharge les montants, journalisés vs auto
+    if ($('ca3-mode-manuel').checked) {
+      const val = (id) => { const el = $(id); return el ? Number(el.value) || 0 : null; };
+      const c = val('ca3-manuel-collectee'), d = val('ca3-manuel-deductible'), r = val('ca3-manuel-credit');
+      const { cases } = applyOverrides(
+        { tva_collectee: auto.tva_collectee, tva_deductible: auto.tva_deductible, credit_reporte: auto.credit_reporte },
+        { cases: { tva_collectee: String(c ?? auto.tva_collectee), tva_deductible: String(d ?? auto.tva_deductible), credit_reporte: String(r ?? auto.credit_reporte) } });
+      const nette = +(Number(cases.tva_collectee) - Number(cases.tva_deductible) - Number(cases.credit_reporte)).toFixed(2);
+      ca3Courant = { ...auto, tva_collectee: +Number(cases.tva_collectee).toFixed(2), tva_deductible: +Number(cases.tva_deductible).toFixed(2),
+        credit_reporte: +Number(cases.credit_reporte).toFixed(2), tva_nette: nette,
+        tva_a_payer: nette > 0 ? nette : 0, credit_a_reporter: nette < 0 ? -nette : 0,
+        saisie_manuelle: true, auto: { tva_collectee: auto.tva_collectee, tva_deductible: auto.tva_deductible, credit_reporte: auto.credit_reporte } };
+    } else {
+      ca3Courant = auto;
+    }
+    $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode}${ca3Courant.saisie_manuelle ? ' — <strong>saisie manuelle</strong> (compta non à jour ; auto : collectée ' + fmtMontantEur(ca3Courant.auto.tva_collectee) + ', déductible ' + fmtMontantEur(ca3Courant.auto.tva_deductible) + ', crédit ' + fmtMontantEur(ca3Courant.auto.credit_reporte) + ')' : ''} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
       + `déductible : ${fmtMontantEur(ca3Courant.tva_deductible)}, crédit reporté : ${fmtMontantEur(ca3Courant.credit_reporte)}<br>`
       + `<strong>TVA à payer : ${fmtMontantEur(ca3Courant.tva_a_payer)}</strong> — Crédit à reporter : ${fmtMontantEur(ca3Courant.credit_a_reporter)}</p>`;
     const a = $('dl-ca3-xml');
@@ -2389,6 +2404,17 @@ function setupCa3() {
   };
   btn.addEventListener('click', calculer);
   $('tva-periode').addEventListener('change', calculer);
+  $('tva-regime').addEventListener('change', calculer);
+  $('ca3-mode-manuel').addEventListener('change', () => {
+    // v2.98 : champs de saisie manuelle pré-remplis avec les valeurs auto
+    const res = $('ca3-result');
+    const auto = ca3Courant || calculerCa3(state.ecritures, state.comptes, $('tva-periode').value || periodeDeDate(new Date().toISOString()));
+    const champs = [['ca3-manuel-collectee', auto.tva_collectee], ['ca3-manuel-deductible', auto.tva_deductible], ['ca3-manuel-credit', auto.credit_reporte]];
+    let html = '';
+    for (const [id, v] of champs) html += `<label>${id === 'ca3-manuel-collectee' ? 'Collectée (4457)' : id === 'ca3-manuel-deductible' ? 'Déductible (4456)' : 'Crédit reporté'} <input type="number" step="0.01" id="${id}" value="${v}"></label> `;
+    res.insertAdjacentHTML('beforeend', `<p class="ca3-manuel">${html}</p>`);
+    calculer();
+  });
   $('btn-ca3-edi').addEventListener('click', async () => {
     if (!ca3Courant) calculer();
     const xml = ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe });

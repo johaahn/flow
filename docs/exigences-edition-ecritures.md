@@ -1147,6 +1147,13 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > `calculerCreditReporte` injecte le dernier `credit_a_reporter` antérieur dans le calcul
 > (`calculerCa3(..., creditReporte)`) — plus de saisie manuelle du report.
 
+> **DÉCISION (v2.98 — TVA en saisie manuelle)** : si la compta n'est pas à jour, la case
+> « Saisie manuelle » de la CA3 permet de **surcharger collectée / déductible / crédit
+> reporté** (champs pré-remplis avec les valeurs auto). La déclaration transmise porte
+> `saisie_manuelle: true` + le bloc `auto` (valeurs calculées) — la surcharge est donc
+> journalisée localement (`ca3_declarations`) comme pour les liasses (v2.93), et le crédit à
+> reporter en sortie alimente normalement les périodes suivantes (v2.97).
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
