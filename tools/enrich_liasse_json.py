@@ -119,6 +119,10 @@ CLASS_RULES = [
     (["imp\u00f4t sur les b\u00e9n\u00e9fices", "impot sur les benefices", "imp\u00f4t sur les soci\u00e9t\u00e9s"], ["695*", "698*"], "debit-credit"),
     (["sommes \u00e0 r\u00e9int\u00e9grer", "sommes a reintegrer"], ["6*"], "debit-credit"),
     (["sommes \u00e0 d\u00e9duire", "sommes a deduire"], ["7*"], "credit-debit"),
+    (["imp\u00f4t sur les soci\u00e9t\u00e9s", "impot sur les societes"], ["695*", "698*"], "debit-credit"),
+    (["taxe sur les v\u00e9hicules"], ["635*"], "debit-credit"),
+    (["amendes et p\u00e9nalit\u00e9s", "amendes et penalites"], ["6713*"], "debit-credit"),
+    (["loyers des biens pris en location"], ["613*"], "debit-credit"),
     (["tva collect\u00e9e", "tva due", "tva brute", "tva exigible"], ["44571*", "44572*", "44573*"], "credit-debit"),
     (["tva d\u00e9ductible", "tva sur autres biens", "tva sur immobilisations", "tva absorb\u00e9e"], ["4456*"], "debit-credit"),
     (["cr\u00e9dit de tva", "report de cr\u00e9dit", "reliquat de cr\u00e9dit"], ["44567*", "4459*"], "debit-credit"),
@@ -144,9 +148,49 @@ def class_source(label: str):
     return None
 
 
+# Catégories des cases non soldables (v2.91) — taguées dans la spec pour le traitement
+# ultérieur (saisie assistée, ventilation analytique, pièces justificatives, etc.).
+CATEGORIES = [
+    ("detail-analytique", "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)"),
+    ("cession-plus-values", "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe"),
+    ("dispositif-fiscal", "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi"),
+    ("option-qualitatif", "Option / case à cocher / information qualitative — booléen ou texte sans lien balance"),
+    ("structure-participation", "Information structurelle / participation / échéance — données juridiques hors solde de classe"),
+    ("identite-periode", "Identité / période / informations déclarant — profil client ou champ libre"),
+    ("taxe-annexe", "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct"),
+    ("montant-annexe", "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié"),
+    ("manuel-autre", "Saisie opérateur — aucune source balance possible"),
+]
+
+
+def categorize(label: str) -> str:
+    """Catégorie d'une case non soldable, d'après son libellé (v2.91)."""
+    import re as _re
+    l = (label or "").lower()
+    if _re.search(r"art\.|article|cgi|44 (sex|sept|oct|nov|quater|quindecies|sexdecies|terdecies)|151 septies|39 duodecies|39 decies", l):
+        return "dispositif-fiscal"
+    if any(k in l for k in ["nom ", "prénom", "adresse", "dénomination", "désignation", "siège", "commune", "code postal", "tél", "email", "activité exercée", "nature de l'activité", "forme juridique", "code ape", "date de clôture", "date de cessation", "date de début", "date de création", "période de référence", "siret", "siren", "numero"]):
+        return "identite-periode"
+    if any(k in l for k in ["exonér", "abattement", "franchise", "option pour", "dispense", "agrément", "adhésion", "inscription à", "soumission à", "comptabilité informatisée", "logiciel utilisé", "comptable salarié", "conseil salarié", "visa", "ecf", "prestataire", "exercice du relevé", "déposé néant"]):
+        return "option-qualitatif"
+    if any(k in l for k in ["plus-value", "plus value", "moins-value", "moins value", "pv ", "cession", "valeur réévaluée", "prix d'acquisition", "valeur comptable", "valeur résiduelle", "prix de cession", "régularisation", "fraction", "titres immobilisés de l", "cession de parts"]):
+        return "cession-plus-values"
+    if any(k in l for k in ["revenus de valeurs et capitaux mobiliers", "revenus de capitaux mobiliers", "bénéfices distribués", "année de distribution", "cadeaux", "représentations, missions", "rétrocessions", "prélèvements effectués à titre personnel", "fermages", "loyers encaissés", "quote-part de subvention", "indemnités d'assurance", "œuvres d'art", "abondement pour l'épargne salariale"]):
+        return "montant-annexe"
+    if any(k in l for k in ["cvae", "valeur ajoutée", "effectifs", "taxe professionnelle", "cfe", "contribution exceptionnelle estimé", "assiette de la contribution", "taxe sur les salaires", "résultat comme si"]):
+        return "taxe-annexe"
+    if any(k in l for k in ["créances à plus d'un an", "dettes à plus d'un an", "part à plus d'un an", "coût de revient des immobilisations", "crédit bail", "clause de réserve de propriété", "nature de l'immobilisation", "investissements et souscriptions outre-mer", "associé personne", "pourcentage de détention", "nombre total de parts", "montant nominal des parts", "divers bic", "déductions diverses", "associé", "réserve légale", "réserve spéciale", "écart de réévaluation", "écart de conversion passif", "instrument financier"]):
+        return "structure-participation"
+    if any(k in l for k in ["dépenses professionnelles", "détail des", "divers à", "frais de véhicule", "motorisation", "recettes, à déduire", "résultat net imposé", "bénéfice société civile", "insuffisance", "avances et acomptes", "concours bancaires", "production de biens vendue", "production de services vendue", "résultat courant", "reprises sur dépréciations", "différences de change", "différences positives", "différences négatives", "bénéfice ou perte", "intérêts concernant les entreprises liées", "cotisations personnelles", "charge antérieure", "produit antérieur", "dont cotisations facultatives", "réintégrations", "loyers des biens pris en location", "autres répartitions", "précisions sur", "quote-part dans", "quote part dans", "écarts de valeurs liquidatives", "écart des valeurs liquidatives", "majoration d'amortissement", "investissements réalisés dans les col", "autres plus-values", "autres plus values", "autres impôts", "autres comptes", "autres distributions", "montant des amendes", "taxe sur les véhicules", "loyers encaissés", "résultat de la société comme si", "résultat d'ensemble", "imputations de la société"]):
+        return "detail-analytique"
+    return "manuel-autre"
+
+
 def justify_unmapped(code: str, label: str) -> dict:
     """Justification d'impossibilité de mapping automatique pour une case non soldée."""
     l = (label or "").lower()
+    cat = categorize(label)
+    cat_label = dict(CATEGORIES).get(cat, cat)
     if any(k in l for k in ["nom", "adresse", "siret", "siren", "mél", "mail", "tél", "désignation", "siège", "dénomination"]):
         return {"type": "identite", "champ": "profile", "reason": "identité entreprise — lue dans le profil client, pas dans la balance"}
     if any(k in l for k in ["total", "général", "general"]):
@@ -154,8 +198,10 @@ def justify_unmapped(code: str, label: str) -> dict:
     if any(k in l for k in ["cocher", "case à", "oui", "non", "option", "néant", "neant"]):
         return {"type": "option", "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"}
     if any(k in l for k in ["commentaire", "observation", "précision", "précisez", "autre"]):
-        return {"type": "manuel", "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"}
-    return {"type": "manuel", "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"}
+        return {"type": "manuel", "categorie": cat, "categorie_label": cat_label,
+                "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"}
+    return {"type": "manuel", "categorie": cat, "categorie_label": cat_label,
+            "reason": "hors balance — saisie opérateur ou pièce justificative jointe"}
 
 
 def op_for(prefix: str) -> str:

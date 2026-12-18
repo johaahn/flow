@@ -12,7 +12,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     }
   ]

@@ -23,7 +23,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -71,7 +73,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -80,7 +84,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -89,7 +95,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -98,7 +106,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -107,7 +117,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -116,7 +128,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -125,7 +139,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -134,7 +150,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -153,7 +171,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -162,7 +182,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -171,7 +193,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -180,7 +204,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -189,7 +215,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -198,7 +226,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -207,7 +237,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "option-qualitatif",
+        "categorie_label": "Option / case à cocher / information qualitative — booléen ou texte sans lien balance",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -216,7 +248,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -225,7 +259,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -234,7 +270,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -242,8 +280,11 @@
       "label": "Impot sur les societes",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "695*",
+          "698*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -252,7 +293,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -261,7 +304,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -270,6 +315,8 @@
       "type": "montant",
       "source": {
         "type": "manuel",
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
         "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
@@ -287,7 +334,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -324,8 +373,10 @@
       "label": "Taxe sur les véhicules des sociétés (entreprises à l'IS)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "635*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -345,8 +396,10 @@
       "label": "montant des amendes et pénalités",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6713*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -355,7 +408,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -364,7 +419,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -373,7 +430,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -406,7 +465,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -427,7 +488,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -436,7 +499,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -445,7 +510,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -454,7 +521,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -471,7 +540,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -500,7 +571,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -559,7 +632,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -568,7 +643,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -598,7 +675,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -642,7 +721,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -651,7 +732,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -660,7 +743,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -681,7 +766,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -690,7 +777,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -699,7 +788,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -708,7 +799,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -717,7 +810,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -726,7 +821,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -735,7 +832,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -744,7 +843,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -753,7 +854,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -770,7 +873,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "detail-analytique",
+        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -805,7 +910,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -814,7 +921,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "cession-plus-values",
+        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {

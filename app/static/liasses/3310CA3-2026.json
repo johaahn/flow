@@ -84,7 +84,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -122,7 +124,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "dispositif-fiscal",
+        "categorie_label": "Dispositif fiscal référencé (art. CGI) — déduction/exonération calculée selon la loi",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -187,7 +191,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -220,7 +226,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -229,7 +237,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -247,7 +257,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -323,7 +335,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -332,7 +346,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -341,7 +357,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -386,7 +404,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -395,7 +415,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "taxe-annexe",
+        "categorie_label": "Taxe annexe (CVAE/CFE/contribution exceptionnelle) — calcul dérivé spécifique hors solde direct",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -412,7 +434,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -421,7 +445,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -430,7 +456,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "manuel-autre",
+        "categorie_label": "Saisie opérateur — aucune source balance possible",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {

@@ -22,7 +22,9 @@
       "type": "montant",
       "source": {
         "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "categorie": "structure-participation",
+        "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
+        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
