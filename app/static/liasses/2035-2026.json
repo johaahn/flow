@@ -481,10 +481,10 @@
       "label": "Recettes, à déduire honoraires rétrocédés",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6226*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -557,10 +557,10 @@
       "label": "Dépenses professionnelles, location de matériel et de mobilier",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6132*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -578,9 +578,10 @@
       "label": "Dépenses professionnelles, total transports et déplacements",
       "type": "montant",
       "source": {
-        "type": "total",
-        "cases": [],
-        "reason": "total calculé = somme des autres cases du formulaire"
+        "comptes": [
+          "6251*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -599,10 +600,10 @@
       "label": "Dépenses professionnelles, frais de réception, de représentation et de congrès",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6183*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -620,10 +621,10 @@
       "label": "Dépenses professionnelles, frais financiers",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -631,10 +632,10 @@
       "label": "Dépenses professionnelles, pertes financières",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "66*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -652,10 +653,10 @@
       "label": "Dépenses professionnelles, autres impôts",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "635*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -675,7 +676,7 @@
       "type": "montant",
       "source": {
         "comptes": [
-          "6*"
+          "6061*"
         ],
         "op": "debit-credit"
       }
@@ -695,10 +696,10 @@
       "label": "Dépenses professionnelles, entretien et réparations",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "615*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -706,10 +707,10 @@
       "label": "Dépenses professionnelles, personnel intérimaire",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6211*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -717,10 +718,10 @@
       "label": "Dépenses professionnelles, petit outillage",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6063*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -728,10 +729,10 @@
       "label": "Dépenses professionnelles, chauffage, eau électricité",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -761,10 +762,10 @@
       "label": "Dépenses professionnelles, autres frais de déplacement, voyages",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "6251*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -772,9 +773,10 @@
       "label": "Dépenses professionnelles, fournitures de bureau, frais de documentation, de correspondance et de téléphone",
       "type": "montant",
       "source": {
-        "type": "identite",
-        "champ": "profile",
-        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -782,10 +784,10 @@
       "label": "Dépenses professionnelles,  frais d'actes et de contentieux",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6227*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -793,10 +795,10 @@
       "label": "Dépenses professionnelles, cotisations syndicales et professionnelles",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6238*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -804,10 +806,10 @@
       "label": "Dépenses professionnelles, autres frais divers de gestion",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "618*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1128,9 +1130,9 @@
       "type": "montant",
       "source": {
         "comptes": [
-          "445*"
+          "6226*"
         ],
-        "op": "credit-debit"
+        "op": "debit-credit"
       }
     },
     {
@@ -1318,10 +1320,10 @@
       "label": "Frais divers de gestion",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "manuel-autre",
-        "categorie_label": "Saisie opérateur — aucune source balance possible",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "618*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -1847,6 +1849,14 @@
         "categorie": "structure-participation",
         "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
         "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

@@ -72,10 +72,10 @@
       "label": "Autres impôts, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
+        "comptes": [
+          "635*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -270,10 +270,10 @@
       "label": "Rémunérations d'intermédiaires et honoraires hors rétrocessions, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "cession-plus-values",
-        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6226*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -367,10 +367,10 @@
       "label": "Rétrocessions d'honoraires, commissions et courtages, exercice N",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "cession-plus-values",
-        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6226*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -697,6 +697,14 @@
         "type": "total",
         "cases": [],
         "reason": "total calculé = somme des autres cases du formulaire"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

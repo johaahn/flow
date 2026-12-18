@@ -599,10 +599,10 @@
       "label": "Sommes versées au titre des représentations, missions et déplacements, indemnités forfaitaires",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "montant-annexe",
-        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6183*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -610,10 +610,10 @@
       "label": "Sommes versées au titre des représentations, missions et déplacements, remboursements",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "montant-annexe",
-        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6183*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -682,10 +682,10 @@
       "label": "Entreprises au RSI, rétrocessions d'honoraires, de commissions et de courtages",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "cession-plus-values",
-        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6226*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -771,6 +771,14 @@
       "source": {
         "type": "option",
         "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

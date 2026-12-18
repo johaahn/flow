@@ -733,9 +733,10 @@
       "label": "Immeuble nouveau numéro, type et nom voie",
       "type": "montant",
       "source": {
-        "type": "identite",
-        "champ": "profile",
-        "reason": "identité entreprise — lue dans le profil client, pas dans la balance"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {

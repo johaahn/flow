@@ -296,10 +296,13 @@
       "label": "Production de biens vendue, France",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "701*",
+          "703*",
+          "705*",
+          "706*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -307,10 +310,11 @@
       "label": "Production de biens vendue, exportation et livraison intracommunautaire",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "708*",
+          "709*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -328,10 +332,13 @@
       "label": "Production de services vendue, France",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "701*",
+          "703*",
+          "705*",
+          "706*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -339,10 +346,11 @@
       "label": "Production de services vendue, exportation et livraison intracommunautaire",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "708*",
+          "709*"
+        ],
+        "op": "credit-debit"
       }
     },
     {
@@ -375,10 +383,8 @@
       "type": "montant",
       "source": {
         "comptes": [
-          "70*",
-          "71*",
-          "72*",
-          "73*"
+          "708*",
+          "709*"
         ],
         "op": "credit-debit"
       }

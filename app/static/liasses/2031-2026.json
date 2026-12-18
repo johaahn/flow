@@ -610,10 +610,10 @@
       "label": "Montant des cadeaux de toute nature à l'exception des objets conçus spécialement pour la publicité, et dont la valeur unitaire toutes taxes comprises ne dépasse pas 73 € par bénéficiaire",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "montant-annexe",
-        "categorie_label": "Montant annexe déclaratif (RCM, cadeaux, fermages, distributions) — sans compte de résultat dédié",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -672,10 +672,10 @@
       "label": "Entreprises RSI, rétrocessions d'honoraires, de commissions ou de courtages",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "cession-plus-values",
-        "categorie_label": "Cessions / plus-values — calcul spécifique (prix de cession − VNC), hors solde de classe",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6226*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -819,6 +819,14 @@
         "categorie": "structure-participation",
         "categorie_label": "Information structurelle / participation / échéance — données juridiques hors solde de classe",
         "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {

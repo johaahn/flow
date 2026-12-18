@@ -83,10 +83,10 @@
       "label": "Contribution sur les publicités et actions promotionnelles due par les opérateur",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "manuel-autre",
-        "categorie_label": "Saisie opérateur — aucune source balance possible",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "623*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -334,10 +334,10 @@
       "label": "correspond au montant de la majoration d'accise sur l'électricité, constaté colo",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "manuel-autre",
-        "categorie_label": "Saisie opérateur — aucune source balance possible",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -433,10 +433,10 @@
       "label": "correspond au montant d'accise sur l'électricité, constaté colonne (a), imputé s",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "manuel-autre",
-        "categorie_label": "Saisie opérateur — aucune source balance possible",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
@@ -491,8 +491,7 @@
       "type": "montant",
       "source": {
         "comptes": [
-          "44567*",
-          "4459*"
+          "6061*"
         ],
         "op": "debit-credit"
       }

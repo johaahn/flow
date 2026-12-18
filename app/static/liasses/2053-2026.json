@@ -449,10 +449,10 @@
       "label": "dont cotisations facultatives aux nouveaux plans d’épargne retraite",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "categorie": "detail-analytique",
-        "categorie_label": "Détail ligne à ligne hors solde de classe (éclatement d'un compte de charge/produit, ventilation analytique)",
-        "reason": "hors balance — saisie opérateur ou pièce justificative jointe"
+        "comptes": [
+          "6061*"
+        ],
+        "op": "debit-credit"
       }
     },
     {
