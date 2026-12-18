@@ -112,6 +112,7 @@
 | 2.81 | 2026-12-18 | Flow | EF-49 : `tools/enrich_liasse_json.py` — règles `source` portées depuis nomenclature.py dans les JSON + **% de couverture** (2050: 47%) ; cases non soldées (texte/coches/identité/totaux) marquées `source.type=manuel`, laissées vides par le mapper — 285/285 Vitest, 40/40 pytest |
 | 2.82 | 2026-12-18 | Flow | EF-49 : `fillCases` couvre **tous les types de cases** via balances+mapping : solde de compte (comptes+op), `total` (somme de cases), `identite` (profil client), `manuel` (reste vide) — 286/286 Vitest, 40/40 pytest, e2e TELEDEC 3/3 |
 | 2.83 | 2026-12-18 | Flow | EF-49 : maximum en mapping — COMPTE_TO_CASE_3310CA3 porte de tva.py, source `resultat` (classe 7-6) pour 2065/2031/2033/2035 ; couverture: 2050 47%, 2065 50%, CA3 8%, globale ~27% (reste = cases TELEDEC/notice) — 287/287 Vitest |
+| 2.84 | 2026-12-18 | Flow | **Décision EF-49** : une seule méthodologie de calcul — le calcul existant (XML/PDF) est conservé ; le document généré **remplace la télédéclaration TELEDEC** (transport seul, proxy EDI existant) ; **pas de réimplémentation du calcul** côté marque blanche (les règles `source` JSON restent de la validation/référence, pas un 2e moteur) |
 
 ## 1. Contexte
 
@@ -1077,6 +1078,15 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
   données de B affichées, retour B→A sans perte.
 
 ### EF-49 — Teledec marque blanche : déclarations fiscales télétransmises via le partenaire EDI TELEDEC
+
+> **DÉCISION (v2.84)** : *une seule méthodologie de calcul*. Le calcul des déclarations
+> reste celui existant (génération XML/PDF côté client/serveur, modules
+> `liasse_fiscale.py`, `tva.py`, `impot_societes.py`). Le document XML/PDF généré
+> **remplace la télédéclaration TELEDEC** : TELEDEC n'est plus qu'un **transport**
+> (proxy EDI existant `/api/cerfa/<type>/transmettre`). **On ne réimplémente pas le calcul**
+> dans la marque blanche : les règles `source` des JSON `liasses/[id]-[millesime].json`
+> servent de **référence/validation** (cross-check V-TDC-14), pas de second moteur de calcul.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
