@@ -1100,6 +1100,13 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > `manuel`/`option`/`identite` avec raison explicite. Couverture mapping : **63%**
 > (787/1248), 100% des cases avec `source` justifié — voir `docs/couverture-liasses-2026.md`.
 
+> **DÉCISION (v2.91)** : chaque case non soldable reçoit une **`categorie`** dans sa spec
+> (`detail-analytique`, `cession-plus-values`, `dispositif-fiscal`, `option-qualitatif`,
+> `structure-participation`, `identite-periode`, `taxe-annexe`, `montant-annexe`,
+> `manuel-autre`) — taguées par `tools/enrich_liasse_json.py` (`categorize`) pour le
+> traitement ultérieur (saisie assistée, ventilation, pièces justificatives). Voir
+> `docs/couverture-liasses-2026.md`.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
