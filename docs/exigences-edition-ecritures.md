@@ -100,6 +100,7 @@
 | 2.69 | 2026-12-18 | Flow | EF-49 V-TDC-1 : source machine preferred = **JSON schemas** servis par `app.teledec.fr/service/api-doc/schemas` (`index.json`, `<form>-<millesime>.json`), équivalents machine de la feuille « Champs » des XLSX ; le convertisseur XLSX n'est qu'un repli si seuls les XLSX sont distribués |
 | 2.70 | 2026-12-18 | Flow | EF-49 V-TDC-1 simplifiée : **pas de XLSX** — le serveur récupère les JSON schemas TELEDEC (`api-doc/schemas`) à la volée et les sert tels quels ; aucun convertisseur XLSX requis |
 | 2.71 | 2026-12-18 | Flow | EF-49 V-TDC-14 : génération/contrôle des `[id]-[millesime].json` à partir de la **notice officielle DGFiP** du formulaire (cases, libellés, descriptions), cross-validée avec le JSON schema TELEDEC (api-doc) ; écart = alerte de version |
+| 2.72 | 2026-12-18 | Flow | EF-49 : outil `tools/fetch_teledec_schemas.py` — télécharge les JSON schemas TELEDEC (index/envelope/<form>-<millesime>.json) pour chaque liasse dans le cache local hors dépôt (TELEDEC_SCHEMAS_URL/DIR) ; test hors ligne 32/32 pytest |
 
 ## 1. Contexte
 
@@ -1079,7 +1080,12 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   `PARTIDUO_TELEDEC_SCHEMAS_DIR` chez Partiguo). **Pas de XLS/XLSX** : la feuille « Champs »
   des XLSX n'est qu'une référence humaine ; la version machine est le JSON. Le client ne
   reçoit et ne cache **que du JSON** (`liasses/[id]-[millesime].json` + `index.json`), servi
-  par le serveur et precache par le SW.
+  par le serveur et precache par le SW. **Outil de téléchargement** :
+  `tools/fetch_teledec_schemas.py` (stdlib uniquement) récupère `index.json`,
+  `envelope.json` et chaque `<form>-<millesime>.json` pour toutes les liasses listées,
+  dans le cache local hors dépôt (`TELEDEC_SCHEMAS_DIR`, défaut `specs/teledec/schemas`),
+  avec reprise sur échec et `--force`. Test : `tests/test_fetch_teledec_schemas.py`
+  (serveur HTTP local, aucune dépendance réseau).
   Exemple de contenu :
   `3310CA3-2026.json`, `DAS2-2026.json`, `2571-2026.json`) plus un `index.json` listant les
   millésimes publiés par formulaire (convention TELEDEC : `<formulaire>-<millésime>.json`).
