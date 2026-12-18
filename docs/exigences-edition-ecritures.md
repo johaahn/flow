@@ -90,6 +90,7 @@
 | 2.58 | 2026-12-18 | Flow | EF-49 V-TDC-1 précisée : les specs `liasses/[id]-[millesime].json` sont des définitions de formulaires **publiques, servies côté serveur** (aucune donnée société), avec `index.json` ; le client choisit la variante du millésime de l'exercice (règle TELEDEC : millésime = année suivant la clôture) |
 | 2.59 | 2026-12-18 | Flow | EF-49 V-TDC-8 : **indicateur de version** — si les millésimes publiés changent en cours d'année (nouveau millésime ou schéma révisé dans `index.json`), un badge de version est affiché à l'entrée du traitement Liasse (avec le statut TELEDEC, V-TDC-5) |
 | 2.60 | 2026-12-18 | Flow | EF-49 V-TDC-9 : listing des déclarations en cours via `GET /service/declarations` (scope `liste-declarations`), affiché dans la vue Cerfa & EDI ; métadonnées seules stockées côté serveur Flow |
+| 2.61 | 2026-12-18 | Flow | EF-49 V-TDC-10 : listing local des déclarations côté Flow — store `declarations` chiffré dans le blob (type, client, millésime, référence, statut TELEDEC, motifs d'échec, dates), alimenté par le polling client ; vue Cerfa & EDI |
 
 ## 1. Contexte
 
@@ -1121,3 +1122,11 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   le détail d'une déclaration passe par `declaration-status`. Côté serveur Flow, seules les
   références/statuts sont conservés. *Vérifié par* : test e2e mocké — liste affichée avec
   statuts, lien vers le détail.
+- **V-TDC-10** — **Listing des déclarations côté Flow** : un store local `declarations`
+  (IndexedDB, chiffré dans le blob de synchro) suit chaque déclaration côté Flow :
+  type de formulaire, client, millésime, référence TELEDEC, statut, motifs d'échec
+  (V-TDC-4), dates de préparation/envoi/accusé. Alimenté par le polling client
+  (`declaration-status` / `declarations`), affiché dans la vue Cerfa & EDI avec les
+  déclarations en cours mises en évidence. Le serveur Flow ne stocke que les métadonnées
+  déjà prévues (V-TDC-2). *Vérifié par* : test e2e — déclaration préparée puis envoyée :
+  le listing Flow passe « en cours » puis « accusée » avec la référence.
