@@ -159,6 +159,7 @@ const PAGE_SIZE = 100;
 const state = {
   liasseSaisies: {},
   liasseSnapshots: {},
+  vueSnapshots: {},
   comptes: [],
   journaux: [],
   exercices: [],
@@ -246,6 +247,7 @@ async function refreshChangesCount() {
 async function loadLocal() {
   state.liasseSaisies = Object.fromEntries((await getAll('liasse_saisies')).map((r) => [r.id, r]));
   state.liasseSnapshots = Object.fromEntries((await getAll('liasse_snapshots')).map((r) => [r.id, r]));
+  state.vueSnapshots = Object.fromEntries((await getAll('vue_snapshots')).map((r) => [r.id, r]));
   state.comptes = await getAll('comptes');
   state.journaux = await getAll('journaux');
   state.exercices = await getAll('exercices');
@@ -1951,10 +1953,42 @@ function fmtSolde(n) {
   return v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function vueSnapshotKey(vue, exerciceId) { return `${vue}-${exerciceId}`; }
+
+async function snapshotSoldes(exercice) {
+  const bal = balanceParCompte(state.ecritures, state.comptes);
+  const soldes = {};
+  for (const [num, b] of bal.entries()) soldes[num] = Math.round(b.credit - b.debit);
+  const row = { id: vueSnapshotKey('soldes', exercice.id), vue: 'soldes', exercice_id: exercice.id,
+    date_debut: exercice.date_debut, date_fin: exercice.date_fin, soldes, saved_at: new Date().toISOString() };
+  await put('vue_snapshots', row);
+  state.vueSnapshots[row.id] = row;
+  return row;
+}
+
+function snapshotSoldesN1() {
+  const actif = (state.exercices || []).find((e) => e.statut === 'ouvert');
+  if (!actif) return null;
+  const anterieurs = (state.exercices || [])
+    .filter((e) => e.id !== actif.id && e.date_debut && e.date_debut < (actif.date_debut || ''))
+    .sort((a, b) => (b.date_debut || '').localeCompare(a.date_debut || ''));
+  const ex1 = anterieurs[0];
+  return ex1 ? (state.vueSnapshots[vueSnapshotKey('soldes', ex1.id)] || null) : null;
+}
+
 async function renderSoldes() {
   const btn = $('btn-soldes-refresh');
   const doRender = async () => {
     const bal = balanceParCompte(state.ecritures, state.comptes);
+    const snap1 = snapshotSoldesN1(); // v2.95 : comparatif N-1 des soldes
+    const cmp = snap1 ? compareSnapshots(Object.fromEntries([...bal.entries()].map(([n, b]) => [n, String(Math.round(b.credit - b.debit))])), Object.fromEntries(Object.entries(snap1.soldes).map(([n, v]) => [n, String(v)]))) : null;
+    const thead = document.querySelector('#soldes-comptes-table thead tr');
+    if (thead && !thead.querySelector('.col-n1')) {
+      const th = document.createElement('th');
+      th.className = 'col-n1';
+      th.textContent = snap1 ? `Solde N-1 (${snap1.date_debut} → ${snap1.date_fin})` : 'N-1';
+      thead.appendChild(th);
+    }
     const tbody = document.querySelector('#soldes-comptes-table tbody');
     if (tbody) {
       tbody.innerHTML = '';
@@ -1965,6 +1999,16 @@ async function renderSoldes() {
           const td = document.createElement('td');
           td.textContent = v;
           tr.appendChild(td);
+        }
+        if (cmp) {
+          const td1 = document.createElement('td');
+          td1.className = 'col-n1';
+          const cc = cmp[num];
+          if (cc) {
+            td1.textContent = cc.n1 !== 0 || cc.n !== 0 ? `${cc.n1} (Δ ${cc.delta >= 0 ? '+' : ''}${cc.delta})` : '';
+            if (cc.delta !== 0) td1.classList.add('liasse-delta');
+          }
+          tr.appendChild(td1);
         }
         tbody.appendChild(tr);
       }
@@ -2510,6 +2554,7 @@ function setupExercices() {
     const actif = exercices.find((e) => e.statut === 'ouvert');
     if (!actif) { alert('Aucun exercice ouvert.'); return; }
     if (!confirm(`Clôturer l'exercice du ${actif.date_debut} au ${actif.date_fin} ?`)) return;
+    await snapshotSoldes(actif); // v2.95 : fige la balance N avant clôture pour le comparatif N/N-1
     actif.statut = 'cloture';
     actif.cloture_at = new Date().toISOString();
     await put('exercices', actif);

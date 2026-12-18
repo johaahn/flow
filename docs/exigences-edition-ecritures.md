@@ -1125,6 +1125,14 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
 > les autres logiciels comptables, qui figent la liasse validée de chaque exercice pour
 > comparer avant validation de l'année en cours.
 
+> **DÉCISION (v2.95 — N/N-1 généralisé aux vues)** : le comparatif N/N-1 ne se limite pas
+> aux liasses. À la **clôture d'un exercice**, la balance par compte est figée (store
+> `vue_snapshots`, clé `soldes-<exercice>`) et la vue **Soldes** affiche une colonne
+> « Solde N-1 (dates) » avec Δ par compte. Même mécanisme réutilisable pour IS, TVA, CFE/CVAE
+> (`compareSnapshots` générique, `liasse-map.js`). Vues candidates par pertinence : Soldes/
+> balance (fait), liasse fiscale (v2.94), compte de résultat & IS, TVA (CA3), CFE/CVAE,
+> grand livre filtré ; moins pertinent : banque, recouvrement, documents.
+
 
 Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
