@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-const { balanceParCompte, evalSource, fillCases } = await import('../../../app/static/js/liasse-map.js');
+const { balanceParCompte, evalSource, fillCases, balanceParTiers, das2Beneficiaires } = await import('../../../app/static/js/liasse-map.js');
 
 const comptes = [
   { id: 1, numero: '445710', libelle: 'TVA collectée 20%' },
@@ -37,5 +37,32 @@ describe('liasse-map.js — écritures → balance → cases', () => {
       { code: 'FJ', label: 'CA net', source: { comptes: ['70*'], op: 'credit-debit' } },
     ] };
     expect(fillCases(spec, ecritures, comptes)).toEqual({ '08': '2000', '20': '500', 'FJ': '10000' });
+  });
+});
+
+describe('balance par tiers (DAS2, répartitions)', () => {
+  const tiers = [
+    { id: 10, type: 'fournisseur', nom: 'Architecte Martin', compte_aux: '421' },
+    { id: 11, type: 'client', nom: 'Client Dupont', compte_aux: '411' },
+  ];
+  const ecs = [
+    { compte_id: 9, tiers_id: 10, debit: 1200, credit: 0 },   // honoraires (421)
+    { compte_id: 9, tiers_id: 10, debit: 0, credit: 500 },    // paiement partiel
+    { compte_id: 8, tiers_id: 11, debit: 3000, credit: 0 },  // vente (411)
+  ];
+  const comptesT = comptes.concat([{ id: 8, numero: '411000' }, { id: 9, numero: '421000' }]);
+
+  it('calcule le solde par tiers depuis les écritures', () => {
+    const bal = balanceParTiers(ecs, tiers, comptesT);
+    const martin = bal.find((b) => b.tiers.id === 10);
+    const dupont = bal.find((b) => b.tiers.id === 11);
+    expect(martin.solde).toBe(700);   // 1200 - 500 (solde débit 421)
+    expect(dupont.solde).toBe(3000);  // solde débit 411
+  });
+
+  it('produit le détail DAS2 par bénéficiaire', () => {
+    const das2 = das2Beneficiaires(ecs, tiers, comptesT);
+    expect(das2).toContainEqual({ tiers_id: 10, nom: 'Architecte Martin', montant: 700 });
+    expect(das2).toContainEqual({ tiers_id: 11, nom: 'Client Dupont', montant: 3000 });
   });
 });

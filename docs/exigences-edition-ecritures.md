@@ -107,6 +107,7 @@
 | 2.76 | 2026-12-18 | Flow | EF-49 : **v1 des specs commitées** — `app/static/liasses/{2065,3310CA3,2050,2033,2031,2035,2571,2572}-2026.json` + `index.json`, générés depuis les PDF officiels DGFiP 2026 (OCR) ; extraction v1 (ex. 2050: 28 cases, CA3: 50) à compléter par cross-validation schéma TELEDEC — 40/40 pytest |
 | 2.77 | 2026-12-18 | Flow | EF-49 V-TDC-16 : remplissage des cases depuis les **écritures** → balance par compte → règle `source` du JSON (préfixe compte + sens) ; mapper client `liasse-map.js` + Vitest |
 | 2.78 | 2026-12-18 | Flow | EF-49 V-TDC-16 complétée : la plupart des cerfa se remplissent depuis la **balance** (écritures agrégées) ; **DAS2, 2065-bis G/H, 2031-bis, 2035, 2072-S** ont besoin des **écritures par tiers** (ecritures.tiers_id + store tiers) pour le détail par bénéficiaire/associé |
+| 2.79 | 2026-12-18 | Flow | EF-49 : **balance par tiers** (`balanceParTiers`, `das2Beneficiaires` dans liasse-map.js) — solde du compte auxiliaire par tiers depuis les écritures (tiers_id ou préfixe compte_aux) — 272/272 Vitest |
 
 ## 1. Contexte
 

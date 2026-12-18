@@ -44,3 +44,30 @@ export function fillCases(spec, ecritures, comptes) {
   }
   return out;
 }
+
+// Balance par tiers : solde du compte auxiliaire de chaque tiers, depuis les
+// écritures (filtrées par tiers_id, ou par préfixe compte_aux à défaut).
+export function balanceParTiers(ecritures, tiers, comptes) {
+  const byId = new Map((comptes || []).map((c) => [c.id, String(c.numero)]));
+  const parTiers = new Map(); // tiers_id -> { tiers, solde }
+  for (const t of tiers || []) parTiers.set(t.id, { tiers: t, solde: 0 });
+  for (const e of ecritures || []) {
+    let tid = e.tiers_id;
+    if (tid == null) {
+      const num = byId.get(e.compte_id) || "";
+      const t = (tiers || []).find((x) => x.compte_aux && num.startsWith(x.compte_aux));
+      tid = t ? t.id : null;
+    }
+    if (tid == null || !parTiers.has(tid)) continue;
+    const cur = parTiers.get(tid);
+    cur.solde += (Number(e.debit) || 0) - (Number(e.credit) || 0); // solde débit auxiliaire
+    parTiers.set(tid, cur);
+  }
+  return [...parTiers.values()].filter((x) => x.solde !== 0);
+}
+
+// Détail DAS2 : une entrée par bénéficiaire (écritures 421/422 par tiers).
+export function das2Beneficiaires(ecritures, tiers, comptes) {
+  return balanceParTiers(ecritures, tiers, comptes)
+    .map(({ tiers, solde }) => ({ tiers_id: tiers.id, nom: tiers.nom, montant: Math.round(Math.abs(solde)) }));
+}
