@@ -686,7 +686,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   // l'opérateur est inactif : le hash local de B converge vers celui du serveur.
   const hashServeur = await pageA.evaluate(async () => (await (await fetch('/api/sync/pull')).json()).hash);
   await expect(pageB.locator('#sync-ahead')).toContainText('à jour', { timeout: 20000 });
-  await expect.poll(async () => pageB.evaluate(() => localStorage.getItem('flow-vault-hash')), { timeout: 20000 }).toBe(hashServeur);
+  await expect.poll(async () => pageB.evaluate(() => localStorage.getItem('flow-vault-hash:default')), { timeout: 20000 }).toBe(hashServeur);
   await ctxA.close();
   await ctxB.close();
 });

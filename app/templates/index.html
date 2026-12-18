@@ -16,6 +16,8 @@
       <span id="sync-ahead" class="badge" role="status" hidden></span>
       <progress id="sync-progress" max="1" value="0" hidden style="width:110px" aria-label="Fusion en cours"></progress>
     </div>
+    <label for="client-select" class="visually-hidden">Client</label>
+    <select id="client-select" aria-label="Client du cabinet"></select>
     <span class="user-label">{{ user }}</span>
     <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
     <button id="btn-logout" type="button">Déconnexion</button>
@@ -164,6 +166,9 @@
         <button type="button" id="subtab-bilan" class="tab sub-tab active" data-sub="bilan">Bilan</button>
         <button type="button" id="subtab-is" class="tab sub-tab" data-sub="is">IS</button>
         <button type="button" id="subtab-tva" class="tab sub-tab" data-sub="tva">TVA</button>
+        <button type="button" id="subtab-cfe" class="tab sub-tab" data-sub="cfe">CFE/CVAE</button>
+        <button type="button" id="subtab-paie" class="tab sub-tab" data-sub="paie">Paie/DSN</button>
+        <button type="button" id="subtab-recouvrement" class="tab sub-tab" data-sub="recouvrement">Recouvrement</button>
         <button type="button" id="subtab-liasse" class="tab sub-tab" data-sub="liasse">Liasse fiscale</button>
         <button type="button" id="subtab-banque" class="tab sub-tab" data-sub="banque">Banque</button>
         <button type="button" id="subtab-documents" class="tab sub-tab" data-sub="documents">Documents</button>
@@ -186,7 +191,16 @@
             <a id="dl-plaquette-xml" href="#" download>XML</a>
             <a id="dl-plaquette-pdf" href="#" download>PDF</a>
           </span></li>
+          <li><span>Annexe (jointe à la liasse fiscale)</span><span>
+            <a id="dl-annexe-xml" href="#" download>XML</a>
+            <a id="dl-annexe-pdf" href="#" download>PDF</a>
+          </span></li>
         </ul>
+        <div class="form-row">
+          <label for="annexe-notes">Faits marquants de l'annexe (un par ligne)</label>
+          <textarea id="annexe-notes" rows="3"></textarea>
+          <button id="btn-annexe-save" type="button">Enregistrer l'annexe</button>
+        </div>
         <p><button id="btn-go-cerfa" type="button">Ouvrir la vue Cerfa &amp; EDI</button></p>
       </div>
       <div id="sub-is" class="sub-panel" hidden>
@@ -229,6 +243,59 @@
       <div id="sub-tva" class="sub-panel" hidden>
         <h3>TVA</h3>
         <div id="tva-result">Chargement…</div>
+        <h4>Déclaration CA3 (3310-CA3)</h4>
+        <div class="form-row">
+          <label for="tva-periode">Période (mois)</label>
+          <input id="tva-periode" type="month" />
+          <button id="btn-ca3" type="button">Calculer la CA3</button>
+          <a id="dl-ca3-xml" href="#" download>XML CA3</a>
+          <button id="btn-ca3-edi" type="button">Transmettre (EDI)</button>
+        </div>
+        <div id="ca3-result" role="status"></div>
+      </div>
+      <div id="sub-cfe" class="sub-panel" hidden>
+        <h3>CFE (1447) &amp; CVAE (1335)</h3>
+        <div class="form-row">
+          <label for="cfe-exercice">Exercice</label>
+          <select id="cfe-exercice"></select>
+          <label for="cfe-taux">Taux CFE (%)</label>
+          <input id="cfe-taux" type="number" step="0.01" min="0" value="2" />
+          <button id="btn-cfe-calcul" type="button">Calculer</button>
+          <a id="dl-cfe-xml" href="#" download>XML 1447-CFE</a>
+          <a id="dl-cvae-xml" href="#" download>XML 1335-CVAE</a>
+          <button id="btn-cfe-edi" type="button">Transmettre CFE (EDI)</button>
+        </div>
+        <div id="cfe-result" role="status"></div>
+      </div>
+      <div id="sub-paie" class="sub-panel" hidden>
+        <h3>Paie simplifiée &amp; DSN</h3>
+        <div class="form-row">
+          <label for="paie-brut">Salaire brut (€)</label>
+          <input id="paie-brut" type="number" step="0.01" min="0" value="3000" />
+          <label for="paie-taux-salarial">Taux charges salariales (%)</label>
+          <input id="paie-taux-salarial" type="number" step="0.1" min="0" value="22" />
+          <label for="paie-taux-patronal">Taux charges patronales (%)</label>
+          <input id="paie-taux-patronal" type="number" step="0.1" min="0" value="42" />
+          <button id="btn-paie-calcul" type="button">Calculer</button>
+          <button id="btn-paie-valider" type="button">Valider les écritures</button>
+          <a id="dl-dsn-xml" href="#" download>XML DSN</a>
+        </div>
+        <div id="paie-result" role="status"></div>
+        <table id="paie-table"><thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div id="sub-recouvrement" class="sub-panel" hidden>
+        <h3>Recouvrement clients (411*)</h3>
+        <div class="form-row">
+          <label for="recouvrement-delai">Délai de paiement (jours)</label>
+          <input id="recouvrement-delai" type="number" min="0" value="30" />
+          <button id="btn-recouvrement" type="button">Calculer l'échéancier</button>
+          <button id="btn-relance-pdf" type="button">Lettres de relance (PDF)</button>
+        </div>
+        <div id="recouvrement-result" role="status"></div>
+        <table id="recouvrement-table">
+          <thead><tr><th>Compte</th><th>Tiers</th><th>Solde dû</th><th>Date</th><th>Échéance</th><th>Statut</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
       <div id="sub-banque" class="sub-panel" hidden>
         <h3>Banque — transformer des PDF de relevé en écritures</h3>
@@ -255,6 +322,18 @@
           <thead>
             <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
           </thead>
+          <tbody></tbody>
+        </table>
+        <h4>Rapprochement bancaire (lignes validées ↔ écritures 512*)</h4>
+        <div class="form-row">
+          <label for="rapprochement-tolerance">Tolérance (jours)</label>
+          <input id="rapprochement-tolerance" type="number" min="0" value="3" />
+          <button id="btn-rapprocher" type="button">Rapprocher</button>
+          <button id="btn-rapprochement-valider" type="button">Marquer les rapprochements</button>
+        </div>
+        <p id="rapprochement-msg" class="hint" role="status"></p>
+        <table id="rapprochement-table">
+          <thead><tr><th>Date relevé</th><th>Libellé</th><th>Montant</th><th>Écriture rapprochée</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -394,11 +473,24 @@
     </section>
 
     <section id="panel-clients" role="tabpanel" aria-labelledby="tab-clients" hidden>
-      <h2>Clients</h2>
-      <p class="hint">Informations légales et état de la base de données de chaque client.</p>
+      <h2>Clients du cabinet</h2>
+      <p class="hint">Informations légales et état de la base de données de chaque client (un fichier chiffré par client côté serveur).</p>
+      <form id="client-form">
+        <div class="form-row">
+          <label for="new-client-societe">Société</label>
+          <input id="new-client-societe" type="text" required />
+          <label for="new-client-siren">SIREN</label>
+          <input id="new-client-siren" type="text" />
+          <label for="new-client-type">Type de société</label>
+          <select id="new-client-type"></select>
+          <label for="new-client-fec">FEC N-1 (optionnel, écritures d'ouverture)</label>
+          <input id="new-client-fec" type="file" accept=".txt,.xml,.csv" />
+          <button type="submit" id="btn-client-create">Créer le client</button>
+        </div>
+      </form>
       <table id="clients-table">
         <thead>
-          <tr><th>Utilisateur</th><th>Rôle</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Écritures</th><th>Version schéma</th><th>Dernier snapshot</th></tr>
+          <tr><th>ID</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Version schéma</th><th>Dernier snapshot</th><th>Actions</th></tr>
         </thead>
         <tbody></tbody>
       </table>

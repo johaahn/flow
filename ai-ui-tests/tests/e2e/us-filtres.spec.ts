@@ -17,12 +17,21 @@ async function login(page: import('@playwright/test').Page) {
   await page.waitForTimeout(500); // init() terminé
 }
 
+async function setSelect(page: import('@playwright/test').Page, id: string, value: string) {
+  // les <select> sont améliorés (enhanceSelect) : on pose la valeur + change
+  await page.evaluate(([sel, v]) => {
+    const el = document.querySelector(sel);
+    el.value = v;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, [`#${id}`, value]);
+}
+
 async function saisir(page: import('@playwright/test').Page, journal: string, compte: string, libelle: string, debit: string, etat: string) {
   await page.locator('#f-journal').fill(journal);
   await page.locator('#f-compte').fill(compte);
   await page.locator('#f-libelle').fill(libelle);
   await page.locator('#f-debit').fill(debit);
-  await page.locator('#f-etat').selectOption(etat);
+  await setSelect(page, 'f-etat', etat);
   await page.locator('#btn-submit-ecriture').click();
   await expect(page.locator('#ecritures-table')).toContainText(libelle);
 }
@@ -39,14 +48,14 @@ test('US filtres : journal, état, montant, réinitialisation', async ({ page })
   await expect(page.locator('#ecritures-table')).not.toContainText('Achat B');
 
   // filtre par état (cumulatif) : parmi VTE, état brouillon -> rien
-  await page.locator('#flt-etat').selectOption('brouillon');
+  await setSelect(page, 'flt-etat', 'brouillon');
   await expect(page.locator('#ecritures-table')).not.toContainText('Vente A');
-  await page.locator('#flt-etat').selectOption('valide');
+  await setSelect(page, 'flt-etat', 'valide');
   await expect(page.locator('#ecritures-table')).toContainText('Vente A');
 
   // filtre par montant min : 500 exclut l'achat à 120
   await page.locator('#flt-journal').fill('');
-  await page.locator('#flt-etat').selectOption('');
+  await setSelect(page, 'flt-etat', '');
   await page.locator('#flt-montant-min').fill('200');
   await expect(page.locator('#ecritures-table')).toContainText('Vente A');
   await expect(page.locator('#ecritures-table')).not.toContainText('Achat B');

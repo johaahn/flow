@@ -7,8 +7,12 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import create_app
+from app.auth import register_user
 
 app = create_app(tempfile.mkdtemp(prefix="flow-e2e-"))
+
+# Compte administrateur dédié pour les tests e2e (création de clients, rôles).
+register_user(app.config["DATA_DIR"], "admin@example.com", "admin-password-1", role="administrateur")
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5001, threaded=True)

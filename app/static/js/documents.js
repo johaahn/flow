@@ -101,6 +101,27 @@ ${lignes.join('\n')}
 
 // --- Rendu texte (pour PDF) ---
 
+// Annexe comptable (jointe à la liasse fiscale) : identité, exercice, méthodes
+// comptables et faits marquants (notes éditables, persistées dans le store `liasses`).
+export function annexeXml(ecritures, comptes, meta = {}) {
+  const cr = compteResultat(ecritures, comptes);
+  const ex = meta.exercice || {};
+  const notes = (meta.notes || '').trim();
+  const faits = notes ? notes.split('\n').map((l) => `    <fait>${esc(l)}</fait>`).join('\n') : '    <fait>Aucun fait marquant déclaré.</fait>';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<annexe siren="${esc(meta.siren || '')}" societe="${esc(meta.societe || '')}">
+  <exercice date_debut="${esc(ex.date_debut || '')}" date_fin="${esc(ex.date_fin || '')}"/>
+  <methodes>
+    <methode>Comptabilisation au coût historique ; TVA selon le régime réel.</methode>
+    <methode>Amortissements linéaires ; durée conforme aux usages.</methode>
+  </methodes>
+  <faits-marquants>
+${faits}
+  </faits-marquants>
+  <chiffres produits="${eur(cr.produits)}" charges="${eur(cr.charges)}" resultat="${eur(cr.resultat)}" nb_ecritures="${(ecritures || []).length}"/>
+</annexe>`;
+}
+
 export function documentTexte(kind, ecritures, comptes, journaux, meta = {}) {
   if (kind === 'grand-livre') {
     const gl = grandLivre(ecritures, comptes, journaux);
@@ -120,6 +141,18 @@ export function documentTexte(kind, ecritures, comptes, journaux, meta = {}) {
     const b = plaquetteBilan(ecritures, comptes);
     const cr = compteResultat(ecritures, comptes);
     return [`PLAQUETTE BILAN — ${meta.societe || ''}`, '', `Actif : ${eur(b.actif)} EUR`, `Passif : ${eur(b.passif)} EUR`, `Résultat : ${eur(cr.resultat)} EUR`];
+  }
+  if (kind === 'annexe') {
+    const cr = compteResultat(ecritures, comptes);
+    const ex = meta.exercice || {};
+    return [
+      `ANNEXE — ${meta.societe || ''} (SIREN ${meta.siren || ''})`, '',
+      `Exercice : ${ex.date_debut || ''} → ${ex.date_fin || ''}`,
+      `Produits : ${eur(cr.produits)} EUR — Charges : ${eur(cr.charges)} EUR — Résultat : ${eur(cr.resultat)} EUR`,
+      `Écritures : ${(ecritures || []).length}`, '',
+      'Méthodes : coût historique, amortissements linéaires.', '',
+      'Faits marquants :', ...((meta.notes || '').trim() ? meta.notes.trim().split('\n') : ['Aucun fait marquant déclaré.']),
+    ];
   }
   return [kind];
 }

@@ -2,6 +2,7 @@ import hashlib
 import os
 import re
 import sqlite3
+import uuid
 
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 
@@ -30,11 +31,32 @@ def _init_users_db(data_dir: str) -> None:
     conn = _users_conn(data_dir)
     conn.execute(
         """
+        CREATE TABLE IF NOT EXISTS cabinets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+        """
+    )
+    conn.execute(
+        """
         CREATE TABLE IF NOT EXISTS users (
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
             salt TEXT NOT NULL,
             role TEXT NOT NULL DEFAULT 'comptable',
+            societe TEXT NOT NULL DEFAULT '',
+            siren TEXT NOT NULL DEFAULT '',
+            type_societe TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS clients (
+            id TEXT PRIMARY KEY,
+            cabinet_id INTEGER NOT NULL,
             societe TEXT NOT NULL DEFAULT '',
             siren TEXT NOT NULL DEFAULT '',
             type_societe TEXT NOT NULL DEFAULT '',
@@ -48,11 +70,48 @@ def _init_users_db(data_dir: str) -> None:
         ("societe", "TEXT NOT NULL DEFAULT ''"),
         ("siren", "TEXT NOT NULL DEFAULT ''"),
         ("type_societe", "TEXT NOT NULL DEFAULT ''"),
+        ("cabinet_id", "INTEGER"),
     ):
         if col not in cols:
             conn.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
+    # EF-48 : les utilisateurs historiques sans cabinet rejoignent chacun un
+    # cabinet dédié (migration paresseuse, une fois).
+    orphans = conn.execute(
+        "SELECT username FROM users WHERE cabinet_id IS NULL"
+    ).fetchall()
+    for (username,) in orphans:
+        cur = conn.execute(
+            "INSERT INTO cabinets (name) VALUES (?)", (f"cabinet-{username}",)
+        )
+        conn.execute(
+            "UPDATE users SET cabinet_id = ? WHERE username = ?", (cur.lastrowid, username)
+        )
     conn.commit()
     conn.close()
+
+
+def create_cabinet(data_dir: str, name: str = "") -> int:
+    _init_users_db(data_dir)
+    conn = _users_conn(data_dir)
+    cur = conn.execute("INSERT INTO cabinets (name) VALUES (?)", (name,))
+    conn.commit()
+    cid = cur.lastrowid
+    conn.close()
+    return cid
+
+
+def get_user_cabinet(data_dir: str, username: str) -> dict | None:
+    """Cabinet auquel appartient l'utilisateur (token = couple cabinet + utilisateur)."""
+    _init_users_db(data_dir)
+    conn = _users_conn(data_dir)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT c.id, c.name FROM users u JOIN cabinets c ON c.id = u.cabinet_id "
+        "WHERE u.username = ?",
+        (username,),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
 
 
 def hash_password(password: str, salt: str) -> str:
@@ -62,7 +121,11 @@ def hash_password(password: str, salt: str) -> str:
 
 
 def register_user(
-    data_dir: str, username: str, password: str, role: str = "comptable"
+    data_dir: str,
+    username: str,
+    password: str,
+    role: str = "comptable",
+    cabinet_id: int | None = None,
 ) -> tuple[bool, str]:
     _init_users_db(data_dir)
     if not username or len(username) < 3:
@@ -77,11 +140,15 @@ def register_user(
     count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     if count == 0:
         role = "administrateur"  # le premier inscrit est administrateur
+    if cabinet_id is None:
+        # EF-48 : un nouvel inscrit hors administration fonde son propre cabinet
+        cur = conn.execute("INSERT INTO cabinets (name) VALUES (?)", (f"cabinet-{username}",))
+        cabinet_id = cur.lastrowid
     salt = os.urandom(16).hex()
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
-            (username, hash_password(password, salt), salt, role),
+            "INSERT INTO users (username, password_hash, salt, role, cabinet_id) VALUES (?, ?, ?, ?, ?)",
+            (username, hash_password(password, salt), salt, role, cabinet_id),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -99,15 +166,124 @@ def _user_count(data_dir: str) -> int:
     return count
 
 
-def list_users(data_dir: str) -> list[dict]:
+def list_users(data_dir: str, cabinet_id: int | None = None) -> list[dict]:
+    """Utilisateurs, scoping EF-48 : si cabinet_id est fourni, seulement ce cabinet."""
+    _init_users_db(data_dir)
+    conn = _users_conn(data_dir)
+    conn.row_factory = sqlite3.Row
+    if cabinet_id is None:
+        rows = conn.execute(
+            "SELECT username, role, societe, siren, type_societe, created_at FROM users ORDER BY username"
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT username, role, societe, siren, type_societe, created_at FROM users "
+            "WHERE cabinet_id = ? ORDER BY username",
+            (cabinet_id,),
+        ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+# --- Clients d'un cabinet (EF-48) ---
+
+
+def list_clients(data_dir: str, cabinet_id: int) -> list[dict]:
+    """Clients du cabinet — scoping serveur systématique (V-CAB-5)."""
     _init_users_db(data_dir)
     conn = _users_conn(data_dir)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
-        "SELECT username, role, societe, siren, type_societe, created_at FROM users ORDER BY username"
+        "SELECT id, cabinet_id, societe, siren, type_societe, created_at FROM clients "
+        "WHERE cabinet_id = ? ORDER BY societe, id",
+        (cabinet_id,),
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+
+def get_client(data_dir: str, cabinet_id: int, client_id: str) -> dict | None:
+    """Un client, uniquement s'il appartient bien au cabinet (sinon None)."""
+    _init_users_db(data_dir)
+    conn = _users_conn(data_dir)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT id, cabinet_id, societe, siren, type_societe, created_at FROM clients "
+        "WHERE id = ? AND cabinet_id = ?",
+        (client_id, cabinet_id),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def _validate_type_societe(type_societe: str) -> str | None:
+    if type_societe not in ("", *TYPES_SOCIETE):
+        return f"Type de société invalide (attendu : {'/'.join(TYPES_SOCIETE)})"
+    return None
+
+
+def create_client(
+    data_dir: str,
+    cabinet_id: int,
+    societe: str = "",
+    siren: str = "",
+    type_societe: str = "",
+) -> tuple[str | None, str]:
+    """Crée un client dans le cabinet. Retourne (id, erreur)."""
+    _init_users_db(data_dir)
+    err = _validate_type_societe(type_societe)
+    if err:
+        return None, err
+    cid = "c-" + uuid.uuid4().hex[:16]
+    conn = _users_conn(data_dir)
+    conn.execute(
+        "INSERT INTO clients (id, cabinet_id, societe, siren, type_societe) VALUES (?, ?, ?, ?, ?)",
+        (cid, cabinet_id, societe or "", siren or "", type_societe or ""),
+    )
+    conn.commit()
+    conn.close()
+    return cid, ""
+
+
+def update_client(
+    data_dir: str,
+    cabinet_id: int,
+    client_id: str,
+    societe: str | None = None,
+    siren: str | None = None,
+    type_societe: str | None = None,
+) -> str | None:
+    """Modifie un client du cabinet. Retourne une erreur ou None si OK."""
+    _init_users_db(data_dir)
+    if type_societe is not None:
+        err = _validate_type_societe(type_societe)
+        if err:
+            return err
+    if get_client(data_dir, cabinet_id, client_id) is None:
+        return "Client introuvable dans ce cabinet"
+    conn = _users_conn(data_dir)
+    if societe is not None:
+        conn.execute("UPDATE clients SET societe = ? WHERE id = ? AND cabinet_id = ?",
+                     (societe, client_id, cabinet_id))
+    if siren is not None:
+        conn.execute("UPDATE clients SET siren = ? WHERE id = ? AND cabinet_id = ?",
+                     (siren, client_id, cabinet_id))
+    if type_societe is not None:
+        conn.execute("UPDATE clients SET type_societe = ? WHERE id = ? AND cabinet_id = ?",
+                     (type_societe, client_id, cabinet_id))
+    conn.commit()
+    conn.close()
+    return None
+
+
+def delete_client(data_dir: str, cabinet_id: int, client_id: str) -> str | None:
+    if get_client(data_dir, cabinet_id, client_id) is None:
+        return "Client introuvable dans ce cabinet"
+    conn = _users_conn(data_dir)
+    conn.execute("DELETE FROM clients WHERE id = ? AND cabinet_id = ?", (client_id, cabinet_id))
+    conn.commit()
+    conn.close()
+    return None
 
 
 def update_user(
@@ -228,9 +404,11 @@ def login():
         password = data.get("password") or ""
         role = verify_user(current_app.config["DATA_DIR"], username, password)
         if role:
+            cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
             session.clear()
             session["user"] = username
             session["role"] = role
+            session["cabinet_id"] = cabinet["id"] if cabinet else None
             if request.is_json:
                 return jsonify({
                     "ok": True, "user": username, "role": role,
@@ -257,9 +435,11 @@ def register():
         if request.is_json:
             return jsonify({"ok": False, "error": error}), 400
         return render_template("login.html", error=error), 400
+    cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
     session.clear()
     session["user"] = username
     session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
+    session["cabinet_id"] = cabinet["id"] if cabinet else None
     if request.is_json:
         return jsonify({
             "ok": True, "user": username,
@@ -281,7 +461,9 @@ def me():
     if "user" not in session:
         return jsonify({"ok": False, "error": "Non authentifié"}), 401
     from flask import current_app
+    cabinet = get_user_cabinet(current_app.config["DATA_DIR"], session["user"])
     return jsonify({
         "ok": True, "user": session["user"], "role": session.get("role", "comptable"),
         "salt": get_user_salt(current_app.config["DATA_DIR"], session["user"]),
+        "cabinet": cabinet,
     })

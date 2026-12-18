@@ -8,19 +8,36 @@ import {
 import { encryptJson, decryptJson, sha256B64 } from './crypto-client.js';
 import { getSessionKey } from './session-key.js';
 
+// EF-48 : le client courant est persisté par poste (localStorage) ; le hash du
+// vault est mémorisé par client (un coffre par client du cabinet).
 const HASH_KEY = 'flow-vault-hash';
+const CLIENT_KEY = 'flow-client';
 
-export function getVaultHash() {
+export function currentClient() {
   try {
-    return localStorage.getItem(HASH_KEY) || '';
+    return localStorage.getItem(CLIENT_KEY) || 'default';
+  } catch (e) {
+    return 'default';
+  }
+}
+
+export function setCurrentClient(c) {
+  try {
+    localStorage.setItem(CLIENT_KEY, c);
+  } catch (e) { /* stockage indisponible */ }
+}
+
+export function getVaultHash(client = currentClient()) {
+  try {
+    return localStorage.getItem(`${HASH_KEY}:${client}`) || '';
   } catch (e) {
     return '';
   }
 }
 
-function setVaultHash(h) {
+export function setVaultHash(h, client = currentClient()) {
   try {
-    localStorage.setItem(HASH_KEY, h);
+    localStorage.setItem(`${HASH_KEY}:${client}`, h);
   } catch (e) { /* stockage indisponible */ }
 }
 
@@ -32,7 +49,7 @@ async function buildEncryptedBlob() {
   return encryptJson(key, dump);
 }
 
-export async function syncNow() {
+export async function syncNow(client = currentClient()) {
   const key = getSessionKey();
   if (!key) return { ok: false, sent: 0, message: 'Session verrouillée' };
   const blob = await buildEncryptedBlob();
@@ -44,8 +61,9 @@ export async function syncNow() {
       blob,
       head: hash,
       schema_version: getSchemaVersion(),
-      expected_hash: getVaultHash() || null,
+      expected_hash: getVaultHash(client) || null,
       label: `Sync ${new Date().toISOString()}`,
+      client,
     }),
   });
   if (res.status === 409) {
@@ -58,27 +76,27 @@ export async function syncNow() {
   }
   const body = await res.json();
   if (body.ok) {
-    setVaultHash(body.hash || hash);
-    await clearChanges();
+    setVaultHash(body.hash || hash, client);
+    if (client === currentClient()) await clearChanges();
     return { ok: true, sent: 1, hash: body.hash };
   }
   return { ok: false, sent: 0, message: body.error || 'Erreur de synchronisation' };
 }
 
-// Pull du blob distant ; s'il est plus récent que le hash local connu, on le
-// déchiffre et on remplace la base locale (merge simple : le blob distant gagne).
-export async function pullAndMerge() {
+// Pull du blob distant du client ; s'il est plus récent que le hash local connu,
+// on le déchiffre et on remplace la base locale (merge simple : le blob distant gagne).
+export async function pullAndMerge(client = currentClient(), force = false) {
   const key = getSessionKey();
   if (!key) return null;
-  const res = await fetch('/api/sync/pull');
+  const res = await fetch(`/api/sync/pull?client=${encodeURIComponent(client)}`);
   if (!res.ok) return null;
   const body = await res.json();
   if (!body.ok || !body.blob) return null;
-  if (body.hash && body.hash === getVaultHash()) return body;
+  if (!force && body.hash && body.hash === getVaultHash(client)) return body;
   const dump = await decryptJson(key, body.blob);
   delete dump.schema_version;
   await loadAll(dump);
-  setVaultHash(body.hash || '');
+  setVaultHash(body.hash || '', client);
   return body;
 }
 
@@ -103,18 +121,20 @@ export function setupAutoSync(onStatus, onCommit) {
   // serveur est en avance (hash différent) et passer la main à mergeplan.js.
   const pollTimer = setInterval(() => {
     if (!navigator.onLine || !getSessionKey()) return;
-    fetch('/api/sync/pull')
+    const client = currentClient();
+    fetch(`/api/sync/pull?client=${encodeURIComponent(client)}`)
       .then((r) => r.json())
       .then((body) => {
-        if (body && body.ok && body.hash && body.hash !== getVaultHash()) {
+        if (body && body.ok && body.hash && body.hash !== getVaultHash(client)) {
           if (onCommit) onCommit(body.hash);
-          else pullAndMerge();
+          else pullAndMerge(client);
         }
       })
       .catch(() => {});
   }, 5000);
   if (typeof EventSource !== 'undefined') {
-    es = new EventSource('/api/sync/events?since=' + encodeURIComponent(getVaultHash()));
+    es = new EventSource('/api/sync/events?client=' + encodeURIComponent(currentClient())
+      + '&since=' + encodeURIComponent(getVaultHash()));
     es.addEventListener('commit', (ev) => {
       // EF-47 : on ne fusionne pas directement ici — on signale que le serveur
       // est en avance ; la planification (auto/manuel/sans interrompre) est dans mergeplan.js.

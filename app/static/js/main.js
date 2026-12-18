@@ -5,14 +5,20 @@ import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
   getSchemaVersion, applySchemaMigrations,
 } from './db-local.js';
-import { syncNow, setupAutoSync, pullAndMerge } from './sync.js';
+import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, setVaultHash } from './sync.js';
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
 import { applyChangeBlocks } from './changeblocks.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
+import { comptesPcg, exerciceParDefaut } from './pcg.js';
+import { calculerCa3, ca3Xml, periodeDeDate } from './ca3.js';
+import { calculerCfeCvae, cfeXml, cvaeXml } from './cfe.js';
+import { calculerPaie, dsnXml } from './paie.js';
+import { calculerRecouvrement, lettreRelanceTexte } from './recouvrement.js';
+import { rapprocher } from './rapprochement.js';
 import { grandLivre, compteResultat, plaquetteBilan, tva, impotSocietes } from './traitements.js';
-import { grandLivreXml, compteResultatXml, plaquetteXml, documentTexte } from './documents.js';
+import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentTexte } from './documents.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
@@ -154,6 +160,7 @@ const state = {
   exercices: [],
   ecritures: [],
   role: 'comptable',
+  profile: null,
   filters: { journal_id: null, compte_id: null, montantMin: null, montantMax: null, etat: '', groupe_id: null },
   sort: { key: 'date', dir: 'desc' },
   page: 1,
@@ -251,7 +258,7 @@ async function loadFromServer() {
   const key = getSessionKey();
   if (!key) return false;
   try {
-    const res = await fetch('/api/db');
+    const res = await fetch(`/api/db?client=${encodeURIComponent(currentClient())}`);
     if (!res.ok) return false;
     const body = await res.json();
     if (body.ok && body.blob) {
@@ -260,9 +267,7 @@ async function loadFromServer() {
       await replaceAll('journaux', dump.journaux || []);
       await replaceAll('exercices', dump.exercices || []);
       await replaceAll('ecritures', dump.ecritures || []);
-      if (body.hash) {
-        try { localStorage.setItem('flow-vault-hash', body.hash); } catch (e) { /* ignore */ }
-      }
+      if (body.hash) setVaultHash(body.hash);
       await loadLocal();
       return true;
     }
@@ -887,7 +892,7 @@ async function renderHistory() {
   const list = $('history-list');
   list.innerHTML = '';
   try {
-    const res = await fetch('/api/history');
+    const res = await fetch(`/api/history?client=${encodeURIComponent(currentClient())}`);
     if (!res.ok) throw new Error('offline');
     const body = await res.json();
     if (!body.ok) throw new Error('err');
@@ -910,7 +915,7 @@ async function renderHistory() {
 }
 
 async function restoreState(historyId) {
-  const res = await fetch(`/api/restore/${historyId}`, { method: 'POST' });
+  const res = await fetch(`/api/restore/${historyId}?client=${encodeURIComponent(currentClient())}`, { method: 'POST' });
   if (!res.ok) return;
   const body = await res.json();
   if (body.ok) {
@@ -1012,28 +1017,73 @@ function setupUserForm() {
   });
 }
 
+// EF-48 : sélecteur de client dans l'en-tête — bascule sans quitter la session.
+async function setupClientSelector() {
+  const sel = $('client-select');
+  if (!sel) return;
+  let clients = [];
+  try {
+    const res = await fetch('/api/me/clients');
+    if (res.ok) clients = (await res.json()).clients || [];
+  } catch (e) { /* hors ligne : on garde le client courant */ }
+  sel.innerHTML = '';
+  const current = currentClient();
+  const known = clients.some((c) => c.id === current);
+  for (const c of clients) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.societe || c.siren || c.id;
+    if (c.id === current) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  if (!known && clients.length > 0) {
+    setCurrentClient(clients[0].id);
+    sel.value = clients[0].id;
+  }
+  sel.onchange = async () => {
+    const prev = currentClient();
+    const next = sel.value;
+    if (next === prev) return;
+    setCurrentClient(next);
+    try {
+      // pousse les blocs en attente de l'ancien client, puis tire le nouveau
+      await syncNow(prev);
+      const pulled = await pullAndMerge(next, true); // force : la base locale a pu être vidée à la bascule précédente
+      if (!pulled) {
+        // client sans blob serveur : base vide côté serveur -> on vide le local
+        const { loadAll } = await import('./db-local.js');
+        await loadAll({});
+      }
+      await loadLocal();
+      await refreshChangesCount();
+      if (!$('panel-clients').hidden) renderClients();
+    } finally {
+      window.__clientSwitchDone = (window.__clientSwitchDone || 0) + 1;
+    }
+  };
+}
+
 async function renderClients() {
   const tbody = document.querySelector('#clients-table tbody');
   tbody.innerHTML = '';
   const res = await fetch('/api/clients');
   if (!res.ok) {
-    tbody.innerHTML = '<tr><td colspan="9">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7">Accès réservé à l\'administrateur ou à l\'expert-comptable.</td></tr>';
     return;
   }
   const body = await res.json();
-  const canEditLegal = state.role === 'administrateur' || state.role === 'expert-comptable';
+  const canManage = state.role === 'administrateur' || state.role === 'expert-comptable';
+  const canDelete = state.role === 'administrateur';
   const typesSociete = await (await fetch('/api/cerfa/types-societe')).json();
   const typeOptions = typesSociete.ok ? typesSociete.types : [];
   for (const c of body.clients) {
     const tr = document.createElement('tr');
-    const tdName = document.createElement('td');
-    tdName.textContent = c.username;
-    const tdRole = document.createElement('td');
-    tdRole.textContent = ROLE_LABELS[c.role] || c.role;
+    const tdId = document.createElement('td');
+    tdId.textContent = c.id;
     const tdSociete = document.createElement('td');
     const tdSiren = document.createElement('td');
     const tdType = document.createElement('td');
-    if (canEditLegal) {
+    if (canManage) {
       const s = document.createElement('input');
       s.type = 'text';
       s.value = c.societe || '';
@@ -1048,7 +1098,7 @@ async function renderClients() {
       save.type = 'button';
       save.textContent = 'Enregistrer';
       save.addEventListener('click', async () => {
-        await fetch(`/api/users/${encodeURIComponent(c.username)}/update`, {
+        await fetch(`/api/clients/${encodeURIComponent(c.id)}/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ societe: s.value, siren: n.value, type_societe: sel.value }),
@@ -1057,8 +1107,8 @@ async function renderClients() {
       });
       tdSociete.appendChild(s);
       tdSiren.appendChild(n);
-      tdType.appendChild(sel);
       tdSiren.appendChild(save);
+      tdType.appendChild(sel);
     } else {
       tdSociete.textContent = c.societe || '';
       tdSiren.textContent = c.siren || '';
@@ -1067,15 +1117,92 @@ async function renderClients() {
     }
     const tdSize = document.createElement('td');
     tdSize.textContent = `${(c.db.size_bytes / 1024).toFixed(1)} Ko`;
-    const tdNb = document.createElement('td');
-    tdNb.textContent = String(c.db.nb_ecritures);
     const tdVer = document.createElement('td');
-    tdVer.textContent = `v${c.db.schema_version}`;
+    tdVer.textContent = c.db.schema_version != null ? `v${c.db.schema_version}` : '—';
     const tdHist = document.createElement('td');
     tdHist.textContent = c.db.last_snapshot || '—';
-    for (const td of [tdName, tdRole, tdSociete, tdSiren, tdType, tdSize, tdNb, tdVer, tdHist]) tr.appendChild(td);
+    const tdAct = document.createElement('td');
+    if (canDelete) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = 'Supprimer';
+      delBtn.addEventListener('click', async () => {
+        await fetch(`/api/clients/${encodeURIComponent(c.id)}/delete`, { method: 'POST' });
+        renderClients();
+        setupClientSelector();
+      });
+      tdAct.appendChild(delBtn);
+    }
+    for (const td of [tdId, tdSociete, tdSiren, tdType, tdSize, tdVer, tdHist, tdAct]) tr.appendChild(td);
     tbody.appendChild(tr);
   }
+}
+
+function setupClientForm() {
+  const form = $('client-form');
+  if (!form) return;
+  fetch('/api/cerfa/types-societe')
+    .then((r) => r.json())
+    .then((body) => {
+      const sel = $('new-client-type');
+      if (body.ok && sel) {
+        sel.innerHTML = '<option value="">—</option>' + body.types.map(
+          (t) => `<option value="${t.code}">${t.label}</option>`,
+        ).join('');
+      }
+    })
+    .catch(() => {});
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const typeSociete = $('new-client-type').value;
+    const fecFile = $('new-client-fec').files[0] || null;
+    const res = await fetch('/api/clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        societe: $('new-client-societe').value.trim(),
+        siren: $('new-client-siren').value.trim(),
+        type_societe: typeSociete,
+      }),
+    });
+    const body = await res.json();
+    if (!res.ok || !body.ok) return;
+    $('client-form').reset();
+    await initialiserNouveauClient(body.id, typeSociete, fecFile);
+    renderClients();
+    setupClientSelector();
+  });
+}
+
+// EF-48 : à la création d'un client, on bascule dessus et on initialise sa
+// base : comptes PCG par défaut, exercice comptable de l'année en cours, et
+// optionnellement import du FEC N-1 (écritures d'ouverture).
+async function initialiserNouveauClient(clientId, typeSociete, fecFile) {
+  const prev = currentClient();
+  setCurrentClient(clientId);
+  if (prev !== clientId) await syncNow(prev);
+  const pulled = await pullAndMerge(clientId, true);
+  if (!pulled) {
+    const { loadAll } = await import('./db-local.js');
+    await loadAll({});
+  }
+  const existants = new Set((await getAll('comptes')).map((c) => c.numero));
+  for (const c of comptesPcg(typeSociete)) {
+    if (existants.has(c.numero)) continue;
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    await put('comptes', { id, numero: c.numero, libelle: c.libelle });
+    await enqueueChange({ op: 'insert_compte', key: `ins:compte:${id}`, data: { numero: c.numero, libelle: c.libelle } });
+  }
+  if ((await getAll('exercices')).length === 0) {
+    const ex = exerciceParDefaut();
+    const id = Date.now();
+    await put('exercices', { id, ...ex });
+    await enqueueChange({ op: 'insert_exercice', key: `ins:exercice:${id}`, data: ex });
+  }
+  if (fecFile) await importFec(fecFile);
+  await loadLocal();
+  await refreshChangesCount();
+  await syncNow(clientId);
 }
 
 // ---------- EF-13 / EF-14 : vue Traitement et vue Cerfa & EDI ----------
@@ -1084,6 +1211,8 @@ const CERFA_LIST = [
   { type: 'liasse', label: 'Liasse (2050/2051/2052)' },
   { type: 'is', label: 'IS (2065)' },
   { type: 'tva', label: 'TVA (3310-CA3)' },
+  { type: '1447-CFE', label: 'CFE (1447-CFE)' },
+  { type: '1335-CVAE', label: 'CVAE (1335-CVAE)' },
 ];
 
 function setupTraitementSubTabs() {
@@ -1093,6 +1222,9 @@ function setupTraitementSubTabs() {
       document.querySelectorAll('.sub-panel').forEach((p) => { p.hidden = p.id !== `sub-${btn.dataset.sub}`; });
       if (btn.dataset.sub === 'is') renderIS();
       if (btn.dataset.sub === 'tva') renderTVA();
+      if (btn.dataset.sub === 'cfe') renderCfe();
+      if (btn.dataset.sub === 'paie') renderPaie();
+      if (btn.dataset.sub === 'recouvrement') renderRecouvrement();
       if (btn.dataset.sub === 'banque') renderBanque();
       if (btn.dataset.sub === 'liasse') renderLiasse();
       if (btn.dataset.sub === 'documents') renderDocLignes();
@@ -1678,6 +1810,250 @@ async function renderTVA() {
   el.innerHTML = `<p>TVA collectée (4457) : <strong>${fmtMontantEur(t.tva_collectee)}</strong><br>`
     + `TVA déductible (4456) : ${fmtMontantEur(t.tva_deductible)}<br>`
     + `<strong>TVA à payer : ${fmtMontantEur(Math.max(0, t.tva_a_payer))}</strong> — Crédit de TVA : ${fmtMontantEur(credit)}</p>`;
+  const periodeInput = $('tva-periode');
+  if (periodeInput && !periodeInput.value) {
+    const now = new Date();
+    periodeInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+}
+
+let paieCourante = null;
+
+function renderPaie() {
+  if (paieCourante) afficherPaie(paieCourante);
+}
+
+function afficherPaie(p) {
+  $('paie-result').innerHTML = `<p>Brut : <strong>${fmtMontantEur(p.salaire_brut)}</strong> — `
+    + `charges salariales : ${fmtMontantEur(p.charges_salariales)} — charges patronales : ${fmtMontantEur(p.charges_patronales)}<br>`
+    + `<strong>Net à payer : ${fmtMontantEur(p.net_a_payer)}</strong></p>`;
+  const tbody = document.querySelector('#paie-table tbody');
+  tbody.innerHTML = '';
+  for (const e of p.ecritures) {
+    const tr = document.createElement('tr');
+    for (const v of [e.compte, e.libelle, (Number(e.debit) || 0).toFixed(2), (Number(e.credit) || 0).toFixed(2)]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  const a = $('dl-dsn-xml');
+  if (a) {
+    const now = new Date();
+    const periode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const blob = new Blob([dsnXml(p, { siren: state.profile?.siren, societe: state.profile?.societe, periode })], { type: 'application/xml' });
+    a.href = URL.createObjectURL(blob);
+    a.setAttribute('download', `DSN-${periode}.xml`);
+  }
+}
+
+function setupPaie() {
+  const btn = $('btn-paie-calcul');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    paieCourante = calculerPaie({
+      salaireBrut: parseFloat($('paie-brut').value) || 0,
+      tauxSalarial: (parseFloat($('paie-taux-salarial').value) || 0) / 100,
+      tauxPatronal: (parseFloat($('paie-taux-patronal').value) || 0) / 100,
+    });
+    afficherPaie(paieCourante);
+  });
+  $('btn-paie-valider').addEventListener('click', async () => {
+    if (!paieCourante) return;
+    const now = new Date().toISOString().slice(0, 10);
+    const ex = state.exercices[0] || null;
+    let journal = state.journaux.find((j) => j.code === 'PAI');
+    if (!journal) {
+      const jid = Date.now();
+      journal = { id: jid, code: 'PAI', libelle: 'Paie' };
+      await put('journaux', journal);
+      await enqueueChange({ op: 'insert_journal', key: `ins:journal:${jid}`, data: { code: 'PAI', libelle: 'Paie' } });
+    }
+    for (const e of paieCourante.ecritures) {
+      let compte = state.comptes.find((c) => c.numero === e.compte);
+      if (!compte) {
+        const cid = Date.now() + Math.floor(Math.random() * 1000);
+        compte = { id: cid, numero: e.compte, libelle: e.libelle };
+        await put('comptes', compte);
+        await enqueueChange({ op: 'insert_compte', key: `ins:compte:${cid}`, data: { numero: e.compte, libelle: e.libelle } });
+      }
+      const localId = Date.now() + Math.floor(Math.random() * 1000) + e.compte.length;
+      const data = {
+        date: now, journal_id: journal.id, compte_id: compte.id,
+        libelle: `Paie — ${e.libelle}`, debit: e.debit, credit: e.credit,
+        etat: 'brouillon', exercice_id: ex ? ex.id : null,
+      };
+      await put('ecritures', { ...data, id: localId });
+      await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${localId}`, data });
+    }
+    notifyChanged();
+    await loadLocal();
+    syncNow();
+    $('paie-result').innerHTML += '<p>Écritures de paie enregistrées.</p>';
+  });
+}
+
+let rapprochementCourant = null;
+
+async function executerRapprochement() {
+  const tolerance = parseInt($('rapprochement-tolerance').value, 10) || 3;
+  const lignes = await getAll('releve_lignes');
+  rapprochementCourant = rapprocher(lignes, state.ecritures, state.comptes, { toleranceJours: tolerance });
+  const r = rapprochementCourant;
+  $('rapprochement-msg').textContent =
+    `${r.rapprochees.length} rapprochée(s), ${r.lignes_non_rapprochees.length} ligne(s) non rapprochée(s), ${r.ecritures_non_rapprochees.length} écriture(s) non rapprochée(s).`;
+  const tbody = document.querySelector('#rapprochement-table tbody');
+  tbody.innerHTML = '';
+  for (const p of r.rapprochees) {
+    const tr = document.createElement('tr');
+    const ec = p.ecriture;
+    for (const v of [p.ligne.date, p.ligne.libelle, `${(Number(p.ligne.montant) || 0).toFixed(2)}`, `${ec.date} — ${ec.libelle}`]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function setupRapprochement() {
+  const btn = $('btn-rapprocher');
+  if (!btn) return;
+  btn.addEventListener('click', executerRapprochement);
+  $('btn-rapprochement-valider').addEventListener('click', async () => {
+    if (!rapprochementCourant) await executerRapprochement();
+    for (const p of rapprochementCourant.rapprochees) {
+      await put('releve_lignes', { ...p.ligne, statut: 'rapprochee' });
+      const ec = { ...p.ecriture, rapprochement: p.ligne.id };
+      await put('ecritures', ec);
+      await enqueueChange({ op: 'update_ecriture', key: `upd:ecriture:${ec.id}`, data: { id: ec.id, rapprochement: p.ligne.id } });
+    }
+    notifyChanged();
+    await loadLocal();
+    syncNow();
+    $('rapprochement-msg').textContent += ' — rapprochements marqués.';
+  });
+}
+
+let recouvrementCourant = null;
+
+async function renderRecouvrement() {
+  const btn = $('btn-recouvrement');
+  if (!btn) return;
+  const delai = parseInt($('recouvrement-delai').value, 10) || 30;
+  const tiers = await getAll('tiers').catch(() => []);
+  recouvrementCourant = calculerRecouvrement(state.ecritures, state.comptes, tiers, { delaiJours: delai });
+  const r = recouvrementCourant;
+  $('recouvrement-result').innerHTML = `<p>Total dû : <strong>${fmtMontantEur(r.total_du)}</strong> — `
+    + `<strong>${r.nb_en_retard}</strong> créance(s) en retard (délai ${r.delai_jours} j, au ${r.date_ref})</p>`;
+  const tbody = document.querySelector('#recouvrement-table tbody');
+  tbody.innerHTML = '';
+  for (const row of r.rows) {
+    const tr = document.createElement('tr');
+    for (const v of [row.compte, row.tiers, fmtMontantEur(row.solde), row.date, row.echeance, row.en_retard ? 'En retard' : 'À jour']) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (row.en_retard && v === 'En retard') td.className = 'cell-error';
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function setupRecouvrement() {
+  const btn = $('btn-recouvrement');
+  if (!btn) return;
+  btn.addEventListener('click', renderRecouvrement);
+  $('recouvrement-delai').addEventListener('change', renderRecouvrement);
+  $('btn-relance-pdf').addEventListener('click', async () => {
+    if (!recouvrementCourant) await renderRecouvrement();
+    const enRetard = recouvrementCourant.rows.filter((r) => r.en_retard);
+    const meta = { societe: state.profile?.societe || '', dateRef: recouvrementCourant.date_ref };
+    const lignes = enRetard.length
+      ? enRetard.flatMap((row, i) => [...lettreRelanceTexte(row, meta), ...(i < enRetard.length - 1 ? ['--- page suivante ---', ''] : [])])
+      : ['Aucune créance en retard.'];
+    downloadBlob('lettres-relance.pdf', new Blob([buildPdf('Lettres de relance', lignes)], { type: 'application/pdf' }));
+  });
+}
+
+let cfeCourant = null;
+
+function renderCfe() {
+  const sel = $('cfe-exercice');
+  if (!sel) return;
+  sel.innerHTML = state.exercices.map((e) =>
+    `<option value="${e.id}">${e.date_debut} → ${e.date_fin}</option>`).join('');
+}
+
+function setupCfe() {
+  const btn = $('btn-cfe-calcul');
+  if (!btn) return;
+  const calculer = () => {
+    const exId = $('cfe-exercice').value;
+    const exercice = state.exercices.find((e) => String(e.id) === String(exId)) || state.exercices[0] || {};
+    const tauxCfe = (parseFloat($('cfe-taux').value) || 2) / 100;
+    cfeCourant = calculerCfeCvae(state.ecritures, state.comptes, exercice, { tauxCfe });
+    $('cfe-result').innerHTML = `<p>Exercice ${exercice.date_debut || ''} → ${exercice.date_fin || ''}<br>`
+      + `Base immo (classe 2) : <strong>${fmtMontantEur(cfeCourant.base_immo)}</strong> — `
+      + `<strong>CFE due : ${fmtMontantEur(cfeCourant.cfe)}</strong><br>`
+      + `CA HT (classe 7) : ${fmtMontantEur(cfeCourant.ca_ht)} — <strong>CVAE due : ${fmtMontantEur(cfeCourant.cvae)}</strong></p>`;
+    const id = { siren: state.profile?.siren, societe: state.profile?.societe };
+    for (const [prefix, fn, num] of [['dl-cfe', cfeXml, '1447-CFE'], ['dl-cvae', cvaeXml, '1335-CVAE']]) {
+      const a = $(`${prefix}-xml`);
+      if (a) {
+        const blob = new Blob([fn(cfeCourant, id)], { type: 'application/xml' });
+        a.href = URL.createObjectURL(blob);
+        a.setAttribute('download', `${num}.xml`);
+      }
+    }
+  };
+  btn.addEventListener('click', calculer);
+  $('btn-cfe-edi').addEventListener('click', async () => {
+    if (!cfeCourant) calculer();
+    const xml = cfeXml(cfeCourant, { siren: state.profile?.siren, societe: state.profile?.societe });
+    const r = await fetch('/api/cerfa/1447-CFE/transmettre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ xml }),
+    });
+    const body = await r.json();
+    $('cfe-result').innerHTML += `<p>${r.ok ? `Accusé EDI reçu (${body.accuse?.id_transmission || ''})` : `Échec EDI : ${body.error || r.status}`}</p>`;
+  });
+}
+
+let ca3Courant = null;
+
+function setupCa3() {
+  const btn = $('btn-ca3');
+  if (!btn) return;
+  fetch('/api/me/profile').then((r) => r.json()).then((b) => { if (b.ok) state.profile = b.profile; }).catch(() => {});
+  const calculer = () => {
+    const periode = $('tva-periode').value || periodeDeDate(new Date().toISOString());
+    ca3Courant = calculerCa3(state.ecritures, state.comptes, periode);
+    $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
+      + `déductible : ${fmtMontantEur(ca3Courant.tva_deductible)}, crédit reporté : ${fmtMontantEur(ca3Courant.credit_reporte)}<br>`
+      + `<strong>TVA à payer : ${fmtMontantEur(ca3Courant.tva_a_payer)}</strong> — Crédit à reporter : ${fmtMontantEur(ca3Courant.credit_a_reporter)}</p>`;
+    const a = $('dl-ca3-xml');
+    if (a && ca3Courant) {
+      const blob = new Blob([ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe })], { type: 'application/xml' });
+      a.href = URL.createObjectURL(blob);
+      a.setAttribute('download', `CA3-${ca3Courant.periode}.xml`);
+    }
+  };
+  btn.addEventListener('click', calculer);
+  $('tva-periode').addEventListener('change', calculer);
+  $('btn-ca3-edi').addEventListener('click', async () => {
+    if (!ca3Courant) calculer();
+    const xml = ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe });
+    const r = await fetch('/api/cerfa/3310-CA3/transmettre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ xml }),
+    });
+    const body = await r.json();
+    $('ca3-result').innerHTML += `<p>${r.ok ? `Accusé EDI reçu (${body.accuse?.id_transmission || ''})` : `Échec EDI : ${body.error || r.status}`}</p>`;
+  });
 }
 
 // --- Liasse fiscale éditable + exercices ---
@@ -2018,21 +2394,49 @@ function setupDownloads() {
     ['dl-grand-livre', 'grand-livre', (s, c, j, m) => grandLivreXml(s, c, j, m)],
     ['dl-cr', 'compte-resultat', (s, c, j, m) => compteResultatXml(s, c, j, m)],
     ['dl-plaquette', 'plaquette', (s, c, j, m) => plaquetteXml(s, c, j, m)],
+    ['dl-annexe', 'annexe', (s, c, j, m) => annexeXml(s, c, m)],
   ];
   for (const [prefix, kind, xmlFn] of docs) {
     const xmlLink = $(`${prefix}-xml`);
     const pdfLink = $(`${prefix}-pdf`);
     if (!xmlLink || !pdfLink) continue;
-    xmlLink.addEventListener('click', (ev) => {
+    const metaEnrichie = async () => {
+      const m = { ...meta, exercice: state.exercices[0] || {} };
+      const sauv = (await getAll('liasses')).find((l) => l.cerfa === 'annexe');
+      m.notes = sauv ? sauv.xml : '';
+      return m;
+    };
+    xmlLink.addEventListener('click', async (ev) => {
       ev.preventDefault();
-      const xml = xmlFn(state.ecritures, state.comptes, state.journaux, meta);
+      const m = await metaEnrichie();
+      const xml = xmlFn(state.ecritures, state.comptes, state.journaux, m);
       downloadBlob(`${kind}.xml`, new Blob([xml], { type: 'application/xml' }));
     });
-    pdfLink.addEventListener('click', (ev) => {
+    pdfLink.addEventListener('click', async (ev) => {
       ev.preventDefault();
-      const lignes = documentTexte(kind, state.ecritures, state.comptes, state.journaux, meta);
+      const m = await metaEnrichie();
+      const lignes = documentTexte(kind, state.ecritures, state.comptes, state.journaux, m);
       downloadBlob(`${kind}.pdf`, new Blob([buildPdf(kind, lignes)], { type: 'application/pdf' }));
     });
+  }
+  const btnSave = $('btn-annexe-save');
+  if (btnSave) {
+    btnSave.addEventListener('click', async () => {
+      const notes = $('annexe-notes').value;
+      const sauv = (await getAll('liasses')).find((l) => l.cerfa === 'annexe');
+      if (sauv) {
+        await put('liasses', { ...sauv, xml: notes });
+      } else {
+        await put('liasses', { id: Date.now(), cerfa: 'annexe', xml: notes });
+      }
+      await enqueueChange({ op: 'save_liasse', key: `liasse:annexe`, data: { cerfa: 'annexe', xml: notes } });
+      notifyChanged();
+      syncNow();
+    });
+    getAll('liasses').then((all) => {
+      const sauv = all.find((l) => l.cerfa === 'annexe');
+      if (sauv && $('annexe-notes')) $('annexe-notes').value = sauv.xml || '';
+    }).catch(() => {});
   }
 }
 
@@ -2213,9 +2617,16 @@ async function init() {
   setupCompteForm();
   setupExerciceForm();
   setupUserForm();
+  setupClientSelector();
+  setupClientForm();
   setupPdfToXmlForm();
   setupDownloads();
   setupLiasseForm();
+  setupCa3();
+  setupCfe();
+  setupPaie();
+  setupRecouvrement();
+  setupRapprochement();
   setupExercices();
   setConnStatus(navigator.onLine);
   setMergeFn(doPullMerge); // EF-47

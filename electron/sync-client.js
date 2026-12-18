@@ -22,13 +22,14 @@ export async function login(serverUrl, username, password) {
   return { salt: body.salt, cookie, user: body.user };
 }
 
-export async function syncWithServer({ serverUrl, username, password, store, schemaVersion = 1 }) {
+export async function syncWithServer({ serverUrl, username, password, store, schemaVersion = 1, client = 'default' }) {
   const { salt, cookie, user } = await login(serverUrl, username, password);
   const key = deriveKeyNode(password, salt);
   const headers = { 'Content-Type': 'application/json', Cookie: cookie };
+  const q = `?client=${encodeURIComponent(client)}`;
 
   // 1. pull : le blob distant est-il plus récent ?
-  const pullRes = await fetch(`${serverUrl}/api/sync/pull`, { headers: { Cookie: cookie } });
+  const pullRes = await fetch(`${serverUrl}/api/sync/pull${q}`, { headers: { Cookie: cookie } });
   const pulled = await pullRes.json();
   const localHash = store.vaultHash || '';
   if (pulled.ok && pulled.blob && pulled.hash && pulled.hash !== localHash) {
@@ -47,6 +48,7 @@ export async function syncWithServer({ serverUrl, username, password, store, sch
     body: JSON.stringify({
       blob, head: hash, schema_version: schemaVersion,
       expected_hash: localHash || null, label: `Sync Electron ${new Date().toISOString()}`,
+      client,
     }),
   });
   const body = await res.json();
