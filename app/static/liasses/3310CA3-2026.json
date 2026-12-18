@@ -16,6 +16,15 @@
       }
     },
     {
+      "code": "09",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "4452*",
+        "op": "credit-debit"
+      }
+    },
+    {
       "code": "15",
       "label": "",
       "type": "montant",
@@ -34,12 +43,39 @@
       }
     },
     {
+      "code": "21",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "4458*",
+        "op": "credit-debit"
+      }
+    },
+    {
       "code": "2C",
       "label": ":**",
       "type": "montant",
       "source": {
         "comptes": "445*",
         "op": "credit-debit"
+      }
+    },
+    {
+      "code": "9B",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "4451*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "A1",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "708*",
+        "op": "debit-credit"
       }
     },
     {

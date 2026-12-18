@@ -25,9 +25,11 @@ FORM_TO_MAPPING = {
     "2052": "COMPTE_TO_CASE_2052",
     "2072": "COMPTE_TO_CASE_2072",
     "3310CA3": "COMPTE_TO_CASE_3310CA3",
+    "2051": "COMPTE_TO_CASE_2051",
+    "2052": "COMPTE_TO_CASE_2052",
 }
 
-RESULTAT_FORMS = {"2065", "2031", "2033", "2035"}
+RESULTAT_FORMS = {"2065", "2031", "2033", "2035", "2058C"}
 
 
 def load_mappings() -> dict[str, dict[str, str]]:

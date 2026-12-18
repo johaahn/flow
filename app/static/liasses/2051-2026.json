@@ -1,0 +1,388 @@
+{
+  "id": "2051",
+  "label": "Formulaire 2051 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "DA",
+      "label": "Capital social  ou individuel N",
+      "type": "montant",
+      "source": {
+        "comptes": "10*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DB",
+      "label": "Primes d'émission de fusion ou d 'apport N",
+      "type": "montant",
+      "source": {
+        "comptes": "109*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DC",
+      "label": "Écarts de réévaluation N",
+      "type": "montant",
+      "source": {
+        "comptes": "119*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DD",
+      "label": "Réserve légale N",
+      "type": "montant",
+      "source": {
+        "comptes": "11*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DE",
+      "label": "Réserves statutaires ou contractuelles N",
+      "type": "montant",
+      "source": {
+        "comptes": "12*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DG",
+      "label": "Autres réserves N",
+      "type": "montant",
+      "source": {
+        "comptes": "13*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DH",
+      "label": "Report à nouveau N",
+      "type": "montant",
+      "source": {
+        "comptes": "14*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DJ",
+      "label": "Subventions d'investissement N",
+      "type": "montant",
+      "source": {
+        "comptes": "15*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DK",
+      "label": "Provisions réglementées N",
+      "type": "montant",
+      "source": {
+        "comptes": "153*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DM",
+      "label": "Produit des émissions de titres participatifs N",
+      "type": "montant",
+      "source": {
+        "comptes": "16*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DO",
+      "label": "Total II des autres fonds propres N",
+      "type": "montant",
+      "source": {
+        "comptes": "17*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DP",
+      "label": "Provisions pour risques N",
+      "type": "montant",
+      "source": {
+        "comptes": "165*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DQ",
+      "label": "Provisions pour charges N",
+      "type": "montant",
+      "source": {
+        "comptes": "419*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DR",
+      "label": "Total III des provisions pour risques et charges N",
+      "type": "montant",
+      "source": {
+        "comptes": "42*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DS",
+      "label": "Emprunts obligataires convertibles N",
+      "type": "montant",
+      "source": {
+        "comptes": "44*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DT",
+      "label": "Autres emprunts obligataires N",
+      "type": "montant",
+      "source": {
+        "comptes": "45*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DU",
+      "label": "Emprunts et dettes auprès des établissements de crédit N",
+      "type": "montant",
+      "source": {
+        "comptes": "46*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DV",
+      "label": "Emprunts et dettes financières divers N",
+      "type": "montant",
+      "source": {
+        "comptes": "487*",
+        "op": "credit-debit"
+      }
+    },
+    {
+      "code": "DF",
+      "label": "Réserves réglementées N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DI",
+      "label": "Résultat de l'exercice ( bénéfice ou perte) N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DL",
+      "label": "Total I des capitaux propres N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DN",
+      "label": "Avances conditionnées N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DW",
+      "label": "Avances et acomptes reçus sur commandes en cours N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DX",
+      "label": "Dettes fournisseurs et comptes rattachés N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DY",
+      "label": "Dettes fiscales et sociales N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DZ",
+      "label": "Dettes sur immobilisations et comptes rattachés N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Autres dettes N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Produits constatés d'avance N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EC",
+      "label": "Total IV des dettes et compte de régularisation N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ED",
+      "label": "Écart de conversion passif et différences d’évaluation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EE",
+      "label": "Total général bilan passif N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EF",
+      "label": "Réserve réglementée des plus-values à long terme N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EG",
+      "label": "Dettes et produits constatés d'avance à moins d'un an N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EH",
+      "label": "Concours bancaires courants et soldes créditeurs de banques et CCP N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EI",
+      "label": "Emprunts et dettes financières divers dont emprunts participatifs",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EJ",
+      "label": "Autres réserves, dont relatives à l'achat d'œuvres originales d'artistes vivants",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EK",
+      "label": "Écarts de réévaluation dont écarts d'équivalence",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EL",
+      "label": "Réserves réglementées, dont réserve spéciale des provisions pour fluctuation de cours",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FA",
+      "label": "Capital social  ou individuel versé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FC",
+      "label": "Écart de réévaluation incorporé au capital N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FD",
+      "label": "Réserve spéciale de réévaluation 1959 N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FE",
+      "label": "Écart de réévaluation libre N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FF",
+      "label": "Réserve de réévaluation 1976 N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GX",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EM",
+      "label": "Instrument financier à terme N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    }
+  ]
+}

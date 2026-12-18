@@ -1,0 +1,534 @@
+{
+  "id": "2052",
+  "label": "Formulaire 2052 (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "FL",
+      "label": "Chiffre d'affaires net, total",
+      "type": "montant",
+      "source": {
+        "comptes": "701*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FM",
+      "label": "Production stockée N",
+      "type": "montant",
+      "source": {
+        "comptes": "713*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FN",
+      "label": "Production immobilisée N",
+      "type": "montant",
+      "source": {
+        "comptes": "72*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FO",
+      "label": "Subventions d'exploitation N",
+      "type": "montant",
+      "source": {
+        "comptes": "74*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FP",
+      "label": "Reprises sur amortissements et provisions N",
+      "type": "montant",
+      "source": {
+        "comptes": "79*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FQ",
+      "label": "Autres produits N",
+      "type": "montant",
+      "source": {
+        "comptes": "75*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FS",
+      "label": "Achats de marchandises y compris droits de douane N",
+      "type": "montant",
+      "source": {
+        "comptes": "601*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FT",
+      "label": "Variation de stock de marchandises N",
+      "type": "montant",
+      "source": {
+        "comptes": "603*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FU",
+      "label": "Achats de matières premières et autres approvisionnements y compris droits de douane N",
+      "type": "montant",
+      "source": {
+        "comptes": "604*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FV",
+      "label": "Variation de stock de matière première et d'approvisionnement N",
+      "type": "montant",
+      "source": {
+        "comptes": "6037*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FW",
+      "label": "Autres achats et charges externes N",
+      "type": "montant",
+      "source": {
+        "comptes": "61*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FX",
+      "label": "Impôts, taxes et versements assimilés N",
+      "type": "montant",
+      "source": {
+        "comptes": "63*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FY",
+      "label": "Salaires et traitements N",
+      "type": "montant",
+      "source": {
+        "comptes": "641*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FZ",
+      "label": "Cotisations sociales N",
+      "type": "montant",
+      "source": {
+        "comptes": "64*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Dotations d'exploitation sur immobilisations, dotations aux amortissements N",
+      "type": "montant",
+      "source": {
+        "comptes": "6811*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GB",
+      "label": "Dotations d'exploitation sur immobilisations – dotations aux dépréciations N",
+      "type": "montant",
+      "source": {
+        "comptes": "6812*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GC",
+      "label": "Dotations d’exploitation sur actif circulant – dotations et dépréciations N",
+      "type": "montant",
+      "source": {
+        "comptes": "6816*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GE",
+      "label": "Autres charges N",
+      "type": "montant",
+      "source": {
+        "comptes": "66*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GR",
+      "label": "Intérêts et charges assimilées N",
+      "type": "montant",
+      "source": {
+        "comptes": "686*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "GS",
+      "label": "Différences négatives de change N",
+      "type": "montant",
+      "source": {
+        "comptes": "665*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HA",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "683*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HB",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "775*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HC",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "781*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HE",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "681*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HF",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "675*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HG",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "687*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HJ",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "645*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "HK",
+      "label": "",
+      "type": "montant",
+      "source": {
+        "comptes": "695*",
+        "op": "debit-credit"
+      }
+    },
+    {
+      "code": "FA",
+      "label": "Ventes de marchandises, France",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FB",
+      "label": "Ventes de marchandises, exportation et livraison intracommunautaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FC",
+      "label": "Ventes de marchandises, total",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FD",
+      "label": "Production de biens vendue, France",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FE",
+      "label": "Production de biens vendue, exportation et livraison intracommunautaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FF",
+      "label": "Production de biens vendue, total",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FG",
+      "label": "Production de services vendue, France",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FH",
+      "label": "Production de services vendue, exportation et livraison intracommunautaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FI",
+      "label": "Production de services vendue, total",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FJ",
+      "label": "Chiffre d'affaires net, France",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FK",
+      "label": "Chiffre d'affaires net, exportation et livraison intracommunautaire",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FR",
+      "label": "Total des produits d'exploitation N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GD",
+      "label": "Dotations d'exploitation pour risques et charges, dotations aux provisions N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GF",
+      "label": "Total des charges d'exploitation N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GG",
+      "label": "Résultat d'exploitation N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GH",
+      "label": "Bénéfice attribué ou perte transférée N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GI",
+      "label": "Perte supportée ou bénéfice transféré N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GJ",
+      "label": "Produits financiers de participation N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GK",
+      "label": "Produits des autres valeurs mobilières et créances de l'actif immobilisé N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GL",
+      "label": "Autres intérêts et produits assimilés N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GM",
+      "label": "Reprises sur dépréciations N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GN",
+      "label": "Différences positives de change N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GO",
+      "label": "Produits nets sur cessions de valeurs mobilières de placement et d’instruments de trésorerie N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GP",
+      "label": "Total des produits financiers N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GQ",
+      "label": "Dotations financières aux amortissements et provisions N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GT",
+      "label": "Charges nettes sur valeurs mobilières de placement N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GU",
+      "label": "Total des charges financières N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GV",
+      "label": "Résultat financier N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Résultat courant avant impôts N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JT",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GX",
+      "label": "Produits de cessions d’immobilisation incorporelles et corporelles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GY",
+      "label": "Valeurs comptables des immobilisations incorporelles et corporelles cédées",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GZ",
+      "label": "Produits de cessions d’immobilisations financières",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JV",
+      "label": "Valeurs comptables des immobilisations financières cédées",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    }
+  ]
+}

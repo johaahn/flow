@@ -1,0 +1,546 @@
+{
+  "id": "2058C",
+  "label": "Formulaire 2058C (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "AA",
+      "label": "Report à nouveau figurant au bilan de l'exercice antérieur à celui pour lequel la déclaration est établie",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AB",
+      "label": "Résultat de l'exercice précédant celui pour lequel la déclaration est établie",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Aides perçues ayant donné droit à la réduction d'impôt prévue au 4 de l'article 238 bis du CGI pour l'entreprise donatrice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "Montant de l'investissement reçu qui a donné lieu à amortissement exceptionnel chez l'entreprise investisseur dans le cadre de l'article 217 octies du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Prélèvements sur les réserves",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Total I de l'affectation du résultat de l'exercice précédent",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Autres impôts, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Montant brut des salaires",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Montant de la plus value constatée en franchise d'impôt sur les sociétés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EA",
+      "label": "Prix de revient des biens pris en crédit bail",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "EB",
+      "label": "Loyers des biens pris en location pour une durée supérieure à 6 mois",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JA",
+      "label": "Résultat de la société comme si elle n'était pas membre du groupe",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JC",
+      "label": "Imputations de la société comme si elle n'était pas membre du groupe",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JD",
+      "label": "Résultat d'ensemble du groupe",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JF",
+      "label": "Imputations d'ensemble du groupe",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JH",
+      "label": "Société mère ou société filiale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JJ",
+      "label": "Numéro Siret",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JK",
+      "label": "Société: résultat comme si elle n'avait jamais été membre du groupe, plus values à 15%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JL",
+      "label": "Société: résultat comme si elle n'avait jamais été membre du groupe, plus-values à 0%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JM",
+      "label": "Société: résultat comme si elle n'avait jamais été membre du groupe, plus-values à 19%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JN",
+      "label": "Groupe , résultat d'ensemble, plus-values à 15%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JP",
+      "label": "Groupe , résultat d'ensemble, plus-values à 0 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JQ",
+      "label": "Groupe , résultat d'ensemble, plus-values à 19%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "JR",
+      "label": "Autres comptes, dont cotisations versees aux organisations syndicales et professionnelles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SS",
+      "label": "Rémunérations d'intermédiaires et honoraires hors rétrocessions, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ST",
+      "label": "Autres comptes, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XP",
+      "label": "Numéro d'agrément du centre de gestion agréé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XQ",
+      "label": "Locations, charges locatives et de copropriété exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YQ",
+      "label": "Engagements de crédit bail mobilier exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YR",
+      "label": "Engagements de crédit bail immobilier exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YS",
+      "label": "Effets portés à l'escompte et non échus exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YT",
+      "label": "Sous-traitance exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YU",
+      "label": "Personnel extérieur à l'entreprise, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YV",
+      "label": "Rétrocessions d'honoraires, commissions et courtages, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YW",
+      "label": "Taxe professionnelle, CFE, CVAE , exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YX",
+      "label": "Total du compte impôts et taxes, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YY",
+      "label": "Montant de la tva collectée, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "YZ",
+      "label": "Montant de la TVA déductible comptabilisée au cours de l'exercice N au titre des biens et services",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZB",
+      "label": "Affectation à la réserve légale",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZD",
+      "label": "Affectation aux autres réserves",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZE",
+      "label": "Dividendes versés",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZF",
+      "label": "Autres répartitions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZG",
+      "label": "Report à nouveau",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZH",
+      "label": "Total II des affectations du résultat de exercice précédent",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZJ",
+      "label": "Total du poste renseignements divers, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZK",
+      "label": "Taux d'intérêt le plus élevé servi aux associés à raison des sommes mises à disposition de la société, exercice N",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZR",
+      "label": "Filiales et participations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZS",
+      "label": "dont taxe intérieure de consommation sur les produits énergétiques",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZT",
+      "label": "Déposé néant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DP",
+      "label": "Sommes à réintégrer pour la détermination du revenu brut social",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DQ",
+      "label": "Sommes à déduire pour la détermination du revenu brut social",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DR",
+      "label": "Revenu brut social (si le montant est négatif)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "DS",
+      "label": "Revenu brut social (si le montant est positif)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AE",
+      "label": "Précisions sur l'utilisation des crédits d'impôts (Utilisation de la valeur AUT)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Type de réduction et de crédit d'impôt",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Total par type de réduction et de crédit d'impôt",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FA",
+      "label": "Créances de report en arrière des déficits antérieurs des filiales cédées à la mère",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "FW",
+      "label": "Total des créances de report en arrière des déficits antérieurs des filiales cédées à la mère",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GA",
+      "label": "Créances de report en arrière des déficits antérieurs des filiales utilisées par la fille",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "GW",
+      "label": "Total des créances de report en arrière des déficits antérieurs des filiales utilisées par la fille",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NA",
+      "label": "Ventilation des crédits d'impôt, crédits reportables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "NW",
+      "label": "Ventilation des crédits d'impôt, total des crédits reportables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Ventilation des crédits d'impôt, crédits non reportables et restituables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PW",
+      "label": "Ventilation des crédits d'impôt, total des crédits non reportables et restituables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QA",
+      "label": "Ventilation des crédits d'impôt,  crédits non reportables et non restituables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "QW",
+      "label": "Ventilation des crédits d'impôt, total des crédits non reportables et non restituables",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
+    }
+  ]
+}

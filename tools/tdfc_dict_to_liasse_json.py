@@ -19,8 +19,9 @@ import xlrd
 
 # id Flow -> préfixe d'imprimé TDFC (feuilles 2026 : 2033A..G, 2072S, 2072SA1…)
 FORM_TO_TDFC = {
-    "2065": "2065", "2050": "2050", "2031": "2031", "2035": "2035", "2050": "2050",
+    "2065": "2065", "2050": "2050", "2031": "2031", "2035": "2035",
     "2033": "2033", "2072": "2072",
+    "2051": "2051", "2052": "2052", "2053": "2053", "2058A": "2058A", "2058C": "2058C", "2059G": "2059G",
 }
 # formulaires hors liasse TDFC : extraits de leur notice officielle (codes LIGNE / lignes)
 NOTICE_FORMS = {"3310CA3", "2571", "2572"}

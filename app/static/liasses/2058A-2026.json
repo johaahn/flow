@@ -1,0 +1,746 @@
+{
+  "id": "2058A",
+  "label": "Formulaire 2058A (DGFiP 2026)",
+  "millesime": 2026,
+  "source": "Dictionnaire EDI-TDFC officiel DGFiP, campagne 2026 (impots.gouv.fr)",
+  "endpoint": "liasse",
+  "bloc": "zones_formulaires",
+  "cases": [
+    {
+      "code": "AE",
+      "label": "Régime des sociétés mères et des filiales, quote-part des frais et charges restant imposables à déduire des produits nets de participation",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AF",
+      "label": "Dont déduction exceptionnelle (art.39 decies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AG",
+      "label": "Réintégration  des charges affectées aux activités éligibles au régime de la taxation au tonnage",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AH",
+      "label": "Déduction des produits affectées aux activités éligibles au régime de la taxation au tonnage",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AJ",
+      "label": "Résultat fiscal afférent à l'activité relevant du régime optionnel de taxation au tonnage",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AK",
+      "label": "Fraction des loyers à réintégrer dans le cadre d'un crédit bail immobilier et de levée d'option",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AL",
+      "label": "Part des loyers dispensée de réintégration (art. 239 sexies D)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BA",
+      "label": "Abattement sur le bénéfice et exonérations, pour zone franche urbaine TE art 44 octies A",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BC",
+      "label": "Détail des réintégrations diverses au résultat, libellé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BD",
+      "label": "Détail des réintégrations diverses au résultat, montant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BE",
+      "label": "Détail des déductions diverses du résultat, libellé",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BF",
+      "label": "Détail des déductions diverses du résultat, montant",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BH",
+      "label": "Abattement sur bénéfices et exonérations, dont société d'investissement immobilier, cotée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BK",
+      "label": "Quote part sur résultats bénéficiaires visés à l'article 209B du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BL",
+      "label": "Réintégrations, total des quote-parts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BN",
+      "label": "Abattement ou exonération pour entreprises nouvelles 44 sexies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BR",
+      "label": "Abattement ou exonération pour jeunes entreprises innovantes, art 44 sexies A.",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BT",
+      "label": "Abattement ou exonération pour zone franche d'activité NG, art 44 quaterdecies",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PA",
+      "label": "Zone de restructuration de la défense (44 terdecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PC",
+      "label": "Zone de revitalisation rurale (44 quindecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SU",
+      "label": "Réintégration des intérêts excédentaires art 39-1-3 et 212 du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "SW",
+      "label": "Réintégration pour activité exonérée en zones d'entreprises",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VC",
+      "label": "MV nettes à LT relevant du taux de 0%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VE",
+      "label": "PV nettes à LT imposées au taux de 0%, (8% pour les exercices clos avant le 01-01-2007)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VF",
+      "label": "PV nettes à LT imposées au taux de 19% ( pour les exercices ouverts à compter du 31-12-2007)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VG",
+      "label": "Impot sur les societes",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VJ",
+      "label": "Moins-values nettes a long terme imposees au taux de 15% ou 19% (12,8% pour les entreprises soumises a l'IR)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VK",
+      "label": "Abattement ou exoneration pour zone d'emplois a redynamiser (art. 44 duodecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "VL",
+      "label": "Autres plus-values imposees au taux de 19%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WA",
+      "label": "bénéfice comptable de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WB",
+      "label": "Rémunération du travail de l'exploitant ou de ses associés, entreprises IR",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WD",
+      "label": "Avantages personnels non déductibles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WE",
+      "label": "Amortissements excédentaires art 39-4 du CGI at autres amortissements non déductibles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WF",
+      "label": "Autres charges et dépenses somptuaires, art 39-4 du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WG",
+      "label": "Taxe sur les véhicules des sociétés (entreprises à l'IS)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WI",
+      "label": "Provisions et charges à payer non déductibles",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WJ",
+      "label": "montant des amendes et pénalités",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WL",
+      "label": "Quote part dans les bénéfices réalisés par une société de personnes ou un GIE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WN",
+      "label": "Fraction imposable des plus values réalisées au cours des exercices antérieurs, plus-values nettes à court terme",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WO",
+      "label": "Fraction imposable des plus values réalisées au cours des exercices antérieurs, plus-values soumises au régime des fusions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WQ",
+      "label": "Réintégrations diverses au résultat fiscal",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WR",
+      "label": "Total des réintégrations au résultat fiscal",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WS",
+      "label": "Perte comptable de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WT",
+      "label": "Quote-part dans les pertes subies par une société de personnes ou un GIE",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WU",
+      "label": "Provisions et charges à payer non déductibles, antérieurement taxées et réintégrées dans les résultats comptables de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WV",
+      "label": "Plus values nettes à long terme, imposées au taux de 15% ou au taux de 16% pour les entreprises à l'IR",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WW",
+      "label": "Plus values nettes à long terme, imputées sur les moins values nettes à long terme antérieures",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "WZ",
+      "label": "Fraction des plus-values nettes à court terme de l'exercice dont l'imputation est différée",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XA",
+      "label": "Régime des sociétés mères et des filiales,  produit net des actions et parts d'intérêts",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XB",
+      "label": "Plus values nettes à long terme, imputées sur déficits ou ARD",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XD",
+      "label": "Majoration d'amortissement",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XE",
+      "label": "Total des WD, WE, WF et WG",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XF",
+      "label": "Total des abattements sur le bénéfice et exonérations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XG",
+      "label": "Déductions diverses",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XH",
+      "label": "Total II des déductions",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XI",
+      "label": "Résultat fiscal avant imputation des déficits reportables, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XJ",
+      "label": "Résultat fiscal avant imputation des déficits reportables, déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XL",
+      "label": "Déficits antérieurement imputés sur les résultats de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XN",
+      "label": "Résultat fiscal de l'exercice, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XO",
+      "label": "Résultat fiscal de l'exercice, déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XR",
+      "label": "Écarts de valeurs liquidatives sur OPC, entreprises à l'IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XS",
+      "label": "Écart des valeurs liquidatives sur OPC, entreprises à l'IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XW",
+      "label": "Total de XX,WI et WJ",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XX",
+      "label": "Charges à payer liées à des états et territoires non cooperatifs (à réintégrer)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XY",
+      "label": "Réintégrations prévues à l'article 155 du CGI",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "XZ",
+      "label": "Charges financières (art. 39-1-3° et 212 bis)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZI",
+      "label": "Déductions diverses, créance dégagée par le report en arrière des déficits, entreprises à l'IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZL",
+      "label": "Déficit de l'exercice reporté en arrière , entreprise à l'IS",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZM",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZY",
+      "label": "Déduction autorisée au titre des investissements réalisés dans les collectivités d'outre-mer",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZZ",
+      "label": "Quote part de 12% des plus-values à taux zéro",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AM",
+      "label": "Bassin urbain à dynamiser (art 44 sexdecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZX",
+      "label": "Produits de participations inéligibles au régime des sociétés mères déductibles à hauteur de 99 % (art. 223 B du CGI)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "PB",
+      "label": "Zone de développement prioritaire (art. 44 Septdecies)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AS",
+      "label": "Dont déduction exceptionnelle (art 39 decies A)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CX",
+      "label": "Dont déduction exceptionnelle (art 39 decies C)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AZ",
+      "label": "Dont déduction exceptionnelle (art 39 decies B)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "CY",
+      "label": "Dont déduction exceptionnelle (art 39 decies D)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AN",
+      "label": "dont déduction exceptionnelle simulateur de conduite (art 39 decies E)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AP",
+      "label": "Dont déductions exceptionnelles (art. 39 decies F)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AQ",
+      "label": "Dont déduction exceptionnelle (art.39 decies G)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AR",
+      "label": "France Ruralités Revitalisation – (FRR) (44 quindecies A)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AA",
+      "label": "Bénéfice comptable de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AB",
+      "label": "Réintégrations (report des lignes WD à Y3 du 2058A)",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AC",
+      "label": "Total I des réintégrations",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AD",
+      "label": "Perte comptable de l'exercice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AT",
+      "label": "Résultat fiscal, déficit",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AW",
+      "label": "Plus-values nettes à long terme imposées au taux de 19 %",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "AX",
+      "label": "Plus-values nettes à long terme imposées au taux de 0%",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "BG",
+      "label": "Résultat fiscal, bénéfice",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZG",
+      "label": "Adresse du service des impôts où est déposée la déclaration de résultat, complément de distribution",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    },
+    {
+      "code": "ZH",
+      "label": "Déposé néant?",
+      "type": "montant",
+      "source": {
+        "type": "manuel"
+      }
+    }
+  ]
+}

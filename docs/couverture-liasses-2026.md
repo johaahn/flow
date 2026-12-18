@@ -1,17 +1,23 @@
-# Complétude des specs liasses 2026 (EF-49)
+# Couverture mapping — liasses 2026 (EF-49, décision v2.87 : le mapping de solde est la méthodologie unique)
 
-Source : **dictionnaire EDI-TDFC officiel DGFiP** (campagne 2026, impots.gouv.fr) pour la liasse ; notices DGFiP pour 3310CA3/2571/2572.
+Source cases : dictionnaire EDI-TDFC officiel DGFiP (campagne 2026). Mapping : `nomenclature.py` + règles source.
 
-| Liasse | Cases (complètes) | avec source solde |
-|---|---|---|
-| 2031 | 85 | 3 |
-| 2033 | 197 | 3 |
-| 2035 | 180 | 3 |
-| 2050 | 118 | 25 |
-| 2065 | 78 | 3 |
-| 2072 | 196 | 4 |
-| 2571 | 6 | 0 |
-| 2572 | 1 | 0 |
-| 3310CA3 | 53 | 4 |
+| Liasse | Cases | Mappées | Couverture |
+|---|---|---|---|
+| 2031 | 83 | 1 | 1% |
+| 2033 | 195 | 1 | 1% |
+| 2035 | 178 | 1 | 1% |
+| 2050 | 118 | 25 | 21% |
+| 2051 | 45 | 18 | 40% |
+| 2052 | 62 | 28 | 45% |
+| 2053 | 43 | 0 | 0% |
+| 2058A | 92 | 0 | 0% |
+| 2058C | 67 | 1 | 1% |
+| 2059G | 4 | 0 | 0% |
+| 2065 | 76 | 1 | 1% |
+| 2072 | 196 | 4 | 2% |
+| 2571 | 6 | 0 | 0% |
+| 2572 | 1 | 0 | 0% |
+| 3310CA3 | 57 | 8 | 14% |
 
-**Total : 914 cases, toutes issues de sources officielles DGFiP** (mapping solde 45/914 = 5% ; le reste = cases de détail remplies par le calcul existant XML/PDF — décision v2.84, plus de « schéma à la volée » ni de « bruit OCR » comme justification).
+**Total : 88/1223 = 7%**

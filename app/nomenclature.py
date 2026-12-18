@@ -268,8 +268,14 @@ TYPE_SOCIETE_LABELS = {
 
 # --- EF-49 : mapping CA3 (porte de tva.py) ---
 COMPTE_TO_CASE_3310CA3 = {
-    "4457": "08",
-    "4456": "20",
-    "4455": "15",
-    "445": "2C",
+    "4457": "08",   # TVA collectée taux normal
+    "4456": "20",   # TVA déductible
+    "4455": "15",   # TVA antérieurement déduite à reverser
+    "445": "2C",    # TVA autres opérations
+    "4452": "09",   # TVA collectée taux réduit/intermédiaire (selon notice)
+    "4451": "9B",   # TVA collectée taux réduit
+    "4458": "21",   # TVA à reverser / régularisations
+    "4452": "09",
+    "708": "A1",    # ventes (base HT) — ligne A1
+    "701": "A1",
 }
