@@ -317,6 +317,37 @@
           Glissez-déposez vos PDF de relevé ici
         </div>
         <p id="banque-msg" class="hint"></p>
+        <h4>Récupération automatique via Powens (Open Banking DSP2) — 100 % côté client</h4>
+        <form id="powens-config-form">
+          <div class="form-row">
+            <label for="powens-domain">Domaine Powens</label>
+            <input id="powens-domain" type="text" placeholder="monapp-sandbox" />
+            <label for="powens-client-id">Client ID</label>
+            <input id="powens-client-id" type="text" autocomplete="off" />
+            <label for="powens-client-secret">Client Secret</label>
+            <input id="powens-client-secret" type="password" autocomplete="off" />
+            <button type="submit" id="btn-powens-save">Enregistrer + s'authentifier</button>
+          </div>
+        </form>
+        <div class="form-row">
+          <button type="button" id="btn-powens-connect">Connecter une banque…</button>
+          <label for="powens-connexion">Connexion</label>
+          <select id="powens-connexion"></select>
+          <label for="powens-mois">Mois</label>
+          <select id="powens-mois"></select>
+          <label for="powens-annee">Année</label>
+          <input id="powens-annee" type="number" min="2000" max="2100" />
+          <button type="button" id="btn-powens-releve">Récupérer le relevé</button>
+        </div>
+        <p id="powens-msg" class="hint" role="status"></p>
+        <div id="powens-webview-overlay" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;">
+          <div style="background:#fff;width:90%;height:90%;display:flex;flex-direction:column;">
+            <div style="padding:.5em;text-align:right;">
+              <button type="button" id="btn-powens-webview-close">Fermer</button>
+            </div>
+            <iframe id="powens-webview" style="flex:1;border:0;"></iframe>
+          </div>
+        </div>
         <h4>Lignes proposées — à valider par l'opérateur avant insertion en compta</h4>
         <table id="banque-table" tabindex="0">
           <thead>
