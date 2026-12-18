@@ -85,6 +85,7 @@
 | 2.53 | 2026-12-17 | Flow | Fix tests e2e préexistants : us-filtres (selects améliorés enhanceSelect -> setSelect par value+change), EC-31 (clé hash scoping client `flow-vault-hash:default`), us-multi-postes (timeout 15 s) — **54/54 e2e flask, 253/253 Vitest, 30/30 pytest** |
 | 2.54 | 2026-12-17 | Flow | **Recouvrement clients** : module `app/static/js/recouvrement.js` (échéancier des créances 411*, échéance = date + délai, statut en retard, lettres de relance PDF) ; UI Traitement > Recouvrement ; tests : `recouvrement.test.js` (2 Vitest) + e2e EC-44 (`us-recouvrement.spec.ts`) — 259/259 Vitest |
 | 2.55 | 2026-12-17 | Flow | **Rapprochement bancaire** : module `app/static/js/rapprochement.js` (lignes de relevé validées ↔ écritures 512* par montant + tolérance de jours ; marquage `rapprochement` sur l'écriture, statut `rapprochee` sur la ligne) ; UI Traitement > Banque ; tests : `rapprochement.test.js` (2 Vitest) + e2e EC-45 (`us-rapprochement.spec.ts`) — **55/55 e2e flask, 264/264 Vitest, 30/30 pytest** |
+| 2.56 | 2026-12-18 | Flow | Ajout **EF-49** : Teledec marque blanche — spec par type de déclaration dans `liasses/[id].json`, auth serveur (échange client_credentials -> jeton au navigateur, appels directs ensuite), polling `declaration-status`, **tous les motifs d'échec** capturés, statut serveur TELEDEC visible **uniquement à l'entrée du traitement Liasse** |
 
 ## 1. Contexte
 
@@ -1048,3 +1049,41 @@ d'identifiant par client** — l'utilisateur connecté bascule de client au sein
   le blob du client visé est tiré et déchiffré (`pullAndMerge`) — sans quitter la session ni
   se réauthentifier. *Vérifié par* : test E2E — deux clients dans le cabinet, bascule A→B,
   données de B affichées, retour B→A sans perte.
+
+### EF-49 — Teledec marque blanche : déclarations fiscales télétransmises via le partenaire EDI TELEDEC
+
+Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src/teledec/remote/*`).
+Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
+OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC directement en TLS.
+
+- **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans
+  `liasses/[id liasse].json` (ex. `2065.json`, `3310CA3.json`, `DAS2.json`, `2571.json`) :
+  id, libellé, endpoint, clé de bloc marque blanche, règle de millésime, et cases
+  (code, libellé, type, `source` = règle de mapping depuis comptes/écritures).
+  *Vérifié par* : test Vitest — chargement et mapping d'un `[id].json`.
+- **V-TDC-2** — Authentification : le serveur Flow échange `client_credentials`
+  (`POST auth.partners.teledec.fr/oauth2/token`, Basic, scope `stage/…` ou `prod/…`) contre un
+  jeton d'accès remis au navigateur (mémoire vive uniquement, jamais persisté) ; sur 401,
+  nouveau jeton via le serveur. Les appels API (`POST /service/declaration-marque-blanche`,
+  `GET /service/declaration-status`) partent **directement du navigateur** en Bearer.
+  Le serveur ne stocke que les métadonnées (référence, statut, accusé). *Vérifié par* :
+  test — le serveur ne reçoit jamais le bloc de déclaration.
+- **V-TDC-3** — Suivi par **polling client** de `GET /service/declaration-status` tant qu'une
+  déclaration est en vol (toutes les ~10-15 s) ; le callback serveur
+  (`/hooks/TELEDEC/callback`, Basic) reste optionnel. *Vérifié par* : test e2e mocké.
+- **V-TDC-4** — **Tous les motifs d'échec sont capturés et affichés** : états TELEDEC
+  (`NotCompleted`, `ReadyToBeSent`, `Sent`, `CompleteWithErrors`, `CompleteWithWarnings`,
+  `OK`, `Accepted`, `ERREUR`, `Rejected`), erreurs DGFiP du compte-rendu
+  (`declarationErreurs` / `compteRendus`), et erreur de transport (réseau, 401, 5xx).
+  Chaque motif est stocké avec la référence de déclaration et affiché dans l'UI.
+  *Vérifié par* : tests unitaires — chaque état/motif produit un message explicite.
+- **V-TDC-5** — Le **statut du serveur TELEDEC est visible uniquement à l'entrée du
+  traitement Liasse** : à l'ouverture de l'onglet Traitement > Liasse, un contrôle unique
+  (jeton ou `declaration-status`) affiche un bandeau « TELEDEC disponible / indisponible /
+  maintenance » qui informe l'utilisateur avant de lancer une déclaration. **Aucun contrôle
+  en arrière-plan** en dehors de cette entrée (pas de polling permanent du statut serveur).
+  *Vérifié par* : test e2e — bandeau présent à l'ouverture de l'onglet, absent ailleurs.
+- **V-TDC-6** — Zéro connaissance : la payload marque blanche (cases, montants, identité)
+  n'est jamais vue ni stockée par le serveur Flow ; seuls l'accusé PDF et les métadonnées
+  de suivi y sont conservés (comme `vault.add_transmission` aujourd'hui). *Vérifié par* :
+  test — contenu de déclaration absent des fichiers serveur.
