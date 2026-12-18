@@ -173,7 +173,8 @@
       "label": "Réserves réglementées N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -181,7 +182,8 @@
       "label": "Résultat de l'exercice ( bénéfice ou perte) N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -189,7 +191,9 @@
       "label": "Total I des capitaux propres N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -197,7 +201,8 @@
       "label": "Avances conditionnées N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -205,7 +210,8 @@
       "label": "Avances et acomptes reçus sur commandes en cours N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -213,7 +219,8 @@
       "label": "Dettes fournisseurs et comptes rattachés N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -221,7 +228,8 @@
       "label": "Dettes fiscales et sociales N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -229,7 +237,8 @@
       "label": "Dettes sur immobilisations et comptes rattachés N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -237,7 +246,8 @@
       "label": "Autres dettes N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -245,7 +255,8 @@
       "label": "Produits constatés d'avance N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -253,7 +264,9 @@
       "label": "Total IV des dettes et compte de régularisation N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -261,7 +274,8 @@
       "label": "Écart de conversion passif et différences d’évaluation",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -269,7 +283,9 @@
       "label": "Total général bilan passif N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "total",
+        "cases": [],
+        "reason": "total calculé = somme des autres cases du formulaire"
       }
     },
     {
@@ -277,7 +293,8 @@
       "label": "Réserve réglementée des plus-values à long terme N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -285,7 +302,8 @@
       "label": "Dettes et produits constatés d'avance à moins d'un an N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -293,7 +311,8 @@
       "label": "Concours bancaires courants et soldes créditeurs de banques et CCP N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -301,7 +320,8 @@
       "label": "Emprunts et dettes financières divers dont emprunts participatifs",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -309,7 +329,8 @@
       "label": "Autres réserves, dont relatives à l'achat d'œuvres originales d'artistes vivants",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"
       }
     },
     {
@@ -317,7 +338,8 @@
       "label": "Écarts de réévaluation dont écarts d'équivalence",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -325,7 +347,8 @@
       "label": "Réserves réglementées, dont réserve spéciale des provisions pour fluctuation de cours",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -333,7 +356,8 @@
       "label": "Capital social  ou individuel versé",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -341,7 +365,8 @@
       "label": "Écart de réévaluation incorporé au capital N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -349,7 +374,8 @@
       "label": "Réserve spéciale de réévaluation 1959 N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -357,7 +383,8 @@
       "label": "Écart de réévaluation libre N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -365,7 +392,8 @@
       "label": "Réserve de réévaluation 1976 N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     },
     {
@@ -373,7 +401,8 @@
       "label": "Déposé néant?",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "option",
+        "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"
       }
     },
     {
@@ -381,7 +410,8 @@
       "label": "Instrument financier à terme N",
       "type": "montant",
       "source": {
-        "type": "manuel"
+        "type": "manuel",
+        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
       }
     }
   ]

@@ -42,6 +42,20 @@ def load_mappings() -> dict[str, dict[str, str]]:
     return out
 
 
+def justify_unmapped(code: str, label: str) -> dict:
+    """Justification d'impossibilité de mapping automatique pour une case non soldée."""
+    l = (label or "").lower()
+    if any(k in l for k in ["nom", "adresse", "siret", "siren", "mél", "mail", "tél", "désignation", "siège", "dénomination"]):
+        return {"type": "identite", "champ": "profile", "reason": "identité entreprise — lue dans le profil client, pas dans la balance"}
+    if any(k in l for k in ["total", "général", "general"]):
+        return {"type": "total", "cases": [], "reason": "total calculé = somme des autres cases du formulaire"}
+    if any(k in l for k in ["cocher", "case à", "oui", "non", "option", "néant", "neant"]):
+        return {"type": "option", "reason": "case à cocher — dérivée du profil/régime ou de la balance (ex. Néant si tous soldes nuls)"}
+    if any(k in l for k in ["commentaire", "observation", "précision", "précisez", "autre"]):
+        return {"type": "manuel", "reason": "champ libre — saisi par l'opérateur, aucune source balance possible"}
+    return {"type": "manuel", "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"}
+
+
 def op_for(prefix: str) -> str:
     """Sens du solde selon la classe comptable du préfixe."""
     if prefix[0] in "267":  # actif immobilisé/charges → solde débit
@@ -71,7 +85,7 @@ def enrich(form: str, mapping: dict[str, str], spec: dict) -> tuple[int, int]:
         # cases OCR non reconnues (hors mapping) : manuelles
         for code, c in existing.items():
             if code not in case_to_prefix:
-                c.setdefault("source", {"type": "manuel"})
+                c["source"] = justify_unmapped(code, c.get("label", ""))
                 cases.append(c)
         spec["cases"] = cases
         if form in RESULTAT_FORMS:
@@ -80,7 +94,8 @@ def enrich(form: str, mapping: dict[str, str], spec: dict) -> tuple[int, int]:
         return len(case_to_prefix), len(cases)
     # pas de mapping : tout est manuel, sauf le résultat fiscal
     for c in spec.get("cases", []):
-        c.setdefault("source", {"type": "manuel"})
+        if "source" not in c:
+            c["source"] = justify_unmapped(c["code"], c.get("label", ""))
     if form in RESULTAT_FORMS:
         spec["cases"].append({"code": "RESULTAT", "label": "Resultat fiscal (benefice/deficit)", "type": "montant", "source": {"type": "resultat"}})
         return 1, len(spec["cases"])

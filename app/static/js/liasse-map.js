@@ -41,7 +41,7 @@ export function fillCases(spec, ecritures, comptes, profil = {}) {
   const out = {};
   for (const c of spec.cases || []) {
     const s = c.source;
-    if (!s || s.type === 'manuel') continue;           // case libre : laissée vide
+    if (!s || s.type === 'manuel' || s.type === 'option') continue; // libre/coché : saisi ou dérivé profil
     if (s.type === 'identite') { out[c.code] = String(profil[s.champ] ?? ''); continue; }
     if (s.type === 'total') {                            // somme d'autres cases (dérivé des balances)
       out[c.code] = String((s.cases || []).reduce((t, k) => t + (Number(out[k]) || 0), 0));

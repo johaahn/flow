@@ -669,6 +669,14 @@
       "source": {
         "type": "resultat"
       }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
+      }
     }
   ]
 }

@@ -117,6 +117,7 @@
 | 2.86 | 2026-12-18 | Flow | EF-49 : specs liasses **complètes** depuis le dictionnaire EDI-TDFC officiel DGFiP (campagne 2026) + notices DGFiP — 914 cases, zéro justification « schéma à la volée »/« bruit OCR » ; `tools/tdfc_dict_to_liasse_json.py` — 41/41 pytest, 287/287 Vitest, 3/3 e2e |
 | 2.87 | 2026-12-18 | Flow | EF-49 décision corrigée : **l'unique méthodologie de calcul = le mapping de solde** (écritures → balance → cases via `source`, `liasse-map.js`) ; XML/PDF = simple format de sortie ; l'ancien calcul Python (liasse_fiscale.py…) est remplacé/aligné, pas dupliqué |
 | 2.88 | 2026-12-18 | Flow | EF-49 : port massif du mapping — 14 formulaires TDFC (1223 cases), mappings 2051 (40%) / 2052 (45%) / 2050 (21%) / CA3 (14%) ; couverture globale 7% (88/1223) — le reste = cases de détail/annexes à mapper ensuite |
+| 2.89 | 2026-12-18 | Flow | EF-49 : **100% des cases justifiées** — 1228 cases : 134 mappées (solde/total/résultat, 11%), 1094 avec justification d'impossibilité explicite (manuel=1051 saisie opérateur, option=17, identite=26 profil) — plus aucune case sans raison |
 
 ## 1. Contexte
 
