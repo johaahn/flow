@@ -2395,6 +2395,12 @@ function setupCa3() {
     $('ca3-result').innerHTML = `<p>Période ${ca3Courant.periode}${ca3Courant.saisie_manuelle ? ' — <strong>saisie manuelle</strong> (compta non à jour ; auto : collectée ' + fmtMontantEur(ca3Courant.auto.tva_collectee) + ', déductible ' + fmtMontantEur(ca3Courant.auto.tva_deductible) + ', crédit ' + fmtMontantEur(ca3Courant.auto.credit_reporte) + ')' : ''} — TVA collectée : <strong>${fmtMontantEur(ca3Courant.tva_collectee)}</strong>, `
       + `déductible : ${fmtMontantEur(ca3Courant.tva_deductible)}, crédit reporté : ${fmtMontantEur(ca3Courant.credit_reporte)}<br>`
       + `<strong>TVA à payer : ${fmtMontantEur(ca3Courant.tva_a_payer)}</strong> — Crédit à reporter : ${fmtMontantEur(ca3Courant.credit_a_reporter)}</p>`;
+    if ($('ca3-mode-manuel').checked) { // v2.98 : champs de saisie manuelle (après le rendu du résultat)
+      const champs = [['ca3-manuel-collectee', 'Collectée (4457)', ca3Courant.tva_collectee], ['ca3-manuel-deductible', 'Déductible (4456)', ca3Courant.tva_deductible], ['ca3-manuel-credit', 'Crédit reporté', ca3Courant.credit_reporte]];
+      let html = '';
+      for (const [id, lib, v] of champs) html += `<label>${lib} <input type="number" step="0.01" id="${id}" value="${v}"></label> `;
+      $('ca3-result').insertAdjacentHTML('beforeend', `<p class="ca3-manuel">${html}</p>`);
+    }
     const a = $('dl-ca3-xml');
     if (a && ca3Courant) {
       const blob = new Blob([ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe })], { type: 'application/xml' });
@@ -2405,16 +2411,7 @@ function setupCa3() {
   btn.addEventListener('click', calculer);
   $('tva-periode').addEventListener('change', calculer);
   $('tva-regime').addEventListener('change', calculer);
-  $('ca3-mode-manuel').addEventListener('change', () => {
-    // v2.98 : champs de saisie manuelle pré-remplis avec les valeurs auto
-    const res = $('ca3-result');
-    const auto = ca3Courant || calculerCa3(state.ecritures, state.comptes, $('tva-periode').value || periodeDeDate(new Date().toISOString()));
-    const champs = [['ca3-manuel-collectee', auto.tva_collectee], ['ca3-manuel-deductible', auto.tva_deductible], ['ca3-manuel-credit', auto.credit_reporte]];
-    let html = '';
-    for (const [id, v] of champs) html += `<label>${id === 'ca3-manuel-collectee' ? 'Collectée (4457)' : id === 'ca3-manuel-deductible' ? 'Déductible (4456)' : 'Crédit reporté'} <input type="number" step="0.01" id="${id}" value="${v}"></label> `;
-    res.insertAdjacentHTML('beforeend', `<p class="ca3-manuel">${html}</p>`);
-    calculer();
-  });
+  $('ca3-mode-manuel').addEventListener('change', () => calculer());
   $('btn-ca3-edi').addEventListener('click', async () => {
     if (!ca3Courant) calculer();
     const xml = ca3Xml(ca3Courant, { siren: state.profile?.siren, societe: state.profile?.societe });
