@@ -102,6 +102,7 @@
 | 2.71 | 2026-12-18 | Flow | EF-49 V-TDC-14 : génération/contrôle des `[id]-[millesime].json` à partir de la **notice officielle DGFiP** du formulaire (cases, libellés, descriptions), cross-validée avec le JSON schema TELEDEC (api-doc) ; écart = alerte de version |
 | 2.72 | 2026-12-18 | Flow | EF-49 : outil `tools/fetch_teledec_schemas.py` — télécharge les JSON schemas TELEDEC (index/envelope/<form>-<millesime>.json) pour chaque liasse dans le cache local hors dépôt (TELEDEC_SCHEMAS_URL/DIR) ; test hors ligne 32/32 pytest |
 | 2.73 | 2026-12-18 | Flow | EF-49 : `tools/fetch_cerfa_dgfip.py` — télécharge les formulaires/notices officiels DGFiP (impots.gouv.fr, ex. 2065-SD 2026 = cerfa 11084*28) dans `specs/cerfa/` hors dépôt ; fixture notice 2065-2026 extraite du PDF officiel — 37/37 pytest |
+| 2.74 | 2026-12-18 | Flow | EF-49 : `fetch_cerfa_dgfip.py --all` couvre **tous les cerfa supportés par TELEDEC** (liasse 2050/2033/2065/2031/2035/2072, TVA 3310-CA3 + 3517-SCA12, DAS2, 2571, 2572) |
 
 ## 1. Contexte
 

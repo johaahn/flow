@@ -21,13 +21,27 @@ BASE = "https://www.impots.gouv.fr"
 DEFAULT_DIR = "specs/cerfa"
 RETRIES = 3
 
-# formulaires usuels : (slug page formulaire, préfixe fichier pdf)
+# Tous les cerfa supportés par TELEDEC (formats.cr FORM_KEYS + liasse complète) :
+# (slug page formulaire impots.gouv.fr, préfixe fichier pdf)
 FORMS = {
+    # liasse IS (réel normal) + déclaration de résultat
     "2065": ("2065-sd", "2065-sd"),
-    "2065-bis": ("2065-sd", "2065-sd"),  # annexe incluse dans le même PDF
     "2050": ("2050-liasse", "2050-liasse"),
-    "2032-not": ("2032-not-sd", "2032-not-sd"),
+    # liasse RSI (2033) + BIC/IR (2031)
+    "2033": ("2033-sd", "2033-sd"),
+    "2031": ("2031-sd", "2031-sd"),
+    # BNC (2035 + annexes) et SCI (2072)
+    "2035": ("2035-sd", "2035-sd"),
+    "2035-a": ("2035-a-sd", "2035-a-sd"),
+    "2035-b": ("2035-b-sd", "2035-b-sd"),
+    "2072": ("2072-sd", "2072-sd"),
+    # TVA marque blanche
     "3310-ca3": ("3310-ca3-sd", "3310-ca3-sd"),
+    "3517-sca12": ("3517-sca12-sd", "3517-sca12-sd"),
+    # DAS2 et relevés d'IS
+    "das2": ("2120-sd", "2120-sd"),
+    "2571": ("2571-sd", "2571-sd"),
+    "2572": ("2572-sd", "2572-sd"),
 }
 
 
