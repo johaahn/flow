@@ -35,13 +35,19 @@ export function evalSource(source, balance) {
   return Math.round(total); // arrondi à l'euro (règles fiscales)
 }
 
-// Remplit les cases d'une spec [id]-[millesime].json depuis les écritures.
-export function fillCases(spec, ecritures, comptes) {
+// Remplit les cases d'une spec [id]-[millesime].json depuis les écritures + profil.
+export function fillCases(spec, ecritures, comptes, profil = {}) {
   const balance = balanceParCompte(ecritures, comptes);
   const out = {};
   for (const c of spec.cases || []) {
-    if (!c.source || c.source.type === 'manuel') continue; // case non soldée : laissée vide
-    out[c.code] = String(evalSource(c.source, balance));
+    const s = c.source;
+    if (!s || s.type === 'manuel') continue;           // case libre : laissée vide
+    if (s.type === 'identite') { out[c.code] = String(profil[s.champ] ?? ''); continue; }
+    if (s.type === 'total') {                            // somme d'autres cases (dérivé des balances)
+      out[c.code] = String((s.cases || []).reduce((t, k) => t + (Number(out[k]) || 0), 0));
+      continue;
+    }
+    out[c.code] = String(evalSource(s, balance));
   }
   return out;
 }

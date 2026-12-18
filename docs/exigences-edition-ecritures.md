@@ -110,6 +110,7 @@
 | 2.79 | 2026-12-18 | Flow | EF-49 : **balance par tiers** (`balanceParTiers`, `das2Beneficiaires` dans liasse-map.js) — solde du compte auxiliaire par tiers depuis les écritures (tiers_id ou préfixe compte_aux) — 272/272 Vitest |
 | 2.80 | 2026-12-18 | Flow | **EF-49 implémentée (v1)** : vue Soldes (balance par compte + par tiers), prévisualisation JSON de chaque liasse avant transmission, client TELEDEC marque blanche (`teledec-client.js`), route `/api/teledec/token`, polling statut + **tous les motifs d'erreur** (états TELEDEC, erreurs DGFiP, transport 401/5xx, hors ligne) — e2e EC-46/47/48 mockés : 58/58 e2e, 284/284 Vitest, 40/40 pytest |
 | 2.81 | 2026-12-18 | Flow | EF-49 : `tools/enrich_liasse_json.py` — règles `source` portées depuis nomenclature.py dans les JSON + **% de couverture** (2050: 47%) ; cases non soldées (texte/coches/identité/totaux) marquées `source.type=manuel`, laissées vides par le mapper — 285/285 Vitest, 40/40 pytest |
+| 2.82 | 2026-12-18 | Flow | EF-49 : `fillCases` couvre **tous les types de cases** via balances+mapping : solde de compte (comptes+op), `total` (somme de cases), `identite` (profil client), `manuel` (reste vide) — 286/286 Vitest, 40/40 pytest, e2e TELEDEC 3/3 |
 
 ## 1. Contexte
 

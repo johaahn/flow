@@ -77,3 +77,17 @@ describe('cases non liées à des soldes', () => {
     expect(fillCases(spec, ecritures, comptes)).toEqual({ '08': '2000' });
   });
 });
+
+describe('fillCases — total et identite', () => {
+  it('calcule les totaux (somme de cases) et lit l\'identité du profil', () => {
+    const spec = { cases: [
+      { code: '08', source: { comptes: '4457*', sens: 'credit' } },
+      { code: '20', source: { comptes: '4456*', sens: 'debit' } },
+      { code: '16', source: { type: 'total', cases: ['08'] } },          // total TVA brute
+      { code: 'ID', source: { type: 'identite', champ: 'societe' } },      // dénomination
+      { code: 'ZZ', source: { type: 'manuel' } },
+    ] };
+    const out = fillCases(spec, ecritures, comptes, { societe: 'Ma Société SARL' });
+    expect(out).toEqual({ '08': '2000', '20': '500', '16': '2000', 'ID': 'Ma Société SARL' });
+  });
+});

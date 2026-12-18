@@ -2022,7 +2022,7 @@ async function specLiasseCourante() {
 async function previewLiasseMarqueBlanche() {
   const form = $('liasse-form-select').value;
   const spec = await specLiasseCourante();
-  const cases = fillCases(spec, state.ecritures, state.comptes);
+  const cases = fillCases(spec, state.ecritures, state.comptes, state.profile || {});
   const pre = $('tdc-preview');
   pre.hidden = false;
   pre.textContent = JSON.stringify({ formulaire: form, bloc: spec.bloc, cases }, null, 2);
@@ -2045,7 +2045,7 @@ async function transmettreLiasseTeledec() {
   try {
     const form = $('liasse-form-select').value;
     const spec = await specLiasseCourante();
-    const cases = fillCases(spec, state.ecritures, state.comptes);
+    const cases = fillCases(spec, state.ecritures, state.comptes, state.profile || {});
     const payload = { formulaire: form, bloc: spec.bloc, millesime: Number($('tdc-millesime').value), cases };
     res = await tdcClient.submitMarqueBlanche(payload);
   } catch (e) {
