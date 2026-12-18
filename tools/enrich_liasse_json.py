@@ -128,7 +128,7 @@ CLASS_RULES = [
     (["\u00e9carts de conversion actif"], ["476*"], "debit-credit"),
     (["frais d'\u00e9mission d'emprunt"], ["481*"], "debit-credit"),
     (["avances et acomptes re\u00e7us"], ["419*"], "credit-debit"),
-    (["r\u00e9sultat fiscal", "b\u00e9n\u00e9fice imposable", "d\u00e9ficit", "r\u00e9sultat de l'exercice", "b\u00e9n\u00e9fice comptable", "perte comptable", "r\u00e9sultat d'exploitation", "r\u00e9sultat financier", "r\u00e9sultat exceptionnel"], None, "resultat"),
+    (["r\u00e9sultat fiscal", "resultat fiscal", "revenu brut social", "b\u00e9n\u00e9fice imposable", "benefice imposable", "d\u00e9ficit", "deficit", "r\u00e9sultat de l'exercice", "resultat de l'exercice", "b\u00e9n\u00e9fice comptable", "benefice comptable", "perte comptable", "r\u00e9sultat d'exploitation", "resultat d'exploitation", "r\u00e9sultat financier", "resultat financier", "r\u00e9sultat exceptionnel", "resultat exceptionnel"], None, "resultat"),
 ]
 
 

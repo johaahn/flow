@@ -505,8 +505,7 @@
       "label": "Revenu brut social (si le montant est négatif)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -514,8 +513,7 @@
       "label": "Revenu brut social (si le montant est positif)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -640,8 +638,7 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -649,8 +646,7 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -658,8 +654,7 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -667,8 +662,7 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
       }
     },
     {
@@ -676,8 +670,15 @@
       "label": "Resultat fiscal (benefice/deficit)",
       "type": "montant",
       "source": {
-        "type": "manuel",
-        "reason": "case de détail non déductible d'une balance agrégée — saisie opérateur ou pièce justificative jointe"
+        "type": "resultat"
+      }
+    },
+    {
+      "code": "RESULTAT",
+      "label": "Resultat fiscal (benefice/deficit)",
+      "type": "montant",
+      "source": {
+        "type": "resultat"
       }
     },
     {
