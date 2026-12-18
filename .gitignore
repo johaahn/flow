@@ -228,3 +228,4 @@ data/*.db-*
 
 # Specs TELEDEC (XLS/XLSX) : jamais versionnés, copie locale privée
 specs/teledec/
+specs/cerfa/

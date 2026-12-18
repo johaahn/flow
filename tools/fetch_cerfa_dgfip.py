@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Télécharge les formulaires/notices officiels DGFiP (impots.gouv.fr) par cerfa et millésime.
+
+Usage (poste avec accès réseau) :
+    python3 tools/fetch_cerfa_dgfip.py 2065-sd 2026 [--slug 2065-not-sd] [--force]
+    python3 tools/fetch_cerfa_dgfip.py --all 2026   # liasses usuelles
+
+Les PDF sont déposés dans specs/cerfa/<millesime>/ (hors dépôt, gitignoré) ;
+seuls les extraits fixtures (markdown) sont versionnés dans tests/fixtures/.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+BASE = "https://www.impots.gouv.fr"
+DEFAULT_DIR = "specs/cerfa"
+RETRIES = 3
+
+# formulaires usuels : (slug page formulaire, préfixe fichier pdf)
+FORMS = {
+    "2065": ("2065-sd", "2065-sd"),
+    "2065-bis": ("2065-sd", "2065-sd"),  # annexe incluse dans le même PDF
+    "2050": ("2050-liasse", "2050-liasse"),
+    "2032-not": ("2032-not-sd", "2032-not-sd"),
+    "3310-ca3": ("3310-ca3-sd", "3310-ca3-sd"),
+}
+
+
+def _fetch(url: str) -> bytes:
+    last = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except Exception as exc:
+            last = exc
+            if attempt < RETRIES:
+                time.sleep(1.5 * attempt)
+    raise RuntimeError(f"échec GET {url}: {last}")
+
+
+def _pdf_url(slug: str, year: int) -> str | None:
+    """Retrouve l'URL du PDF <slug> pour le millésime via la page du formulaire."""
+    page = _fetch(f"{BASE}/formulaire/{slug}")
+    text = page.decode("utf-8", "ignore")
+    links = re.findall(r'/sites/default/files/formulaires/[^"\']*?\.pdf', text)
+    year_links = [l for l in links if f"/{year}/" in l and slug in l]
+    if not year_links:
+        return None
+    return BASE + sorted(year_links)[-1]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cerfa", nargs="?", help="ex. 2065, 2050, 3310-ca3")
+    ap.add_argument("millesime", nargs="?", type=int, help="ex. 2026")
+    ap.add_argument("--slug", help="slug de la page formulaire (défaut: dérivé du cerfa)")
+    ap.add_argument("--all", action="store_true", help="télécharge les formulaires usuels")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args(argv)
+
+    dest = Path(DEFAULT_DIR) / str(args.millesime)
+    targets = list(FORMS.items()) if args.all else [(args.cerfa, (args.slug or FORMS.get(args.cerfa, (args.cerfa.lower(), args.cerfa.lower()))[0], args.slug or args.cerfa.lower()))]
+    failed = 0
+    for cerfa, (slug, prefix) in targets:
+        try:
+            url = _pdf_url(slug, args.millesime)
+            if not url:
+                print(f"KO  {cerfa} {args.millesime}: aucun PDF trouvé pour ce millésime")
+                failed += 1
+                continue
+            name = url.rsplit("/", 1)[-1]
+            path = dest / name
+            if path.exists() and not args.force:
+                print(f"SKIP {name} (déjà en cache)")
+                continue
+            dest.mkdir(parents=True, exist_ok=True)
+            data = _fetch(url)
+            if not data.startswith(b"%PDF"):
+                raise RuntimeError("réponse non PDF")
+            tmp = path.with_suffix(".pdf.tmp")
+            tmp.write_bytes(data)
+            tmp.replace(path)
+            print(f"OK  {name} ({len(data)} o) ← {url}")
+        except RuntimeError as exc:
+            failed += 1
+            print(f"KO  {cerfa}: {exc}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

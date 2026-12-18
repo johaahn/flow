@@ -101,6 +101,7 @@
 | 2.70 | 2026-12-18 | Flow | EF-49 V-TDC-1 simplifiée : **pas de XLSX** — le serveur récupère les JSON schemas TELEDEC (`api-doc/schemas`) à la volée et les sert tels quels ; aucun convertisseur XLSX requis |
 | 2.71 | 2026-12-18 | Flow | EF-49 V-TDC-14 : génération/contrôle des `[id]-[millesime].json` à partir de la **notice officielle DGFiP** du formulaire (cases, libellés, descriptions), cross-validée avec le JSON schema TELEDEC (api-doc) ; écart = alerte de version |
 | 2.72 | 2026-12-18 | Flow | EF-49 : outil `tools/fetch_teledec_schemas.py` — télécharge les JSON schemas TELEDEC (index/envelope/<form>-<millesime>.json) pour chaque liasse dans le cache local hors dépôt (TELEDEC_SCHEMAS_URL/DIR) ; test hors ligne 32/32 pytest |
+| 2.73 | 2026-12-18 | Flow | EF-49 : `tools/fetch_cerfa_dgfip.py` — télécharge les formulaires/notices officiels DGFiP (impots.gouv.fr, ex. 2065-SD 2026 = cerfa 11084*28) dans `specs/cerfa/` hors dépôt ; fixture notice 2065-2026 extraite du PDF officiel — 37/37 pytest |
 
 ## 1. Contexte
 
