@@ -87,6 +87,7 @@
 | 2.55 | 2026-12-17 | Flow | **Rapprochement bancaire** : module `app/static/js/rapprochement.js` (lignes de relevé validées ↔ écritures 512* par montant + tolérance de jours ; marquage `rapprochement` sur l'écriture, statut `rapprochee` sur la ligne) ; UI Traitement > Banque ; tests : `rapprochement.test.js` (2 Vitest) + e2e EC-45 (`us-rapprochement.spec.ts`) — **55/55 e2e flask, 264/264 Vitest, 30/30 pytest** |
 | 2.56 | 2026-12-18 | Flow | Ajout **EF-49** : Teledec marque blanche — spec par type de déclaration dans `liasses/[id].json`, auth serveur (échange client_credentials -> jeton au navigateur, appels directs ensuite), polling `declaration-status`, **tous les motifs d'échec** capturés, statut serveur TELEDEC visible **uniquement à l'entrée du traitement Liasse** |
 | 2.57 | 2026-12-18 | Flow | EF-49 V-TDC-7 : **découplage identifiants / déclaration** — les identifiants (credentials OAuth2, compte entreprise TELEDEC, identité SIRET/régime/forme juridique) sont gérés séparément de la déclaration (cases/montants), côté serveur chiffré ; la déclaration reste exclusivement côté client |
+| 2.58 | 2026-12-18 | Flow | EF-49 V-TDC-1 précisée : les specs `liasses/[id]-[millesime].json` sont des définitions de formulaires **publiques, servies côté serveur** (aucune donnée société), avec `index.json` ; le client choisit la variante du millésime de l'exercice (règle TELEDEC : millésime = année suivant la clôture) |
 
 ## 1. Contexte
 
@@ -1057,11 +1058,17 @@ Spec extraite de `aloli-partiduo/partiduo-teledec` (`doc/api/teledec.adoc`, `src
 Modèle retenu : **le serveur Flow ne voit jamais la payload** — il échange les credentials
 OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC directement en TLS.
 
-- **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans
-  `liasses/[id liasse].json` (ex. `2065.json`, `3310CA3.json`, `DAS2.json`, `2571.json`) :
-  id, libellé, endpoint, clé de bloc marque blanche, règle de millésime, et cases
+- **V-TDC-1** — Le contenu de chaque type de déclaration est défini dans des fichiers
+  **côté serveur** `liasses/[id liasse]-[millesime].json` (ex. `2065-2026.json`,
+  `3310CA3-2026.json`, `DAS2-2026.json`, `2571-2026.json`) plus un `index.json` listant les
+  millésimes publiés par formulaire (convention TELEDEC : `<formulaire>-<millésime>.json`).
+  Ce sont des définitions de formulaires **publiques** (schémas TELEDEC) : aucune donnée
+  société n'y figure ; le serveur les sert au client, qui choisit la variante du millésime
+  de l'exercice (millésime = année suivant la clôture ; TVA : déduit de `period.end`).
+  Chaque fichier décrit : id, libellé, endpoint, clé de bloc marque blanche, et cases
   (code, libellé, type, `source` = règle de mapping depuis comptes/écritures).
-  *Vérifié par* : test Vitest — chargement et mapping d'un `[id].json`.
+  *Vérifié par* : test Vitest — chargement de l'`index.json`, sélection du millésime,
+  mapping d'un `[id]-[millesime].json`.
 - **V-TDC-2** — Authentification : le serveur Flow échange `client_credentials`
   (`POST auth.partners.teledec.fr/oauth2/token`, Basic, scope `stage/…` ou `prod/…`) contre un
   jeton d'accès remis au navigateur (mémoire vive uniquement, jamais persisté) ; sur 401,
