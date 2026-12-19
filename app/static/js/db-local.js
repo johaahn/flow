@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 8;
+const DB_VERSION = 9;
 
 // EF-46 : le handle IndexedDB est ouvert une seule fois et mis en cache —
 // ouvrir la connexion à chaque put()/getAll() bloquait le thread principal
@@ -45,6 +45,14 @@ function openDb() {
       if (!db.objectStoreNames.contains('ecritures_inventaire')) db.createObjectStore('ecritures_inventaire', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('sections_analytiques')) db.createObjectStore('sections_analytiques', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('repartitions_analytiques')) db.createObjectStore('repartitions_analytiques', { keyPath: 'id', autoIncrement: true });
+      // MVP rôle client (EF-51..EF-63, schéma local v13) : documents commerciaux
+      // (devis/factures — distinct du store 'documents' des pièces jointes EF-20),
+      // catalogue produits/services, notes de frais photo, messagerie, banque Powens.
+      if (!db.objectStoreNames.contains('doc_commerciaux')) db.createObjectStore('doc_commerciaux', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('catalogue')) db.createObjectStore('catalogue', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('notesfrais')) db.createObjectStore('notesfrais', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('messages')) db.createObjectStore('messages', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('banque_powens')) db.createObjectStore('banque_powens', { keyPath: 'id', autoIncrement: true });
     };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => { dbPromise = null; reject(req.error); };
@@ -89,7 +97,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques', 'doc_commerciaux', 'catalogue', 'notesfrais', 'messages', 'banque_powens'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);

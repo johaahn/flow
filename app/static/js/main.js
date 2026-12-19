@@ -74,6 +74,7 @@ async function fichiersDepuisDataTransfer(dt) {
 }
 import { createAutocomplete, enhanceSelect } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
+import { CLIENT_VIEWS, setupClientViews, applyClientRoleVisibility } from './client-ui.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
 import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js';
 
@@ -3251,6 +3252,7 @@ function setupTabs() {
     ['tab-immobilisations', 'panel-immobilisations'],
     ['tab-inventaire', 'panel-inventaire'],
     ['tab-analytique', 'panel-analytique'],
+    ...CLIENT_VIEWS.map((v) => [v.tab, v.panel]),
   ];
   for (const [tabId, panelId] of tabs) {
     $(tabId).addEventListener('click', () => {
@@ -3269,6 +3271,8 @@ function setupTabs() {
       if (panelId === 'panel-immobilisations') { renderImmos(); renderImmoExercices(); }
       if (panelId === 'panel-inventaire') { renderInventaire(); renderInvExercices(); }
       if (panelId === 'panel-analytique') { renderSections(); }
+      const clientView = CLIENT_VIEWS.find((v) => v.panel === panelId);
+      if (clientView) clientView.render();
     });
   }
   const visibleTabs = () => tabs.map(([t]) => $(t)).filter((b) => b && !b.hidden);
@@ -3310,6 +3314,8 @@ function applyRoleVisibility() {
   const isExpert = state.role === 'expert-comptable';
   $('tab-users').hidden = !isAdmin;
   $('tab-clients').hidden = !(isAdmin || isExpert);
+  // EF-51 (MVP client) : le rôle « client » ne voit que les vues client.
+  applyClientRoleVisibility(state.role);
 }
 
 // ---------- Amorçage ----------
@@ -3361,6 +3367,9 @@ async function init() {
   autoSelectExercice($('f-date').value);
 
   setupTabs();
+  setupClientViews(state.role);
+  // EF-51 : le rôle « client » atterrit sur son dashboard, pas sur les écritures.
+  if (state.role === 'client' && $('tab-dashboard')) $('tab-dashboard').click();
   setupTraitementSubTabs();
   setupSelectsAutocomplete();
   await handleConnecteurCallback();

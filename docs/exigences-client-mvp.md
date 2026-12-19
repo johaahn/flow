@@ -1,0 +1,222 @@
+# Document d'exigences — MVP rôle « client » (Flow)
+
+- **Statut** : amorcé (v0.3) — document vivant, à mettre à jour à chaque évolution du projet
+- **Date de création** : 2026-12-19
+- **Périmètre** : nouveau rôle utilisateur **« client »** (dirigeant TPE/PME, non comptable) dans l'interface web Flow : facturation (devis/factures in/out, conversion devis→facture), gestion des tiers (clients/fournisseurs), catalogue produits/services avec stock marchandises, banque live read-only via Powens, notes de frais par photo, dashboard trésorerie, messagerie avec l'expert-comptable. Les déclarations fiscales (TVA, liasse, IS) restent côté cabinet (rôle expert-comptable), le client voit uniquement le montant « TVA due » en lecture.
+
+> **RÈGLE D'ARCHITECTURE ABSOLUE — zéro connaissance serveur** (héritée de `docs/exigences-edition-ecritures.md` §1) : toute la logique métier vit **côté client en JS/IndexedDB**, chiffrée dans le blob de synchro. Le serveur Flask ne stocke que des blobs chiffrés + proxys zéro rétention. **Aucun endpoint serveur métier** : les appels externes (Powens, SuperPDP) sont faits **directement par le navigateur** avec credentials stockés en local (store `connecteurs`, chiffré), comme EF-34 (SuperPDP). Powens est appelé avec le **scope OAuth AIS uniquement** (`accounts`+`transactions`, jamais `payments`) : le client ne peut pas accorder de paiement via ce flux, et la banque bloque toute tentative PIS sur le token (cf. discussion sécurité : la licence PISP de l'agrégateur n'est qu'une capacité, la vraie barrière = scope du token + contrat).
+
+## Historique des versions
+
+| Version | Date | Auteur | Changements |
+|---|---|---|---|
+| 0.1 | 2026-12-19 | Flow | Amorce : périmètre rôle client, EF-51 à EF-60, modèle de données (schéma local v12), règles de gestion, critères d'acceptation |
+| 0.2 | 2026-12-19 | Flow | Ajout EF-61 (gestion des tiers clients/fournisseurs), EF-62 (conversion devis→facture dédiée), EF-63 (stock marchandises) ; store `tiers` ; champ `devis_id` sur facture |
+| 0.3 | 2026-12-19 | Flow | Ajout §4 : organisation des vues et des fichiers (convention SPA existante : onglet `tab-*`/`panel-*` + un module JS par vue) |
+| 0.4 | 2026-12-19 | Flow | Implémentation v1 : stores `doc_commerciaux`/`catalogue`/`notesfrais`/`messages`/`banque_powens` (IndexedDB v9, schéma local v13), modules `commerce.js`, `catalogue.js`, `dashboard.js`, `messages.js`, `banque-powens.js`, `client-ui.js`, rôle `client` + visibilité des onglets, 7 vues + modale document ; tests unitaires Vitest (38 fichiers, 449 tests OK) |
+
+## 1. Contexte et objectifs
+
+Ajouter un rôle **« client »** à côté des rôles existants (administrateur, expert-comptable, comptable — EF-11) pour couvrir le périmètre « gestion quotidienne du dirigeant », compétitif avec les offres client de Pennylane/Tiime/MaCompta (7-79 €/mois côté client) :
+
+1. Facturer (devis PDF, conversion devis→facture, factures out avec envoi + relance + statut paiement), recevoir et **payer** des factures fournisseurs (in)
+2. Gérer ses **tiers** (clients et fournisseurs : coordonnées, SIREN, IBAN, délai de paiement, compte 411/401 auto)
+3. Catalogue produits/services réutilisable (modèle Pennylane : type service/marchandise, prix HT, taux TVA, unité, compte) avec **stock** pour les marchandises
+3. Banque : connexion **live read-only** du compte bancaire existant via **Powens** (AIS), rapprochement automatique
+4. Notes de frais : création par **photo (navigateur mobile)** ou **import image (PC)**, OCR, validation ; webapp Android en phase 2
+5. Dashboard trésorerie : solde, CA, charges, TVA due, prévisionnel 30/60/90 j
+6. Messagerie intégrée expert-comptable ↔ client par dossier
+
+Hors périmètre v1 : compte pro/banque propre (phase 2, partenariat établissement de paiement), app mobile native, signature électronique de devis, paiement en ligne CB intégré (le lien de paiement PA suffit), paie complète, multi-devises avancé.
+
+## 2. Modèle de données (100 % côté client, schéma local v13 — IndexedDB v9)
+
+Nouveaux stores IndexedDB (DB v8) :
+
+```js
+// store "tiers" — clients et fournisseurs du client (EF-61)
+{ id, type: "client"|"fournisseur"|"les_deux", raison_sociale, siren, forme_juridique, adresse, cp, ville, pays,
+  email, telephone, iban, bic, delai_paiement_jours, compte (411xxx / 401xxx auto), archive: bool }
+
+// store "catalogue" — produits/services (modèle Pennylane, help.pennylane.com art. 18620)
+{ id, type: "service"|"marchandise", nom, description, prix_ht, prix_achat, tva_taux, unite, devise, compte,
+  stock_qty (marchandises uniquement), stock_alerte, archive: bool }
+// règle : un produit déjà utilisé dans un document ne peut pas être supprimé, seulement archivé (comme Pennylane)
+
+// store "doc_commerciaux" — devis et factures (nom distinct du store "documents" des pièces jointes EF-20)
+{ id, type: "devis"|"facture", sens: "out"|"in", numero, tiers_id, date, echeance, devis_id (facture issue d'un devis),
+  lignes: [{ catalogue_id|null, description, qty, prix_ht, tva_taux, remise }],
+  totaux: { ht, tva, ttc }, statut: "brouillon"|"envoye"|"paye"|"en_retard"|"recu"|"a_payer"|"converti" (devis),
+  pdf_ref, paiement: { date, montant, banque_ref }|null, source: "manuel"|"superpdp"|"ocr" }
+
+// store "notesfrais"
+{ id, user_id, date, montant_ttc, tva_taux, categorie, km, photo_hash (sha256, anti-doublon),
+  ocr_json, statut: "propose"|"valide"|"rembourse", piece_ref }
+
+// store "messages" — messagerie par client (cabinet ↔ client)
+{ id, client_id, from_role: "expert"|"client", from_user_id, body, doc_id|null, ts, lu: bool }
+
+// store "banque_powens" — connexion Powens (credentials chiffrés, compte connecté)
+{ id, provider: "powens", credentials (chiffré), scope: "accounts transactions", comptes: [{id, iban_masque, banque, solde}], dernier_sync }
+```
+
+Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔écriture, existe déjà EF-20), `users.role` gagne la valeur `"client"`.
+
+## 3. Exigences fonctionnelles
+
+### EF-51 — Rôle utilisateur « client » et droits d'accès
+- Le rôle `client` voit : Dashboard, Documents commerciaux (devis/factures), Catalogue, Banque (lecture + paiement de factures in), Notes de frais, Messagerie, Tiers (lecture + création/modification de ses propres tiers).
+- Le rôle `client` ne voit **pas** : Écritures (saisie comptable), Cerfa & EDI, Traitement (bilan/IS/liasse), Comptes, Exercices, Utilisateurs.
+- Le rôle `client` ne peut pas modifier les écritures ; il peut créer/modifier ses propres documents commerciaux, notes de frais, et envoyer des messages.
+- V-CLI-1 : un utilisateur `client` connecté ne voit pas les onglets interdits (test e2e : absence des `tab-*` concernés).
+- V-CLI-2 : tentative d'accès direct à une route/vue interdite → refus explicite (test unitaire + e2e).
+
+### EF-52 — Vue « Documents commerciaux » (devis + factures in/out)
+- Onglet dédié listant devis et factures, séparés en onglets/sections **out** (émis) et **in** (reçus), avec filtres : statut, tiers, période, type.
+- Colonnes : numéro, date, tiers, total TTC, statut, échéance, actions (voir, télécharger PDF, payer si `in` et `a_payer`, relancer si `out` et `en_retard`).
+- V-DOC-1 : liste filtrée correctement (test unitaire sur le filtre + e2e).
+- V-DOC-2 : facture `in` depuis SuperPDP/OCR apparaît dans la section `in` avec statut `recu`/`a_payer` (e2e avec fixture).
+
+### EF-53 — Catalogue produits/services et marchandises (modèle Pennylane)
+- CRUD produit : nom, description, **type `service`/`marchandise`**, prix HT (TTC calculé auto), **taux de TVA**, unité, devise, compte comptable, archivage.
+- **Marchandises (EF-63)** : prix d'achat HT, **stock suivi en quantité** (`stock_qty`, décrémenté à la validation d'une facture out de marchandise, incrémenté à la réception d'une facture in), seuil d'alerte `stock_alerte` affiché sur le dashboard.
+- La sélection d'un produit dans une ligne de document reprend automatiquement nom/description/prix HT/taux TVA/unité/compte.
+- La distinction service/marchandise alimente la compta : TVA sur services en compte d'attente 44574 jusqu'à encaissement (déjà géré côté traitements TVA), biens → TVA exigible à l'émission.
+- V-CAT-1 : création produit + réutilisation dans une facture avec auto-remplissage (test unitaire + e2e).
+- V-CAT-2 : produit utilisé dans un document → archivable mais pas supprimable (test unitaire).
+- V-CAT-3 : validation facture out avec marchandise → stock décrémenté ; facture in marchandise → stock incrémenté (test unitaire).
+
+### EF-54 — Éditeur de facture « out » et envoi
+- Création facture de vente : sélection client (tiers), lignes depuis catalogue ou saisie libre (description, qty, prix HT, taux TVA, remise), totaux HT/TVA/TTC calculés en temps réel, date, échéance, conditions.
+- Numérotation automatique (préfixe FA-, séquence par exercice).
+- Envoi au client par email (via proxy zéro rétention serveur) + **lien de paiement** + émission via **PA (SuperPDP, outbound)** pour la facturation électronique conforme 2026-2027.
+- Statuts : brouillon → envoyé → payé ; relance automatique J+7/J+15 après échéance (statut `en_retard` + email de relance).
+- La validation d'une facture out génère les écritures comptables (vente 70x + TVA 4457 + client 411) dans la compta locale (réutilise le pipeline EF-19/EF-20).
+- V-FACT-1 : création facture 2 lignes, totaux HT/TVA/TTC exacts (test unitaire sur le calcul, formatage fr-FR EF-48).
+- V-FACT-2 : envoi → statut `envoye`, écritures générées visibles côté expert (e2e).
+- V-FACT-3 : échéance dépassée → statut `en_retard` + relance envoyée (test unitaire sur la règle de relance).
+
+### EF-55 — Devis : PDF téléchargeable uniquement
+- Éditeur de devis simplifié (mêmes lignes que facture, totaux).
+- **Pas d'envoi électronique, pas de signature en v1** : le devis est téléchargeable en PDF (génération client-side, `pdf.js` existant) et marqué `envoye` manuellement ou à la conversion en facture.
+- La conversion devis → facture est décrite en EF-62.
+- V-DEV-1 : devis → PDF téléchargé contient les mentions légales (test e2e sur le rendu PDF).
+- V-DEV-2 : devis en statut `converti` après conversion (test unitaire + e2e).
+
+### EF-56 — Paiement d'une facture « in » (fournisseur)
+- Sur une facture `in` en statut `a_payer`, bouton **« Payer »** : initie un virement SEPA depuis le compte bancaire connecté (Powens) vers le fournisseur (IBAN lu sur la facture/tiers).
+- ⚠️ Sécurité : Powens est appelé en **scope AIS read-only** ; le virement est préparé côté client (pain.001 généré localement) et soumis via le **propre canal de paiement de la banque du client** — Flow ne pousse aucun paiement via Powens (Powens n'a pas de scope PIS sur notre token).
+- Après confirmation banque, statut facture → `paye`, écriture de règlement générée (401/512 contre 401 fournisseur).
+- V-PAY-1 : génération du virement pain.001 correcte (IBAN, montant, libellé) — test unitaire.
+- V-PAY-2 : après confirmation, facture `paye` + écriture de règlement (e2e mock banque).
+
+### EF-57 — Banque live via Powens (read-only) + rapprochement
+- Connexion d'un ou plusieurs comptes bancaires via **Powens**, appelée directement depuis le navigateur, **scope OAuth `accounts transactions` uniquement** (jamais `payments`). Le consentement banque n'offre donc pas l'initiation de paiement.
+- Credentials Powens stockés dans le store chiffré `banque_powens` (comme `connecteurs` EF-34).
+- Sync quotidienne automatique + manuelle (« Synchroniser ») : comptes, soldes, transactions (90 j d'historique, paginé).
+- Rapprochement automatique avec les écritures 512* (réutilise `rapprochement.js` EF-55 existante) : proposition de lettrage, validation 1 clic.
+- V-BNQ-1 : connexion Powens scope AIS-only (vérifier la requête authorize envoyée : scope ne contient pas `payments`) — test unitaire sur l'URL générée.
+- V-BNQ-2 : sync ramène comptes+solde+transactions, rapprochement proposé (e2e mock Powens).
+
+### EF-58 — Notes de frais : vue + création photo (mobile web) / import image (PC)
+- Vue liste des notes de frais (soumises par le client et les salariés du client), statuts : proposé → validé → remboursé.
+- Création : **photo via navigateur mobile** (`<input type="file" accept="image/*" capture="environment">`) ou **import image/PC** (drag & drop) → upload vers proxy zéro rétention `/api/banque/ocr` (existant EF-17) ou OCR local PaddleOCR (EF-17) → extraction montant TTC, date, TVA, catégorie proposée → brouillon à valider.
+- Anti-doublon par hash SHA-256 de la photo (comme EF-21).
+- Validation → écritures (charge 6xx + TVA 4456 débit, remboursement 421/455 crédit — réutilise `notefrais.js` EF-36) ; remboursement marqué au règlement.
+- Phase 2 (hors v1) : webapp Android dédiée (Capacitor/PWA) pour la photo.
+- V-NF-1 : création depuis une photo (mock OCR) → note en statut `propose` avec champs extraits (test unitaire + e2e).
+- V-NF-2 : validation → écritures générées, statut `valide` (e2e).
+- V-NF-3 : même photo soumise 2 fois → rejet doublon hash (test unitaire).
+
+### EF-59 — Dashboard trésorerie (vue « client »)
+- Vue d'accueil du rôle client : solde bancaire actuel (dernier sync Powens), CA du mois en cours, charges du mois, **TVA due** (lecture seule, calculée depuis la compta — le client ne déclare pas), évolution 12 mois (CA, dépenses).
+- Prévisionnel de trésorerie 30/60/90 jours : solde actuel + encaissements attendus (factures out non payées à échéance) − dépenses récurrentes − TVA due.
+- V-DASH-1 : chiffres du dashboard = agrégats de la compta locale, exacts (test unitaire sur fixture).
+- V-DASH-2 : prévisionnel 30/60/90 j calculé avec factures en attente (test unitaire).
+
+### EF-60 — Messagerie expert-comptable ↔ client
+- Fil de messages par client, entre rôles `expert` et `client` (store `messages`, sync via le blob chiffré existant + SSE EF-28 pour le quasi temps réel).
+- Commentaires attachés à un document ou une transaction (`doc_id`), @mentions, demandes de justificatifs de l'expert → notification côté client.
+- Le client répond depuis son espace, sans email (comme Pennylane « Documents partagés » + commentaires).
+- V-MSG-1 : envoi expert→client reçu en quasi temps réel (SSE) et persisté (e2e 2 postes).
+- V-MSG-2 : commentaire attaché à une facture visible des deux côtés (e2e).
+
+### EF-61 — Gestion des tiers : clients et fournisseurs
+- Onglet **Tiers** dédié : liste des clients et fournisseurs du client (type `client` / `fournisseur` / `les_deux`), avec recherche (raison sociale, SIREN, email).
+- Fiche tiers : raison sociale, SIREN, forme juridique, adresse (rue, CP, ville, pays), email, téléphone, **IBAN/BIC** (pour le paiement des factures in), délai de paiement par défaut (jours), **compte comptable auto** (411xxx pour client, 401xxx pour fournisseur, préfixé au numéro de tiers).
+- Un tiers utilisé dans un document ne peut pas être supprimé, seulement archivé (même règle que le catalogue).
+- Le rôle `client` gère ses propres tiers (CRUD) ; l'expert-comptable voit la même liste en lecture.
+- La création d'une facture/devis out pré-remplit l'échéance depuis le délai de paiement du tiers ; le paiement d'une facture in utilise l'IBAN du tiers.
+- V-TIER-1 : CRUD tiers + compte 411/401 auto attribué (test unitaire + e2e).
+- V-TIER-2 : échéance facture = date facture + délai du tiers (test unitaire).
+- V-TIER-3 : tiers utilisé dans un document → archivage seul (test unitaire).
+
+### EF-62 — Conversion devis → facture out
+- Depuis un devis en statut `brouillon` ou `envoye`, bouton **« Convertir en facture »** : crée une facture `out` en statut `brouillon`, pré-remplie (tiers, lignes copiées avec catalogue_id, totaux recalculés, échéance = date conversion + délai du tiers), avec un **lien `devis_id`** vers le devis d'origine.
+- Le devis passe en statut `converti` (non modifiable, non reconvertible).
+- La validation de la facture générée produit les écritures (EF-54) ; aucune écriture n'est produite à la conversion elle-même (tant que la facture reste brouillon).
+- Le PDF de la facture générée mentionne le devis d'origine (« Facture établie sur la base du devis n° … »).
+- V-CNV-1 : conversion → facture brouillon pré-remplie, devis `converti`, lien `devis_id` (test unitaire + e2e).
+- V-CNV-2 : pas d'écriture comptable tant que la facture n'est pas validée (test unitaire).
+- V-CNV-3 : double conversion du même devis impossible (test unitaire).
+
+### EF-63 — Gestion des stocks de marchandises
+- Les produits de type `marchandise` ont un **stock en quantité** (`stock_qty`) et un seuil d'alerte (`stock_alerte`).
+- Validation d'une facture out contenant des marchandises → décrément du stock ; validation d'une facture in (réception fournisseur) → incrément.
+- Le dashboard affiche les marchandises sous le seuil d'alerte.
+- Pas de valorisation de stock en v1 (pas de calcul CMP/PEPS — la valorisation reste comptable via les écritures d'achat/vente).
+- V-STK-1 : décrément/incrément du stock aux bonnes étapes (test unitaire).
+- V-STK-2 : alerte dashboard sous le seuil (test unitaire + e2e).
+
+## 4. Organisation des vues et des fichiers
+
+Flow est une **SPA monopage** : tout tient dans `app/templates/index.html` (plus `login.html` pour la connexion), le CSS dans `app/static/css/style.css`, et **un module JS par fonctionnalité** dans `app/static/js/`, orchestré par `main.js`.
+
+### 4.1 Convention existante (à respecter telle quelle)
+
+- **Onglet principal** = paire `button#tab-<slug>[role=tab]` + `section#panel-<slug>[role=tabpanel]` dans `index.html`. Exemple existant : `tab-ecritures`/`panel-ecritures`, `tab-comptes`/`panel-comptes`, `tab-clients`/`panel-clients`.
+- **Sous-onglets** à l'intérieur d'un panel : `button.sub-tab[data-sub="<slug>"]` + table `table#<slug>-table` (exemple : les sous-onglets Bilan/IS/TVA/… dans `panel-traitement`).
+- **Un module JS par vue** : `app/static/js/<slug>.js` rend le contenu de son panel via la grille partagée `renderEditableGrid()` (`grid.js`) et le bus d'événements (`bus.js`). `main.js` importe tous les modules, branche les onglets et applique la visibilité par rôle via `applyRoleVisibility()` (attribut `hidden` sur le `tab-*`).
+- **Stockage** : un store IndexedDB par domaine dans `db-local.js` (schéma local), persistance chiffrée via `sync.js`.
+- **Règles** : chaque champ/bouton a un id unique (EF-16) ; aucune logique métier côté serveur.
+
+### 4.2 Vues du rôle « client » (nouvelles, à créer)
+
+| Vue (onglet) | HTML (index.html) | Module JS | Store IndexedDB | EF |
+|---|---|---|---|---|
+| Tableau de bord | `tab-dashboard` / `panel-dashboard` | `app/static/js/client-ui.js` + logique `app/static/js/dashboard.js` | lecture agrégée (écritures, doc_commerciaux, banque_powens) | EF-59 |
+| Documents commerciaux | `tab-documents` / `panel-documents` avec sous-onglets `data-sub="out"`, `"in"`, `"devis"` | `app/static/js/client-ui.js` + logique `app/static/js/commerce.js` | `doc_commerciaux` | EF-52, EF-54, EF-55, EF-62 |
+| Tiers (clients/fournisseurs) | `tab-tiers` / `panel-tiers` avec sous-onglets `data-sub="clients"`, `"fournisseurs"` | `app/static/js/client-ui.js` + `app/static/js/tiers.js` (étendu : IBAN, délai, compte auto) | `tiers` | EF-61 |
+| Catalogue | `tab-catalogue` / `panel-catalogue` avec sous-onglets `data-sub="services"`, `"marchandises"` | `app/static/js/client-ui.js` + logique `app/static/js/catalogue.js` | `catalogue` | EF-53, EF-63 |
+| Banque | `tab-banque` / `panel-banque` (connexion Powens + comptes + transactions + rapprochement) | `app/static/js/banque.js` (nouveau, s'appuie sur `rapprochement.js`) | `banque_powens` | EF-57 |
+| Notes de frais | `tab-notefrais-client` / `panel-notefrais-client` (création photo/import + liste) | `app/static/js/client-ui.js` + `notefrais.js` (complété) | `notesfrais` | EF-58 |
+| Messagerie | `tab-messages` / `panel-messages` | `app/static/js/client-ui.js` + logique `app/static/js/messages.js` (SSE `sync.js`) | `messages` | EF-60 |
+
+Éditeur de document (devis/facture) : **modale** `div#modal-document` dans `index.html`, rendue par `client-ui.js` (pas un onglet), ouverte depuis la liste ou « Nouveau ».
+
+### 4.3 Visibilité par rôle
+
+`applyRoleVisibility()` dans `main.js` devient :
+
+```js
+// rôle client : dashboard, documents, tiers, catalogue, banque, notes de frais, messagerie visibles
+//               : ecritures, comptes, exercices, traitement, cerfa, changes, fec, immobilisations,
+//                 inventaire, analytique, clients (cabinet), utilisateurs, modeles masqués
+```
+
+- Le rôle `client` ne voit aucun onglet comptable ; inversement les onglets `tab-clients` (cabinet) et `tab-users` restent réservés administrateur/expert-comptable.
+- V-ORG-1 : connexion en rôle `client` → seuls les onglets client sont visibles (`hidden` sur les autres), test e2e sur `index.html`.
+- V-ORG-2 : chaque nouvelle vue a son module JS dédié et son store, conformément au tableau §4.2 (revue de code + test e2e de navigation).
+
+## 5. Règles de gestion transverses
+
+- Toute donnée métier est côté client chiffrée (schéma v13) ; le serveur ne voit que des blobs (règle absolue §0).
+- Powens : scope AIS-only, credentials chiffrés locaux, jamais de scope `payments` demandé.
+- SuperPDP (PA) : inbound/outbound comme EF-34, credentials chiffrés locaux.
+- Numérotation, totaux, formatage fr-FR (EF-48) appliqués partout.
+- Chaque champ/bouton de l'IHM a un id unique + test (EF-16).
+- Tests : Vitest unitaires par module JS + e2e Playwright par parcours client (création facture, envoi, paiement in, note de frais photo, dashboard, message).
+
+## 6. Hors périmètre v1 (phase 2)
+
+Compte pro/banque propre (partenariat), webapp Android native, signature électronique devis, paiement CB en ligne intégré, paie avancée, multi-devises, TVA/liasse côté client (reste cabinet).

@@ -18,8 +18,20 @@ function nouvelId() {
 
 // --- CRUD ---
 
+// EF-61 (MVP client) : compte auxiliaire automatique — 411xxx pour les clients,
+// 401xxx pour les fournisseurs (préfixe + id numérique du tiers).
+export function compteAutoTiers(type, id) {
+  const base = type === 'client' ? '411' : type === 'fournisseur' ? '401' : null;
+  if (!base) return null;
+  return `${base}${String(id).slice(-6).padStart(6, '0')}`;
+}
+
+// Champs « fiche tiers » du MVP client (EF-61) : coordonnées complètes, IBAN/BIC
+// pour le paiement des factures in, délai de paiement par défaut.
+export const CHAMPS_TIERS_CLIENT = ['email', 'telephone', 'adresse', 'cp', 'ville', 'pays', 'iban', 'bic', 'delai_paiement_jours'];
+
 // Anti-doublon (V-TRS-5) : même nom normalisé + même type -> tiers existant renvoyé.
-export async function creerTiers({ type, nom, siret = null, compte_aux = null }) {
+export async function creerTiers({ type, nom, siret = null, compte_aux = null, ...extra }) {
   if (!TYPES_TIERS.includes(type)) return { error: `type invalide : ${type}` };
   nom = String(nom || '').trim();
   if (!nom) return { error: 'nom vide' };
@@ -29,14 +41,19 @@ export async function creerTiers({ type, nom, siret = null, compte_aux = null })
   if (existant) return { tiers: existant, created: false };
   const tiers = {
     id: nouvelId(), type, nom, nom_norm: norm,
-    siret: siretNorm(siret), compte_aux,
+    siret: siretNorm(siret), compte_aux: null,
+    archive: false,
     created_at: new Date().toISOString(),
   };
+  for (const k of CHAMPS_TIERS_CLIENT) {
+    if (extra[k] !== undefined) tiers[k] = k === 'delai_paiement_jours' ? Number(extra[k]) || 30 : extra[k];
+  }
+  tiers.compte_aux = compte_aux || compteAutoTiers(type, tiers.id);
   await put('tiers', tiers);
   return { tiers, created: true };
 }
 
-export async function modifierTiers(id, { nom = null, siret = null, compte_aux = null }) {
+export async function modifierTiers(id, { nom = null, siret = null, compte_aux = null, ...extra }) {
   const tous = await getAll('tiers');
   const t = tous.find((x) => x.id === id);
   if (!t) return { error: 'tiers introuvable' };
@@ -48,6 +65,20 @@ export async function modifierTiers(id, { nom = null, siret = null, compte_aux =
   }
   if (siret !== null) t.siret = siretNorm(siret);
   if (compte_aux !== null) t.compte_aux = compte_aux;
+  for (const k of CHAMPS_TIERS_CLIENT) {
+    if (extra[k] !== undefined) t[k] = k === 'delai_paiement_jours' ? Number(extra[k]) || 30 : extra[k];
+  }
+  await put('tiers', t);
+  return { tiers: t };
+}
+
+// EF-61 (V-TIER-3) : un tiers utilisé dans un document commercial ne peut pas
+// être supprimé, seulement archivé (même règle que le catalogue, comme Pennylane).
+export async function archiverTiers(id) {
+  const tous = await getAll('tiers');
+  const t = tous.find((x) => x.id === id);
+  if (!t) return { error: 'tiers introuvable' };
+  t.archive = true;
   await put('tiers', t);
   return { tiers: t };
 }
@@ -58,8 +89,10 @@ export async function supprimerTiers(id) {
   if (!tous.find((t) => t.id === id)) return { error: 'tiers introuvable' };
   const ecritures = await getAll('ecritures');
   const lignes = await getAll('releve_lignes');
-  if (ecritures.some((e) => e.tiers_id === id) || lignes.some((l) => l.tiers_id === id)) {
-    return { error: 'tiers référencé par des écritures ou des lignes de relevé' };
+  const docs = await getAll('doc_commerciaux');
+  if (ecritures.some((e) => e.tiers_id === id) || lignes.some((l) => l.tiers_id === id)
+    || docs.some((d) => d.tiers_id === id)) {
+    return { error: 'tiers référencé par des écritures, des lignes de relevé ou des documents' };
   }
   await del('tiers', id);
   return { ok: true };
@@ -87,7 +120,7 @@ export async function listerTiers(type) {
   const tous = await getAll('tiers');
   const ecritures = await getAll('ecritures');
   return tous
-    .filter((t) => t.type === type)
+    .filter((t) => t.type === type && !t.archive)
     .sort((a, b) => a.nom.localeCompare(b.nom))
     .map((t) => ({
       ...t,
