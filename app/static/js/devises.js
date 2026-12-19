@@ -102,8 +102,10 @@ export async function calculerEcartsCloture({ dateCloture, ecritures, comptes, j
   return { ecarts, ecritures: ecrituresOut };
 }
 
-// Écart de change RÉALISÉ au règlement (art. 322-1, comptes 666/767) : comparaison du
-// taux de l'écriture d'origine et du taux du jour de règlement.
+// Écart de change RÉALISÉ au lettrage du paiement (art. 322-1, comptes 666/767) :
+// date de règlement = date de l'écriture de paiement lettrée ; taux du jour de
+// règlement récupéré en ligne (BCE). Paiement en plusieurs fois : `soldeDevise` est
+// la SEULE part soldée à ce paiement (FIFO / taux moyen pondéré côté appelant).
 // ecart > 0 -> gain 767 (crédit) ; ecart < 0 -> perte 666 (débit). Écriture OD brouillon.
 export async function calculerEcartReglement({ soldeDevise, devise, tauxOrigine, dateReglement, compteAuxId, comptes, journaux, fetchImpl = fetch }) {
   const tauxReglement = await tauxEnLigne(devise, dateReglement, fetchImpl);
