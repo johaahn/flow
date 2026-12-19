@@ -402,9 +402,13 @@
       </div>
       <div id="sub-superpdp" class="sub-panel" hidden>
         <h3>SuperPDP — récupérer les factures électroniques (achat &amp; vente)</h3>
-        <p class="hint">Appels API directs depuis le navigateur (zéro connaissance serveur) : les identifiants SuperPDP restent en local, chiffrés dans le blob de synchro.</p>
+        <p class="hint">Appels API directs depuis le navigateur (zéro connaissance serveur) : quoi qu'il arrive, seuls des identifiants/tokens restent en local, chiffrés dans le blob de synchro — jamais côté serveur.</p>
         <form id="superpdp-config-form">
           <div class="form-row">
+            <label><input type="radio" id="superpdp-mode-own" name="superpdp-mode" value="own" checked /> Mon compte SuperPDP (identifiants à fournir)</label>
+            <label><input type="radio" id="superpdp-mode-flow" name="superpdp-mode" value="flow" /> Via Flow (provisionnement automatique, zéro saisie)</label>
+          </div>
+          <div class="form-row" id="superpdp-own-fields">
             <label for="superpdp-base">URL API</label>
             <input id="superpdp-base" type="url" placeholder="https://api.superpdp.tech" />
             <label for="superpdp-client-id">Client ID</label>
@@ -412,6 +416,9 @@
             <label for="superpdp-client-secret">Client secret</label>
             <input id="superpdp-client-secret" type="password" autocomplete="off" />
             <button type="submit" id="btn-superpdp-save">Enregistrer la configuration</button>
+          </div>
+          <div class="form-row" id="superpdp-flow-fields" hidden>
+            <button type="button" id="btn-superpdp-flow">Connecter via Flow</button>
           </div>
         </form>
         <div class="form-row">

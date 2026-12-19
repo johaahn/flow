@@ -515,3 +515,105 @@ def banque_ocr():
         if not lignes:
             out.append({"source": upload.filename, "lignes": [], "erreur": "Aucune ligne reconnue"})
     return jsonify({"ok": True, "lignes": out})
+
+
+def _http_post_form(url: str, body: str, headers: dict) -> dict:
+    import urllib.request
+
+    req = urllib.request.Request(url, data=body.encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return _json.loads(resp.read())
+
+
+@api_bp.route("/connecteurs/superpdp/authorize-url", methods=["GET"])
+def connecteur_superpdp_authorize_url():
+    """EF-51 V-CONN-3 : URL d'autorisation OAuth2.1 de l'app « master » Flow pour le
+    provisioning mode 'flow'. Le secret de l'app ne sort jamais du serveur."""
+    user, err = _require_user()
+    if err:
+        return err
+    import os
+    from urllib.parse import urlencode
+
+    client_id = os.environ.get("SUPERPDP_CLIENT_ID", "")
+    redirect_uri = os.environ.get("SUPERPDP_REDIRECT_URI", "")
+    base = os.environ.get("SUPERPDP_BASE_URL", "https://api.superpdp.tech").rstrip("/")
+    if not client_id or not redirect_uri:
+        return jsonify({"ok": False, "error": "SUPERPDP_CLIENT_ID/REDIRECT_URI non configurés"}), 502
+    query = urlencode({
+        "response_type": "code",
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "login_hint": request.args.get("login_hint", ""),
+    })
+    return jsonify({"ok": True, "authorize_url": f"{base}/oauth2/authorize?{query}"})
+
+
+@api_bp.route("/connecteurs/superpdp/token", methods=["POST"])
+def connecteur_superpdp_token():
+    """EF-51 V-CONN-3 : échange UNIQUE du code OAuth contre les tokens, côté serveur
+    (env SUPERPDP_CLIENT_SECRET, jamais exposé). Les tokens sont renvoyés une seule
+    fois au navigateur (enregistrement mode 'flow' dans le coffre chiffré client)
+    puis oubliés — proxy zéro rétention."""
+    user, err = _require_user()
+    if err:
+        return err
+    import os
+    from urllib.parse import urlencode
+
+    code = (request.get_json(silent=True) or {}).get("code", "")
+    if not code:
+        return jsonify({"ok": False, "error": "Champ 'code' manquant"}), 400
+    client_id = os.environ.get("SUPERPDP_CLIENT_ID", "")
+    client_secret = os.environ.get("SUPERPDP_CLIENT_SECRET", "")
+    redirect_uri = os.environ.get("SUPERPDP_REDIRECT_URI", "")
+    base = os.environ.get("SUPERPDP_BASE_URL", "https://api.superpdp.tech").rstrip("/")
+    if not client_id or not client_secret or not redirect_uri:
+        return jsonify({"ok": False, "error": "SUPERPDP_CLIENT_ID/SECRET/REDIRECT_URI non configurés"}), 502
+    body = urlencode({
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": redirect_uri,
+        "client_id": client_id,
+        "client_secret": client_secret,
+    })
+    try:
+        tokens = _http_post_form(
+            f"{base}/oauth2/token", body,
+            {"Content-Type": "application/x-www-form-urlencoded"},
+        )
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"échange code SuperPDP: {exc}"}), 502
+    return jsonify({"ok": True, "tokens": tokens, "app_client_id": client_id})
+
+
+@api_bp.route("/connecteurs/powens/user", methods=["POST"])
+def connecteur_powens_user():
+    """EF-51 V-CONN-4 : crée un utilisateur Powens sous l'app console Flow et renvoie
+    son access token permanent UNE fois au navigateur (mode 'flow', coffre chiffré client).
+    Zéro rétention serveur. Le consentement bancaire reste dans la webview Powens (DSP2)."""
+    user, err = _require_user()
+    if err:
+        return err
+    import os
+    from urllib.parse import urlencode
+
+    client_id = os.environ.get("POWENS_CLIENT_ID", "")
+    client_secret = os.environ.get("POWENS_CLIENT_SECRET", "")
+    base = os.environ.get("POWENS_BASE_URL", "https://api.powens.com").rstrip("/")
+    token_path = os.environ.get("POWENS_TOKEN_PATH", "/auth/access_token")
+    if not client_id or not client_secret:
+        return jsonify({"ok": False, "error": "POWENS_CLIENT_ID/SECRET non configurés"}), 502
+    body = urlencode({
+        "grant_type": "client_credentials",
+        "client_id": client_id,
+        "client_secret": client_secret,
+    })
+    try:
+        tokens = _http_post_form(
+            f"{base}{token_path}", body,
+            {"Content-Type": "application/x-www-form-urlencoded"},
+        )
+    except Exception as exc:
+        return jsonify({"ok": False, "error": f"création utilisateur Powens: {exc}"}), 502
+    return jsonify({"ok": True, "access_token": tokens.get("access_token", ""), "app_client_id": client_id})
