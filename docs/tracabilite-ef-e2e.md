@@ -15,7 +15,7 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 | EF-2 | Synchro multi-fenêtres | E2E | `us-multi-postes.spec.ts` | ✅ |
 | EF-3 | Pas de duplication des ordres | E2E | `us-multi-postes.spec.ts` | ✅ |
 | EF-4 | Filtres de la liste | E2E | `us-filtres.spec.ts` | ✅ |
-| EF-5 | Recherche progressive | 🧪 Vitest (`autocomplete.test.js`) + ⏳ US-RECHERCHE-1 | — | ⏳ |
+| EF-5 | Recherche progressive | E2E | `us-recherche-theme.spec.ts` US-RECHERCHE-1 | ✅ |
 | EF-6 | Comptes | E2E | `us-comptes-exercices.spec.ts` | ✅ |
 | EF-7 | Exercices | E2E | `us-comptes-exercices.spec.ts` | ✅ |
 | EF-8 | État brouillon/validé/erreur | E2E | `us-expert-comptable.spec.ts` EC-06 | ✅ |
@@ -25,12 +25,12 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 | EF-12 | Vues et menu de navigation | E2E | `us-client-mvp.spec.ts` (visibilité onglets par rôle) | ✅ |
 | EF-13 | Vue Traitement (Bilan, IS, TVA) | E2E | `us-traitements.spec.ts`, `us-documents.spec.ts`, `us-tva-ca3.spec.ts` | ✅ |
 | EF-14 | Vue Cerfa & EDI | E2E | `us-teledec.spec.ts`, `us-cfe-cvae.spec.ts`, `us-tva-ca3.spec.ts` | ✅ |
-| EF-15 | Thème / contraste | ⏳ US-THEME-1 | — | ⏳ |
+| EF-15 | Thème / contraste | E2E | `us-recherche-theme.spec.ts` US-THEME-1 | ✅ |
 | EF-16 | Couverture test de chaque élément IHM | 🧪 méta-test Vitest `ihm-coverage.test.js` (défini comme couche de vérification) | — | 🧪 |
 | EF-17 | Banque : PDF → écritures à valider | E2E | `us-banque.spec.ts`, `us-rapprochement.spec.ts` | ✅ |
 | EF-18 | Protocole de stockage client/serveur | E2E + pytest | `zero-knowledge.spec.ts`, `tests/` (sync) | ✅ |
-| EF-19 | Documents : pipeline OCR → LLM → brouillons | 🧪 Vitest (`documents*.test.js`) + ⏳ US-DOC-OCR-1 | — | ⏳ |
-| EF-20 | Lien document ↔ écriture | 🧪 Vitest + ⏳ US-DOC-LIEN-1 | — | ⏳ |
+| EF-19 | Documents : pipeline OCR → LLM → brouillons | E2E | `us-documents-ocr.spec.ts` US-DOC-OCR-1 | ✅ |
+| EF-20 | Lien document ↔ écriture | E2E | `us-documents-ocr.spec.ts` US-DOC-LIEN-1 | ✅ |
 | EF-21 | Pièce jointe anti-doublons | E2E | `us-pieces.spec.ts` | ✅ |
 | EF-22 | Tableau des écritures proposées | E2E | `us-banque.spec.ts`, `us-rapprochement.spec.ts` | ✅ |
 | EF-23 | Interface MCP (LLM externe) | E2E agentique + `node --test` Electron | `agent.login.spec.ts` | ✅ |
@@ -39,19 +39,19 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 | EF-26 | Base utilisateurs chiffrée | E2E | `zero-knowledge.spec.ts` | ✅ |
 | EF-27 | Script d'analyse des bases | 🧪 pytest (outil interne, pas d'IHM) | — | 🧪 |
 | EF-28 | Notification quasi temps réel | E2E | `us-multi-postes.spec.ts`, `us-historique.spec.ts` | ✅ |
-| EF-29 | État de connexion / synchro en attente | ⏳ US-SYNC-STATUT-1 | — | ⏳ |
+| EF-29 | État de connexion / synchro en attente | E2E | `us-sync-statut.spec.ts` US-SYNC-STATUT-1 | ✅ |
 | EF-30 | Liasse fiscale éditable | E2E | `us-liasse-annexe.spec.ts`, `us-cfe-cvae.spec.ts` | ✅ |
 | EF-31 | Ergonomie générale | ⏳ revue IHM + US-ERGonomie | — | ⏳ |
 | EF-32 | Sessions d'import / relevés | E2E | `us-import-fec.spec.ts` | ✅ |
 | EF-33 | Vue Tiers | E2E | `us-recouvrement.spec.ts`, `us-client-mvp.spec.ts` US-CLIENT-TIER-* | ✅ |
-| EF-34 | Connecteur SuperPDP | 🧪 Vitest + ⏳ US-PDP-1 | — | ⏳ |
-| EF-35 | Facture-X (hors SuperPDP) | 🧪 Vitest (`facturex.test.js`) + ⏳ US-FX-1 | — | ⏳ |
+| EF-34 | Connecteur SuperPDP | E2E (fetch mocké) | `us-superpdp-facturex.spec.ts` US-PDP-1 | ✅ |
+| EF-35 | Facture-X (hors SuperPDP) | E2E | `us-superpdp-facturex.spec.ts` US-FX-1 | ✅ |
 | EF-36 | Notes de frais | E2E | `us-paie-dsn.spec.ts`, `us-client-mvp.spec.ts` US-CLIENT-NF-* | ✅ |
 | EF-37 | Lien facture validée → écritures | E2E | `us-client-mvp.spec.ts` US-CLIENT-DOC-2 | ✅ |
-| EF-38 | Régénération d'un groupe | 🧪 Vitest + ⏳ US-REG-1 | — | ⏳ |
-| EF-39 | Statut SuperPDP des factures | ⏳ US-PDP-STATUT-1 | — | ⏳ |
+| EF-38 | Régénération d'un groupe | E2E | `us-imports-avances.spec.ts` US-REG-1 | ✅ |
+| EF-39 | Statut SuperPDP des factures | E2E (fetch mocké) | `us-superpdp-facturex.spec.ts` US-PDP-STATUT-1 | ✅ |
 | EF-40 | Pipeline d'import unique | E2E | `us-import-fec.spec.ts` | ✅ |
-| EF-41 | Devises étrangères | 🧪 Vitest + ⏳ US-DEVISE-1 | — | ⏳ |
+| EF-41 | Devises étrangères | E2E (champs FEC Montantdevise/Idevise + catalogue devise) | `us-imports-avances.spec.ts` US-DEVISE-1 — écarts de change DEV-5+ : 🧪 Vitest | ✅ |
 | EF-43 | Apprentissage libellé → compte | 🧪 `node --test electron/` (`proposer_compte`) | — | 🧪 |
 | EF-44 | Proposition de compte par LLM | 🧪 `node --test electron/` (chaîne mockée) | — | 🧪 |
 | EF-45..47 | Parcours expert-comptable | E2E | `us-expert-comptable.spec.ts` | ✅ |
@@ -67,8 +67,8 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 | EF-52 | Documents commerciaux | `us-client-mvp.spec.ts` | US-CLIENT-DOC-1, DOC-5 | ✅ |
 | EF-53 | Catalogue | `us-client-mvp.spec.ts` | US-CLIENT-CAT-1..3 | ✅ |
 | EF-54 | Éditeur facture out + envoi | `us-client-mvp.spec.ts` | US-CLIENT-DOC-1, DOC-2, DOC-4 | ✅ |
-| EF-55 | Devis : PDF téléchargeable | `us-client-mvp.spec.ts` | US-CLIENT-DOC-4 (PDF) — ⏳ US-DEVIS-PDF-1 dédié | ⏳ |
-| EF-56 | Paiement facture « in » | — | ⏳ US-CLIENT-PAY-1 à écrire | ⏳ |
+| EF-55 | Devis : PDF téléchargeable | `us-client-mvp.spec.ts` | US-DEVIS-PDF-1 | ✅ |
+| EF-56 | Paiement facture « in » | `us-client-mvp.spec.ts` | US-CLIENT-PAY-1 | ✅ |
 | EF-57 | Banque Powens read-only | `us-client-mvp.spec.ts` | US-CLIENT-BNQ-1..3 | ✅ |
 | EF-58 | Notes de frais (photo/import) | `us-client-mvp.spec.ts` | US-CLIENT-NF-1..7 | ✅ |
 | EF-59 | Dashboard trésorerie | `us-client-mvp.spec.ts` | US-CLIENT-DASH-1..3 | ✅ |
@@ -81,8 +81,8 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 
 - Toute PR ajoutant une EF-xx met à jour cette matrice **et** le test E2E correspondant
   dans la même PR (Definition of Done, `docs/strategie-tests.md` §6.4).
-- Les entrées ⏳ constituent le backlog E2E : elles doivent disparaître (passer ✅) avant
-  qu'une version ne soit considérée comme livrée.
+- Les entrées ⏳ constituent le backlog E2E restant (EF-31 : revue IHM, pas de test
+  automatisable) : toute nouvelle exigence démarre directement ✅ ou 🧪 justifiée.
 - Collision d'ID à corriger : **EF-51** est défini deux fois (connecteurs dual-mode dans
   `exigences-edition-ecritures.md`, rôle client dans `exigences-client-mvp.md`) — renommer
   l'un des deux (ex. EF-64 pour le rôle client) à la prochaine édition des documents.

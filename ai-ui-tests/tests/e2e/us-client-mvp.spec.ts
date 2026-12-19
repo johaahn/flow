@@ -493,3 +493,71 @@ test('US-CLIENT-MSG-3 : un commentaire peut être attaché à un document', asyn
   expect(liste).toHaveLength(1);
   expect(liste[0].body).toBe('Pièce jointe à la facture');
 });
+
+// ---------- EF-55 / EF-56 — 2 stories ----------
+
+// EF-55 : un devis génère un PDF téléchargeable localement (préfixe DE-).
+test('US-DEVIS-PDF-1 : le PDF d\'un devis est téléchargé localement (EF-55)', async ({ page }) => {
+  await loginAsClient(page, 'devis-pdf');
+  await creerTiersClient(page);
+  await page.evaluate(async () => {
+    const tiers = await import('/static/js/tiers.js');
+    const commerce = await import('/static/js/commerce.js');
+    const { tiers: t } = await tiers.creerTiers({ type: 'client', nom: 'ACME-DEV' });
+    await commerce.creerDocument({
+      type: 'devis', sens: 'out', tiers_id: t.id, date: new Date().toISOString().slice(0, 10),
+      lignes: [{ description: 'Prestation', qty: 1, prix_ht: 500, tva_taux: 20 }],
+    });
+  });
+  await page.locator('#tab-documents').click();
+  await page.locator('#subtab-doc-devis').click();
+  const dl = page.waitForEvent('download');
+  await page.locator('.doc-pdf').first().click();
+  const download = await dl;
+  expect(download.suggestedFilename()).toMatch(/^DEV-.*\.pdf$/);
+  const fs = await import('node:fs');
+  const content = fs.readFileSync(await download.path());
+  expect(content.subarray(0, 5).toString()).toBe('%PDF-');
+});
+
+// EF-56 : paiement d'une facture fournisseur -> statut Payée + écritures 401/512 (règlement BQ).
+test('US-CLIENT-PAY-1 : payer une facture "in" -> statut Payée + écritures 401/512 (EF-56)', async ({ page }) => {
+  await loginAsClient(page, 'pay-in');
+  const res = await page.evaluate(async () => {
+    const tiers = await import('/static/js/tiers.js');
+    const commerce = await import('/static/js/commerce.js');
+    const db = await import('/static/js/db-local.js');
+    const { tiers: f } = await tiers.creerTiers({ type: 'fournisseur', nom: 'Fournisseur PAY' });
+    const r = await commerce.creerDocument({
+      type: 'facture', sens: 'in', tiers_id: f.id, date: new Date().toISOString().slice(0, 10),
+      lignes: [{ description: 'Achat', qty: 1, prix_ht: 100, tva_taux: 20 }],
+    });
+    const pay = await commerce.enregistrerPaiementIn(r.doc.id, {
+      date: new Date().toISOString().slice(0, 10), montant: 120, banqueRef: 'REF-BQ-1',
+    });
+    const doc = (await db.getAll('doc_commerciaux')).find((d) => d.id === r.doc.id);
+    const ecritures = (await db.getAll('ecritures')).filter((e) => e.document_id === r.doc.id);
+    return {
+      statut: doc.statut, paiement: doc.paiement, nbEcritures: ecritures.length,
+      lignes: ecritures.map((e) => ({ compte: e.compte_id, debit: e.debit, credit: e.credit })),
+    };
+  });
+  expect(res.statut).toBe('paye');
+  expect(res.paiement.montant).toBe(120);
+  expect(res.paiement.banque_ref).toBe('REF-BQ-1');
+  expect(res.nbEcritures).toBe(2);
+  // règlement : 401 au débit, 512 au crédit
+  const comptes = await page.evaluate(async () => {
+    const db = await import('/static/js/db-local.js');
+    return (await db.getAll('comptes')).map((c) => ({ id: c.id, numero: c.numero }));
+  });
+  const byId = Object.fromEntries(comptes.map((c) => [c.id, c.numero]));
+  const debits = res.lignes.filter((l) => l.debit > 0).map((l) => byId[l.compte]);
+  const credits = res.lignes.filter((l) => l.credit > 0).map((l) => byId[l.compte]);
+  expect(debits.some((n) => String(n).startsWith('401'))).toBe(true);
+  expect(credits.some((n) => String(n).startsWith('512'))).toBe(true);
+  // UI : sous-onglet "Factures reçues", la facture apparaît Payée
+  await page.locator('#tab-documents').click();
+  await page.locator('#subtab-doc-in').click();
+  await expect(page.locator('#doc-com-table')).toContainText(/pay/i);
+});
