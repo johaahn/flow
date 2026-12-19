@@ -1,4 +1,4 @@
-// USER STORY (EF-45 + tenue complète) :
+// USER STORY (EF-45, EF-46, EF-47, EF-48 + tenue : EF-1, EF-8, EF-13) :
 // « En tant qu'expert-comptable, je déroule le cycle annuel complet d'un client :
 // création de la société avec un premier exercice allongé (< 1 an ou > 12 mois),
 // tenue de comptabilité (saisies vente/achat/banque), calcul de la TVA, calcul de

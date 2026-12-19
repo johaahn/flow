@@ -1,4 +1,5 @@
 // USER STORY (recouvrement clients) :
+// EF couverts : EF-33 (vue Tiers, échéancier clients)
 // « En tant que comptable, je vois l'échéancier des créances clients (411*),
 // les retards, et je génère les lettres de relance en PDF. »
 

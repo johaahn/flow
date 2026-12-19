@@ -1,4 +1,5 @@
 // USER STORY (CFE/CVAE) :
+// EF couverts : EF-14 (vue Cerfa & EDI), EF-30 (liasse fiscale)
 // « En tant que comptable, je calcule la CFE (1447) et la CVAE (1335) de
 // l'exercice depuis la comptabilité et je transmets la déclaration en EDI. »
 

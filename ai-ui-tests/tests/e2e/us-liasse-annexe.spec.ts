@@ -1,4 +1,5 @@
 // USER STORY (annexe comptable) :
+// EF couverts : EF-30 (liasse fiscale éditable)
 // « En tant que comptable, je renseigne les faits marquants de l'exercice et
 // je télécharge l'annexe jointe à la liasse fiscale (XML/PDF). »
 

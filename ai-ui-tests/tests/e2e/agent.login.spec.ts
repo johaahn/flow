@@ -1,4 +1,5 @@
 // Test « agentique » : exécuté avec un agent de code (Claude Code, Cursor…)
+// EF couverts : EF-23 (contrôle MCP de l'app par LLM externe)
 // connecté au serveur MCP Playwright (voir mcp/playwright-mcp.json).
 //
 // Consigne à donner à l'agent en langage naturel :

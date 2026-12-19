@@ -1,4 +1,5 @@
 // USER STORY (EF-49) : pour chaque CERFA supporté, prévisualiser la liasse générée
+// EF couverts : EF-14 (vue Cerfa & EDI), EF-49 (Teledec marque blanche)
 // depuis les écritures, transmettre à TELEDEC (mock), poller le statut, et afficher
 // tous les types d'erreurs (états TELEDEC, erreurs DGFiP, transport, hors ligne).
 

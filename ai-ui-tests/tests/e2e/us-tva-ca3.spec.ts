@@ -1,4 +1,5 @@
 // USER STORY (déclaration TVA) :
+// EF couverts : EF-13 (vue Traitement / TVA), EF-14 (Cerfa & EDI)
 // « En tant que comptable, je saisis des écritures avec TVA, puis je génère
 // la déclaration CA3 (cerfa 3310-CA3) de la période et la transmets en EDI. »
 

@@ -1,4 +1,5 @@
 // USER STORY (EF-17) :
+// EF couverts : EF-17, EF-22 (tableau des écritures proposées)
 // « En tant que comptable, je dépose le PDF d'un relevé bancaire : les lignes
 //  sont reconnues par l'OCR (zéro rétention côté serveur), proposées dans la
 //  vue Banque, et en cliquant sur « Valider » une écriture brouillon est créée. »

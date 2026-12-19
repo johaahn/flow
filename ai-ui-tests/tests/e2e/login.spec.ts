@@ -1,3 +1,4 @@
+// EF couverts : EF-11 (rôles utilisateurs et droits d'accès)
 import { test, expect } from '@playwright/test';
 
 test('connexion réussie affiche le message de bienvenue', async ({ page }) => {

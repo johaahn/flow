@@ -1,4 +1,5 @@
 // USER STORY (EF-2 / synchro multi-postes) :
+// EF couverts : EF-2, EF-3 (pas de duplication des ordres), EF-28 (notification quasi temps réel)
 // « En tant que comptable travaillant sur deux postes, je saisis une écriture
 //  sur le poste A et je la synchronise ; sur le poste B (même compte), à la
 //  connexion, l'écriture apparaît automatiquement (pull du blob chiffré). »

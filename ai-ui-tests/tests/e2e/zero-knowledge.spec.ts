@@ -1,4 +1,5 @@
 // E2E zéro connaissance contre la vraie app Flask (projet « flask », port 5001) :
+// EF couverts : EF-18 (protocole de stockage), EF-26 (base utilisateurs chiffrée)
 // 1. création de compte + connexion (la clé AES est dérivée du mot de passe) ;
 // 2. saisie d'une écriture avec un libellé secret ;
 // 3. synchronisation : le blob stocké côté serveur ne contient PAS le libellé ;

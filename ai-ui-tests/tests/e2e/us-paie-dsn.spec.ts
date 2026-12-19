@@ -1,4 +1,5 @@
 // USER STORY (paie/DSN) :
+// EF couverts : EF-36 (notes de frais / paie simplifiée salarié)
 // « En tant que comptable, je saisis un salaire brut, je génère les écritures
 // de paie (641/645/421/437) et le résumé DSN, que je valide en comptabilité. »
 

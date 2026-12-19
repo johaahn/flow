@@ -71,3 +71,50 @@ Lancement manuel : `FLOW_DATA_DIR=/tmp/flow python run.py` puis `http://127.0.0.
 
 Règle : lancer `python -m pytest tests/ -q` et `npx vitest run` avant tout debug — si vert,
 le bug est dans le pont Electron ↔ Python, pas dans la logique métier.
+
+## 6. Couverture E2E obligatoire de chaque exigence (traçabilité EF → test E2E)
+
+Toute exigence EF-xx livrée doit être **garantie par au moins un test E2E vert en CI** ;
+sans lui, l'exigence n'est pas considérée comme faite. Cette section fige ce qu'il faut
+écrire dans la spécification pour rendre cette garantie vérifiable.
+
+### 6.1 Ce qu'il faut écrire dans le document d'exigences
+
+Chaque exigence EF-xx comporte au moins une **règle de vérification** `V-XXX-n` rédigée
+sous forme de scénario observable :
+
+- format **Given / When / Then** (contexte initial → action de l'utilisateur → résultat
+  attendu), ou critère d'acceptation binaire : état observable de l'IHM, réponse API, ou
+  donnée en IndexedDB — jamais « ça marche » ou « rapide » sans seuil chiffré ;
+- au minimum **un cas nominal** par exigence ; les cas d'erreur et cas limites (champ
+  vide, droits insuffisants, doublon, OCR indisponible, timeout réseau) sont ajoutés dès
+  qu'ils existent côté métier.
+
+### 6.2 Nommage et localisation du test E2E
+
+- Fichier : `ai-ui-tests/tests/e2e/us-<domaine>.spec.ts` (un domaine par grande
+  fonctionnalité).
+- Un test Playwright par scénario : `test('US-<DOMAINE>-<n> : <libellé du scénario>', ...)`.
+- Chaque test cite l'EF couvert en commentaire (`// EF-57 : ...`) ; chaque EF cite en
+  retour le `US-*` qui le garantit. Matrice de traçabilité tenue dans
+  `docs/tracabilite-ef-e2e.md` : tableau `EF-xx → us-*.spec.ts → test → statut`.
+
+### 6.3 Règles de déterminisme
+
+- L'assertion finale est toujours **déterministe** (sélecteur Playwright, état IndexedDB,
+  réponse API) — jamais le jugement du LLM (couche agentique = exploration uniquement,
+  cf. règles dorées du README).
+- Données isolées par test : utilisateur dédié créé via l'API admin, séquenceur `seq`,
+  stores vidés en début de test ; aucun test ne dépend d'un autre, ordre indifférent.
+- Attente sur condition (`expect(locator).toBeVisible()`), pas de `waitForTimeout` sauf
+  justification documentée dans le test.
+
+### 6.4 Gate CI (Definition of Done)
+
+- Le job CI `ui` (`npm run test:e2e`) est **obligatoire** : merge bloqué tant qu'il
+  n'est pas vert.
+- Toute PR qui ajoute ou modifie une EF-xx doit : (1) mettre à jour le document
+  d'exigences (règle `V-XXX-n` + lien `US-*`), (2) ajouter ou modifier le test E2E
+  correspondant, (3) passer le job `ui`.
+- Régression : si un test E2E existant échoue, la PR est bloquée — on corrige le code ou
+  le test, on ne supprime pas le test.
