@@ -5,14 +5,17 @@
 //   href attendu pour les liens de téléchargement)
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const templates = ['app/templates/index.html', 'app/templates/login.html'];
 const html = templates.map((t) => readFileSync(path.join(root, t), 'utf8')).join('\n');
-const mainJs = readFileSync(path.join(root, 'app/static/js/main.js'), 'utf8');
+// Tout le JS de l'app (main.js + un module par vue) participe au câblage des contrôles.
+const jsDir = path.join(root, 'app/static/js');
+const mainJs = readdirSync(jsDir).filter((f) => f.endsWith('.js'))
+  .map((f) => readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
 const loginJs = readFileSync(path.join(root, 'app/static/js/auth.js'), 'utf8');
 
 function extractInteractive(htmlText) {

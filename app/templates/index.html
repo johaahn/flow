@@ -38,6 +38,13 @@
     <button role="tab" id="tab-immobilisations" class="tab" aria-selected="false" aria-controls="panel-immobilisations">Immobilisations</button>
     <button role="tab" id="tab-inventaire" class="tab" aria-selected="false" aria-controls="panel-inventaire">Inventaire</button>
     <button role="tab" id="tab-analytique" class="tab" aria-selected="false" aria-controls="panel-analytique">Analytique</button>
+    <button role="tab" id="tab-dashboard" class="tab" aria-selected="false" aria-controls="panel-dashboard" hidden>Dashboard</button>
+    <button role="tab" id="tab-documents" class="tab" aria-selected="false" aria-controls="panel-documents" hidden>Documents</button>
+    <button role="tab" id="tab-tiers" class="tab" aria-selected="false" aria-controls="panel-tiers" hidden>Tiers</button>
+    <button role="tab" id="tab-catalogue" class="tab" aria-selected="false" aria-controls="panel-catalogue" hidden>Catalogue</button>
+    <button role="tab" id="tab-banque" class="tab" aria-selected="false" aria-controls="panel-banque" hidden>Banque</button>
+    <button role="tab" id="tab-notefrais-client" class="tab" aria-selected="false" aria-controls="panel-notefrais-client" hidden>Notes de frais</button>
+    <button role="tab" id="tab-messages" class="tab" aria-selected="false" aria-controls="panel-messages" hidden>Messagerie</button>
   </nav>
 
   <main id="contenu">
@@ -554,6 +561,7 @@
             <option value="comptable">Comptable</option>
             <option value="expert-comptable">Expert-comptable</option>
             <option value="administrateur">Administrateur</option>
+            <option value="client">Client (dirigeant)</option>
           </select>
           <button type="submit" id="btn-submit-user">Créer l'utilisateur</button>
         </div>
@@ -746,7 +754,176 @@
         <tbody></tbody>
       </table>
     </section>
+    <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+      <h2>Tableau de bord</h2>
+      <div id="dashboard-resume"></div>
+    </section>
+
+    <section id="panel-documents" role="tabpanel" aria-labelledby="tab-documents" hidden>
+      <h2>Documents commerciaux</h2>
+      <div class="sub-tabs">
+        <button type="button" id="subtab-doc-out" class="tab sub-tab active" data-sub="out">Factures émises</button>
+        <button type="button" id="subtab-doc-in" class="tab sub-tab" data-sub="in">Factures reçues</button>
+        <button type="button" id="subtab-doc-devis" class="tab sub-tab" data-sub="devis">Devis</button>
+      </div>
+      <div class="filter-bar">
+        <label for="flt-doc-statut">Statut</label>
+        <select id="flt-doc-statut">
+          <option value="">Tous</option>
+          <option value="brouillon">Brouillon</option>
+          <option value="envoye">Envoyée</option>
+          <option value="en_retard">En retard</option>
+          <option value="paye">Payée</option>
+          <option value="a_payer">À payer</option>
+          <option value="recu">Reçue</option>
+          <option value="converti">Converti</option>
+        </select>
+        <button type="button" id="btn-nouveau-devis">Nouveau devis</button>
+        <button type="button" id="btn-nouvelle-facture-out">Nouvelle facture de vente</button>
+        <button type="button" id="btn-nouvelle-facture-in">Nouvelle facture fournisseur</button>
+      </div>
+      <table id="doc-table" tabindex="0">
+        <thead><tr><th>Numéro</th><th>Type</th><th>Tiers</th><th>Date</th><th>Échéance</th><th>Total TTC</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-tiers" role="tabpanel" aria-labelledby="tab-tiers" hidden>
+      <h2>Tiers (clients &amp; fournisseurs)</h2>
+      <div class="sub-tabs">
+        <button type="button" id="subtab-tiers-clients" class="tab sub-tab active" data-sub="clients">Clients</button>
+        <button type="button" id="subtab-tiers-fournisseurs" class="tab sub-tab" data-sub="fournisseurs">Fournisseurs</button>
+      </div>
+      <form id="tiers-form">
+        <div class="form-row">
+          <label for="tr-nom">Nom</label><input id="tr-nom" type="text" required />
+          <label for="tr-siret">SIREN/SIRET</label><input id="tr-siret" type="text" />
+          <label for="tr-email">Email</label><input id="tr-email" type="email" />
+          <label for="tr-tel">Téléphone</label><input id="tr-tel" type="text" />
+        </div>
+        <div class="form-row">
+          <label for="tr-adresse">Adresse</label><input id="tr-adresse" type="text" />
+          <label for="tr-cp">CP</label><input id="tr-cp" type="text" />
+          <label for="tr-ville">Ville</label><input id="tr-ville" type="text" />
+          <label for="tr-pays">Pays</label><input id="tr-pays" type="text" value="FR" />
+        </div>
+        <div class="form-row">
+          <label for="tr-iban">IBAN</label><input id="tr-iban" type="text" />
+          <label for="tr-bic">BIC</label><input id="tr-bic" type="text" />
+          <label for="tr-delai">Délai de paiement (jours)</label><input id="tr-delai" type="number" min="0" value="30" />
+          <button type="submit" id="btn-tiers-creer">Ajouter le tiers</button>
+        </div>
+        <p id="tr-erreur" class="form-error" role="alert"></p>
+      </form>
+      <table id="tiers-client-table" tabindex="0">
+        <thead><tr><th>Nom</th><th>SIREN</th><th>Email</th><th>IBAN</th><th>Délai</th><th>Compte</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-catalogue" role="tabpanel" aria-labelledby="tab-catalogue" hidden>
+      <h2>Catalogue produits &amp; services</h2>
+      <div class="sub-tabs">
+        <button type="button" id="subtab-cat-services" class="tab sub-tab active" data-sub="services">Services</button>
+        <button type="button" id="subtab-cat-marchandises" class="tab sub-tab" data-sub="marchandises">Marchandises</button>
+      </div>
+      <form id="catalogue-form">
+        <div class="form-row">
+          <label for="cat-nom">Nom</label><input id="cat-nom" type="text" required />
+          <label for="cat-desc">Description</label><input id="cat-desc" type="text" />
+          <label for="cat-prix">Prix HT (€)</label><input id="cat-prix" type="number" min="0" step="0.01" value="0" />
+          <label for="cat-prix-achat">Prix d'achat HT (€)</label><input id="cat-prix-achat" type="number" min="0" step="0.01" />
+          <label for="cat-tva">TVA</label>
+          <select id="cat-tva"><option value="0">0 %</option><option value="5.5">5,5 %</option><option value="10">10 %</option><option value="20" selected>20 %</option></select>
+          <label for="cat-unite">Unité</label><input id="cat-unite" type="text" value="unité" />
+        </div>
+        <div class="form-row">
+          <label for="cat-stock">Stock</label><input id="cat-stock" type="number" min="0" step="1" value="0" />
+          <label for="cat-seuil">Seuil d'alerte</label><input id="cat-seuil" type="number" min="0" step="1" />
+          <button type="submit" id="btn-cat-creer">Ajouter le produit</button>
+        </div>
+        <p id="cat-erreur" class="form-error" role="alert"></p>
+      </form>
+      <table id="catalogue-table" tabindex="0">
+        <thead><tr><th>Nom</th><th>Description</th><th>Prix HT</th><th>TVA</th><th>Unité</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-banque" role="tabpanel" aria-labelledby="tab-banque" hidden>
+      <h2>Banque (Powens — lecture seule)</h2>
+      <p class="hint">Connexion live au compte bancaire existant via Powens, scope OAuth AIS uniquement (<code>accounts transactions</code>) : aucun paiement n'est possible via ce flux.</p>
+      <form id="banque-form">
+        <div class="form-row">
+          <label for="pw-base">URL API</label><input id="pw-base" type="url" placeholder="https://api.powens.com" />
+          <label for="pw-client-id">Client ID</label><input id="pw-client-id" type="text" />
+          <label for="pw-secret">Client secret</label><input id="pw-secret" type="password" />
+          <label for="pw-redirect">Redirect URI</label><input id="pw-redirect" type="url" />
+          <button type="submit" id="btn-pw-config">Enregistrer la configuration</button>
+        </div>
+        <p id="banque-erreur" class="form-error" role="alert"></p>
+      </form>
+      <p id="banque-scope" class="hint"></p>
+      <p id="banque-connecte"></p>
+      <button type="button" id="btn-pw-connecter">Connecter le compte (OAuth)</button>
+      <button type="button" id="btn-pw-sync">Synchroniser</button>
+      <p id="banque-sync" class="hint"></p>
+      <table id="banque-comptes" tabindex="0">
+        <thead><tr><th>Compte</th><th>Banque</th><th>Solde</th><th>Transactions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="banque-rapprochement"></p>
+    </section>
+
+    <section id="panel-notefrais-client" role="tabpanel" aria-labelledby="tab-notefrais-client" hidden>
+      <h2>Notes de frais</h2>
+      <p class="hint">Photo depuis le navigateur mobile ou import d'image sur PC. Webapp Android en phase 2.</p>
+      <div class="form-row">
+        <label for="nf-photo">Photo / image du justificatif</label>
+        <input id="nf-photo" type="file" accept="image/*" capture="environment" />
+        <button type="button" id="btn-nf-import">Soumettre</button>
+      </div>
+      <p id="nf-erreur" class="form-error" role="alert"></p>
+      <table id="notefrais-client-table" tabindex="0">
+        <thead><tr><th>Date</th><th>Catégorie</th><th>Montant TTC</th><th>TVA</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" hidden>
+      <h2>Messagerie avec votre expert-comptable</h2>
+      <ul id="messages-list"></ul>
+      <form id="messages-form">
+        <div class="form-row">
+          <label for="msg-body">Message</label>
+          <input id="msg-body" type="text" required />
+          <button type="submit" id="btn-msg-envoyer">Envoyer</button>
+        </div>
+        <p id="msg-erreur" class="form-error" role="alert"></p>
+      </form>
+    </section>
   </main>
+
+  <div id="modal-document" role="dialog" aria-modal="true" aria-labelledby="doc-modal-titre" hidden>
+    <div class="modal-content">
+      <h2 id="doc-modal-titre">Nouveau document</h2>
+      <div class="form-row">
+        <label for="doc-tiers">Tiers</label><select id="doc-tiers"></select>
+        <label for="doc-date">Date</label><input id="doc-date" type="date" />
+        <label for="doc-echeance">Échéance</label><input id="doc-echeance" type="date" />
+      </div>
+      <table id="doc-lignes">
+        <thead><tr><th>Description</th><th>Qté</th><th>Prix HT</th><th>TVA</th><th>Remise %</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" id="doc-ajouter-ligne">Ajouter une ligne</button>
+      <p id="doc-totaux"></p>
+      <div class="form-row">
+        <button type="button" id="doc-enregistrer">Enregistrer</button>
+        <button type="button" id="doc-annuler">Annuler</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
