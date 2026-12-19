@@ -23,6 +23,7 @@ from app.auth import (
     delete_client,
     delete_user,
     get_user_cabinet,
+    get_user_client_id,
     get_user_profile,
     list_clients,
     list_users,
@@ -65,6 +66,32 @@ def _client_param(payload=None) -> str:
     return request.args.get("client") or DEFAULT_CLIENT
 
 
+def _client_access_error(client: str):
+    """EF-66 : un utilisateur de rôle « client » n'accède qu'à son propre dossier
+    (client_id lié à son compte, défaut 'default') — jamais à un autre client du
+    cabinet, même en forgeant le paramètre `client` de la requête."""
+    if session.get("role", "comptable") != "client":
+        return None
+    bound = get_user_client_id(current_app.config["DATA_DIR"], session["user"]) or DEFAULT_CLIENT
+    if client != bound:
+        return jsonify({
+            "ok": False,
+            "error": "Accès réservé au dossier de l'utilisateur client",
+        }), 403
+    return None
+
+
+def _require_compta_role():
+    """EF-66 : les routes comptables / EDI / administration sont interdites au
+    rôle « client » (vues comptable et expert-comptable)."""
+    if session.get("role", "comptable") == "client":
+        return jsonify({
+            "ok": False,
+            "error": "Accès réservé aux rôles administrateur/expert-comptable/comptable",
+        }), 403
+    return None
+
+
 # --- Schéma (métadonnée publique) ---
 
 
@@ -91,6 +118,9 @@ def get_db():
     if err:
         return err
     client = _client_param()
+    err = _client_access_error(client)
+    if err:
+        return err
     v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client)
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": "", "schema_version": VAULT_SCHEMA_VERSION})
@@ -113,6 +143,9 @@ def sync():
     if not blob or not isinstance(blob, str):
         return jsonify({"ok": False, "error": "blob chiffré manquant"}), 400
     client = _client_param(payload)
+    err = _client_access_error(client)
+    if err:
+        return err
     client_version = payload.get("schema_version") or MIN_VAULT_VERSION
     if client_version < MIN_VAULT_VERSION or client_version > VAULT_SCHEMA_VERSION:
         return jsonify({"ok": False, "error": "Version de schéma non supportée"}), 409
@@ -138,6 +171,9 @@ def sync_pull():
     if err:
         return err
     client = _client_param()
+    err = _client_access_error(client)
+    if err:
+        return err
     v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client)
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": ""})
@@ -152,6 +188,9 @@ def sync_events():
         return err
     data_dir = current_app.config["DATA_DIR"]
     client = _client_param()
+    err = _client_access_error(client)
+    if err:
+        return err
     since = request.args.get("since", "")
 
     def stream():
@@ -174,6 +213,9 @@ def history():
     if err:
         return err
     client = _client_param()
+    err = _client_access_error(client)
+    if err:
+        return err
     return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], cabinet_id, client)})
 
 
@@ -184,6 +226,9 @@ def restore(history_id):
     if err:
         return err
     client = _client_param()
+    err = _client_access_error(client)
+    if err:
+        return err
     result = vault.restore_history(current_app.config["DATA_DIR"], cabinet_id, client, history_id)
     if result is None:
         return jsonify({"ok": False, "error": "Snapshot introuvable"}), 404
@@ -218,6 +263,7 @@ def create_user():
         data.get("password", ""),
         data.get("role", "comptable"),
         cabinet_id=cabinet_id,
+        client_id=data.get("client_id"),
     )
     if not ok:
         return jsonify({"ok": False, "error": error}), 400
@@ -278,10 +324,15 @@ def me_clients():
     user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    all_clients = list_clients(current_app.config["DATA_DIR"], cabinet_id)
+    if session.get("role", "comptable") == "client":
+        # EF-66 : un client ne voit pas les autres clients du cabinet
+        bound = get_user_client_id(current_app.config["DATA_DIR"], user) or DEFAULT_CLIENT
+        all_clients = [c for c in all_clients if str(c["id"]) == bound]
     clients = [
         {"id": c["id"], "societe": c["societe"], "siren": c["siren"],
          "type_societe": c["type_societe"]}
-        for c in list_clients(current_app.config["DATA_DIR"], cabinet_id)
+        for c in all_clients
     ]
     return jsonify({"ok": True, "clients": clients})
 
@@ -400,6 +451,9 @@ def cerfa_transmettre(cerfa_type: str):
     user, err = _require_user()
     if err:
         return err
+    err = _require_compta_role()
+    if err:
+        return err
     data = request.get_json(silent=True) or {}
     xml_msg = data.get("xml", "")
     if not xml_msg:
@@ -426,6 +480,9 @@ def teledec_token():
     limitée et appelle TELEDEC directement (zéro connaissance sur les déclarations).
     """
     user, err = _require_user()
+    if err:
+        return err
+    err = _require_compta_role()
     if err:
         return err
     import os
@@ -459,6 +516,9 @@ def teledec_token():
 @api_bp.route("/cerfa/transmissions")
 def cerfa_transmissions():
     user, err = _require_user()
+    if err:
+        return err
+    err = _require_compta_role()
     if err:
         return err
     return jsonify({"ok": True, "transmissions": vault.list_transmissions(current_app.config["DATA_DIR"], user)})

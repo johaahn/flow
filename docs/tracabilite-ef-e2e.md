@@ -76,9 +76,9 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 | EF-61 | Tiers clients/fournisseurs | `us-client-mvp.spec.ts` | US-CLIENT-TIER-1..3 | ✅ |
 | EF-62 | Conversion devis → facture | `us-client-mvp.spec.ts` | US-CLIENT-DOC-3 | ✅ |
 | EF-63 | Stocks marchandises | `us-client-mvp.spec.ts` | US-CLIENT-CAT-2, US-CLIENT-DASH-3 | ✅ |
-| EF-64 | Thème PDF devis/factures (couleur/police) | `us-client-mvp.spec.ts` (prévu) | US-CLIENT-THEME-1..3 | ⏳ |
-| EF-65 | Logo client sur les PDF | `us-client-mvp.spec.ts` (prévu) | US-CLIENT-LOGO-1..3 | ⏳ |
-| EF-66 | Protection serveur rôle client (écritures, autres clients, vues compta/expert) | `us-client-securite.spec.ts` (prévu) + pytest | US-CLIENT-SEC-1..3 | ⏳ |
+| EF-64 | Thème PDF devis/factures (couleur/police) | `us-client-mvp.spec.ts` | US-CLIENT-THEME-1..3 | ✅ |
+| EF-65 | Logo client sur les PDF | `us-client-mvp.spec.ts` | US-CLIENT-LOGO-1..3 | ✅ |
+| EF-66 | Protection serveur rôle client (écritures, autres clients, vues compta/expert) | `us-client-securite.spec.ts` + `tests/test_ef66_securite_client.py` | US-CLIENT-SEC-1..3 + 4 tests pytest | ✅ |
 
 ## Règles de mise à jour
 
@@ -86,6 +86,7 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
   dans la même PR (Definition of Done, `docs/strategie-tests.md` §6.4).
 - Les entrées ⏳ constituent le backlog E2E restant (EF-31 : revue IHM, pas de test
   automatisable) : toute nouvelle exigence démarre directement ✅ ou 🧪 justifiée.
+- EF-64/65/66 implémentées (commit courant) : thème PDF + logo embarqué (PNG/JPEG) côté client, et scoping serveur du rôle client (403 hors de son dossier, routes compta/EDI interdites).
 - Collision d'ID à corriger : **EF-51** est défini deux fois (connecteurs dual-mode dans
   `exigences-edition-ecritures.md`, rôle client dans `exigences-client-mvp.md`) — renommer
   l'un des deux (ex. EF-64 pour le rôle client) à la prochaine édition des documents.

@@ -793,6 +793,24 @@
         <thead><tr><th>Numéro</th><th>Type</th><th>Tiers</th><th>Date</th><th>Échéance</th><th>Total TTC</th><th>Statut</th><th>Actions</th></tr></thead>
         <tbody></tbody>
       </table>
+      <details id="doc-personnalisation">
+        <summary>Personnalisation des PDF (couleurs, police, logo)</summary>
+        <div class="filter-bar">
+          <label for="pdf-couleur">Couleur principale</label>
+          <input id="pdf-couleur" type="color" value="#1f2937" />
+          <label for="pdf-police">Police</label>
+          <select id="pdf-police">
+            <option value="helvetica">Sans-serif (Helvetica)</option>
+            <option value="times">Serif (Times)</option>
+            <option value="courier">Monospace (Courier)</option>
+          </select>
+          <button type="button" id="btn-pdf-theme">Enregistrer le thème</button>
+          <label for="pdf-logo">Logo (PNG/JPEG/SVG, max 500 Ko)</label>
+          <input id="pdf-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" />
+          <button type="button" id="btn-pdf-logo-suppr">Supprimer le logo</button>
+        </div>
+        <p id="pdf-theme-msg" class="hint" role="status"></p>
+      </details>
     </section>
 
     <section id="panel-tiers" role="tabpanel" aria-labelledby="tab-tiers" hidden>
