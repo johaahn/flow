@@ -21,7 +21,8 @@ def _users_conn(data_dir: str) -> sqlite3.Connection:
 
 
 
-ROLES = ("administrateur", "expert-comptable", "comptable")
+# EF-51 (MVP client) : le rôle « client » (dirigeant) rejoint le périmètre facturation/tiers/banque.
+ROLES = ("administrateur", "expert-comptable", "comptable", "client")
 
 TYPES_SOCIETE = ("SCI_IR", "SCI_IS", "SAS_IS")
 

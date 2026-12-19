@@ -8,7 +8,7 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
   del: async (s, id) => { stores[s] = (stores[s] || []).filter((x) => x.id !== id); },
 }));
 
-import { soumettreNoteFrais, listerNotesFrais, validerNoteFrais } from '../../../app/static/js/notefrais.js';
+import { soumettreNoteFrais, listerNotesFrais, validerNoteFrais, ocrPhotoNoteFrais } from '../../../app/static/js/notefrais.js';
 
 beforeEach(() => {
   for (const k of Object.keys(stores)) delete stores[k];
@@ -40,6 +40,41 @@ describe('EF-58 notes de frais (V-NF-1/3)', () => {
   });
   it('exige une photo ou un hash', async () => {
     expect((await soumettreNoteFrais({})).error).toMatch(/photo/);
+  });
+});
+
+describe('EF-58 OCR mocké (proxy /api/banque/ocr)', () => {
+  it('ocrPhotoNoteFrais agrège les lignes reconnues (fetch mocké)', async () => {
+    const fetchMock = async (url, opts) => ({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        lignes: [
+          { source: 'recu.png', date: '2026-03-10', libelle: 'Repas client', montant: 25.5 },
+          { source: 'recu.png', date: '2026-03-10', libelle: 'Taxi', montant: 12 },
+        ],
+      }),
+    });
+    const ocr = await ocrPhotoNoteFrais({ name: 'recu.png' }, fetchMock);
+    expect(ocr.montant_ttc).toBe(37.5);
+    expect(ocr.categorie).toBe('Repas client');
+    expect(ocr.date).toBe('2026-03-10');
+  });
+  it('ocrPhotoNoteFrais retourne null si le moteur est indisponible (501)', async () => {
+    const fetchMock = async () => ({ ok: false, status: 501, json: async () => ({ ok: false, error: 'indisponible' }) });
+    expect(await ocrPhotoNoteFrais({ name: 'recu.png' }, fetchMock)).toBeNull();
+  });
+  it('soumettreNoteFrais avec photoFile utilise l\'OCR mocké quand aucun ocr fourni', async () => {
+    const bytes = new Uint8Array([1, 2, 3, 4]);
+    const file = new File([bytes], 'recu.png', { type: 'image/png' });
+    const fetchMock = async () => ({
+      ok: true,
+      json: async () => ({ ok: true, lignes: [{ source: 'recu.png', date: '2026-03-11', libelle: 'Hôtel', montant: 90 }] }),
+    });
+    const r = await soumettreNoteFrais({ photoFile: file, fetchImpl: fetchMock });
+    expect(r.note.montant_ttc).toBe(90);
+    expect(r.note.categorie).toBe('Hôtel');
+    expect(r.note.photo_hash).toMatch(/^[0-9a-f]{64}$/);
   });
 });
 

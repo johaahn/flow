@@ -29,11 +29,41 @@ export async function tiersNoteDeFrais() {
 
 // --- EF-58 (MVP client) : notes de frais par photo (mobile web) ou import image (PC) ---
 
+// OCR d'une photo de justificatif via le proxy zéro rétention /api/banque/ocr
+// (fetch injectable pour les tests). Retourne null si le moteur est indisponible
+// (501) : la note est alors créée sans extraction et l'utilisateur saisit à la main.
+export async function ocrPhotoNoteFrais(file, fetchImpl = fetch) {
+  const fd = new FormData();
+  fd.append('files', file);
+  fd.append('type_document', TYPE_NOTE_FRAIS);
+  try {
+    const res = await fetchImpl('/api/banque/ocr', { method: 'POST', body: fd });
+    if (!res.ok) return null;
+    const body = await res.json();
+    if (!body.ok) return null;
+    const lignes = (body.lignes || []).filter((l) => l.source === file.name && !l.erreur);
+    if (!lignes.length) return null;
+    const total = lignes.reduce((s, l) => s + Math.abs(Number(l.montant) || 0), 0);
+    return {
+      montant_ttc: Math.round(total * 100) / 100,
+      date: lignes[0].date || null,
+      categorie: lignes[0].libelle || '',
+      lignes,
+    };
+  } catch (e) {
+    return null; // hors ligne / moteur indisponible
+  }
+}
+
 // Hash SHA-256 de la photo + anti-doublon (V-NF-3) : la même photo soumise deux
 // fois est rejetée. Le hash suffit : l'image elle-même n'est pas conservée.
-export async function soumettreNoteFrais({ user_id = null, tiers_id = null, photoFile = null, photoHash = null, ocr = null, montant_ttc = null, tva_taux = 20, date = null, categorie = '', km = null }) {
+export async function soumettreNoteFrais({ user_id = null, tiers_id = null, photoFile = null, photoHash = null, ocr = null, montant_ttc = null, tva_taux = 20, date = null, categorie = '', km = null, fetchImpl = fetch }) {
   let hash = photoHash;
-  if (photoFile) hash = await sha256File(photoFile);
+  if (photoFile) {
+    hash = await sha256File(photoFile);
+    // extraction OCR via le proxy zéro rétention (mockable via fetchImpl)
+    if (!ocr) ocr = await ocrPhotoNoteFrais(photoFile, fetchImpl);
+  }
   if (!hash) return { error: 'photo ou hash requis' };
   const toutes = await getAll('notesfrais');
   if (toutes.some((n) => n.photo_hash === hash)) {

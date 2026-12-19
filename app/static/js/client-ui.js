@@ -109,7 +109,7 @@ async function renderDashboard() {
 // ---------- Documents commerciaux (EF-52/54/55/56/62) ----------
 
 async function renderDocuments() {
-  const tbody = $('doc-table tbody');
+  const tbody = document.querySelector('#doc-com-table tbody');
   if (!tbody) return;
   const filtreStatut = $('flt-doc-statut').value;
   let docs = await listerDocuments({});
@@ -230,13 +230,13 @@ async function ouvrirModaleDocument(type, sens) {
     .map((t) => `<option value="${t.id}">${esc(t.nom)}</option>`).join('');
   $('doc-date').value = new Date().toISOString().slice(0, 10);
   $('doc-echeance').value = '';
-  $('doc-lignes tbody').innerHTML = '';
+  document.querySelector('#doc-lignes tbody').innerHTML = '';
   $('doc-totaux').textContent = '';
   el.hidden = false;
 }
 
 function ajouterLigneModale() {
-  const tbody = $('doc-lignes tbody');
+  const tbody = document.querySelector('#doc-lignes tbody');
   const tr = document.createElement('tr');
   tr.innerHTML = `
     <td><input class="lg-desc" type="text" placeholder="Description" /></td>
@@ -252,7 +252,7 @@ function ajouterLigneModale() {
 }
 
 function lignesModale() {
-  return [...$('doc-lignes tbody').children].map((tr) => ({
+  return [...document.querySelector('#doc-lignes tbody').children].map((tr) => ({
     description: tr.querySelector('.lg-desc').value,
     qty: Number(tr.querySelector('.lg-qty').value) || 0,
     prix_ht: Number(tr.querySelector('.lg-prix').value) || 0,
@@ -281,7 +281,7 @@ async function enregistrerModaleDocument() {
 // ---------- Tiers (EF-61) ----------
 
 async function renderTiersView() {
-  const tbody = $('tiers-client-table tbody');
+  const tbody = document.querySelector('#tiers-client-table tbody');
   if (!tbody) return;
   const type = tiersSub === 'clients' ? 'client' : 'fournisseur';
   const tiers = await listerTiers(type);
@@ -324,7 +324,7 @@ async function creerTiersDepuisForm() {
 // ---------- Catalogue (EF-53/63) ----------
 
 async function renderCatalogue() {
-  const tbody = $('catalogue-table tbody');
+  const tbody = document.querySelector('#catalogue-table tbody');
   if (!tbody) return;
   const type = catalogueSub === 'marchandises' ? 'marchandise' : 'service';
   const produits = await listerProduits({ type });
@@ -368,7 +368,7 @@ async function renderBanque() {
   $('banque-connecte').textContent = cfg && cfg.access_token ? 'Connecté (scope AIS read-only)' : 'Non connecté';
   $('banque-scope').textContent = `Scope demandé : « ${SCOPE_AIS_ONLY} » (jamais « payments »)`;
   const comptes = cfg && cfg.comptes ? cfg.comptes : [];
-  $('banque-comptes tbody').innerHTML = comptes.map((c) => `<tr>
+  document.querySelector('#banque-comptes tbody').innerHTML = comptes.map((c) => `<tr>
       <td>${esc(c.iban_masque)}</td><td>${esc(c.banque)}</td><td>${fmtEur(c.solde)}</td>
       <td>${c.transactions ? c.transactions.length : 0}</td>
     </tr>`).join('') || '<tr><td colspan="4">Aucun compte connecté.</td></tr>';
@@ -409,7 +409,7 @@ async function handleOAuthCallback() {
 
 async function renderNotesFrais() {
   const notes = await listerNotesFrais({});
-  $('notefrais-client-table tbody').innerHTML = notes.map((n) => `<tr>
+  document.querySelector('#notefrais-client-table tbody').innerHTML = notes.map((n) => `<tr>
       <td>${fmtDate(n.date)}</td><td>${esc(n.categorie || '')}</td>
       <td>${fmtEur(n.montant_ttc)}</td><td>${n.tva_taux} %</td><td>${n.statut}</td>
       <td>${n.statut === 'propose' ? `<button type="button" class="nf-valider" data-id="${n.id}">Valider</button>` : ''}</td>
