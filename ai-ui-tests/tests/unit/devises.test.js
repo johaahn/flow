@@ -144,4 +144,25 @@ describe('EF-41 devises', () => {
     const c666 = r.ecritures.find((e) => e.compte_id === 5);
     expect(c666.debit).toBeCloseTo(Math.abs(attendu), 6);
   });
+
+  it('calculerEcartReglement : paiement en deux fois -> un écart par part soldée', async () => {
+    const f = fakeTaux({ '2025-09-15': 1.1111, '2025-10-15': 1.0 }); // 0,90 puis 1,00 EUR/USD
+    // 1er paiement partiel : 400 USD soldés le 15/09 (taux origine 0,864)
+    const r1 = await calculerEcartReglement({
+      soldeDevise: 400, devise: 'USD', tauxOrigine: 0.864, dateReglement: '2025-09-15',
+      compteAuxId: 2, comptes: COMPTES, journaux: JOURNAUX, fetchImpl: f,
+    });
+    // 2e paiement : solde restant 600 USD le 15/10
+    const r2 = await calculerEcartReglement({
+      soldeDevise: 600, devise: 'USD', tauxOrigine: 0.864, dateReglement: '2025-10-15',
+      compteAuxId: 2, comptes: COMPTES, journaux: JOURNAUX, fetchImpl: f,
+    });
+    const e1 = 400 * (1 / 1.1111 - 0.864);
+    const e2 = 600 * (1.0 - 0.864);
+    expect(r1.ecart).toBeCloseTo(e1, 6);
+    expect(r2.ecart).toBeCloseTo(e2, 6);
+    expect(r1.ecart).not.toBeCloseTo(r2.ecart, 2); // deux écarts distincts, chacun sur sa part
+    expect(r1.ecritures[0].date).toBe('2025-09-15');
+    expect(r2.ecritures[0].date).toBe('2025-10-15');
+  });
 });
