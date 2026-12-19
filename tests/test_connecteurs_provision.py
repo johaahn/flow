@@ -111,3 +111,22 @@ def test_powens_user_renvoie_token_une_fois(auth_client, monkeypatch):
     body = r.get_json()
     assert body["ok"] is True
     assert body["access_token"] == "powens-user-token"
+
+
+def test_csp_connect_src_restreint_les_domaines(client):
+    """Sécurité cross-domain : le CSP connect-src n'autorise que 'self' + les API
+    connues (cours BCE/Frankfurter, SuperPDP, Teledec) ; FLOW_CONNECT_SRC ajoute des origines."""
+    r = client.get("/login")
+    csp = r.headers.get("Content-Security-Policy", "")
+    assert "connect-src" in csp
+    assert "'self'" in csp
+    assert "https://api.frankfurter.app" in csp
+    assert "https://data-api.ecb.europa.eu" in csp
+    assert "https://api.superpdp.tech" in csp
+
+
+def test_csp_connect_src_origines_supp_via_env(client, monkeypatch):
+    monkeypatch.setenv("FLOW_CONNECT_SRC", "https://api.example Perso")
+    r = client.get("/login")
+    csp = r.headers.get("Content-Security-Policy", "")
+    assert "https://api.example" in csp

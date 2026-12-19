@@ -119,6 +119,7 @@
 | 2.88 | 2026-12-18 | Flow | EF-49 : port massif du mapping — 14 formulaires TDFC (1223 cases), mappings 2051 (40%) / 2052 (45%) / 2050 (21%) / CA3 (14%) ; couverture globale 7% (88/1223) — le reste = cases de détail/annexes à mapper ensuite |
 | 2.89 | 2026-12-18 | Flow | EF-49 : **100% des cases justifiées** — 1228 cases : 134 mappées (solde/total/résultat, 11%), 1094 avec justification d'impossibilité explicite (manuel=1051 saisie opérateur, option=17, identite=26 profil) — plus aucune case sans raison |
 | 2.90 | 2026-12-18 | Flow | Ajout **EF-51** : connecteurs API dual-mode — mode `own` (identifiants fournis par l'utilisateur, comportement historique) vs mode `flow` (provisionnement par l'app « master » de Flow) ; en mode `flow` les tokens reçus sont stockés **uniquement dans le coffre chiffré client**, zéro rétention serveur |
+| 2.91 | 2026-12-19 | Flow | **EF-41 implémentée** (design simplifié) : pas de store d'historique de taux — chaque écriture porte `devise` + `montant_devise` + `taux_change` (montant EUR calculé au taux BCE à l'import) ; cours récupérés EN LIGNE (BCE via Frankfurter) au traitement si besoin ; écarts de clôture 476/477 et de règlement 666/767 générés en écritures OD **brouillon** (validation expert, vue Écritures) ; colonne Devise dans la grille Écritures |
 
 ## 1. Contexte
 

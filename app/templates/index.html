@@ -105,7 +105,7 @@
       <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier.</p>
       <table id="ecritures-table" tabindex="0">
         <thead>
-          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Devise</th><th>État</th><th>Exercice</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -262,8 +262,10 @@
           <button type="button" id="btn-new-exercice">Nouvel exercice</button>
           <button type="button" id="btn-exercice-suivant">Exercice suivant + écritures d'ouverture</button>
           <button type="button" id="btn-cloturer-exercice">Clôturer l'exercice</button>
+          <button type="button" id="btn-ecarts-change">Écarts de change de clôture</button>
           <button type="button" id="btn-reouvrir-exercice" hidden>Ré-ouvrir (admin)</button>
         </div>
+        <div id="ecarts-change-status" class="hint" role="status"></div>
         <div class="form-row">
           <label for="ex-date-debut">Début</label>
           <input id="ex-date-debut" type="date" />
