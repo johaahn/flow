@@ -9,13 +9,25 @@
 
 export const TAUX_API = 'https://api.frankfurter.app';
 
+// Allowlist des hôtes autorisés pour les appels de cours (complétée côté serveur
+// par le CSP connect-src) : seuls ces domaines sont tolérés côté navigateur.
+export const TAUX_API_ALLOWLIST = new Set(['api.frankfurter.app', 'data-api.ecb.europa.eu']);
+
+export function assertUrlCoursAutorisee(url) {
+  const host = new URL(url).hostname;
+  if (!TAUX_API_ALLOWLIST.has(host)) {
+    throw new Error(`hôte non autorisé pour les cours : ${host}`);
+  }
+  return url;
+}
 
 // Taux = nombre d'EUR pour 1 unité de devise (ex. USD -> ~0,86).
 // Frankfurter renvoie le dernier cours publié <= date (jours non ouvrés BCE inclus).
 export async function tauxEnLigne(devise, date, fetchImpl = fetch) {
   const d = String(devise || 'EUR').toUpperCase();
   if (d === 'EUR') return 1;
-  const res = await fetchImpl(`${TAUX_API}/${date}?base=EUR&symbols=${encodeURIComponent(d)}`);
+  const url = assertUrlCoursAutorisee(`${TAUX_API}/${date}?base=EUR&symbols=${encodeURIComponent(d)}`);
+  const res = await fetchImpl(url);
   const body = await res.json();
   const rate = body && body.rates && body.rates[d]; // 1 EUR = rate unités de d
   if (!res.ok || !rate) throw new Error(`cours ${d} indisponible pour le ${date}`);
