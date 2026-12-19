@@ -72,6 +72,7 @@ def _init_users_db(data_dir: str) -> None:
         ("siren", "TEXT NOT NULL DEFAULT ''"),
         ("type_societe", "TEXT NOT NULL DEFAULT ''"),
         ("cabinet_id", "INTEGER"),
+        ("client_id", "TEXT"),  # EF-66 : dossier (client du cabinet) bound au rôle client
     ):
         if col not in cols:
             conn.execute(f"ALTER TABLE users ADD COLUMN {col} {decl}")
@@ -127,6 +128,7 @@ def register_user(
     password: str,
     role: str = "comptable",
     cabinet_id: int | None = None,
+    client_id: str | None = None,
 ) -> tuple[bool, str]:
     _init_users_db(data_dir)
     if not username or len(username) < 3:
@@ -148,8 +150,8 @@ def register_user(
     salt = os.urandom(16).hex()
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt, role, cabinet_id) VALUES (?, ?, ?, ?, ?)",
-            (username, hash_password(password, salt), salt, role, cabinet_id),
+            "INSERT INTO users (username, password_hash, salt, role, cabinet_id, client_id) VALUES (?, ?, ?, ?, ?, ?)",
+            (username, hash_password(password, salt), salt, role, cabinet_id, client_id),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -391,6 +393,19 @@ def get_user_salt(data_dir: str, username: str) -> str | None:
     _init_users_db(data_dir)
     conn = _users_conn(data_dir)
     row = conn.execute("SELECT salt FROM users WHERE username = ?", (username,)).fetchone()
+    conn.close()
+    return row[0] if row else None
+
+
+def get_user_client_id(data_dir: str, username: str) -> str | None:
+    """EF-66 : dossier (client du cabinet) auquel l'utilisateur est lié (rôle client)."""
+    _init_users_db(data_dir)
+    conn = _users_conn(data_dir)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(users)")}
+    if "client_id" not in cols:
+        conn.close()
+        return None
+    row = conn.execute("SELECT client_id FROM users WHERE username = ?", (username,)).fetchone()
     conn.close()
     return row[0] if row else None
 

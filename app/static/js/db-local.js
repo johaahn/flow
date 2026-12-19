@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 9;
+const DB_VERSION = 10; // v10 : ajout des stores theme_doc (EF-64) et logos (EF-65)
 
 // EF-46 : le handle IndexedDB est ouvert une seule fois et mis en cache —
 // ouvrir la connexion à chaque put()/getAll() bloquait le thread principal
@@ -14,6 +14,8 @@ function openDb() {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
       const db = req.result;
+      if (!db.objectStoreNames.contains('theme_doc')) db.createObjectStore('theme_doc', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('logos')) db.createObjectStore('logos', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('comptes')) db.createObjectStore('comptes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('journaux')) db.createObjectStore('journaux', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('ecritures')) db.createObjectStore('ecritures', { keyPath: 'id', autoIncrement: true });
@@ -97,7 +99,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques', 'doc_commerciaux', 'catalogue', 'notesfrais', 'messages', 'banque_powens'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques', 'doc_commerciaux', 'catalogue', 'notesfrais', 'messages', 'banque_powens', 'theme_doc', 'logos'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);

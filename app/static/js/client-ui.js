@@ -163,7 +163,17 @@ async function telechargerPdf(id) {
   const t = tiers.find((x) => x.id === doc.tiers_id);
   const societe = $('client-select') ? $('client-select').selectedOptions[0]?.textContent || '' : '';
   const { titre, lines } = documentVersPdfLines(doc, t, societe);
-  const pdf = buildPdf(titre, lines);
+  // EF-64 / EF-65 : thème + logo personnalisés (100 % côté client)
+  const td = await import('./theme-doc.js');
+  const theme = await td.getThemeDoc();
+  const logoRow = await td.getLogo();
+  let logo = null;
+  if (logoRow && logoRow.type !== 'image/svg+xml') {
+    const bytes = td.dataUrlToBytes(logoRow.data);
+    const { width, height } = td.imageDimensions(logoRow.type, bytes);
+    logo = { data: bytes, type: logoRow.type, width, height };
+  }
+  const pdf = buildPdf(titre, lines, { couleur: theme.couleur, police: theme.police, logo });
   downloadBlob(`${doc.numero}.pdf`, new Blob([pdf], { type: 'application/pdf' }));
 }
 
@@ -517,6 +527,31 @@ export function setupClientViews(role) {
   $('btn-nf-import').addEventListener('click', soumettrePhoto);
 
   $('messages-form').addEventListener('submit', (e) => { e.preventDefault(); envoyerMessageUI(); });
+
+  // EF-64 / EF-65 : personnalisation des PDF (thème + logo)
+  (async () => {
+    const td = await import('./theme-doc.js');
+    const theme = await td.getThemeDoc();
+    $('pdf-couleur').value = theme.couleur;
+    $('pdf-police').value = theme.police;
+    $('btn-pdf-theme').addEventListener('click', async () => {
+      const r = await td.saveThemeDoc({ couleur: $('pdf-couleur').value, police: $('pdf-police').value });
+      $('pdf-theme-msg').textContent = r.error || 'Thème enregistré (chiffré localement).';
+      if (r.ok) notifyChanged();
+    });
+    $('pdf-logo').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      const r = f ? await td.saveLogo(f) : { error: 'Aucun fichier' };
+      $('pdf-theme-msg').textContent = r.error || `Logo « ${r.logo.nom} » enregistré (chiffré localement).`;
+      if (r.ok) notifyChanged();
+    });
+    $('btn-pdf-logo-suppr').addEventListener('click', async () => {
+      await td.deleteLogo();
+      $('pdf-logo').value = '';
+      $('pdf-theme-msg').textContent = 'Logo supprimé.';
+      notifyChanged();
+    });
+  })();
 
   onRemoteChange(() => {
     if (!$('panel-dashboard').hidden) renderDashboard();

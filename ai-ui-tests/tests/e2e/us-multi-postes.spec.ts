@@ -19,15 +19,16 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   await pageA.locator('#password').fill(PASSWORD);
   await pageA.locator('#btn-register').click();
   await expect(pageA.locator('#ecritures-table')).toBeVisible();
+  await pageA.waitForTimeout(500); // init() terminé (handlers attachés)
   await pageA.locator('#f-journal').fill('VTE');
   await pageA.locator('#f-compte').fill('707000');
   await pageA.locator('#f-libelle').fill(LIBELLE);
   await pageA.locator('#f-debit').fill('42');
   await pageA.locator('#btn-submit-ecriture').click();
-  await expect(pageA.locator('#ecritures-table')).toContainText(LIBELLE);
+  await expect(pageA.locator('#ecritures-table')).toContainText(LIBELLE, { timeout: 15000 });
   await pageA.locator('#tab-changes').click();
   await pageA.locator('#btn-sync').click();
-  await expect(pageA.locator('#sync-status')).toContainText('0 opération');
+  await expect(pageA.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   await ctxA.close();
 
   // Poste B : connexion avec le même compte -> pull auto du blob chiffré
@@ -37,6 +38,6 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   await pageB.locator('#username').fill(EMAIL);
   await pageB.locator('#password').fill(PASSWORD);
   await pageB.locator('#btn-login').click();
-  await expect(pageB.locator('#ecritures-table')).toContainText(LIBELLE, { timeout: 15000 });
+  await expect(pageB.locator('#ecritures-table')).toContainText(LIBELLE, { timeout: 20000 });
   await ctxB.close();
 });

@@ -20,7 +20,7 @@ import { test, expect } from '@playwright/test';
 test('parcours agentique : connexion puis lecture du statut', async ({ page }) => {
   // Ce spec est le résultat « rejouable » généré par l'agent après exploration.
   // Il rejoue le parcours que l'agent a découvert via le snapshot d'accessibilité.
-  await page.goto('/');
+  await page.goto('/demo/');
   await page.getByLabel('Email').fill('jui@example.com');
   await page.getByLabel('Mot de passe').fill('supersecret');
   await page.getByRole('button', { name: 'Se connecter' }).click();

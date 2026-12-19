@@ -60,6 +60,7 @@ test('EC-46 : génération + prévisualisation de chaque CERFA depuis les écrit
   await page.locator('#f-debit').fill('0');
   await page.locator('#f-credit').fill('2000');
   await page.locator('#btn-submit-ecriture').click();
+  await expect(page.locator('#ecritures-table')).toContainText('TVA collectee', { timeout: 15000 });
 
   await page.locator('#tab-traitement').click();
   await page.locator('#subtab-liasse').click();
@@ -181,6 +182,7 @@ test('EC-50 : la saisie manuelle (mode avancé) est prise en compte dans le payl
   await page.locator('#f-libelle').fill('Vente override');
   await page.locator('#f-credit').fill('10000');
   await page.locator('#btn-submit-ecriture').click();
+  await expect(page.locator('#ecritures-table')).toContainText('Vente override', { timeout: 15000 });
 
   await page.locator('#tab-traitement').click();
   await page.locator('#subtab-liasse').click();
@@ -196,8 +198,15 @@ test('EC-50 : la saisie manuelle (mode avancé) est prise en compte dans le payl
   await page.locator('#tdc-mode-avance').check();
   await page.locator('#btn-tdc-preview').click();
   const firstInput = page.locator('#liasse-edit-table tbody tr input[type=number]').first();
+  await firstInput.click();
   await firstInput.fill('999999');
-  await firstInput.dispatchEvent('change');
+  await firstInput.press('Tab'); // commit (change) comme un vrai utilisateur
+  // attendre que la saisie soit persistée en base (déterministe, évite la race)
+  await expect.poll(async () => page.evaluate(async () => {
+    const db = await import('/static/js/db-local.js');
+    const rows = await db.getAll('liasse_saisies');
+    return JSON.stringify(rows).includes('999999');
+  }), { timeout: 10000 }).toBe(true);
 
   await page.locator('#btn-tdc-transmettre').click();
   await expect(page.locator('#tdc-status')).toContainText('accepté', { timeout: 10000 }); // polling a abouti

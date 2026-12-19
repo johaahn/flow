@@ -14,6 +14,7 @@
 | 0.2 | 2026-12-19 | Flow | Ajout EF-61 (gestion des tiers clients/fournisseurs), EF-62 (conversion devis→facture dédiée), EF-63 (stock marchandises) ; store `tiers` ; champ `devis_id` sur facture |
 | 0.3 | 2026-12-19 | Flow | Ajout §4 : organisation des vues et des fichiers (convention SPA existante : onglet `tab-*`/`panel-*` + un module JS par vue) |
 | 0.4 | 2026-12-19 | Flow | Implémentation v1 : stores `doc_commerciaux`/`catalogue`/`notesfrais`/`messages`/`banque_powens` (IndexedDB v9, schéma local v13), modules `commerce.js`, `catalogue.js`, `dashboard.js`, `messages.js`, `banque-powens.js`, `client-ui.js`, rôle `client` + visibilité des onglets, 7 vues + modale document ; tests unitaires Vitest (38 fichiers, 449 tests OK) |
+| 0.5 | 2026-12-19 | Flow | Ajout EF-64 (thème PDF personnalisable couleur/police), EF-65 (logo client sur les PDF), EF-66 (protection serveur renforcée rôle client : pas d'accès écritures/autres clients/vues comptable-expert) avec règles V-THEME/V-LOGO/V-SEC et user-stories e2e prévues (matrice `docs/tracabilite-ef-e2e.md`) |
 
 ## 1. Contexte et objectifs
 
@@ -167,6 +168,32 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - Pas de valorisation de stock en v1 (pas de calcul CMP/PEPS — la valorisation reste comptable via les écritures d'achat/vente).
 - V-STK-1 : décrément/incrément du stock aux bonnes étapes (test unitaire).
 - V-STK-2 : alerte dashboard sous le seuil (test unitaire + e2e).
+
+### EF-64 — Personnalisation du thème des PDF devis/factures (couleur / police)
+- Le rôle `client` peut définir un **thème de document** : couleur principale (hex, validée, contraste WCAG 2.2 vérifié côté client) et police parmi une liste préétablie (sérif/sans-serif/monospace, polices système uniquement — pas de police uploadée en v1).
+- Le thème s'applique à **tous les PDF générés localement** (devis DEV-*, factures FA-*/FRI-*) : en-tête, titres, totaux.
+- Stockage 100 % côté client (store `theme_doc`, chiffré dans le blob de synchro) ; valeur par défaut = thème actuel si non personnalisé.
+- V-THEME-1 : Given un thème personnalisé (couleur + police), When le client génère le PDF d'un devis, Then le PDF contient la couleur principale et la police choisie (test e2e : téléchargement PDF, lecture du flux PDF — couleur/police y figurent).
+- V-THEME-2 : Given aucun thème personnalisé, When le PDF est généré, Then le thème par défaut est utilisé (test e2e).
+- V-THEME-3 : saisie d'une couleur invalide → refus explicite avec message (test e2e + unitaire).
+- User-stories e2e prévues : `US-CLIENT-THEME-1..3` dans `ai-ui-tests/tests/e2e/us-client-mvp.spec.ts`.
+
+### EF-65 — Logo du client sur les documents PDF
+- Le rôle `client` peut **uploader un logo** (PNG/JPEG/SVG, taille max 500 Ko, redimensionné côté client) pour son entreprise.
+- Le logo apparaît en en-tête des PDF devis/factures générés localement.
+- Stockage 100 % côté client (store `logos`, blob dans IndexedDB, chiffré dans le blob de synchro — le serveur ne voit jamais le logo en clair).
+- V-LOGO-1 : Given un logo uploadé, When le PDF d'une facture est généré, Then le logo est présent dans le PDF (test e2e : upload via input fichier, génération PDF, contrôle du flux).
+- V-LOGO-2 : upload d'un fichier > 500 Ko ou d'un type non image → refus explicite (test e2e + unitaire).
+- V-LOGO-3 : sans logo, le PDF garde l'en-tête texte seul (test e2e).
+- User-story e2e prévue : `US-CLIENT-LOGO-1..3` dans `us-client-mvp.spec.ts`.
+
+### EF-66 — Protection serveur renforcée du rôle « client » (au-delà de l'IHM)
+- **Aucune donnée comptable en clair côté serveur** (déjà garanti par le zéro-connaissance, EF-18/EF-26) **et** aucune route métier ne répond pour un rôle `client`.
+- Le rôle `client` ne peut accéder **ni aux écritures**, **ni aux autres clients du cabinet** (scoping strict par `client_id` sur toutes les routes `/api/*` lisant des données métier), **ni aux vues comptable / expert-comptable** (EF-45) — y compris par appel direct d'URL/API (pas seulement par masquage d'onglets, EF-51 V-CLI-1).
+- V-SEC-1 : Given un utilisateur `client` du client A, When il appelle une route API du client B (sync, historique, documents), Then le serveur répond 403/404 (test e2e + pytest).
+- V-SEC-2 : Given un utilisateur `client`, When il appelle les endpoints de traitement comptable (bilan/IS/TVA/liasse/cerfa côté serveur), Then refus explicite (test e2e + pytest).
+- V-SEC-3 : Given un utilisateur `client`, When il tente d'ouvrir directement une vue interdite (URL directe), Then redirection/refus explicite (test e2e).
+- User-stories e2e prévues : `US-CLIENT-SEC-1..3` dans un nouveau `ai-ui-tests/tests/e2e/us-client-securite.spec.ts`.
 
 ## 4. Organisation des vues et des fichiers
 

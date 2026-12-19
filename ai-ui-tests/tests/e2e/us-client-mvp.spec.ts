@@ -561,3 +561,96 @@ test('US-CLIENT-PAY-1 : payer une facture "in" -> statut Payée + écritures 401
   await page.locator('#subtab-doc-in').click();
   await expect(page.locator('#doc-com-table')).toContainText(/pay/i);
 });
+
+// ---------- EF-64 / EF-65 — 6 stories ----------
+
+const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+async function pdfBytes(download: any) {
+  const fs = await import('node:fs');
+  return fs.readFileSync(await download.path()).toString('latin1');
+}
+
+async function creerDevisEtTelecharger(page: Page) {
+  await page.evaluate(async () => {
+    const tiers = await import('/static/js/tiers.js');
+    const commerce = await import('/static/js/commerce.js');
+    const { tiers: t } = await tiers.creerTiers({ type: 'client', nom: 'ACME-PDF' });
+    await commerce.creerDocument({
+      type: 'devis', sens: 'out', tiers_id: t.id, date: new Date().toISOString().slice(0, 10),
+      lignes: [{ description: 'Prestation', qty: 1, prix_ht: 200, tva_taux: 20 }],
+    });
+  });
+  await page.locator('#tab-documents').click();
+  await page.locator('#subtab-doc-devis').click();
+  const dl = page.waitForEvent('download');
+  await page.locator('.doc-pdf').first().click();
+  return pdfBytes(await dl);
+}
+
+// EF-64 V-THEME-1 : thème personnalisé -> couleur + police présentes dans le PDF.
+test('US-CLIENT-THEME-1 : thème personnalisé (couleur #ff0000, police times) présent dans le PDF (EF-64)', async ({ page }) => {
+  await loginAsClient(page, 'theme1');
+  await page.locator('#tab-documents').click();
+  await page.locator('#doc-personnalisation summary').click();
+  await page.locator('#pdf-couleur').fill('#ff0000');
+  await page.locator('#pdf-police').selectOption('times');
+  await page.locator('#btn-pdf-theme').click();
+  await expect(page.locator('#pdf-theme-msg')).toContainText('enregistré');
+  const pdf = await creerDevisEtTelecharger(page);
+  expect(pdf).toContain('/Times-Roman');
+  expect(pdf).toContain('1.0000 0.0000 0.0000 rg');
+});
+
+// EF-64 V-THEME-2 : sans personnalisation -> thème par défaut (Helvetica, #1f2937).
+test('US-CLIENT-THEME-2 : thème par défaut (Helvetica) si non personnalisé (EF-64)', async ({ page }) => {
+  await loginAsClient(page, 'theme2');
+  const pdf = await creerDevisEtTelecharger(page);
+  expect(pdf).toContain('/Helvetica');
+  expect(pdf).not.toContain('/Times-Roman');
+});
+
+// EF-64 V-THEME-3 : couleur invalide -> refus explicite.
+test('US-CLIENT-THEME-3 : couleur invalide refusée par la validation (EF-64)', async ({ page }) => {
+  await loginAsClient(page, 'theme3');
+  const r = await page.evaluate(async () => {
+    const td = await import('/static/js/theme-doc.js');
+    return td.saveThemeDoc({ couleur: 'rouge', police: 'times' });
+  });
+  expect(r.error).toBeTruthy();
+});
+
+// EF-65 V-LOGO-1 : logo PNG uploadé -> embarqué dans le PDF (XObject image FlateDecode).
+test('US-CLIENT-LOGO-1 : logo PNG uploadé embarqué dans le PDF (EF-65)', async ({ page }) => {
+  await loginAsClient(page, 'logo1');
+  await page.locator('#tab-documents').click();
+  await page.locator('#doc-personnalisation summary').click();
+  await page.locator('#pdf-logo').setInputFiles({
+    name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(PNG_1PX, 'base64'),
+  });
+  await expect(page.locator('#pdf-theme-msg')).toContainText('enregistré');
+  const pdf = await creerDevisEtTelecharger(page);
+  expect(pdf).toContain('/Subtype /Image');
+  expect(pdf).toContain('/FlateDecode');
+  expect(pdf).toContain('/Predictor 15');
+});
+
+// EF-65 V-LOGO-2 : fichier > 500 Ko -> refus explicite, rien en base.
+test('US-CLIENT-LOGO-2 : logo > 500 Ko refusé (EF-65)', async ({ page }) => {
+  await loginAsClient(page, 'logo2');
+  await page.locator('#tab-documents').click();
+  await page.locator('#doc-personnalisation summary').click();
+  await page.locator('#pdf-logo').setInputFiles({
+    name: 'gros.png', mimeType: 'image/png', buffer: Buffer.alloc(600 * 1024, 1),
+  });
+  await expect(page.locator('#pdf-theme-msg')).toContainText('trop volumineux');
+  const nb = await page.evaluate(async () => (await (await import('/static/js/db-local.js')).getAll('logos')).length);
+  expect(nb).toBe(0);
+});
+
+// EF-65 V-LOGO-3 : sans logo -> PDF sans XObject image.
+test('US-CLIENT-LOGO-3 : sans logo, le PDF ne contient pas d\'image (EF-65)', async ({ page }) => {
+  await loginAsClient(page, 'logo3');
+  const pdf = await creerDevisEtTelecharger(page);
+  expect(pdf).not.toContain('/Subtype /Image');
+});

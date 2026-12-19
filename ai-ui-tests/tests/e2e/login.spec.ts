@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 
 test('connexion réussie affiche le message de bienvenue', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demo/');
   await page.getByLabel('Email').fill('jui@example.com');
   await page.getByLabel('Mot de passe').fill('supersecret');
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -12,7 +12,7 @@ test('connexion réussie affiche le message de bienvenue', async ({ page }) => {
 });
 
 test('mot de passe trop court affiche une erreur', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demo/');
   await page.getByLabel('Email').fill('jui@example.com');
   await page.getByLabel('Mot de passe').fill('court');
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -20,7 +20,7 @@ test('mot de passe trop court affiche une erreur', async ({ page }) => {
 });
 
 test('email invalide affiche une erreur', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demo/');
   await page.getByLabel('Email').fill('pas-un-email');
   await page.getByLabel('Mot de passe').fill('supersecret');
   await page.getByRole('button', { name: 'Se connecter' }).click();
