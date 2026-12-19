@@ -206,3 +206,60 @@ describe('connecteur SuperPDP (EF-34)', () => {
     await expect(listerFactures(CFG, 'tok', {}, f)).rejects.toThrow(/Forbidden/);
   });
 });
+
+describe('EF-51 dual-mode own/flow', () => {
+  it('saveConfig mode flow requiert tokens.access_token, aucun secret', async () => {
+    expect((await saveConfig({ base_url: 'https://api.superpdp.tech', mode: 'flow' })).error).toMatch(/tokens/);
+    const ok = await saveConfig({
+      base_url: 'https://api.superpdp.tech',
+      mode: 'flow',
+      tokens: { access_token: 'a', refresh_token: 'r', expires_at: Date.now() + 3600e3 },
+      app_client_id: 'app-flow',
+    });
+    expect(ok.ok).toBe(true);
+    const cfg = await getConfig();
+    expect(cfg.mode).toBe('flow');
+    expect(cfg.client_secret).toBeUndefined();
+  });
+
+  it('getToken mode flow : token valide -> aucun appel réseau', async () => {
+    await saveConfig({
+      mode: 'flow',
+      tokens: { access_token: 'tok-valid', refresh_token: 'r', expires_at: Date.now() + 3600e3 },
+      app_client_id: 'app-flow',
+    });
+    const cfg = await getConfig();
+    const f = async () => { throw new Error('ne doit pas être appelé'); };
+    expect(await getToken(cfg, f)).toBe('tok-valid');
+  });
+
+  it('getToken mode flow : token expiré -> grant refresh_token + rotation persistée', async () => {
+    await saveConfig({
+      mode: 'flow',
+      tokens: { access_token: 'old', refresh_token: 'r1', expires_at: Date.now() - 1000 },
+      app_client_id: 'app-flow',
+    });
+    const cfg = await getConfig();
+    const calls = [];
+    const f = async (url, opts = {}) => {
+      calls.push({ url, opts });
+      return { ok: true, json: async () => ({ access_token: 'new', refresh_token: 'r2', expires_in: 3600 }) };
+    };
+    expect(await getToken(cfg, f)).toBe('new');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].opts.body.get('grant_type')).toBe('refresh_token');
+    expect(calls[0].opts.body.get('refresh_token')).toBe('r1');
+    expect(calls[0].opts.body.get('client_id')).toBe('app-flow');
+    const cfg2 = await getConfig();
+    expect(cfg2.tokens.access_token).toBe('new');
+    expect(cfg2.tokens.refresh_token).toBe('r2');
+  });
+
+  it('rétrocompat : config sans mode = own (client_credentials)', async () => {
+    await saveConfig(CFG);
+    const cfg = await getConfig();
+    expect(cfg.mode).toBe('own');
+    const f = fakeFetch([]);
+    expect(await getToken(cfg, f)).toBe('tok123');
+  });
+});

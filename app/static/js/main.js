@@ -1638,16 +1638,67 @@ async function renderDocLignes() {
 async function renderSuperPDP() {
   await renderVueLignes('#superpdp-table tbody', 'superpdp:', true);
   const cfg = await superpdpGetConfig();
+  const mode = cfg?.mode || 'own';
+  $('superpdp-mode-own').checked = mode === 'own';
+  $('superpdp-mode-flow').checked = mode === 'flow';
+  $('superpdp-own-fields').hidden = mode !== 'own';
+  $('superpdp-flow-fields').hidden = mode !== 'flow';
   if (cfg) {
     $('superpdp-base').value = cfg.base_url;
-    $('superpdp-client-id').value = cfg.client_id;
-    $('superpdp-client-secret').value = cfg.client_secret;
+    $('superpdp-client-id').value = cfg.client_id || '';
+    $('superpdp-client-secret').value = cfg.client_secret || '';
   } else {
     $('superpdp-base').value = SUPERPDP_DEFAULT_BASE;
   }
 }
 
+// EF-51 V-CONN-5 : callback OAuth SuperPDP (?superpdp_code=...) -> échange unique
+// côté serveur, tokens enregistrés en mode 'flow' dans le coffre chiffré client.
+async function handleConnecteurCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('superpdp_code');
+  if (!code) return;
+  window.history.replaceState({}, '', window.location.pathname);
+  try {
+    const res = await fetch('/api/connecteurs/superpdp/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    const body = await res.json();
+    if (!body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    const saved = await superpdpSaveConfig({
+      base_url: SUPERPDP_DEFAULT_BASE,
+      mode: 'flow',
+      tokens: body.tokens,
+      app_client_id: body.app_client_id,
+    });
+    if (saved.error) throw new Error(saved.error);
+    notifyChanged();
+    syncNow();
+    await renderSuperPDP();
+    $('superpdp-msg').textContent = 'Compte SuperPDP connecté via Flow — les tokens restent chiffrés en local.';
+  } catch (err) {
+    const el = $('superpdp-msg');
+    if (el) el.textContent = `Connexion via Flow échouée : ${err.message}`;
+  }
+}
+
 async function setupSuperPDP() {
+  for (const r of [$('superpdp-mode-own'), $('superpdp-mode-flow')]) {
+    r.addEventListener('change', () => {
+      $('superpdp-own-fields').hidden = !$('superpdp-mode-own').checked;
+      $('superpdp-flow-fields').hidden = !$('superpdp-mode-flow').checked;
+    });
+  }
+  $('btn-superpdp-flow').addEventListener('click', async () => {
+    await withBusy('btn-superpdp-flow', 'Connexion…', async () => {
+      const res = await fetch('/api/connecteurs/superpdp/authorize-url');
+      const body = await res.json();
+      if (!body.ok) { $('superpdp-msg').textContent = body.error || `HTTP ${res.status}`; return; }
+      window.location.href = body.authorize_url;
+    });
+  });
   $('superpdp-config-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const res = await superpdpSaveConfig({
@@ -3312,6 +3363,7 @@ async function init() {
   setupTabs();
   setupTraitementSubTabs();
   setupSelectsAutocomplete();
+  await handleConnecteurCallback();
   setupSuperPDP();
   setupFactureX();
   setupNoteFrais();

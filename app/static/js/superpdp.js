@@ -21,12 +21,30 @@ export async function getConfig() {
   return tous.find((c) => c.id === CONFIG_ID) || null;
 }
 
-export async function saveConfig({ base_url, client_id, client_secret }) {
+// EF-51 : deux modes — 'own' (identifiants fournis, défaut, rétrocompatible) ou
+// 'flow' (provisionnement par l'app master de Flow : seuls les tokens reçus sont
+// stockés ici, chiffrés dans le blob de synchro ; aucun secret requis).
+export async function saveConfig({ base_url, client_id, client_secret, mode = 'own', tokens, app_client_id }) {
+  if (mode === 'flow') {
+    if (!tokens || !tokens.access_token) {
+      return { error: 'tokens.access_token requis en mode flow' };
+    }
+    await put('connecteurs', {
+      id: CONFIG_ID,
+      mode: 'flow',
+      base_url: (base_url || SUPERPDP_DEFAULT_BASE).replace(/\/+$/, ''),
+      tokens,
+      app_client_id: app_client_id || '',
+      updated_at: new Date().toISOString(),
+    });
+    return { ok: true };
+  }
   if (!base_url || !client_id || !client_secret) {
     return { error: 'base_url, client_id et client_secret sont requis' };
   }
   await put('connecteurs', {
     id: CONFIG_ID,
+    mode: 'own',
     base_url: base_url.replace(/\/+$/, ''),
     client_id,
     client_secret,
@@ -37,7 +55,33 @@ export async function saveConfig({ base_url, client_id, client_secret }) {
 
 // --- API SuperPDP (fetch injectable pour les tests) ---
 
+// EF-51 V-CONN-2 : mode 'flow' -> access_token en cache tant que valide, sinon
+// renouvellement par grant refresh_token avec rotation persistée (store chiffré).
 export async function getToken(cfg, fetchImpl = fetch) {
+  if (cfg.mode === 'flow') {
+    const t = cfg.tokens || {};
+    if (t.access_token && Date.now() < (t.expires_at || 0) - 60e3) return t.access_token;
+    const res = await fetchImpl(`${cfg.base_url}/oauth2/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: t.refresh_token || '',
+        client_id: cfg.app_client_id || cfg.client_id || '',
+      }),
+    });
+    const body = await res.json();
+    if (!res.ok || !body.access_token) {
+      throw new Error(body.error || `Échec renouvellement SuperPDP (${res.status})`);
+    }
+    cfg.tokens = {
+      access_token: body.access_token,
+      refresh_token: body.refresh_token || t.refresh_token,
+      expires_at: Date.now() + (body.expires_in || 3600) * 1000,
+    };
+    await put('connecteurs', cfg);
+    return cfg.tokens.access_token;
+  }
   const res = await fetchImpl(`${cfg.base_url}/oauth2/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

@@ -118,6 +118,7 @@
 | 2.87 | 2026-12-18 | Flow | EF-49 décision corrigée : **l'unique méthodologie de calcul = le mapping de solde** (écritures → balance → cases via `source`, `liasse-map.js`) ; XML/PDF = simple format de sortie ; l'ancien calcul Python (liasse_fiscale.py…) est remplacé/aligné, pas dupliqué |
 | 2.88 | 2026-12-18 | Flow | EF-49 : port massif du mapping — 14 formulaires TDFC (1223 cases), mappings 2051 (40%) / 2052 (45%) / 2050 (21%) / CA3 (14%) ; couverture globale 7% (88/1223) — le reste = cases de détail/annexes à mapper ensuite |
 | 2.89 | 2026-12-18 | Flow | EF-49 : **100% des cases justifiées** — 1228 cases : 134 mappées (solde/total/résultat, 11%), 1094 avec justification d'impossibilité explicite (manuel=1051 saisie opérateur, option=17, identite=26 profil) — plus aucune case sans raison |
+| 2.90 | 2026-12-18 | Flow | Ajout **EF-51** : connecteurs API dual-mode — mode `own` (identifiants fournis par l'utilisateur, comportement historique) vs mode `flow` (provisionnement par l'app « master » de Flow) ; en mode `flow` les tokens reçus sont stockés **uniquement dans le coffre chiffré client**, zéro rétention serveur |
 
 ## 1. Contexte
 
@@ -1299,3 +1300,43 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   2065-bis cadres G/H, 2031-bis, 2035, 2072-S se remplissent depuis les **écritures
   groupées par tiers** (`ecrituresParTiers(ecritures, tiers)` : écritures 421/422 avec
   `tiers_id`, store `tiers`), pas depuis la seule balance agrégée.
+
+### EF-51 — Connecteurs API dual-mode : « own » (identifiants fournis) vs « flow » (provisionnement Flow, zéro connaissance)
+
+> **DÉCISION (v2.90)** : un connecteur API (SuperPDP, Powens…) supporte deux modes, choisis
+> explicitement dans l'IHM de l'onglet connecteur :
+> - **mode `own`** — l'utilisateur fournit lui-même ses identifiants (client_id/client_secret,
+>   grant `client_credentials`) : comportement historique EF-34/IMP-4, inchangé ;
+> - **mode `flow`** — aucun identifiant à saisir : Flow provisionne via son app « master »
+>   (Option A) et les tokens reçus sont stockés **uniquement dans le coffre chiffré client**
+>   (store `connecteurs`, chiffré dans le blob de synchro) : le serveur ne les garde jamais.
+
+- **V-CONN-1** — Le store `connecteurs` porte un champ `mode` (`'own'` par défaut si absent :
+  rétrocompatible avec les configurations existantes). Mode `own` : `client_id` +
+  `client_secret` requis ; mode `flow` : champ `tokens` (`access_token`, `refresh_token`,
+  `expires_at`) requis, aucun secret requis. *Vérifié par* : tests Vitest `saveConfig`/`getConfig`.
+- **V-CONN-2** — `getToken(cfg)` : mode `own` → grant `client_credentials` (inchangé) ;
+  mode `flow` → renvoie le `access_token` tant qu'il est valide, sinon grant `refresh_token`
+  avec rotation (les nouveaux tokens sont réécrits dans le store chiffré).
+  *Vérifié par* : tests Vitest avec fetch injecté (aucun appel réseau si token valide ;
+  appel `refresh_token` + persistance si expiré).
+- **V-CONN-3** — Provisionnement SuperPDP mode `flow` : `GET /api/connecteurs/superpdp/authorize-url`
+  construit l'URL `/oauth2/authorize` de l'app Flow (env `SUPERPDP_CLIENT_ID`,
+  `SUPERPDP_REDIRECT_URI`, `login_hint` pré-rempli avec l'e-mail de l'utilisateur Flow) ;
+  `POST /api/connecteurs/superpdp/token` échange le `code` **une seule fois** côté serveur
+  (env `SUPERPDP_CLIENT_SECRET`, jamais exposé au navigateur) et renvoie les tokens au
+  navigateur, qui les enregistre en mode `flow` — **zéro rétention serveur**.
+  *Vérifié par* : tests pytest (401 sans session, 502 sans env, échange bouchonné).
+- **V-CONN-4** — Provisionnement Powens mode `flow` : `POST /api/connecteurs/powens/user`
+  crée l'utilisateur Powens sous l'app console Flow (env `POWENS_CLIENT_ID/SECRET`,
+  `POWENS_BASE_URL`) et renvoie son access token permanent **une fois** au navigateur
+  (idem, zéro rétention) ; le consentement bancaire reste dans la webview Powens
+  (DSP2, non mutualisable). *Vérifié par* : tests pytest (401/502 + bouchon).
+- **V-CONN-5** — L'IHM de chaque onglet connecteur propose les deux modes (boutons radio) ;
+  le mode `flow` n'affiche aucun champ secret. Le callback OAuth revient sur l'URL racine avec
+  `?superpdp_code=…`, traité au démarrage de l'app (échange via V-CONN-3, enregistrement
+  mode `flow`, puis nettoyage de l'URL). *Vérifié par* : test Vitest du handler de callback.
+- **V-CONN-6** — Aucune route de provisioning ne stocke de credential côté serveur (proxy
+  zéro rétention, comme EF-49) : les secrets d'app restent en variables d'environnement,
+  les tokens ne transitent qu'une fois vers le client. *Vérifié par* : test pytest — aucune
+  écriture en base/fichier après échange de code.
