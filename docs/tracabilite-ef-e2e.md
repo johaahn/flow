@@ -1,0 +1,88 @@
+# Matrice de traçabilité EF → vérification E2E
+
+Document vivant, tenu conformément à `docs/strategie-tests.md` §6 : **toute exigence EF-xx
+livrée doit être couverte par au moins un test E2E vert en CI** (job `ui`), ou, pour les
+exigences non IHM (architecture, protocole, Electron), par la couche de test désignée
+avec justification. Colonne « E2E » = fichier `ai-ui-tests/tests/e2e/` + nom du test.
+
+Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E à ajouter (backlog)
+
+## Exigences « édition des écritures » (`docs/exigences-edition-ecritures.md`)
+
+| EF | Titre | E2E / couche | Test | Statut |
+|---|---|---|---|---|
+| EF-1 | Champs des écritures éditables | E2E | `user-story-edition.spec.ts`, `us-expert-comptable.spec.ts` EC-03..05 | ✅ |
+| EF-2 | Synchro multi-fenêtres | E2E | `us-multi-postes.spec.ts` | ✅ |
+| EF-3 | Pas de duplication des ordres | E2E | `us-multi-postes.spec.ts` | ✅ |
+| EF-4 | Filtres de la liste | E2E | `us-filtres.spec.ts` | ✅ |
+| EF-5 | Recherche progressive | 🧪 Vitest (`autocomplete.test.js`) + ⏳ US-RECHERCHE-1 | — | ⏳ |
+| EF-6 | Comptes | E2E | `us-comptes-exercices.spec.ts` | ✅ |
+| EF-7 | Exercices | E2E | `us-comptes-exercices.spec.ts` | ✅ |
+| EF-8 | État brouillon/validé/erreur | E2E | `us-expert-comptable.spec.ts` EC-06 | ✅ |
+| EF-9 | Tableau éditable, navigation rapide | E2E | `user-story-edition.spec.ts` | ✅ |
+| EF-10 | Versionnage du schéma client | 🧪 Vitest (migrations schéma local) | — | 🧪 |
+| EF-11 | Rôles et droits d'accès | E2E | `login.spec.ts`, `us-client-mvp.spec.ts` (tabs cachés) | ✅ |
+| EF-12 | Vues et menu de navigation | E2E | `us-client-mvp.spec.ts` (visibilité onglets par rôle) | ✅ |
+| EF-13 | Vue Traitement (Bilan, IS, TVA) | E2E | `us-traitements.spec.ts`, `us-documents.spec.ts`, `us-tva-ca3.spec.ts` | ✅ |
+| EF-14 | Vue Cerfa & EDI | E2E | `us-teledec.spec.ts`, `us-cfe-cvae.spec.ts`, `us-tva-ca3.spec.ts` | ✅ |
+| EF-15 | Thème / contraste | ⏳ US-THEME-1 | — | ⏳ |
+| EF-16 | Couverture test de chaque élément IHM | 🧪 méta-test Vitest `ihm-coverage.test.js` (défini comme couche de vérification) | — | 🧪 |
+| EF-17 | Banque : PDF → écritures à valider | E2E | `us-banque.spec.ts`, `us-rapprochement.spec.ts` | ✅ |
+| EF-18 | Protocole de stockage client/serveur | E2E + pytest | `zero-knowledge.spec.ts`, `tests/` (sync) | ✅ |
+| EF-19 | Documents : pipeline OCR → LLM → brouillons | 🧪 Vitest (`documents*.test.js`) + ⏳ US-DOC-OCR-1 | — | ⏳ |
+| EF-20 | Lien document ↔ écriture | 🧪 Vitest + ⏳ US-DOC-LIEN-1 | — | ⏳ |
+| EF-21 | Pièce jointe anti-doublons | E2E | `us-pieces.spec.ts` | ✅ |
+| EF-22 | Tableau des écritures proposées | E2E | `us-banque.spec.ts`, `us-rapprochement.spec.ts` | ✅ |
+| EF-23 | Interface MCP (LLM externe) | E2E agentique + `node --test` Electron | `agent.login.spec.ts` | ✅ |
+| EF-24 | Architecture Electron cible | 🧪 `node --test electron/` (couche Electron désignée) | — | 🧪 |
+| EF-25 | Téléchargement poids LLM/OCR | 🧪 Electron (hors navigateur) | — | 🧪 |
+| EF-26 | Base utilisateurs chiffrée | E2E | `zero-knowledge.spec.ts` | ✅ |
+| EF-27 | Script d'analyse des bases | 🧪 pytest (outil interne, pas d'IHM) | — | 🧪 |
+| EF-28 | Notification quasi temps réel | E2E | `us-multi-postes.spec.ts`, `us-historique.spec.ts` | ✅ |
+| EF-29 | État de connexion / synchro en attente | ⏳ US-SYNC-STATUT-1 | — | ⏳ |
+| EF-30 | Liasse fiscale éditable | E2E | `us-liasse-annexe.spec.ts`, `us-cfe-cvae.spec.ts` | ✅ |
+| EF-31 | Ergonomie générale | ⏳ revue IHM + US-ERGonomie | — | ⏳ |
+| EF-32 | Sessions d'import / relevés | E2E | `us-import-fec.spec.ts` | ✅ |
+| EF-33 | Vue Tiers | E2E | `us-recouvrement.spec.ts`, `us-client-mvp.spec.ts` US-CLIENT-TIER-* | ✅ |
+| EF-34 | Connecteur SuperPDP | 🧪 Vitest + ⏳ US-PDP-1 | — | ⏳ |
+| EF-35 | Facture-X (hors SuperPDP) | 🧪 Vitest (`facturex.test.js`) + ⏳ US-FX-1 | — | ⏳ |
+| EF-36 | Notes de frais | E2E | `us-paie-dsn.spec.ts`, `us-client-mvp.spec.ts` US-CLIENT-NF-* | ✅ |
+| EF-37 | Lien facture validée → écritures | E2E | `us-client-mvp.spec.ts` US-CLIENT-DOC-2 | ✅ |
+| EF-38 | Régénération d'un groupe | 🧪 Vitest + ⏳ US-REG-1 | — | ⏳ |
+| EF-39 | Statut SuperPDP des factures | ⏳ US-PDP-STATUT-1 | — | ⏳ |
+| EF-40 | Pipeline d'import unique | E2E | `us-import-fec.spec.ts` | ✅ |
+| EF-41 | Devises étrangères | 🧪 Vitest + ⏳ US-DEVISE-1 | — | ⏳ |
+| EF-43 | Apprentissage libellé → compte | 🧪 `node --test electron/` (`proposer_compte`) | — | 🧪 |
+| EF-44 | Proposition de compte par LLM | 🧪 `node --test electron/` (chaîne mockée) | — | 🧪 |
+| EF-45..47 | Parcours expert-comptable | E2E | `us-expert-comptable.spec.ts` | ✅ |
+| EF-48 | Multi-cabinets | E2E | `us-cabinets.spec.ts`, `us-expert-comptable.spec.ts` | ✅ |
+| EF-49 | Teledec marque blanche | E2E | `us-teledec.spec.ts` EC-46..51 | ✅ |
+| EF-50 | Immobilisations | E2E | `us-ef50.spec.ts` IM-01..08 — **doc d'exigences EF-50 à rédiger** | ✅ |
+
+## Exigences « MVP rôle client » (`docs/exigences-client-mvp.md`)
+
+| EF | Titre | E2E | Test | Statut |
+|---|---|---|---|---|
+| EF-51 | Rôle « client » et droits | `us-client-mvp.spec.ts` | `loginAsClient` + US-CLIENT-* | ✅ |
+| EF-52 | Documents commerciaux | `us-client-mvp.spec.ts` | US-CLIENT-DOC-1, DOC-5 | ✅ |
+| EF-53 | Catalogue | `us-client-mvp.spec.ts` | US-CLIENT-CAT-1..3 | ✅ |
+| EF-54 | Éditeur facture out + envoi | `us-client-mvp.spec.ts` | US-CLIENT-DOC-1, DOC-2, DOC-4 | ✅ |
+| EF-55 | Devis : PDF téléchargeable | `us-client-mvp.spec.ts` | US-CLIENT-DOC-4 (PDF) — ⏳ US-DEVIS-PDF-1 dédié | ⏳ |
+| EF-56 | Paiement facture « in » | — | ⏳ US-CLIENT-PAY-1 à écrire | ⏳ |
+| EF-57 | Banque Powens read-only | `us-client-mvp.spec.ts` | US-CLIENT-BNQ-1..3 | ✅ |
+| EF-58 | Notes de frais (photo/import) | `us-client-mvp.spec.ts` | US-CLIENT-NF-1..7 | ✅ |
+| EF-59 | Dashboard trésorerie | `us-client-mvp.spec.ts` | US-CLIENT-DASH-1..3 | ✅ |
+| EF-60 | Messagerie expert ↔ client | `us-client-mvp.spec.ts` | US-CLIENT-MSG-1..3 | ✅ |
+| EF-61 | Tiers clients/fournisseurs | `us-client-mvp.spec.ts` | US-CLIENT-TIER-1..3 | ✅ |
+| EF-62 | Conversion devis → facture | `us-client-mvp.spec.ts` | US-CLIENT-DOC-3 | ✅ |
+| EF-63 | Stocks marchandises | `us-client-mvp.spec.ts` | US-CLIENT-CAT-2, US-CLIENT-DASH-3 | ✅ |
+
+## Règles de mise à jour
+
+- Toute PR ajoutant une EF-xx met à jour cette matrice **et** le test E2E correspondant
+  dans la même PR (Definition of Done, `docs/strategie-tests.md` §6.4).
+- Les entrées ⏳ constituent le backlog E2E : elles doivent disparaître (passer ✅) avant
+  qu'une version ne soit considérée comme livrée.
+- Collision d'ID à corriger : **EF-51** est défini deux fois (connecteurs dual-mode dans
+  `exigences-edition-ecritures.md`, rôle client dans `exigences-client-mvp.md`) — renommer
+  l'un des deux (ex. EF-64 pour le rôle client) à la prochaine édition des documents.

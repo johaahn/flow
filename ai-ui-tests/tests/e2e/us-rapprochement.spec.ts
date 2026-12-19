@@ -1,4 +1,5 @@
 // USER STORY (rapprochement bancaire) :
+// EF couverts : EF-17 (banque), EF-22 (tableau des propositions)
 // « En tant que comptable, je rapproche automatiquement les lignes du relevé
 // bancaire importé avec les écritures 512*, et je marque les rapprochements. »
 

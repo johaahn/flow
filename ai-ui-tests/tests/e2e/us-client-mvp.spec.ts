@@ -135,6 +135,7 @@ test('US-CLIENT-DOC-1 : créer une facture de vente via la modale (totaux TTC en
   await expect(page.locator('#doc-com-table')).toContainText('Brouillon');
 });
 
+// EF-54 (éditeur facture out + envoi), EF-37 (lien facture validée -> écritures)
 test('US-CLIENT-DOC-2 : valider une facture out -> statut Envoyée + écritures 411/707/4457', async ({ page }) => {
   await loginAsClient(page, 'doc2');
   await creerTiersClient(page);
@@ -157,6 +158,7 @@ test('US-CLIENT-DOC-2 : valider une facture out -> statut Envoyée + écritures 
   expect(groupe.length).toBeGreaterThanOrEqual(3);
 });
 
+// EF-62 (conversion devis -> facture)
 test('US-CLIENT-DOC-3 : convertir un devis en facture (statut Converti, lien conservé)', async ({ page }) => {
   await loginAsClient(page, 'doc3');
   await creerTiersClient(page);
@@ -185,6 +187,7 @@ test('US-CLIENT-DOC-3 : convertir un devis en facture (statut Converti, lien con
   expect(facture.devis_id).toBe(await page.evaluate(() => (window as any).__devisId));
 });
 
+// EF-54 (PDF généré localement), EF-55 (devis : PDF téléchargeable)
 test('US-CLIENT-DOC-4 : le PDF de la facture est téléchargé localement', async ({ page }) => {
   await loginAsClient(page, 'doc4');
   await creerTiersClient(page);

@@ -1,4 +1,5 @@
 // USER STORY (historique chiffré + restauration à l'aveugle) :
+// EF couverts : EF-18 (protocole de stockage), EF-28 (sync bidirectionnelle)
 // « En tant que comptable, je modifie une écriture et je synchronise ; plus
 //  tard je restaure un snapshot de l'historique : l'écriture retrouve sa valeur
 //  d'avant la modification. »

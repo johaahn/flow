@@ -1,4 +1,5 @@
 // USER STORY (import FEC) :
+// EF couverts : EF-32 (sessions d'import), EF-40 (pipeline d'import unique)
 // « En tant que comptable, j'importe un fichier FEC (format à plat) : les
 //  écritures sont insérées dans ma comptabilité locale, et si je réimporte le
 //  même fichier, aucune écriture n'est dupliquée. »

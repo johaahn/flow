@@ -96,8 +96,8 @@ sous forme de scénario observable :
   fonctionnalité).
 - Un test Playwright par scénario : `test('US-<DOMAINE>-<n> : <libellé du scénario>', ...)`.
 - Chaque test cite l'EF couvert en commentaire (`// EF-57 : ...`) ; chaque EF cite en
-  retour le `US-*` qui le garantit. Matrice de traçabilité tenue dans le document
-  d'exigences : tableau `EF-xx → us-*.spec.ts → US-* → statut`.
+  retour le `US-*` qui le garantit. Matrice de traçabilité tenue dans
+  `docs/tracabilite-ef-e2e.md` : tableau `EF-xx → us-*.spec.ts → test → statut`.
 
 ### 6.3 Règles de déterminisme
 
