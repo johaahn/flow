@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
-  TAUX_API, tauxEnLigne, convertirEnEUR, appliquerDeviseLignes,
+  TAUX_API, TAUX_API_ALLOWLIST, assertUrlCoursAutorisee, tauxEnLigne, convertirEnEUR, appliquerDeviseLignes,
   calculerEcartsCloture, calculerEcartReglement,
 } from '../../../app/static/js/devises.js';
 
@@ -30,6 +30,13 @@ const COMPTES = [
 const JOURNAUX = [{ id: 9, code: 'OD', libelle: 'Opérations diverses' }];
 
 describe('EF-41 devises', () => {
+  it('allowlist cross-domain : seuls les hôtes de cours autorisés sont tolérés', () => {
+    expect(assertUrlCoursAutorisee('https://api.frankfurter.app/2025-06-16?base=EUR')).toContain('frankfurter');
+    expect(assertUrlCoursAutorisee('https://data-api.ecb.europa.eu/service/data/EXR')).toContain('ecb');
+    expect(() => assertUrlCoursAutorisee('https://evil.example.com/steal')).toThrow(/non autorisé/);
+    expect(TAUX_API_ALLOWLIST.has('api.frankfurter.app')).toBe(true);
+  });
+
   it('tauxEnLigne : EUR = 1 sans appel ; USD = 1/rate BCE', async () => {
     expect(await tauxEnLigne('EUR', '2025-06-16', async () => { throw new Error('non appelé'); })).toBe(1);
     const f = fakeTaux({ '2025-06-16': 1.1574 });
