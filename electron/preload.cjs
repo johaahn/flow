@@ -16,6 +16,4 @@ contextBridge.exposeInMainWorld('flowLocal', {
   saveSyncServer: (server) => ipcRenderer.invoke('flow:sync-servers:save', server),
   removeSyncServer: (id) => ipcRenderer.invoke('flow:sync-servers:remove', { id }),
   sync: (payload) => ipcRenderer.invoke('flow:sync', payload || {}),
-  // Journal des actions (commits hash-chaînés) pour la vue Historique.
-  syncLog: (since) => ipcRenderer.invoke('flow:sync-log', { since }),
 });

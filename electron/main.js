@@ -127,12 +127,8 @@ app.whenReady().then(() => {
     if (!activeStore) return { ok: false, error: 'store non initialisé' };
     return activeStore.removeSyncServer(id);
   });
-  // Journal des actions (commits) : sync_log chaîné par hash, pour la vue Historique.
-  ipcMain.handle('flow:sync-log', async (_ev, { since } = {}) => {
-    if (!activeStore) return { ok: false, error: 'store non initialisé' };
-    const { actions, head } = activeStore.pullActions(since || '');
-    return { ok: true, actions, head };
-  });
+  // NB : le journal des actions (sync_log) se lit dans le renderer via IndexedDB
+  // (db-local.js), identique à la version web — aucun pont IPC nécessaire.
   // Proposition de compte à la demande par chaîne LLM externe (tool-calling sur le
   // MCP local). Mock si FLOW_LLM_MOCK=1, sinon endpoint chat completions externe
   // (FLOW_LLM_API_URL + FLOW_LLM_API_KEY + FLOW_LLM_MODEL_NAME).

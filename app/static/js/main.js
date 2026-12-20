@@ -1062,9 +1062,9 @@ async function renderHistory() {
   renderHistoryLog();
 }
 
-// Journal des actions (commits) : sync_log chaîné par hash, côté client.
-// App Electron : lu via le pont IPC flow:sync-log (store du process main) ;
-// navigateur : lu dans IndexedDB local (store sync_log, schéma v12).
+// Journal des actions (commits) : sync_log chaîné par hash dans IndexedDB
+// (store sync_log, schéma v12) — identique web et app Electron (le renderer
+// Electron est un Chromium : même IndexedDB, même code db-local.js).
 async function renderHistoryLog() {
   const block = $('history-log-block');
   const list = $('history-log');
@@ -1072,14 +1072,7 @@ async function renderHistoryLog() {
   block.hidden = false;
   list.innerHTML = '';
   try {
-    const local = window.flowLocal;
-    let actions = [];
-    if (local && typeof local.syncLog === 'function') {
-      const r = await local.syncLog();
-      actions = (r && r.ok && r.actions) || [];
-    } else {
-      actions = (await getSyncLog('')).actions;
-    }
+    const { actions } = await getSyncLog('');
     for (const a of actions.slice().reverse()) { // plus récent d'abord
       const li = document.createElement('li');
       const data = (() => { try { return JSON.parse(a.data || '{}'); } catch { return {}; } })();
