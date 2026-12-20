@@ -2,7 +2,7 @@
 // même format que le sync_log du store Electron (sha1(prev|ts|op|data)).
 
 import { describe, it, expect } from 'vitest';
-import { chainActionHash } from '../../../app/static/js/db-local.js';
+import { chainActionHash, filterLogByClient } from '../../../app/static/js/db-local.js';
 import { sha1Hex } from '../../../app/static/js/crypto-client.js';
 
 describe('sync_log web — chaîne de commits', () => {
@@ -28,5 +28,29 @@ describe('sync_log web — chaîne de commits', () => {
     const node = await import('node:crypto').then(({ createHash }) =>
       createHash('sha1').update(`${prev}|${ts}|${op}|${JSON.stringify(data)}`, 'utf8').digest('hex'));
     expect(web).toBe(node);
+  });
+});
+
+describe('filterLogByClient — un journal principal + un par client', () => {
+  const log = [
+    { op: 'insert_client', client: null, hash: 'h1' },
+    { op: 'insert_ecriture', client: 'A', hash: 'h2' },
+    { op: 'insert_ecriture', client: 'B', hash: 'h3' },
+    { op: 'update_ecriture', client: 'A', hash: 'h4' },
+    { op: 'insert_compte', hash: 'h5' }, // sans champ client -> principal
+  ];
+
+  it('undefined -> tout le journal (vue globale)', () => {
+    expect(filterLogByClient(log, undefined)).toHaveLength(5);
+  });
+
+  it('null -> journal principal uniquement (données indépendantes des clients)', () => {
+    const out = filterLogByClient(log, null);
+    expect(out.map((a) => a.hash)).toEqual(['h1', 'h5']);
+  });
+
+  it('"A" -> journal du client A uniquement', () => {
+    const out = filterLogByClient(log, 'A');
+    expect(out.map((a) => a.hash)).toEqual(['h2', 'h4']);
   });
 });

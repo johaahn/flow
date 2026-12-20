@@ -721,8 +721,11 @@
       <ul id="history-list"></ul>
       <div id="history-log-block" hidden>
         <h3>Journal des actions (commits)</h3>
-        <p class="hint">Chaque action appliquée localement est chaînée par hash (style git) : <code>hash = SHA1(hash_précédent | op | data | ts)</code>.</p>
+        <p class="hint">Chaque action est chaînée par hash (style git) : <code>hash = SHA1(hash_précédent | op | data | ts)</code>. Un journal principal (clients &amp; données indépendantes des clients) + un journal par client-dossier.</p>
+        <h4>Journal du client courant : <span id="history-log-client">—</span></h4>
         <ul id="history-log"></ul>
+        <h4>Journal principal (indépendant des clients)</h4>
+        <ul id="history-log-global"></ul>
       </div>
     </section>
 

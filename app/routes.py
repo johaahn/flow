@@ -249,10 +249,16 @@ def history():
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])
 def restore(history_id):
-    """Restaure un snapshot chiffré à l'aveugle (le serveur recopie le blob)."""
+    """Restaure un snapshot chiffré à l'aveugle (le serveur recopie le blob).
+
+    Réservé au rôle **expert-comptable** (rollback du serveur sur un client) :
+    un comptable ou un client ne peut pas faire revenir le serveur en arrière.
+    """
     user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    if session.get("role", "comptable") not in ("expert-comptable", "administrateur"):
+        return jsonify({"ok": False, "error": "Restauration réservée au rôle expert-comptable"}), 403
     client = _client_param()
     err = _client_access_error(client)
     if err:

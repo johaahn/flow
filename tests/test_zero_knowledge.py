@@ -86,6 +86,31 @@ def test_restore_est_par_client_et_propage_par_pull(client):
     assert client.get("/api/sync/pull?client=clientB").get_json()["blob"] == "BLOB-B1"
 
 
+def test_restore_reservee_expert_comptable(client, tmp_path):
+    """Rollback du serveur (restore d'un snapshot) : réservé au rôle expert-comptable
+    (l'administrateur l'est aussi). Un comptable du même cabinet reçoit 403."""
+    from app.auth import register_user, update_user, get_user_cabinet
+    data_dir = str(tmp_path / "data")
+    cabinet_id = get_user_cabinet(data_dir, "a@b.co")["id"]
+    register_user(data_dir, "compta@b.co", "password123", role="comptable", cabinet_id=cabinet_id)
+    client.post("/api/sync", json={"blob": "BLOB1", "head": "h1", "schema_version": 1})
+    client.post("/api/sync", json={"blob": "BLOB2", "head": "h2", "schema_version": 1})
+    hist = client.get("/api/history").get_json()["history"]
+    rid = hist[0]["id"]
+    # connexion en comptable -> 403
+    c2 = client.application.test_client()
+    c2.post("/login", json={"username": "compta@b.co", "password": "password123"})
+    r = c2.post(f"/api/restore/{rid}")
+    assert r.status_code == 403
+    assert "expert-comptable" in r.get_json()["error"]
+    # promu expert-comptable -> autorisé
+    update_user(data_dir, "compta@b.co", role="expert-comptable")
+    c3 = client.application.test_client()
+    c3.post("/login", json={"username": "compta@b.co", "password": "password123"})
+    r = c3.post(f"/api/restore/{rid}")
+    assert r.status_code == 200 and r.get_json()["ok"] is True
+
+
 def test_conflit_detecte_par_hash(client):
     client.post("/api/sync", json={"blob": "BLOB1", "head": "h1", "schema_version": 1})
     r = client.post("/api/sync", json={

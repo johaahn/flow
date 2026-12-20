@@ -3,7 +3,7 @@
 // Le serveur ne stocke que le blob chiffré et son hash (intégrité).
 
 import {
-  dumpAll, loadAll, getSchemaVersion, clearChanges,
+  dumpAll, loadAll, getSchemaVersion, clearChanges, setLogClient,
 } from './db-local.js';
 import { encryptJson, decryptJson, sha256B64 } from './crypto-client.js';
 import { getSessionKey } from './session-key.js';
@@ -25,6 +25,8 @@ export function setCurrentClient(c) {
   try {
     localStorage.setItem(CLIENT_KEY, c);
   } catch (e) { /* stockage indisponible */ }
+  // le journal des commits est tagué par client : un « git » par client
+  setLogClient(c);
 }
 
 export function getVaultHash(client = currentClient()) {

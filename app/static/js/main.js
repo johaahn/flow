@@ -1065,24 +1065,32 @@ async function renderHistory() {
 // Journal des actions (commits) : sync_log chaîné par hash dans IndexedDB
 // (store sync_log, schéma v12) — identique web et app Electron (le renderer
 // Electron est un Chromium : même IndexedDB, même code db-local.js).
+// Un « git » principal (client=null) + un « git » par client : on affiche le
+// journal du client sélectionné et le journal principal.
 async function renderHistoryLog() {
   const block = $('history-log-block');
   const list = $('history-log');
-  if (!block || !list) return;
+  const listGlobal = $('history-log-global');
+  if (!block || !list || !listGlobal) return;
   block.hidden = false;
   list.innerHTML = '';
+  listGlobal.innerHTML = '';
+  const clientLabel = $('history-log-client');
+  if (clientLabel) clientLabel.textContent = currentClient();
   try {
-    const { actions } = await getSyncLog('');
-    for (const a of actions.slice().reverse()) { // plus récent d'abord
-      const li = document.createElement('li');
-      const data = (() => { try { return JSON.parse(a.data || '{}'); } catch { return {}; } })();
-      const label = data.libelle || data.numero || data.code || (data.id != null ? `#${data.id}` : '');
-      li.innerHTML = `<span><code>${String(a.hash || '').slice(0, 12)}…</code> ${a.op} ${label} <em>(${a.ts || ''})</em></span>`;
-      list.appendChild(li);
-    }
-    if (actions.length === 0) {
-      list.innerHTML = '<li><span>Aucune action journalisée.</span></li>';
-    }
+    const client = currentClient();
+    const renderInto = (ul, actions) => {
+      for (const a of actions.slice().reverse()) { // plus récent d'abord
+        const li = document.createElement('li');
+        const data = (() => { try { return JSON.parse(a.data || '{}'); } catch { return {}; } })();
+        const label = data.libelle || data.numero || data.code || (data.id != null ? `#${data.id}` : '');
+        li.innerHTML = `<span><code>${String(a.hash || '').slice(0, 12)}…</code> ${a.op} ${label} <em>(${a.ts || ''})</em></span>`;
+        ul.appendChild(li);
+      }
+      if (actions.length === 0) ul.innerHTML = '<li><span>Aucune action journalisée.</span></li>';
+    };
+    renderInto(list, (await getSyncLog('', client)).actions);
+    renderInto(listGlobal, (await getSyncLog('', null)).actions);
   } catch (e) {
     list.innerHTML = '<li><span>Journal indisponible.</span></li>';
   }
@@ -1090,8 +1098,13 @@ async function renderHistoryLog() {
 
 async function restoreState(historyId) {
   const res = await fetch(`/api/restore/${historyId}?client=${encodeURIComponent(currentClient())}`, { method: 'POST' });
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 403) {
+    // rollback réservé à l'expert-comptable (reset complet du client côté serveur)
+    alert(body.error || 'Restauration réservée au rôle expert-comptable');
+    return;
+  }
   if (!res.ok) return;
-  const body = await res.json();
   if (body.ok) {
     // le serveur a restauré le snapshot chiffré : on le re-tire et on le déchiffre
     await pullAndMerge();

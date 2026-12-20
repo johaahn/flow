@@ -193,31 +193,45 @@ export async function enqueueChange(block) {
   const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({
     ...block,
     ts,
+    client: block.client ?? logClient ?? null,
     created_at: new Date().toISOString(),
   }));
-  await logAction(block.op, block.data, ts);
+  await logAction(block.op, block.data, ts, block.client ?? logClient ?? null);
   return id;
 }
 
 // Journal des actions (commits) : chaque action appliquée localement y est ajoutée,
 // chaînée par hash SHA-1. Persiste après synchro (contrairement à change_blocks).
-export async function logAction(op, data, ts) {
+// Chaque entrée porte le `client` concerné (null = donnée indépendante des clients,
+// ex. la liste des clients) : un « git » principal (client=null) + un « git » par client.
+let logClient = null;
+export function setLogClient(c) { logClient = c || null; }
+
+export async function logAction(op, data, ts, client) {
   const db = await openDb();
   const log = await getAll('sync_log');
   const prev = log.length ? log[log.length - 1].hash : '';
   const hash = await sha1Hex(chainActionHash(prev, ts, op, data));
   await tx(db, 'sync_log', 'readwrite', (s) => s.add({
-    op, data, ts, hash, created_at: new Date().toISOString(),
+    op, data, ts, hash, client: client ?? logClient ?? null, created_at: new Date().toISOString(),
   }));
   return hash;
 }
 
+// Filtre pur (testable) : client === undefined -> tout ; null -> journal principal
+// (données indépendantes des clients) ; chaîne -> ce client uniquement.
+export function filterLogByClient(actions, client) {
+  if (client === undefined) return actions;
+  return actions.filter((a) => (a.client ?? null) === (client ?? null));
+}
+
 // Lecture du journal : toutes les actions, ou seulement celles postérieures à
-// `since` (hash connu) — même contrat que pullActions du store Electron.
-export async function getSyncLog(since = '') {
+// `since` (hash connu) ; `client` filtre par client (voir filterLogByClient).
+export async function getSyncLog(since = '', client = undefined) {
   const log = await getAll('sync_log');
   const idx = since ? log.findIndex((a) => a.hash === since) : -1;
-  return { actions: log.slice(idx + 1), head: log.length ? log[log.length - 1].hash : '' };
+  const actions = filterLogByClient(log.slice(idx + 1), client);
+  return { actions, head: log.length ? log[log.length - 1].hash : '' };
 }
 
 export async function getChanges() {
