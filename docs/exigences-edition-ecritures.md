@@ -126,6 +126,7 @@
 | 2.95 | 2026-12-20 | Flow | EF-53 suite : téléchargement automatique des poids des modèles locaux HF (`app.models.ensure_hf_model`, snapshot huggingface_hub dans `--models-dir`/`FLOW_MODELS_DIR`, cache `config.json`) — exécution 100 % locale ensuite pour les petits modèles (smolvlm2, smollm2, qwen2.5-vl), API distante pour mistral-vlm/mistral-text ; tests 78/78 pytest |
 | 2.96 | 2026-12-21 | Flow | Ajout **EF-68** (fusion de la branche `vibe/ef32-conflits-merge-db2750`, ex-EF-32 de la branche) : détection des conflits de merge en local — écriture déplacée sur le compte d'attente 471 (créé si absent), état `conflit` + `merge_error` (`conflit_modification` / `conflit_suppression` / `conflit_doublon`), opération locale conservée en file d'attente, notification (bannière + compteur + vue dédiée « Conflits » avec choix local/distant) |
 | 2.97 | 2026-12-21 | Flow | Ajout **EF-69** : multi-serveurs de synchro (app Electron) — serveurs configurables persistés dans le store chiffré (onglet « Serveurs de synchro »), synchro relais séquentielle de tous les serveurs avec hash suivi par serveur ; version d'API vault exposée publiquement (`GET /api/version` : `api_version`/`min_api_version`, indépendante de la version logicielle) et **refus de connexion à tout serveur d'api_version inférieure au minimum** (check avant login) ; conflits de merge EF-68 appliqués quel que soit le serveur d'origine de l'action distante |
+| 2.98 | 2026-12-21 | Flow | **Règle d'architecture absolue ajoutée en section 1** : aucune différence web / Electron (mêmes templates, mêmes statiques, même IndexedDB côté renderer) — la seule différence admise est le serveur MCP local ; journal des commits unifié (sync_log IndexedDB des deux côtés) |
 
 ## 1. Contexte
 
@@ -145,6 +146,18 @@ permet seulement d'ajouter et de supprimer des écritures.
 > côté serveur, utilisées par l'analyse hors ligne) et les proxys zéro rétention.
 > Toute exigence métier (EF-xx) s'implémente donc en JS client + tests Vitest, et sa spec
 > doit dire « côté client » — ne jamais prévoir d'endpoint serveur métier.
+
+> **RÈGLE D'ARCHITECTURE ABSOLUE — aucune différence web / Electron** : l'app Electron
+> (EF-24) rend **les mêmes templates et les mêmes fichiers statiques** que la version web,
+> et le renderer Electron (Chromium) utilise le **même code JS et le même IndexedDB**
+> (`app/static/js/db-local.js`, schéma identique) que le navigateur. Aucune fonctionnalité,
+> vue, store ou format de données ne doit exister dans une seule des deux versions : pas de
+> branche « Electron uniquement » dans le code métier ou l'UI. **La seule différence admise
+> est le serveur MCP local** (`electron/mcp-server.js` + pont IPC `flow:*` pour le vault
+> chiffré de synchro et la configuration des serveurs), qui n'existe que parce que le
+> process main Node possède des capacités qu'un navigateur n'a pas. Conséquence concrète :
+> le journal des commits (`sync_log`) se lit via IndexedDB des deux côtés, la synchro multi-
+> serveurs reste une config de l'app Electron mais le protocole vault est identique.
 
 ## 2. Objectifs
 
