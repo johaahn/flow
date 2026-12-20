@@ -32,6 +32,7 @@ import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
 import { afficherPieceJustificative } from './visionneuse.js';
 import { renderPropositions } from './propositions-ui.js';
+import { calculerEcartsCloture } from './devises.js';
 import {
   creerImmobilisation, listerImmobilisations, getImmobilisation,
   updateImmobilisation, supprimerImmobilisation, cederImmobilisation,
@@ -631,6 +632,7 @@ function ecritureColumns() {
     { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
     { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
+    { key: 'devise', label: 'Devise', type: 'text', editable: false, format: (v, row) => (v && v !== 'EUR' ? `${v} ${fmtMontant(row.montant_devise)} @ ${row.taux_change}` : '') },
     {
       key: 'etat', label: 'État', type: 'autocomplete', editable: true,
       items: () => ETATS,
@@ -2872,6 +2874,36 @@ function setupExercices() {
     syncNow();
     renderExercices();
     await loadLocal();
+  });
+  const btnEcarts = $('btn-ecarts-change');
+  if (btnEcarts) btnEcarts.addEventListener('click', async () => {
+    // EF-41 DEV-5 : écarts de change latents à la clôture (art. 321-5, 476/477),
+    // proposés en écritures OD BROUILLON pour validation par l'expert.
+    const st = $('ecarts-change-status');
+    const exercices = await getAll('exercices');
+    const actif = exercices.find((e) => e.statut === 'ouvert') || exercices.slice(-1)[0];
+    if (!actif) { if (st) st.textContent = 'Aucun exercice.'; return; }
+    try {
+      const { ecarts, ecritures } = await calculerEcartsCloture({
+        dateCloture: actif.date_fin,
+        ecritures: state.ecritures,
+        comptes: state.comptes,
+        journaux: state.journaux,
+      });
+      for (const e of ecritures) {
+        await put('ecritures', e);
+        await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${e.id}`, data: e });
+      }
+      notifyChanged();
+      syncNow();
+      await loadLocal();
+      renderEcritures();
+      if (st) st.textContent = ecarts.length
+        ? `${ecarts.length} écart(s) de change généré(s) en brouillon (journal OD, comptes 476/477) — à valider dans la vue Écritures.`
+        : 'Aucun écart de change (aucun solde en devise sur 401/411).';
+    } catch (err) {
+      if (st) st.textContent = `Cours de clôture indisponible (hors ligne ?) : ${err.message}`;
+    }
   });
   const btnReouv = $('btn-reouvrir-exercice');
   if (btnReouv) btnReouv.addEventListener('click', async () => {
