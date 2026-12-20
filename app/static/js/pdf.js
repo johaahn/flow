@@ -3,6 +3,8 @@
 // EF-64 : options { couleur (#RRGGBB), police (helvetica|times|courier) }.
 // EF-65 : option logo { data (Uint8Array), type (image/png|image/jpeg), width, height }
 //         embarqué en XObject (PNG via FlateDecode+Predictor 15, JPEG via DCTDecode).
+// Notes de frais : option annexes [{ data, type, label }] — chaque annexe est une
+// page dédiée avec son libellé (ex. « Annexe 1 — Péage 23/05") et l'image à l'échelle.
 
 const PAGE_W = 595; // A4 points
 const PAGE_H = 842;
@@ -92,40 +94,49 @@ export function buildPdf(title, lines, opts = {}) {
   if (cur.length) pages.push(cur);
   if (!pages.length) pages.push([{ text: title, bold: true }]);
 
-  // --- logo embarqué (EF-65) ---
-  let logoObj = null, smaskObj = null, logoW = 0, logoH = 0, logoName = 'Im1';
-  if (opts.logo && opts.logo.data) {
-    const bytes = opts.logo.data;
-    if (opts.logo.type === 'image/jpeg') {
-      logoObj = { filter: '/DCTDecode', colorspace: '/DeviceRGB', data: bytes, w: opts.logo.width || 100, h: opts.logo.height || 100 };
-      logoW = logoObj.w; logoH = logoObj.h;
-    } else if (opts.logo.type === 'image/png') {
-      const p = parsePng(bytes);
-      logoObj = {
-        filter: '/FlateDecode', colorspace: p.colors === 4 ? '/DeviceRGB' : '/DeviceRGB',
-        data: p.data, w: p.width, h: p.height, colors: p.colors,
-        decodeParms: `<< /Predictor 15 /Colors ${p.colors} /BitsPerComponent 8 /Columns ${p.width} >>`,
-      };
-      logoW = p.width; logoH = p.height;
-      if (p.colors === 4) {
-        // alpha : on ignore la couche alpha (SMask) en v1 — le fond reste blanc
-      }
-    }
-  }
-
   const objects = [];
   const addObj = (body) => { objects.push(body); return objects.length; }; // 1-based
 
   const fontObj = addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /${baseFont} >>`);
   const fontBoldObj = addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /${boldFont} >>`);
-  if (logoObj) {
-    const extra = logoObj.filter === '/DCTDecode'
-      ? `/Filter /DCTDecode /ColorSpace ${logoObj.colorspace} /BitsPerComponent 8 /Width ${logoW} /Height ${logoH}`
-      : `/Filter /FlateDecode /DecodeParms ${logoObj.decodeParms} /ColorSpace ${logoObj.colorspace} /BitsPerComponent 8 /Width ${logoW} /Height ${logoH}`;
-    logoObj.num = addObj({ binary: true, dict: `<< /Type /XObject /Subtype /Image ${extra} >>`, data: logoObj.data });
+
+  // --- images embarquées en XObject (logo EF-65 + annexes notes de frais) ---
+  const images = []; // { name, num, w, h }
+  const registerImage = (bytes, type, w, h) => {
+    let img;
+    if (type === 'image/jpeg') {
+      img = { filter: '/DCTDecode', colorspace: '/DeviceRGB', data: bytes, w, h };
+    } else {
+      const p = parsePng(bytes);
+      img = {
+        filter: '/FlateDecode', colorspace: '/DeviceRGB',
+        data: p.data, w: p.width, h: p.height,
+        decodeParms: `<< /Predictor 15 /Colors ${p.colors} /BitsPerComponent 8 /Columns ${p.width} >>`,
+      };
+    }
+    const extra = img.filter === '/DCTDecode'
+      ? `/Filter /DCTDecode /ColorSpace ${img.colorspace} /BitsPerComponent 8 /Width ${img.w} /Height ${img.h}`
+      : `/Filter /FlateDecode /DecodeParms ${img.decodeParms} /ColorSpace ${img.colorspace} /BitsPerComponent 8 /Width ${img.w} /Height ${img.h}`;
+    const name = `Im${images.length + 1}`;
+    const num = addObj({ binary: true, dict: `<< /Type /XObject /Subtype /Image ${extra} >>`, data: img.data });
+    images.push({ name, num, w: img.w, h: img.h });
+    return images[images.length - 1];
+  };
+  if (opts.logo && opts.logo.data) {
+    registerImage(opts.logo.data, opts.logo.type, opts.logo.width || 100, opts.logo.height || 100);
   }
+  const annexImages = [];
+  for (const a of (opts.annexes || [])) {
+    if (!a.data || (a.type !== 'image/png' && a.type !== 'image/jpeg')) continue;
+    annexImages.push({ ...registerImage(a.data, a.type, a.width || 800, a.height || 600), label: a.label || '' });
+  }
+  const logoImg = (opts.logo && opts.logo.data) ? images[0] : null;
+
   const pageObjs = [];
   const contentObjs = [];
+  const xobjectRes = images.length
+    ? ` /XObject << ${images.map((im) => `/${im.name} ${im.num} 0 R`).join(' ')} >>`
+    : '';
   for (const pageLines of pages) {
     let y = PAGE_H - MARGIN;
     let stream = `BT\n${cr.toFixed(4)} ${cg.toFixed(4)} ${cb.toFixed(4)} rg\n`;
@@ -138,18 +149,33 @@ export function buildPdf(title, lines, opts = {}) {
     }
     stream += 'ET';
     // logo en en-tête (à droite), dessiné hors du bloc texte
-    if (logoObj) {
-      const h = 48, w = logoW * (h / logoH);
-      stream += `\nq ${w.toFixed(2)} 0 0 ${h} ${(PAGE_W - MARGIN - w).toFixed(2)} ${(PAGE_H - MARGIN - h + 8).toFixed(2)} cm /${logoName} Do Q`;
+    if (logoImg) {
+      const h = 48, w = logoImg.w * (h / logoImg.h);
+      stream += `\nq ${w.toFixed(2)} 0 0 ${h} ${(PAGE_W - MARGIN - w).toFixed(2)} ${(PAGE_H - MARGIN - h + 8).toFixed(2)} cm /${logoImg.name} Do Q`;
     }
     const contentObj = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
     contentObjs.push(contentObj);
-    const resources = logoObj
-      ? `/Resources << /Font << /F1 ${fontObj} 0 R /F2 ${fontBoldObj} 0 R >> /XObject << /${logoName} ${logoObj.num} 0 R >> >>`
-      : `/Resources << /Font << /F1 ${fontObj} 0 R /F2 ${fontBoldObj} 0 R >> >>`;
+    const resources = `/Resources << /Font << /F1 ${fontObj} 0 R /F2 ${fontBoldObj} 0 R >>${xobjectRes} >>`;
     const pageObj = addObj(
       `<< /Type /Page /Parent PARENT /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] ` +
       `${resources} /Contents ${contentObj} 0 R >>`
+    );
+    pageObjs.push(pageObj);
+  }
+  // --- pages annexes : une page par image, libellé en tête, image à l'échelle ---
+  for (const a of annexImages) {
+    const maxW = PAGE_W - 2 * MARGIN;
+    const maxH = PAGE_H - 2 * MARGIN - 60;
+    const scale = Math.min(maxW / a.w, maxH / a.h, 2);
+    const w = a.w * scale, h = a.h * scale;
+    const x = MARGIN + (maxW - w) / 2;
+    const y = MARGIN;
+    let stream = `BT\n${cr.toFixed(4)} ${cg.toFixed(4)} ${cb.toFixed(4)} rg\n/F2 ${FONT_SIZE + 2} Tf\n${MARGIN} ${PAGE_H - MARGIN} Td\n(${esc(a.label)}) Tj\nET\n`;
+    stream += `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /${a.name} Do Q`;
+    const contentObj = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    const pageObj = addObj(
+      `<< /Type /Page /Parent PARENT /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] ` +
+      `/Resources << /Font << /F1 ${fontObj} 0 R /F2 ${fontBoldObj} 0 R >>${xobjectRes} >> /Contents ${contentObj} 0 R >>`
     );
     pageObjs.push(pageObj);
   }

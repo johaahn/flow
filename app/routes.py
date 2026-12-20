@@ -67,10 +67,10 @@ def _client_param(payload=None) -> str:
 
 
 def _client_access_error(client: str):
-    """EF-66 : un utilisateur de rôle « client » n'accède qu'à son propre dossier
-    (client_id lié à son compte, défaut 'default') — jamais à un autre client du
-    cabinet, même en forgeant le paramètre `client` de la requête."""
-    if session.get("role", "comptable") != "client":
+    """EF-66 : un utilisateur de rôle « client » ou « salarié » n'accède qu'à son
+    propre dossier (client_id lié à son compte, défaut 'default') — jamais à un
+    autre client du cabinet, même en forgeant le paramètre `client` de la requête."""
+    if session.get("role", "comptable") not in ("client", "salarie"):
         return None
     bound = get_user_client_id(current_app.config["DATA_DIR"], session["user"]) or DEFAULT_CLIENT
     if client != bound:
@@ -82,9 +82,9 @@ def _client_access_error(client: str):
 
 
 def _require_compta_role():
-    """EF-66 : les routes comptables / EDI / administration sont interdites au
-    rôle « client » (vues comptable et expert-comptable)."""
-    if session.get("role", "comptable") == "client":
+    """EF-66 : les routes comptables / EDI / administration sont interdites aux
+    rôles « client » et « salarié » (vues comptable et expert-comptable)."""
+    if session.get("role", "comptable") in ("client", "salarie"):
         return jsonify({
             "ok": False,
             "error": "Accès réservé aux rôles administrateur/expert-comptable/comptable",
@@ -325,8 +325,8 @@ def me_clients():
     if err:
         return err
     all_clients = list_clients(current_app.config["DATA_DIR"], cabinet_id)
-    if session.get("role", "comptable") == "client":
-        # EF-66 : un client ne voit pas les autres clients du cabinet
+    if session.get("role", "comptable") in ("client", "salarie"):
+        # EF-66 : un client/salarié ne voit pas les autres clients du cabinet
         bound = get_user_client_id(current_app.config["DATA_DIR"], user) or DEFAULT_CLIENT
         all_clients = [c for c in all_clients if str(c["id"]) == bound]
     clients = [

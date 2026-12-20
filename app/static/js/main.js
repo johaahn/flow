@@ -76,6 +76,8 @@ async function fichiersDepuisDataTransfer(dt) {
 import { createAutocomplete, enhanceSelect } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { CLIENT_VIEWS, setupClientViews, applyClientRoleVisibility } from './client-ui.js';
+import { setupSalarieViews, applySalarieRoleVisibility } from './salarie-ui.js';
+import { mountForfaitsConfig } from './forfaits-ui.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
 import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js';
 
@@ -962,6 +964,8 @@ const ROLE_LABELS = {
   'administrateur': 'Administrateur',
   'expert-comptable': 'Expert-comptable',
   'comptable': 'Comptable',
+  'client': 'Client',
+  'salarie': 'Salarié',
 };
 
 async function renderUsers() {
@@ -3146,6 +3150,9 @@ async function refreshRepSectionOptions(selectEl) {
 }
 
 function setupAnalytique() {
+  // Barème kilométrique & forfaits des notes de frais salariés (configurable expert/comptable aussi)
+  const fc = $('forfaits-config');
+  if (fc) mountForfaitsConfig(fc)();
   const form = $('section-form');
   if (form) form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -3346,6 +3353,8 @@ function applyRoleVisibility() {
   $('tab-clients').hidden = !(isAdmin || isExpert);
   // EF-51 (MVP client) : le rôle « client » ne voit que les vues client.
   applyClientRoleVisibility(state.role);
+  // Rôle « salarié » : une seule vue visible — ses notes de frais.
+  applySalarieRoleVisibility(state.role);
 }
 
 // ---------- Amorçage ----------
@@ -3399,8 +3408,11 @@ async function init() {
   setupTabs();
   setupTabDropdown();
   setupClientViews(state.role);
+  setupSalarieViews();
   // EF-51 : le rôle « client » atterrit sur son dashboard, pas sur les écritures.
   if (state.role === 'client' && $('tab-dashboard')) $('tab-dashboard').click();
+  // le rôle « salarié » atterrit sur ses notes de frais.
+  if (state.role === 'salarie' && $('tab-notefrais-salarie')) $('tab-notefrais-salarie').click();
   setupTraitementSubTabs();
   setupSelectsAutocomplete();
   await handleConnecteurCallback();

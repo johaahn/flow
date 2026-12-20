@@ -2,7 +2,7 @@
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
 const DB_NAME = 'flow-local';
-const DB_VERSION = 11; // v11 : ajout du store actions_proposees (EF-53, propositions d'actions validées par l'expert)
+const DB_VERSION = 12; // v12 : stores sessions_nf + pieces_nf (notes de frais « session » du salarié, justificatifs conservés)
 
 // EF-46 : le handle IndexedDB est ouvert une seule fois et mis en cache —
 // ouvrir la connexion à chaque put()/getAll() bloquait le thread principal
@@ -57,6 +57,14 @@ function openDb() {
       if (!db.objectStoreNames.contains('banque_powens')) db.createObjectStore('banque_powens', { keyPath: 'id', autoIncrement: true });
       // EF-53 (schéma local v11) : propositions d'actions (insert_tiers/update_tiers/insert_compte/insert_ecriture)
       if (!db.objectStoreNames.contains('actions_proposees')) db.createObjectStore('actions_proposees', { keyPath: 'id', autoIncrement: true });
+      // Notes de frais « session » du salarié (schéma local v12) : une session regroupe
+      // des lignes (justificatif scanné OU forfait km/panier repas) avec montant HT/TTC
+      // éditable, indication et compte analytique ; la pièce justificative (PDF/PNG/JPEG)
+      // est conservée dans pieces_nf tant que la note de frais existe.
+      if (!db.objectStoreNames.contains('sessions_nf')) db.createObjectStore('sessions_nf', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('pieces_nf')) db.createObjectStore('pieces_nf', { keyPath: 'id', autoIncrement: true });
+      // Barème kilométrique et forfaits (panier repas...) configurables par le client ou l'expert.
+      if (!db.objectStoreNames.contains('config_nf')) db.createObjectStore('config_nf', { keyPath: 'id' });
     };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => { dbPromise = null; reject(req.error); };

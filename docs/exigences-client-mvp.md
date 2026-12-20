@@ -15,6 +15,7 @@
 | 0.3 | 2026-12-19 | Flow | Ajout §4 : organisation des vues et des fichiers (convention SPA existante : onglet `tab-*`/`panel-*` + un module JS par vue) |
 | 0.4 | 2026-12-19 | Flow | Implémentation v1 : stores `doc_commerciaux`/`catalogue`/`notesfrais`/`messages`/`banque_powens` (IndexedDB v9, schéma local v13), modules `commerce.js`, `catalogue.js`, `dashboard.js`, `messages.js`, `banque-powens.js`, `client-ui.js`, rôle `client` + visibilité des onglets, 7 vues + modale document ; tests unitaires Vitest (38 fichiers, 449 tests OK) |
 | 0.5 | 2026-12-19 | Flow | Ajout EF-64 (thème PDF personnalisable couleur/police), EF-65 (logo client sur les PDF), EF-66 (protection serveur renforcée rôle client : pas d'accès écritures/autres clients/vues comptable-expert) avec règles V-THEME/V-LOGO/V-SEC et user-stories e2e prévues (matrice `docs/tracabilite-ef-e2e.md`) |
+| 0.6 | 2026-12-20 | Flow | Ajout EF-67 (rôle « salarié » : interface notes de frais dédiée, uniquement les siennes), EF-68 (session note de frais : justificatifs PDF/PNG/JPEG conservés, HT/TTC éditables, indication + compte analytique par ligne, forfaits km/panier), EF-69 (workflow soumission → approbation client → visible compta → validation expert, listing PDF avec annexes numérotées et signature, injection dans la prédiction d'écriture et pièce attachée à l'écriture), EF-70 (compte client configure les comptes analytiques ; barème/forfaits configurables client ou expert) ; stores `sessions_nf`/`pieces_nf`/`config_nf` (schéma local v12) |
 
 ## 1. Contexte et objectifs
 
@@ -194,6 +195,36 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - V-SEC-2 : Given un utilisateur `client`, When il appelle les endpoints de traitement comptable (bilan/IS/TVA/liasse/cerfa côté serveur), Then refus explicite (test e2e + pytest).
 - V-SEC-3 : Given un utilisateur `client`, When il tente d'ouvrir directement une vue interdite (URL directe), Then redirection/refus explicite (test e2e).
 - User-stories e2e prévues : `US-CLIENT-SEC-1..3` dans un nouveau `ai-ui-tests/tests/e2e/us-client-securite.spec.ts`.
+
+### EF-67 — Rôle « salarié » : interface notes de frais (uniquement les siennes)
+- Nouveau rôle `salarie` (ajouté à `ROLES`), protégé serveur comme le rôle `client` (EF-66 : aucun accès compta/autres dossiers, 403).
+- L'interface salarié ne montre **qu'une seule vue** : « Mes notes de frais » (onglet `tab-notefrais-salarie`) ; le salarié ne voit **jamais d'écriture comptable**.
+- `listerSessionsSalarie(user_id)` ne retourne que les sessions du salarié connecté.
+- V-SAL-1 : un salarié ne liste que ses propres notes (test unitaire).
+- V-SAL-2 : le rôle `salarie` est interdit sur les routes compta et sur les autres dossiers (pytest, comme EF-66).
+
+### EF-68 — Session de note de frais : lignes, justificatifs, forfaits
+- Store `sessions_nf` : `{ id, user_id, tiers_id, titre, statut, lignes[], total_ht/tva/ttc, proposition_ids }` — statuts `brouillon → soumis → approuve → traite` (+ `refuse`).
+- Ligne : type `justificatif` (catégories péage/restaurant/escota/…) ou forfait `km` / `panier` ; **montant HT et TTC éditables** par le salarié (TVA recalculée), date, **indication** (ex. « trajet du 23/05 et 24/05 »), **compte analytique** (`section_analytique_id`).
+- **Pièce justificative PDF/PNG/JPEG conservée** dans le store `pieces_nf` (octets en IndexedDB local, chiffrés dans le blob) et **accessible tout au long de la vie de la note** (bouton « Voir »), avec anti-doublon par hash SHA-256.
+- Frais forfaitaires calculés depuis la config `config_nf` : indemnités kilométriques (km × barème €/km par puissance fiscale) et panier repas (nb × montant HT + TVA).
+- V-NF-1 : pièce jointe conservée et relisible ; formats non PDF/PNG/JPEG refusés (test unitaire).
+- V-NF-2 : HT/TTC modifiables en brouillon, verrouillés après soumission (test unitaire).
+
+### EF-69 — Workflow de soumission, approbation, comptabilisation + PDF
+- **Soumission** (« Valider ») : statut `soumis` + **une proposition d'écriture par ligne** (store `actions_proposees`, op `insert_ecriture` : débit 6xx + TVA 4456, crédit 421/455), en prenant en compte l'indication (libellé) et le compte analytique ; le salarié voit le **TTC de chaque ligne**.
+- **Approbation client** : `soumis → approuve` = la note devient **visible de la compta** ; les lignes de la note sont **injectées dans l'apprentissage** (outil de prédiction d'écriture libellé → compte) et chaque écriture validée porte `piece_ref = nf:<session>:<ligne>`, `piece_hash` et `note_frais_id` : **la note est attachée à l'écriture comme pièce justificative**.
+- **Validation expert** : l'expert-comptable valide les propositions dans l'onglet Propositions (seul endroit où `etat='valide'` est posé) ; la session passe alors `traite`.
+- **Listing PDF téléchargeable** (salarié et client) : date, nature, HT/TVA/TTC, indication, affection analytique par ligne, totaux, **annexes = justificatifs image numérotés** (une page par image), et **espace de signature du salarié**.
+- V-WF-1 : brouillon → soumis → approuve → traite, transitions invalides refusées (test unitaire).
+- V-WF-2 : à l'approbation, les lignes sont injectées dans `apprentissage` et les actions portent `note_frais_id`/`piece_hash` (test unitaire).
+- V-PDF-1 : le PDF contient le listing, les annexes numérotées et la zone de signature (test unitaire sur le flux PDF).
+
+### EF-70 — Configuration analytique et forfaits par le client (ou l'expert)
+- Le compte **client** peut configurer les **comptes analytiques** (vue « Analytique » : création/suppression de sections, store `sections_analytiques`) proposés aux salariés sur chaque ligne de note de frais.
+- Le **barème kilométrique et les forfaits** (panier repas) sont configurables par le **client ou l'expert** (store `config_nf`, formulaire monté dans la vue Analytique client et dans le panneau Analytique compta).
+- V-CFG-1 : création d'une section analytique visible dans la liste déroulante des lignes (test unitaire + e2e prévue).
+- V-CFG-2 : modification du barème → recalcul des indemnités km (test unitaire).
 
 ## 4. Organisation des vues et des fichiers
 

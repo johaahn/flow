@@ -22,7 +22,9 @@ def _users_conn(data_dir: str) -> sqlite3.Connection:
 
 
 # EF-51 (MVP client) : le rôle « client » (dirigeant) rejoint le périmètre facturation/tiers/banque.
-ROLES = ("administrateur", "expert-comptable", "comptable", "client")
+# Rôle « salarié » : interface limitée à ses propres notes de frais (dépôt de
+# justificatifs, indications, comptes analytiques, soumission) — jamais la compta.
+ROLES = ("administrateur", "expert-comptable", "comptable", "client", "salarie")
 
 TYPES_SOCIETE = ("SCI_IR", "SCI_IS", "SAS_IS")
 

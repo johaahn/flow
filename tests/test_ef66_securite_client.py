@@ -106,3 +106,39 @@ def test_role_client_sans_liaison_utilise_default(app, client):
     assert r.status_code == 200
     r = client.get(f"/api/sync/pull?client={other}")
     assert r.status_code == 403
+
+
+def test_role_salarie_meme_protection_que_client(app, client):
+    """EF-67/V-SEC : le rôle « salarié » est protégé comme le rôle « client » :
+    propre dossier uniquement, routes compta interdites (403)."""
+    r = client.post("/register", json={"username": ADMIN[0], "password": ADMIN[1]})
+    assert r.get_json()["ok"]
+    _login(client, *ADMIN)
+    ids = {}
+    for name in ("dossier-a", "dossier-b"):
+        r = client.post("/api/clients", json={"societe": f"Societe {name}"})
+        ids[name] = r.get_json()["id"]
+    r = client.post("/api/users", json={
+        "username": "salarie-a@example.com", "password": "mot-de-passe-salarie-1",
+        "role": "salarie", "client_id": ids["dossier-a"],
+    })
+    assert r.status_code == 200, r.get_json()
+    client.get("/logout")
+    _login(client, "salarie-a@example.com", "mot-de-passe-salarie-1")
+    # propre dossier : OK ; autre dossier : 403
+    r = client.get(f"/api/sync/pull?client={ids['dossier-a']}")
+    assert r.status_code == 200
+    r = client.get(f"/api/sync/pull?client={ids['dossier-b']}")
+    assert r.status_code == 403
+    # routes compta/admin : 403
+    for method, path in (
+        ("get", "/api/users"),
+        ("get", "/api/clients"),
+        ("post", "/api/cerfa/2065/transmettre"),
+        ("get", "/api/cerfa/transmissions"),
+    ):
+        r = client.open(path, method=method, json={"xml": "<x/>"} if method == "post" else None)
+        assert r.status_code == 403, (method, path, r.status_code)
+    # /api/me/clients filtré sur le propre dossier
+    r = client.get("/api/me/clients")
+    assert [c["id"] for c in r.get_json()["clients"]] == [ids["dossier-a"]]

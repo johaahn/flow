@@ -123,6 +123,8 @@ async function appliquerAction(action) {
       compte_id: d.compte_id || null, tiers_id: d.tiers_id || null,
       piece_ref: d.piece_ref || '', piece_hash: d.piece_hash || null,
       document_id: d.document_id || null,
+      // note de frais attachée à l'écriture comme pièce justificative (pièces dans pieces_nf)
+      note_frais_id: d.note_frais_id || null,
       etat: 'valide', // SEUL endroit où etat='valide' est posé (validation expert)
       created_at: new Date().toISOString(),
     });

@@ -22,6 +22,10 @@ import {
   echangerCode, enregistrerConnexion, synchroniserBanque, rapprochementPowens, SCOPE_AIS_ONLY,
 } from './banque-powens.js';
 import { soumettreNoteFrais, listerNotesFrais, validerNoteFrais } from './notefrais.js';
+import { listerSessions, approuverSession, refuserSession } from './notefrais-session.js';
+import { telechargerPdfNoteFrais } from './notefrais-pdf.js';
+import { creerSection, listerSections, supprimerSection } from './analytique.js';
+import { mountForfaitsConfig } from './forfaits-ui.js';
 import { buildPdf, downloadBlob } from './pdf.js';
 import { currentClient } from './sync.js';
 
@@ -49,6 +53,7 @@ export const CLIENT_VIEWS = [
   { tab: 'tab-catalogue', panel: 'panel-catalogue', label: 'Catalogue', render: renderCatalogue },
   { tab: 'tab-banque', panel: 'panel-banque', label: 'Banque', render: renderBanque },
   { tab: 'tab-notefrais-client', panel: 'panel-notefrais-client', label: 'Notes de frais', render: renderNotesFrais },
+  { tab: 'tab-analytique-client', panel: 'panel-analytique-client', label: 'Analytique', render: renderAnalytiqueClient },
   { tab: 'tab-messages', panel: 'panel-messages', label: 'Messagerie', render: renderMessages },
 ];
 
@@ -417,6 +422,11 @@ async function handleOAuthCallback() {
 
 // ---------- Notes de frais (EF-58) ----------
 
+const STATUTS_NF_SESSION = {
+  brouillon: 'Brouillon', soumis: 'Soumise', approuve: 'Approuvée',
+  refuse: 'Refusée', traite: 'Comptabilisée',
+};
+
 async function renderNotesFrais() {
   const notes = await listerNotesFrais({});
   document.querySelector('#notefrais-client-table tbody').innerHTML = notes.map((n) => `<tr>
@@ -430,6 +440,61 @@ async function renderNotesFrais() {
     notifyChanged();
     await renderNotesFrais();
   }));
+  await renderApprobationsNF();
+}
+
+// Notes de frais « sessions » des salariés : le client approuve (la note devient
+// alors visible de la compta) ou refuse ; le listing PDF est téléchargeable.
+async function renderApprobationsNF() {
+  const tbody = document.querySelector('#nf-approbations-table tbody');
+  if (!tbody) return;
+  const sessions = await listerSessions({});
+  tbody.innerHTML = sessions.map((s) => `<tr>
+      <td>${esc(s.user_id)}</td><td>${esc(s.titre)}</td><td>${fmtEur(s.total_ttc)}</td>
+      <td>${fmtDate(s.soumis_at || s.created_at)}</td>
+      <td>${STATUTS_NF_SESSION[s.statut] || s.statut}${s.statut === 'refuse' && s.refuse_motif ? ` (${esc(s.refuse_motif)})` : ''}</td>
+      <td>${s.statut === 'soumis'
+        ? `<button type="button" class="nf-approuver" data-id="${s.id}">Approuver</button>
+           <button type="button" class="nf-refuser" data-id="${s.id}">Refuser</button>` : ''}
+        <button type="button" class="nf-pdf" data-id="${s.id}">PDF</button></td>
+    </tr>`).join('') || '<tr><td colspan="6">Aucune note de frais salarié.</td></tr>';
+  tbody.querySelectorAll('.nf-approuver').forEach((b) => b.addEventListener('click', async () => {
+    const r = await approuverSession(Number(b.dataset.id), { user: currentClient() });
+    $('nf-approbation-msg').textContent = r.error || 'Note approuvée — visible de la comptabilité.';
+    if (!r.error) notifyChanged();
+    await renderApprobationsNF();
+  }));
+  tbody.querySelectorAll('.nf-refuser').forEach((b) => b.addEventListener('click', async () => {
+    const motif = window.prompt('Motif du refus (visible par le salarié) :') || '';
+    const r = await refuserSession(Number(b.dataset.id), motif);
+    $('nf-approbation-msg').textContent = r.error || 'Note refusée.';
+    if (!r.error) notifyChanged();
+    await renderApprobationsNF();
+  }));
+  tbody.querySelectorAll('.nf-pdf').forEach((b) => b.addEventListener('click', () => {
+    telechargerPdfNoteFrais(Number(b.dataset.id)).catch((e) => { $('nf-approbation-msg').textContent = e.message; });
+  }));
+}
+
+// ---------- Analytique client (EF salarié) : comptes analytiques + forfaits ----------
+
+let renderForfaitsClient = null;
+
+async function renderAnalytiqueClient() {
+  const tbody = document.querySelector('#sections-client-table tbody');
+  if (tbody) {
+    const sections = await listerSections();
+    tbody.innerHTML = sections.map((s) => `<tr>
+        <td>${esc(s.code)}</td><td>${esc(s.libelle)}</td><td>${esc(s.type)}</td>
+        <td><button type="button" class="sec-suppr" data-id="${s.id}">Supprimer</button></td>
+      </tr>`).join('') || '<tr><td colspan="4">Aucun compte analytique.</td></tr>';
+    tbody.querySelectorAll('.sec-suppr').forEach((b) => b.addEventListener('click', async () => {
+      await supprimerSection(Number(b.dataset.id));
+      notifyChanged();
+      await renderAnalytiqueClient();
+    }));
+  }
+  if (renderForfaitsClient) await renderForfaitsClient();
 }
 
 async function soumettrePhoto() {
@@ -528,6 +593,19 @@ export function setupClientViews(role) {
 
   $('messages-form').addEventListener('submit', (e) => { e.preventDefault(); envoyerMessageUI(); });
 
+  // Comptes analytiques configurables par le client + barème/forfaits (client ou expert)
+  $('sec-client-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await creerSection({
+      code: $('sec-client-code').value,
+      libelle: $('sec-client-libelle').value,
+      type: $('sec-client-type').value,
+    });
+    $('sec-client-erreur').textContent = r.error || '';
+    if (r.ok) { $('sec-client-form').reset(); notifyChanged(); await renderAnalytiqueClient(); }
+  });
+  renderForfaitsClient = mountForfaitsConfig($('forfaits-config-client'));
+
   // EF-64 / EF-65 : personnalisation des PDF (thème + logo)
   (async () => {
     const td = await import('./theme-doc.js');
@@ -557,6 +635,8 @@ export function setupClientViews(role) {
     if (!$('panel-dashboard').hidden) renderDashboard();
     if (!$('panel-documents').hidden) renderDocuments();
     if (!$('panel-messages').hidden) renderMessages();
+    if (!$('panel-notefrais-client').hidden) renderNotesFrais();
+    if (!$('panel-analytique-client').hidden) renderAnalytiqueClient();
   });
 
   handleOAuthCallback();
