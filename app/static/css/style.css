@@ -412,3 +412,4 @@ td.liasse-delta { color: #b45309; font-weight: 600; }
 .login-main button { padding: 0.65rem 1.2rem; font-weight: 600; }
 .login-main .login-actions { margin-top: 0.3rem; }
 .login-main #message { text-align: center; }
+#powens-webview-overlay:not([hidden]) { display: flex; }

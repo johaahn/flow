@@ -19,7 +19,7 @@ const TXNS = [
 
 // Mock de l'API Powens (host *.biapi.pro) injecté avant les scripts de la page.
 // window.__powensMock.mode pilote le scénario : ok | 401 | 429 | 500auth | network | webauth
-const INIT_SCRIPT = `({
+const INIT_SCRIPT = `(() => {
   const realFetch = window.fetch.bind(window);
   window.__powensMock = { mode: 'ok' };
   const TXNS = ${JSON.stringify(TXNS)};
@@ -52,7 +52,7 @@ const INIT_SCRIPT = `({
     }
     return json({ message: 'not found: ' + u.pathname }, 404);
   };
-})()`;
+})();`
 
 async function login(page, email = ADMIN, password = PASSWORD) {
   await page.goto('/login');
@@ -69,10 +69,10 @@ async function creerEtBasculerSurClient(page, societe: string, siren: string) {
   await page.locator('#new-client-siren').fill(siren);
   await page.locator('#btn-client-create').click();
   await expect(page.locator(`#client-select option:text-is("${societe}")`)).toHaveCount(1);
+  // la création bascule déjà sur le nouveau client (initialiserNouveauClient) :
+  // on attend juste que le sélecteur reflète la bascule.
   const value = await page.locator(`#client-select option:text-is("${societe}")`).getAttribute('value');
-  const done = await page.evaluate(() => window.__clientSwitchDone || 0);
-  await page.locator('#client-select').selectOption(value);
-  await page.waitForFunction((d) => (window.__clientSwitchDone || 0) > d, done);
+  await page.waitForFunction((v) => document.querySelector('#client-select').value === v, value);
 }
 
 async function configurerPowens(page) {

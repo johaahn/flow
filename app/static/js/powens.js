@@ -128,7 +128,7 @@ export async function listerConnecteurs(cfg, token, countryCodes = 'fr', fetchIm
 }
 
 // GET /users/me/connections?expand=connector,accounts
-export async function listerConnexions(cfg, token, fetchImpl = fetch) {
+export async function listerConnexions(cfg, token = cfg.access_token, fetchImpl = fetch) {
   const out = [];
   let data = await api(cfg, 'GET', 'users/me/connections', { params: { expand: 'connector,accounts' }, token }, fetchImpl);
   for (;;) {
@@ -141,7 +141,7 @@ export async function listerConnexions(cfg, token, fetchImpl = fetch) {
 }
 
 // GET /users/me/accounts
-export async function listerComptes(cfg, token, fetchImpl = fetch) {
+export async function listerComptes(cfg, token = cfg.access_token, fetchImpl = fetch) {
   const data = await api(cfg, 'GET', 'users/me/accounts', { token }, fetchImpl);
   return data.accounts || [];
 }
