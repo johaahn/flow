@@ -494,7 +494,7 @@ async function renderAnalytiqueClient() {
       await renderAnalytiqueClient();
     }));
   }
-  if (renderForfaitsClient) await renderForfaitsClient();
+  // Le formulaire barème/forfaits n'est monté qu'une fois (ne pas écraser la saisie en cours).
 }
 
 async function soumettrePhoto() {
@@ -602,9 +602,10 @@ export function setupClientViews(role) {
       type: $('sec-client-type').value,
     });
     $('sec-client-erreur').textContent = r.error || '';
-    if (r.ok) { $('sec-client-form').reset(); notifyChanged(); await renderAnalytiqueClient(); }
+    if (!r.error) { $('sec-client-form').reset(); notifyChanged(); await renderAnalytiqueClient(); }
   });
-  renderForfaitsClient = mountForfaitsConfig($('forfaits-config-client'));
+  renderForfaitsClient = mountForfaitsConfig($('forfaits-config-client'), 'fcc');
+  if (renderForfaitsClient) renderForfaitsClient(); // monté une fois, pas re-rendu à chaque refresh
 
   // EF-64 / EF-65 : personnalisation des PDF (thème + logo)
   (async () => {

@@ -3265,6 +3265,7 @@ function setupTabs() {
     ['tab-inventaire', 'panel-inventaire'],
     ['tab-analytique', 'panel-analytique'],
     ['tab-propositions', 'panel-propositions'],
+    ['tab-notefrais-salarie', 'panel-notefrais-salarie'],
     ...CLIENT_VIEWS.map((v) => [v.tab, v.panel]),
   ];
   for (const [tabId, panelId] of tabs) {

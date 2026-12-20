@@ -74,6 +74,8 @@ async function ouvrirSession(id) {
 }
 
 async function renderLignes() {
+  if (!sessionEnCours) return;
+  sessionEnCours = await getSession(sessionEnCours.id); // recharge (ajouts/modifs entre-temps)
   const session = sessionEnCours;
   if (!session) return;
   sections = await listerSections();
