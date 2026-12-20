@@ -25,20 +25,20 @@ def create_app(data_dir: str | None = None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
 
-    # Sécurité cross-domain : seules les origines listées peuvent être appelées
-    # en fetch/XHR depuis le navigateur (CSP connect-src). Les API de cours
-    # (BCE/Frankfurter) et connecteurs externes y figurent ; les origines
-    # supplémentaires (ex. base SuperPDP personnalisée) se rajoutent via
-    # la variable d'environnement FLOW_CONNECT_SRC (liste séparée par des espaces).
-    @app.after_request
-    def _csp_connect_src(resp):
-        extra = os.environ.get("FLOW_CONNECT_SRC", "").split()
-        origins = " ".join(
-            ["'self'", "https://api.frankfurter.app", "https://data-api.ecb.europa.eu",
-             "https://api.superpdp.tech", "https://auth.partners.teledec.fr", *extra]
-        )
-        resp.headers["Content-Security-Policy"] = f"connect-src {origins}"
-        return resp
+    # Sécurité cross-domain OPTIONNELLE (désactivée par défaut) : activer avec
+    # FLOW_CSP=1 pour poser un CSP connect-src restrictif. Les origines de base
+    # (API de cours BCE/Frankfurter, SuperPDP, Teledec) y figurent ; les origines
+    # supplémentaires se rajoutent via FLOW_CONNECT_SRC (liste séparée par des espaces).
+    if os.environ.get("FLOW_CSP"):
+        @app.after_request
+        def _csp_connect_src(resp):
+            extra = os.environ.get("FLOW_CONNECT_SRC", "").split()
+            origins = " ".join(
+                ["'self'", "https://api.frankfurter.app", "https://data-api.ecb.europa.eu",
+                 "https://api.superpdp.tech", "https://auth.partners.teledec.fr", *extra]
+            )
+            resp.headers["Content-Security-Policy"] = f"connect-src {origins}"
+            return resp
 
     @app.route("/")
     def index():
