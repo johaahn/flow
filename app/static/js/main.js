@@ -1045,7 +1045,7 @@ async function renderHistory() {
     if (!body.ok) throw new Error('err');
     for (const h of body.history) {
       const li = document.createElement('li');
-      li.innerHTML = `<span>#${h.id} — ${h.label} <em>(${h.created_at})</em></span>`;
+      li.innerHTML = `<span>#${h.id} — ${h.label} <em>(${h.created_at})</em> <code>${String(h.hash || '').slice(0, 12)}…</code></span>`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = 'Restaurer';
@@ -1058,6 +1058,34 @@ async function renderHistory() {
     }
   } catch (e) {
     list.innerHTML = '<li><span>Historique indisponible hors ligne.</span></li>';
+  }
+  renderHistoryLog();
+}
+
+// Journal des actions (commits) côté app Electron : sync_log chaîné par hash.
+async function renderHistoryLog() {
+  const block = $('history-log-block');
+  const list = $('history-log');
+  if (!block || !list) return;
+  const local = window.flowLocal;
+  if (!local || typeof local.syncLog !== 'function') { block.hidden = true; return; }
+  block.hidden = false;
+  list.innerHTML = '';
+  try {
+    const r = await local.syncLog();
+    const actions = (r && r.ok && r.actions) || [];
+    for (const a of actions.slice().reverse()) { // plus récent d'abord
+      const li = document.createElement('li');
+      const data = (() => { try { return JSON.parse(a.data || '{}'); } catch { return {}; } })();
+      const label = data.libelle || data.numero || data.code || (data.id != null ? `#${data.id}` : '');
+      li.innerHTML = `<span><code>${String(a.hash || '').slice(0, 12)}…</code> ${a.op} ${label} <em>(${a.ts || ''})</em></span>`;
+      list.appendChild(li);
+    }
+    if (actions.length === 0) {
+      list.innerHTML = '<li><span>Aucune action journalisée.</span></li>';
+    }
+  } catch (e) {
+    list.innerHTML = '<li><span>Journal indisponible.</span></li>';
   }
 }
 

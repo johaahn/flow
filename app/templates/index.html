@@ -717,8 +717,13 @@
 
     <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
       <h2>Historique des opérations</h2>
-      <p>Restaurer un état passé de la base de données.</p>
+      <p>Snapshots chiffrés du vault côté serveur (restaurables à l'aveugle) et, dans l'app Electron, journal local des actions (commits hash-chaînés).</p>
       <ul id="history-list"></ul>
+      <div id="history-log-block" hidden>
+        <h3>Journal des actions (commits)</h3>
+        <p class="hint">Chaque action appliquée localement est chaînée par hash (style git) : <code>hash = SHA1(hash_précédent | op | data | ts)</code>.</p>
+        <ul id="history-log"></ul>
+      </div>
     </section>
 
     <section id="panel-immobilisations" role="tabpanel" aria-labelledby="tab-immobilisations" hidden>
