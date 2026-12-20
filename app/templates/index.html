@@ -4,12 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Flow — Comptabilité</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/icon.svg') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
   <a href="#contenu" class="skip-link">Aller au contenu</a>
   <header class="app-header">
-    <h1>Flow</h1>
+    <h1><img class="brand-icon" src="{{ url_for('static', filename='img/icon.svg') }}" alt="" width="26" height="26" /> Flow</h1>
     <div class="header-actions">
       <label for="client-select" class="visually-hidden">Client</label>
       <select id="client-select" aria-label="Client du cabinet"></select>

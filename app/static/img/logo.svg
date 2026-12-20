@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" width="340" height="96" role="img" aria-label="Logo Flow">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c6ef5"/>
+      <stop offset="1" stop-color="#3b5bdb"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#bg)"/>
+  <path d="M48 20 L76 30 V56 C76 72 64 82 48 88 C32 82 20 72 20 56 V30 Z"
+        fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 48 C 42 41, 54 55, 66 48" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.95"/>
+  <path d="M30 62 C 42 55, 54 69, 66 62" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="48" cy="41" r="4.5" fill="#3b5bdb" stroke="#ffffff" stroke-width="2.5"/>
+  <rect x="46.5" y="43" width="3" height="8" rx="1.5" fill="#ffffff"/>
+  <text x="108" y="66" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+        font-size="52" font-weight="700" fill="#1a1a2e">flow</text>
+</svg>
