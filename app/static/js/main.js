@@ -3,7 +3,7 @@
 
 import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
-  getSchemaVersion, applySchemaMigrations,
+  getSchemaVersion, applySchemaMigrations, getSyncLog,
 } from './db-local.js';
 import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, setVaultHash } from './sync.js';
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
@@ -1062,18 +1062,24 @@ async function renderHistory() {
   renderHistoryLog();
 }
 
-// Journal des actions (commits) côté app Electron : sync_log chaîné par hash.
+// Journal des actions (commits) : sync_log chaîné par hash, côté client.
+// App Electron : lu via le pont IPC flow:sync-log (store du process main) ;
+// navigateur : lu dans IndexedDB local (store sync_log, schéma v12).
 async function renderHistoryLog() {
   const block = $('history-log-block');
   const list = $('history-log');
   if (!block || !list) return;
-  const local = window.flowLocal;
-  if (!local || typeof local.syncLog !== 'function') { block.hidden = true; return; }
   block.hidden = false;
   list.innerHTML = '';
   try {
-    const r = await local.syncLog();
-    const actions = (r && r.ok && r.actions) || [];
+    const local = window.flowLocal;
+    let actions = [];
+    if (local && typeof local.syncLog === 'function') {
+      const r = await local.syncLog();
+      actions = (r && r.ok && r.actions) || [];
+    } else {
+      actions = (await getSyncLog('')).actions;
+    }
     for (const a of actions.slice().reverse()) { // plus récent d'abord
       const li = document.createElement('li');
       const data = (() => { try { return JSON.parse(a.data || '{}'); } catch { return {}; } })();
