@@ -394,7 +394,7 @@
         <form id="banque-upload-form">
           <div class="form-row">
             <label for="banque-file">PDF du relevé (multiple)</label>
-            <input id="banque-file" type="file" accept="application/pdf" multiple required />
+            <input id="banque-file" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple required />
             <label for="banque-type-doc">Type de document</label>
             <select id="banque-type-doc">
               <option value="releve_bancaire" selected>Relevé bancaire</option>
@@ -438,7 +438,7 @@
         <form id="doc-upload-form">
           <div class="form-row">
             <label for="doc-files">Documents (multi-fichiers)</label>
-            <input id="doc-files" type="file" multiple />
+            <input id="doc-files" type="file" accept="application/pdf,.pdf,.xml,application/xml,text/xml,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple />
             <label for="doc-dir">Ou un répertoire</label>
             <input id="doc-dir" type="file" webkitdirectory directory multiple />
             <label for="doc-type-doc">Type de document</label>
@@ -506,7 +506,7 @@
         <form id="facturex-form">
           <div class="form-row">
             <label for="facturex-files">Factures XML ou PDF (multiple)</label>
-            <input id="facturex-files" type="file" accept=".xml,.pdf,application/pdf,application/xml,text/xml" multiple required />
+            <input id="facturex-files" type="file" accept=".xml,.pdf,.png,.jpg,.jpeg,.webp,application/pdf,application/xml,text/xml,image/png,image/jpeg,image/webp" multiple required />
             <label for="facturex-dir">Ou un répertoire</label>
             <input id="facturex-dir" type="file" webkitdirectory directory multiple />
             <label for="facturex-type-doc">Type de document</label>
@@ -536,7 +536,7 @@
         <form id="notefrais-form">
           <div class="form-row">
             <label for="notefrais-files">PDF de notes de frais (multiple)</label>
-            <input id="notefrais-files" type="file" accept="application/pdf,.pdf" multiple required />
+            <input id="notefrais-files" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple required />
             <label for="notefrais-dir">Ou un répertoire</label>
             <input id="notefrais-dir" type="file" webkitdirectory directory multiple />
             <label for="notefrais-tiers">Salarié / gérant / associé</label>

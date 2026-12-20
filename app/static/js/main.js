@@ -28,6 +28,7 @@ import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
+import { afficherPieceJustificative } from './visionneuse.js';
 import { renderPropositions } from './propositions-ui.js';
 import {
   creerImmobilisation, listerImmobilisations, getImmobilisation,
@@ -541,6 +542,11 @@ function ecritureColumns() {
         return null;
       },
     },
+    {
+      key: 'pj', label: 'PJ', type: 'link', editable: false,
+      href: (row) => row.document_id ? `pj://${row.document_id}` : '#',
+      linkLabel: 'PJ',
+    },
     { key: 'delete', label: '', type: 'delete' },
   ];
 }
@@ -600,6 +606,11 @@ function renderEcritures() {
   renderSortIndicators();
   renderEditableGrid(tbody, ecritureColumns(), rows, {
     emptyLabel: 'Aucune écriture ne correspond aux filtres.',
+    // EF-67 : sélectionner une écriture affiche sa pièce justificative dans la
+    // visionneuse popup (mise à jour dynamiquement si elle est déjà ouverte).
+    onRowClick: (row) => {
+      if (row.document_id) afficherPieceJustificative(row.document_id);
+    },
     confirmDelete: (row) => `Supprimer l'écriture « ${row.libelle} » du ${fmtDate(row.date)} ? Cette suppression sera synchronisée.`,
     onCommit: async (row, key, value) => {
       const updated = { ...row, [key]: value };
@@ -1602,18 +1613,13 @@ document.addEventListener('click', (ev) => {
   if (groupe) ouvrirEcrituresGroupe(groupe);
 });
 
-// Ouverture de la pièce jointe locale (pj://<document_id>) depuis IndexedDB.
+// Ouverture de la pièce jointe locale (pj://<document_id>) dans la visionneuse
+// embarquée (EF-67) : popup nommée, réutilisée et mise à jour dynamiquement.
 document.addEventListener('click', async (ev) => {
   const a = ev.target.closest && ev.target.closest('a[href^="pj://"]');
   if (!a) return;
   ev.preventDefault();
-  const docId = Number(a.getAttribute('href').slice(5));
-  const docs = await getAll('documents');
-  const doc = docs.find((d) => d.id === docId);
-  if (!doc || !doc.contenu) return;
-  const url = URL.createObjectURL(new Blob([doc.contenu], { type: 'application/pdf' }));
-  window.open(url, '_blank');
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  await afficherPieceJustificative(Number(a.getAttribute('href').slice(5)));
 });
 
 // Rendu commun à toutes les vues de lignes proposées (Banque, Documents, SuperPDP,

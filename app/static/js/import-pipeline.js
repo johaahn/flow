@@ -8,6 +8,7 @@
 
 import { getAll, put } from './db-local.js';
 import { sha256File, ajouterDocument, findDuplicata } from './documents-store.js';
+import { estImage, estPdf, normaliserPiecePourStockage, normaliserPourLlm } from './image-norm.js';
 import { creerSession, recalculerReleveMensuel, proposerCompteEtTiers } from './imports.js';
 import { lignesDepuisFactureJson } from './superpdp.js';
 import { creerProposition } from './propositions.js';
@@ -52,14 +53,15 @@ export function parseFactureXXml(xmlText) {
 export async function importerDocument({
   nom, hash, contenu = null, inv = null, lignesOcr = null,
   typeDoc, source = 'pdf', tiers = null, sessionId = null,
+  type_mime = null, width = null, height = null, reduit = false,
 }) {
   if (!sessionId) {
     const s = await creerSession({ type_document: typeDoc, source, reference: nom });
     sessionId = s.id;
   }
-  const fournisseur = tiers?.nom || inv?.seller?.name || nom.replace(/\.(pdf|xml)$/i, '');
+  const fournisseur = tiers?.nom || inv?.seller?.name || nom.replace(/\.(pdf|xml|png|jpe?g|webp)$/i, '');
   // Le document est attaché (store documents) et référencé par chaque ligne.
-  const { document } = await ajouterDocument({ filename: nom, fournisseur, hash, contenu });
+  const { document } = await ajouterDocument({ filename: nom, fournisseur, hash, contenu, type_mime, width, height, reduit });
   const groupeId = `${source}:${hash || nom}`;
   const ecritures = await getAll('ecritures');
   const duplicata = hash ? findDuplicata(hash, ecritures) : false;
@@ -157,22 +159,28 @@ export async function importerDocument({
 // --- Pipeline fichiers (UI) : XML parsé local, PDF via OCR/LLM serveur ---
 
 export async function importerFichiers(files, { typeDoc, source = 'pdf', tiers = null, ocr = true, fetchImpl = fetch }) {
-  const liste = [...files].filter((f) => /\.(xml|pdf)$/i.test(f.name));
+  // EF-67 : accepte PDF, XML Factur-X et images (PNG/JPG/WebP) comme pièces justificatives.
+  const liste = [...files].filter((f) => /\.(xml|pdf|png|jpe?g|webp)$/i.test(f.name));
   if (!liste.length) return { session: null, nb: 0, nbDuplicata: 0 };
   const session = await creerSession({ type_document: typeDoc, source, reference: `${liste.length} fichier(s)` });
   let nb = 0, nbDuplicata = 0;
   for (const f of liste) {
     const hash = await sha256File(f);
-    const contenu = await f.arrayBuffer();
     if (/\.xml$/i.test(f.name)) {
+      const contenu = await f.arrayBuffer();
       const inv = parseFactureXXml(await f.text());
       inv.id = inv.id || hash.slice(0, 16);
       const r = await importerDocument({ nom: f.name, hash, contenu, inv, typeDoc, source, sessionId: session.id });
       nb += r.nb;
       if (r.duplicata) nbDuplicata++;
-    } else if (ocr && /\.pdf$/i.test(f.name)) {
+    } else if (ocr && (estPdf(f.name, f.type) || estImage(f.name, f.type))) {
+      // EF-67 : normalisation avant stockage (A4 max à 150 dpi, plafond d'octets,
+      // image réduite si besoin) puis avant injection OCR/LLM (limite d'octets LLM).
+      const norm = await normaliserPiecePourStockage(f);
+      const contenu = await norm.blob.arrayBuffer();
+      const pourLlm = await normaliserPourLlm(norm.blob, norm.typeMime);
       const fd = new FormData();
-      fd.append('files', f);
+      fd.append('files', new File([pourLlm], f.name, { type: pourLlm.type || norm.typeMime }));
       fd.append('type_document', typeDoc);
       const res = await fetchImpl('/api/banque/ocr', { method: 'POST', body: fd });
       const body = await res.json();
@@ -180,7 +188,10 @@ export async function importerFichiers(files, { typeDoc, source = 'pdf', tiers =
       const lignesOcr = (body.lignes || [])
         .filter((l) => l.source === f.name && !l.erreur)
         .map((l) => ({ date: l.date, libelle: l.libelle, montant: l.montant }));
-      const r = await importerDocument({ nom: f.name, hash, contenu, lignesOcr, typeDoc, source, tiers, sessionId: session.id });
+      const r = await importerDocument({
+        nom: f.name, hash, contenu, lignesOcr, typeDoc, source, tiers, sessionId: session.id,
+        type_mime: norm.typeMime, width: norm.width, height: norm.height, reduit: norm.reduit,
+      });
       nb += r.nb;
       if (r.duplicata) nbDuplicata++;
     }

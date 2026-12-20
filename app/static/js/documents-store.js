@@ -121,7 +121,7 @@ export async function enregistrerApprentissage(libelle, compteId) {
 
 // --- Documents ---
 
-export async function ajouterDocument({ filename, fournisseur, hash, contenu }) {
+export async function ajouterDocument({ filename, fournisseur, hash, contenu, type_mime = null, width = null, height = null, reduit = false }) {
   const docs = await getAll('documents');
   const existant = docs.find((d) => d.hash === hash);
   if (existant) return { document: existant, dejaConnu: true };
@@ -129,6 +129,8 @@ export async function ajouterDocument({ filename, fournisseur, hash, contenu }) 
     id: Date.now() + Math.floor(Math.random() * 1e6),
     filename, fournisseur: fournisseur || '', hash,
     contenu: contenu || null,
+    type_mime: type_mime || (contenu ? 'application/pdf' : null),
+    width, height, reduit,
     created_at: new Date().toISOString(),
   };
   await put('documents', doc);
