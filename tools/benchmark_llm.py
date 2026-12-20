@@ -188,8 +188,14 @@ LLM_REGISTRY = {
 }
 
 
-def run_hf_model(repo: str, prompt: str, image_b64: str | None, multimodal: bool) -> str:
-    """Inférence locale HuggingFace (transformers, imports paresseux)."""
+def run_hf_model(repo: str, prompt: str, image_b64: str | None, multimodal: bool, models_dir: str) -> str:
+    """Inférence locale HuggingFace (transformers, imports paresseux).
+
+    Les poids sont téléchargés automatiquement (snapshot HF) dans models_dir
+    s'ils n'y sont pas déjà — exécution 100 % locale ensuite.
+    """
+    from app.models import ensure_hf_model
+    local_path = ensure_hf_model(repo, models_dir)
     try:
         import base64
         import io
@@ -205,8 +211,8 @@ def run_hf_model(repo: str, prompt: str, image_b64: str | None, multimodal: bool
     except ImportError as exc:
         raise RuntimeError(f"pip install transformers torch pillow requis pour {repo} : {exc}") from exc
     if multimodal:
-        processor = AutoProcessor.from_pretrained(repo)
-        model = AutoModelForImageTextToText.from_pretrained(repo, dtype="auto")
+        processor = AutoProcessor.from_pretrained(local_path)
+        model = AutoModelForImageTextToText.from_pretrained(local_path, dtype="auto")
         content = []
         if image_b64:
             content.append({"type": "image", "image": Image.open(io.BytesIO(base64.b64decode(image_b64)))})
@@ -216,14 +222,14 @@ def run_hf_model(repo: str, prompt: str, image_b64: str | None, multimodal: bool
                                                return_dict=True, return_tensors="pt")
         out = model.generate(**inputs, max_new_tokens=2048)
         return processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
-    tok = AutoTokenizer.from_pretrained(repo)
-    model = AutoModelForCausalLM.from_pretrained(repo, dtype="auto")
+    tok = AutoTokenizer.from_pretrained(local_path)
+    model = AutoModelForCausalLM.from_pretrained(local_path, dtype="auto")
     inputs = tok(prompt, return_tensors="pt")
     out = model.generate(**inputs, max_new_tokens=2048)
     return tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
 
 
-def run_llm_reel(texte_ocr: str, image_b64: str | None, historique: str | None, filename: str, llm_name: str) -> dict:
+def run_llm_reel(texte_ocr: str, image_b64: str | None, historique: str | None, filename: str, llm_name: str, models_dir: str = "data/models") -> dict:
     spec = LLM_REGISTRY[llm_name]
     prompt = vision.EXTRACTION_PROMPT + f"\nDocument : {filename}\n"
     if texte_ocr:
@@ -235,7 +241,7 @@ def run_llm_reel(texte_ocr: str, image_b64: str | None, historique: str | None, 
         images = [f"data:image/png;base64,{image_b64}"] if (spec["multimodal"] and image_b64) else None
         raw = llm._generate_mistral(prompt, images=images, model=spec["model"])
     else:
-        raw = run_hf_model(spec["repo"], prompt, image_b64 if spec["multimodal"] else None, spec["multimodal"])
+        raw = run_hf_model(spec["repo"], prompt, image_b64 if spec["multimodal"] else None, spec["multimodal"], models_dir)
     return vision._parse_json_object(raw)
 
 
@@ -245,6 +251,8 @@ def main(argv=None) -> int:
     ap.add_argument("--docs", required=True, help="répertoire <client>/<annee>/*.pdf")
     ap.add_argument("--llm", choices=list(LLM_REGISTRY), default="mock",
                     help="LLM testé ; l'image n'est envoyée que si le modèle est multimodal (voir LLM_REGISTRY)")
+    ap.add_argument("--models-dir", default=os.environ.get("FLOW_MODELS_DIR", "data/models"),
+                    help="cache local des poids HF téléchargés automatiquement (modèles locaux)")
     ap.add_argument("--ocr", choices=["text", "auto", "paddle", "mistral"], default="text",
                     help="moteur OCR servi par lire_document : text (couche PDF, défaut) | auto | paddle (self-hosted) | mistral (API, MISTRAL_API_KEY)")
     ap.add_argument("--corrections", default=None, help="JSON manuel {fichier: {date_retenue, manuel:true}} appliqué avant la pass 2")
@@ -295,7 +303,7 @@ def main(argv=None) -> int:
         if args.llm == "mock":
             rep = llm_mock_sans_passe(texte, d["filename"])
         else:
-            rep = run_llm_reel(texte, image_b64, None, d["filename"], args.llm)
+            rep = run_llm_reel(texte, image_b64, None, d["filename"], args.llm, args.models_dir)
         extraites = eval_pipeline.normalize_extraction({"lignes": actions_vers_lignes(rep.get("actions", []))})
         mets = metriques(extraites, fec_index, d["filename"])
         pass1.append({
@@ -329,7 +337,7 @@ def main(argv=None) -> int:
         if args.llm == "mock":
             rep = llm_mock_avec_passe(texte, p["fichier"], passe_text)
         else:
-            rep = run_llm_reel(texte, image_b64, passe_text, p["fichier"], args.llm)
+            rep = run_llm_reel(texte, image_b64, passe_text, p["fichier"], args.llm, args.models_dir)
         extraites = eval_pipeline.normalize_extraction({"lignes": actions_vers_lignes(rep.get("actions", []))})
         mets = metriques(extraites, fec_index, p["fichier"])
         pass2.append({**p, "date_ref_utilisee": date_ref, "passe_nb_lignes": res.get("nb_total", 0),
@@ -343,6 +351,7 @@ def main(argv=None) -> int:
     report = {
         "fec": os.path.basename(args.fec), "docs_root": args.docs, "llm": args.llm,
         "multimodal": LLM_REGISTRY[args.llm]["multimodal"], "ocr_backend": args.ocr,
+        "models_dir": args.models_dir, "llm_kind": LLM_REGISTRY[args.llm]["kind"],
         "nb_docs": len(docs), "score_pass1_sans_apprentissage": s1,
         "score_pass2_avec_passe": s2, "delta_gain_acces_passe": round(s2 - s1, 2),
         "pass1": [{k: v for k, v in p.items() if k not in ("passe_servie", "actions")} for p in pass1],

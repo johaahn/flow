@@ -35,6 +35,8 @@ python tools/benchmark_llm.py --fec FEC_N.txt --docs data/eval --llm mistral-vlm
 python tools/benchmark_llm.py --fec FEC_N.txt --docs data/eval --llm smolvlm2-500m --ocr paddle
 ```
 
+**Poids auto** : les modèles locaux (`kind: hf`) sont téléchargés automatiquement au premier run via `app.models.ensure_hf_model` (snapshot HuggingFace dans `--models-dir`, défaut `data/models` ou `FLOW_MODELS_DIR`) ; exécution ensuite 100 % locale. Les modèles `mistral-*` passent par l'API distante (`MISTRAL_API_KEY`), aucun poids local.
+
 Le rapport indique `llm`, `multimodal`, `ocr_backend`, les scores pass 1 / pass 2 et le **delta = gain de l'accès au passé**.
 
 ## Tests

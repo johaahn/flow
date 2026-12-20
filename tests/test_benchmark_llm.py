@@ -172,6 +172,39 @@ def test_benchmark_rapport_indique_llm_et_multimodal(corpus, capsys):
     assert "llm=mock (multimodal=False)" in out
 
 
+def test_ensure_hf_model_cache_ou_download(tmp_path, monkeypatch):
+    import types
+    from app.models import ensure_hf_model
+    # 1) déjà en cache local (config.json présent) -> aucun téléchargement
+    dest = tmp_path / "models" / "HuggingFaceTB__SmolVLM2-2.2B-Instruct"
+    dest.mkdir(parents=True)
+    (dest / "config.json").write_text("{}")
+    out = ensure_hf_model("HuggingFaceTB/SmolVLM2-2.2B-Instruct", str(tmp_path / "models"))
+    assert out == str(dest)
+    # 2) absent -> snapshot_download appelé, poids déposés localement
+    calls = []
+    def fake_snapshot(repo_id, local_dir):
+        calls.append(repo_id)
+        os.makedirs(local_dir, exist_ok=True)
+        with open(os.path.join(local_dir, "config.json"), "w") as f:
+            f.write("{}")
+        return local_dir
+    monkeypatch.setitem(sys.modules, "huggingface_hub",
+                        types.SimpleNamespace(snapshot_download=fake_snapshot))
+    out2 = ensure_hf_model("Qwen/Qwen2.5-VL-3B-Instruct", str(tmp_path / "models2"))
+    assert calls == ["Qwen/Qwen2.5-VL-3B-Instruct"]
+    assert out2.endswith("Qwen__Qwen2.5-VL-3B-Instruct")
+    assert os.path.isfile(os.path.join(out2, "config.json"))
+    # 3) deuxième appel -> servi depuis le cache, plus de téléchargement
+    ensure_hf_model("Qwen/Qwen2.5-VL-3B-Instruct", str(tmp_path / "models2"))
+    assert calls == ["Qwen/Qwen2.5-VL-3B-Instruct"]
+
+
+def test_benchmark_rapport_indique_models_dir(corpus, capsys):
+    rc = benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock", "--models-dir", "x/models"])
+    assert rc == 0
+
+
 def test_metriques_champs():
     from app import fec as fec_mod
     rows, err = fec_mod.parse_fec(FEC_BENCH)
