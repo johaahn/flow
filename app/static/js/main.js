@@ -820,6 +820,7 @@ function setupEcritureForm() {
     $('f-debit').value = '0';
     $('f-credit').value = '0';
     await loadLocal();
+    $('f-libelle').focus();
   }));
 }
 
@@ -3486,6 +3487,53 @@ function setupTabDropdown() {
   });
 }
 
+function setupKeyboardShortcuts() {
+  document.addEventListener('keydown', (ev) => {
+    const inField = ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA' || ev.target.tagName === 'SELECT' || ev.target.isContentEditable);
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && inField) {
+      ev.preventDefault();
+      const form = ev.target.closest('form');
+      if (form) form.requestSubmit();
+      return;
+    }
+    if (ev.key === 'Escape' && inField && ev.target.closest('#ecriture-form')) {
+      const f = $('ecriture-form');
+      if (f) {
+        $('f-journal').value = '';
+        $('f-compte').value = '';
+        $('f-libelle').value = '';
+        $('f-debit').value = '0';
+        $('f-credit').value = '0';
+        $('form-error').textContent = '';
+        $('f-date').focus();
+      }
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'l' && !$('panel-traitement').hidden && !$('sub-banque').hidden) {
+      ev.preventDefault();
+      const btn = $('btn-rapprocher');
+      if (btn) btn.click();
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd' && !$('panel-ecritures').hidden && inField) {
+      ev.preventDefault();
+      const last = state.ecritures[state.ecritures.length - 1];
+      if (last) {
+        $('f-date').value = last.date;
+        $('f-journal').value = state.journaux.find((j) => j.id === last.journal_id)?.code || '';
+        $('f-compte').value = state.comptes.find((c) => c.id === last.compte_id)?.numero || '';
+        $('f-libelle').value = last.libelle;
+        $('f-debit').value = String(last.debit || 0);
+        $('f-credit').value = String(last.credit || 0);
+        $('f-etat').value = last.etat || 'brouillon';
+        $('f-libelle').focus();
+        $('f-libelle').select();
+      }
+      return;
+    }
+  });
+}
+
 function applyRoleVisibility() {
   const isAdmin = state.role === 'administrateur';
   const isExpert = state.role === 'expert-comptable';
@@ -3545,6 +3593,7 @@ async function init() {
 
   setupTabs();
   setupTabDropdown();
+  setupKeyboardShortcuts();
   setupClientViews(state.role);
   // EF-51 : le rôle « client » atterrit sur son dashboard, pas sur les écritures.
   if (state.role === 'client' && $('tab-dashboard')) $('tab-dashboard').click();
