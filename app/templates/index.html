@@ -38,6 +38,7 @@
     <button role="tab" id="tab-immobilisations" class="tab" aria-selected="false" aria-controls="panel-immobilisations">Immobilisations</button>
     <button role="tab" id="tab-inventaire" class="tab" aria-selected="false" aria-controls="panel-inventaire">Inventaire</button>
     <button role="tab" id="tab-analytique" class="tab" aria-selected="false" aria-controls="panel-analytique">Analytique</button>
+    <button role="tab" id="tab-propositions" class="tab" aria-selected="false" aria-controls="panel-propositions">Propositions <span id="propositions-count" class="badge">0</span></button>
     <button role="tab" id="tab-dashboard" class="tab" aria-selected="false" aria-controls="panel-dashboard" hidden>Dashboard</button>
     <button role="tab" id="tab-documents" class="tab" aria-selected="false" aria-controls="panel-documents" hidden>Documents</button>
     <button role="tab" id="tab-tiers" class="tab" aria-selected="false" aria-controls="panel-tiers" hidden>Tiers</button>
@@ -121,6 +122,25 @@
         <span id="ecritures-page" class="hint" role="status"></span>
         <button id="btn-page-next" type="button">Suivant →</button>
       </div>
+    </section>
+
+    <section id="panel-propositions" role="tabpanel" aria-labelledby="tab-propositions" hidden>
+      <h2>Propositions d'actions (validation expert)</h2>
+      <p class="hint">Toute écriture issue d'un traitement (banque, factures, notes de frais, connecteurs, FEC) est proposée ici sous forme de liste d'actions. Seul l'expert valide.</p>
+      <div class="filter-bar">
+        <label for="flt-prop-statut">Statut</label>
+        <select id="flt-prop-statut">
+          <option value="">Tous</option>
+          <option value="propose">Proposé</option>
+          <option value="brouillon">Brouillon</option>
+          <option value="valide">Validé</option>
+          <option value="obsolete">Obsolète</option>
+        </select>
+        <label for="flt-prop-type">Type</label>
+        <input id="flt-prop-type" type="text" placeholder="Tous" />
+        <button id="btn-prop-refresh" type="button">Rafraîchir</button>
+      </div>
+      <div id="propositions-liste"></div>
     </section>
 
     <section id="panel-comptes" role="tabpanel" aria-labelledby="tab-comptes" hidden>

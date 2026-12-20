@@ -29,18 +29,41 @@ function buildTools(store) {
   const tools = [
     {
       name: 'list_ecritures',
-      description: 'Liste les écritures comptables de la base locale (saisir/vérifier/traiter).',
+      description: 'Recherche d\'écritures avec filtres (EF-53) : date_debut/date_fin (AAAA-MM-JJ), journal (id), compte (id ou numéro PCG), tiers (id), libelle (sous-chaîne normalisée), piece_ref, montant_min/max (valeur absolue), etat, limit. Renvoie aussi fec_text (rendu FEC 18 champs).',
       inputSchema: {
         type: 'object',
-        properties: { role: { type: 'string' }, journal: { type: 'string' }, compte: { type: 'string' } },
+        properties: {
+          role: { type: 'string' }, journal: { type: 'string' }, compte: { type: 'string' },
+          tiers: { type: 'string' }, libelle: { type: 'string' }, piece_ref: { type: 'string' },
+          date_debut: { type: 'string' }, date_fin: { type: 'string' },
+          montant_min: { type: 'number' }, montant_max: { type: 'number' },
+          etat: { type: 'string' }, limit: { type: 'number' },
+        },
         required: ['role'],
       },
       roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
-      run: ({ role, journal, compte }) => {
+      run: ({ role, journal, compte, tiers, libelle, piece_ref, date_debut, date_fin, montant_min, montant_max, etat, limit }) => {
+        const comptes = store.list('comptes') || [];
         let rows = store.list('ecritures');
         if (journal) rows = rows.filter((e) => String(e.journal_id) === String(journal));
-        if (compte) rows = rows.filter((e) => String(e.compte_id) === String(compte));
-        return { ok: true, ecritures: rows };
+        if (compte) {
+          const c = comptes.find((x) => String(x.numero) === String(compte));
+          rows = rows.filter((e) => String(e.compte_id) === String(compte) || (c && e.compte_id === c.id));
+        }
+        if (tiers) rows = rows.filter((e) => String(e.tiers_id) === String(tiers));
+        if (date_debut) rows = rows.filter((e) => String(e.date || '') >= date_debut);
+        if (date_fin) rows = rows.filter((e) => String(e.date || '') <= date_fin);
+        if (piece_ref) rows = rows.filter((e) => String(e.piece_ref || '').includes(piece_ref));
+        if (etat) rows = rows.filter((e) => (e.etat || '') === etat);
+        if (libelle) {
+          const n = String(libelle).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+          rows = rows.filter((e) => String(e.libelle || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(n));
+        }
+        if (montant_min != null) rows = rows.filter((e) => Math.abs((Number(e.debit) || 0) - (Number(e.credit) || 0)) >= montant_min);
+        if (montant_max != null) rows = rows.filter((e) => Math.abs((Number(e.debit) || 0) - (Number(e.credit) || 0)) <= montant_max);
+        const total = rows.length;
+        if (limit && Number.isFinite(limit)) rows = rows.slice(0, limit);
+        return { ok: true, ecritures: rows, nb_total: total, fec_text: ecrituresVersFecText(store, rows) };
       },
     },
     {
@@ -203,8 +226,134 @@ function buildTools(store) {
       roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
       run: () => ({ ok: true, head: store.headHash(), nb_actions: store.state.sync_log.length }),
     },
+    // --- EF-53 : outils d'accès à l'historique et aux propositions (validation interdite) ---
+    {
+      name: 'list_tiers',
+      description: 'Liste les tiers (fournisseurs/clients/salariés). Filtres : type, nom (recherche floue normalisée).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          role: { type: 'string' }, type: { type: 'string' }, nom: { type: 'string' },
+        },
+        required: ['role'],
+      },
+      roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
+      run: ({ type, nom }) => {
+        let rows = store.list('tiers') || [];
+        if (type) rows = rows.filter((t) => (t.type || '') === type);
+        if (nom) {
+          const n = String(nom).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+          rows = rows.filter((t) => String(t.nom || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(n));
+        }
+        return { ok: true, tiers: rows };
+      },
+    },
+    {
+      name: 'get_tiers',
+      description: 'Détail d\'un tiers (tous les champs légaux) + solde et écritures liées.',
+      inputSchema: { type: 'object', properties: { role: { type: 'string' }, tiers_id: { type: 'number' } }, required: ['role', 'tiers_id'] },
+      roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
+      run: ({ tiers_id }) => {
+        const t = (store.list('tiers') || []).find((x) => x.id === tiers_id);
+        if (!t) return { ok: false, error: `tiers ${tiers_id} introuvable` };
+        const ecritures = (store.list('ecritures') || []).filter((e) => e.tiers_id === tiers_id);
+        const solde = ecritures.reduce((s, e) => s + (Number(e.debit) || 0) - (Number(e.credit) || 0), 0);
+        return { ok: true, tiers: t, solde, nb_ecritures: ecritures.length };
+      },
+    },
+    {
+      name: 'lire_historique_fec',
+      description: 'Historique des écritures d\'un exercice rendu en texte FEC (18 champs, séparateur tabulation) — pour apprentissage du LLM.',
+      inputSchema: { type: 'object', properties: { role: { type: 'string' }, annee: { type: 'string' }, date_debut: { type: 'string' }, date_fin: { type: 'string' } }, required: ['role'] },
+      roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
+      run: ({ annee, date_debut, date_fin }) => {
+        let rows = store.list('ecritures') || [];
+        if (annee) rows = rows.filter((e) => String(e.date || '').startsWith(String(annee)));
+        if (date_debut) rows = rows.filter((e) => String(e.date || '') >= date_debut);
+        if (date_fin) rows = rows.filter((e) => String(e.date || '') <= date_fin);
+        return { ok: true, nb: rows.length, fec_text: ecrituresVersFecText(store, rows) };
+      },
+    },
+    {
+      name: 'lire_document',
+      description: 'Métadonnées d\'une pièce jointe (store documents) : nom, hash, fournisseur, présence du contenu.',
+      inputSchema: { type: 'object', properties: { role: { type: 'string' }, fichier: { type: 'string' }, hash: { type: 'string' } }, required: ['role'] },
+      roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
+      run: ({ fichier, hash }) => {
+        const docs = store.list('documents') || [];
+        const d = hash ? docs.find((x) => x.hash === hash) : docs.find((x) => x.filename === fichier);
+        if (!d) return { ok: false, error: 'document introuvable' };
+        return { ok: true, document: { id: d.id, filename: d.filename, hash: d.hash, fournisseur: d.fournisseur, has_content: !!d.contenu } };
+      },
+    },
+    {
+      name: 'list_propositions',
+      description: 'Liste les propositions d\'actions (store actions_proposees). Filtres : session_id, statut, type_document, groupe_id.',
+      inputSchema: {
+        type: 'object',
+        properties: { role: { type: 'string' }, session_id: { type: 'string' }, statut: { type: 'string' }, type_document: { type: 'string' }, groupe_id: { type: 'string' } },
+        required: ['role'],
+      },
+      roles: [ROLE_ADMIN, ROLE_EXPERT, ROLE_COMPTABLE],
+      run: ({ session_id, statut, type_document, groupe_id }) => {
+        let rows = store.list('actions_proposees') || [];
+        if (session_id) rows = rows.filter((p) => p.session_id === session_id);
+        if (statut) rows = rows.filter((p) => p.statut === statut);
+        if (type_document) rows = rows.filter((p) => p.type_document === type_document);
+        if (groupe_id) rows = rows.filter((p) => p.groupe_id === groupe_id);
+        return { ok: true, propositions: rows };
+      },
+    },
+    {
+      name: 'corriger_proposition',
+      description: 'Corrige une action d\'une proposition (compte, libellé, montant, statut...). LA VALIDATION EST INTERDITE par MCP (statut "valide" refusé).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          role: { type: 'string' }, action_id: { type: 'string' },
+          patch: { type: 'object' },
+        },
+        required: ['role', 'action_id', 'patch'],
+      },
+      roles: [ROLE_ADMIN, ROLE_EXPERT],
+      run: ({ action_id, patch }) => {
+        if (patch.statut === 'valide') return { ok: false, error: "validation interdite par MCP — réservé à l'expert dans l'UI" };
+        const props = store.list('actions_proposees') || [];
+        for (const p of props) {
+          const a = (p.actions || []).find((x) => x.id === action_id);
+          if (!a) continue;
+          Object.assign(a, patch, { data: { ...(a.data || {}), ...(patch.data || {}) } });
+          store.applyBlocks([{ op: 'update', store: 'actions_proposees', data: p, ts: new Date().toISOString() }]);
+          return { ok: true, action: a };
+        }
+        return { ok: false, error: `action ${action_id} introuvable` };
+      },
+    },
   ];
   return tools;
+}
+
+// Rend des écritures en texte FEC (18 champs, tabulations, dates AAAA-MM-JJ, virgule décimale).
+export function ecrituresVersFecText(store, ecritures) {
+  const journaux = store.list('journaux') || [];
+  const comptes = store.list('comptes') || [];
+  const tiers = store.list('tiers') || [];
+  const header = ['JournalCode', 'JournalLib', 'EcritureNum', 'EcritureDate', 'CompteNum', 'CompteLib',
+    'CompAuxNum', 'CompAuxLib', 'PieceRef', 'PieceDate', 'EcritureLib', 'Debit', 'Credit',
+    'EcritureLet', 'DateLet', 'ValidDate', 'Montantdevise', 'Idevise'].join('\t');
+  const fmt = (n) => (Number(n) || 0).toFixed(2).replace('.', ',');
+  const lignes = ecritures.map((e) => {
+    const j = journaux.find((x) => x.id === e.journal_id) || {};
+    const c = comptes.find((x) => x.id === e.compte_id) || {};
+    const t = tiers.find((x) => x.id === e.tiers_id) || {};
+    return [
+      j.code || '', j.libelle || '', String(e.ecriture_num || e.id || ''), e.date || '',
+      c.numero || '', c.libelle || '', t.compte_aux || '', t.nom || '',
+      e.piece_ref || '', e.date || '', e.libelle || '', fmt(e.debit), fmt(e.credit),
+      '', '', e.date || '', '', '',
+    ].join('\t');
+  });
+  return [header, ...lignes].join('\n');
 }
 
 function validateArgs(schema, args) {
