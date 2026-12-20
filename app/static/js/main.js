@@ -3312,6 +3312,33 @@ function setupTabs() {
   });
 }
 
+function setupTabDropdown() {
+  const btn = $('tab-plus');
+  const menu = document.querySelector('.tab-dropdown-menu');
+  if (!btn || !menu) return;
+  const close = () => {
+    menu.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  const open = () => {
+    menu.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+  };
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (menu.classList.contains('open')) close(); else open();
+  });
+  document.addEventListener('click', (ev) => {
+    if (menu.classList.contains('open') && !menu.contains(ev.target) && ev.target !== btn) close();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && menu.classList.contains('open')) { close(); btn.focus(); }
+  });
+  menu.querySelectorAll('.tab').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', close);
+  });
+}
+
 function applyRoleVisibility() {
   const isAdmin = state.role === 'administrateur';
   const isExpert = state.role === 'expert-comptable';
@@ -3370,6 +3397,7 @@ async function init() {
   autoSelectExercice($('f-date').value);
 
   setupTabs();
+  setupTabDropdown();
   setupClientViews(state.role);
   // EF-51 : le rôle « client » atterrit sur son dashboard, pas sur les écritures.
   if (state.role === 'client' && $('tab-dashboard')) $('tab-dashboard').click();
