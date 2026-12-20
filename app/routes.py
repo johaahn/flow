@@ -16,7 +16,7 @@ import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
 
-from app import liasse_pdf, ocr, pipeline, releve, teledec, vault
+from app import llm, liasse_pdf, ocr, pipeline, releve, teledec, vault, vision
 from app.auth import (
     TYPES_SOCIETE,
     create_client,
@@ -575,6 +575,36 @@ def banque_ocr():
         if not lignes:
             out.append({"source": upload.filename, "lignes": [], "erreur": "Aucune ligne reconnue"})
     return jsonify({"ok": True, "lignes": out})
+
+
+@api_bp.route("/documents/extract", methods=["POST"])
+def documents_extract():
+    """Extraction multimodale zéro rétention : OCR optionnel + LLM recevant
+    l'image des pages ET la sortie OCR (ancrage factuel des chiffres).
+
+    Champs form : `ocr` = "on"|"off" (défaut "on"), `backend` = backend OCR
+    forcé (auto|mistral|paddle). Renvoie le JSON structuré par document ;
+    AUCUNE donnée n'est écrite côté serveur.
+    """
+    user, err = _require_user()
+    if err:
+        return err
+    uploads = request.files.getlist("files") or ([request.files["file"]] if request.files.get("file") else [])
+    uploads = [u for u in uploads if u and u.filename]
+    if not uploads:
+        return jsonify({"ok": False, "error": "Aucun fichier fourni (champ 'files')"}), 400
+    ocr_on = request.form.get("ocr", "on").lower() != "off"
+    backend = request.form.get("backend") or None
+    out = []
+    for upload in uploads:
+        try:
+            result = vision.extract_document(
+                upload.read(), upload.filename, ocr_enabled=ocr_on, backend_ocr=backend
+            )
+        except (ocr.OcrEngineUnavailable, llm.LlmUnavailable, vision.VisionUnavailable) as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 501
+        out.append(result)
+    return jsonify({"ok": True, "documents": out})
 
 
 def _http_post_form(url: str, body: str, headers: dict) -> dict:

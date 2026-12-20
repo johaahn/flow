@@ -1,17 +1,55 @@
-"""Extraction de texte de PDF côté serveur.
+"""Extraction de texte de PDF côté serveur (proxy zéro rétention).
 
-Deux moteurs en cascade :
-1. couche texte du PDF (flux FlateDecode ou bruts, opérateurs Tj/TJ) — sans dépendance ;
-2. PaddleOCR **hors ligne** (self-hosted, optionnel : `pip install paddleocr pymupdf`)
-   pour les PDF scannés, en rasterisant les pages via pymupdf.
+Trois moteurs, choisis par `FLOW_OCR_BACKEND` (ou paramètre `backend`) :
+1. `auto` (défaut) : couche texte du PDF (flux FlateDecode ou bruts, opérateurs
+   Tj/TJ) — sans dépendance ; si aucun texte reconnu, repli PaddleOCR hors ligne ;
+2. `paddle` : PaddleOCR **hors ligne** uniquement (self-hosted, optionnel :
+   `pip install paddleocr pymupdf`) pour les PDF scannés ;
+3. `mistral` : API Mistral OCR (`POST /v1/ocr`, clé `MISTRAL_API_KEY`) — gère
+   PDF natifs et scannés, renvoie le markdown par page.
 """
 
+import base64
+import json
+import os
 import re
+import urllib.error
+import urllib.request
 import zlib
 
 
 class OcrEngineUnavailable(Exception):
     pass
+
+
+MISTRAL_OCR_URL = "https://api.mistral.ai/v1/ocr"
+
+
+def extract_text_mistral(data: bytes, model: str | None = None, api_key: str | None = None) -> str:
+    """OCR via l'API Mistral OCR (clé MISTRAL_API_KEY). Aucune donnée n'est conservée côté Mistral."""
+    key = api_key or os.environ.get("MISTRAL_API_KEY", "")
+    if not key:
+        raise OcrEngineUnavailable("Backend OCR 'mistral' : définir MISTRAL_API_KEY")
+    b64 = base64.b64encode(data).decode("ascii")
+    payload = {
+        "model": model or os.environ.get("FLOW_MISTRAL_OCR_MODEL", "mistral-ocr-latest"),
+        "document": {"type": "document_url", "document_url": f"data:application/pdf;base64,{b64}"},
+    }
+    req = urllib.request.Request(
+        MISTRAL_OCR_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise OcrEngineUnavailable(f"API Mistral OCR : HTTP {exc.code} {exc.read()[:200]!r}") from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise OcrEngineUnavailable(f"API Mistral OCR injoignable : {exc}") from exc
+    pages = body.get("pages") or []
+    return "\n\n".join(p.get("markdown", "") for p in pages)
 
 
 def _ocr_paddle_pdf(data: bytes) -> str:
@@ -71,7 +109,7 @@ def _decode_pdf_string(s: bytes) -> str:
     return out.decode("latin-1", errors="replace")
 
 
-def extract_text_from_pdf(data: bytes, allow_ocr: bool = True) -> str:
+def _extract_text_layer(data: bytes) -> str:
     texts = []
     for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
         raw = m.group(1)
@@ -85,7 +123,23 @@ def extract_text_from_pdf(data: bytes, allow_ocr: bool = True) -> str:
         for tm in re.finditer(rb"\[((?:[^\[\]]|\\.)*)\]\s*TJ", content):
             for sm in re.finditer(rb"\((?:[^()\\]|\\.)*\)", tm.group(1)):
                 texts.append(_decode_pdf_string(sm.group(0)[1:-1]))
-    text = "\n".join(texts)
-    if allow_ocr and needs_ocr(text):
+    return "\n".join(texts)
+
+
+def extract_text_from_pdf(
+    data: bytes, allow_ocr: bool = True, backend: str | None = None
+) -> str:
+    """Extrait le texte d'un PDF selon le backend choisi.
+
+    backend : None → `FLOW_OCR_BACKEND` (défaut `auto`). `allow_ocr=False` force
+    la seule couche texte (OCR désactivé).
+    """
+    chosen = (backend or os.environ.get("FLOW_OCR_BACKEND", "auto")).strip().lower()
+    if chosen == "mistral":
+        return extract_text_mistral(data)
+    if not allow_ocr:
+        return _extract_text_layer(data)
+    text = _extract_text_layer(data)
+    if chosen == "paddle" or (chosen == "auto" and needs_ocr(text)):
         text = _ocr_paddle_pdf(data)
     return text
