@@ -23,16 +23,28 @@ from app import llm, ocr
 MAX_PAGES = 5
 RENDER_DPI = 150
 
-EXTRACTION_PROMPT = """Tu es un extracteur de documents comptables français (facture, note de frais, relevé bancaire).
-Réponds UNIQUEMENT un objet JSON, sans texte autour :
+EXTRACTION_PROMPT = """Tu es un comptable expert français. À partir d'une pièce (facture, note de frais, relevé bancaire),
+produis une PROPOSITION D'ACTIONS comptables que l'expert validera. Réponds UNIQUEMENT un objet JSON :
 {
+  "date_retenue": "AAAA-MM-JJ",
   "type_document": "facture|note_de_frais|releve_bancaire|autre",
-  "fournisseur": "", "siret": "", "numero_facture": "", "date_facture": "AAAA-MM-JJ",
-  "montant_ht": 0.0, "montant_tva": 0.0, "montant_ttc": 0.0, "taux_tva": 0.0,
-  "lignes": [{"date": "AAAA-MM-JJ", "libelle": "", "montant": 0.0, "compte_suggere": ""}]
+  "actions": [
+    {"op": "insert_tiers", "data": {"type": "fournisseur|client", "nom": "", "siret": "", "siren": "",
+       "tva_intra": "", "adresse": {"ligne1": "", "ligne2": "", "cp": "", "ville": "", "pays": "FR"},
+       "email": "", "tel": "", "compte_aux": "", "iban": ""},
+     "justification": "...", "preuve": {"extrait": "...", "page": 1}, "depend_de": []},
+    {"op": "update_tiers", "data": {"tiers_id": 0}, "justification": "...", "preuve": null, "depend_de": []},
+    {"op": "insert_compte", "data": {"numero": "", "libelle": ""}, "justification": "...", "preuve": null, "depend_de": []},
+    {"op": "insert_ecriture", "data": {"date": "AAAA-MM-JJ", "journal": "AC|VE|BQ|OD", "compte": "",
+       "tiers_id": 0, "libelle": "", "debit": 0.0, "credit": 0.0, "piece_ref": ""},
+     "justification": "...", "preuve": null, "depend_de": []}
+  ]
 }
-Règles : dates au format AAAA-MM-JJ, montants en nombre décimal (point), signe négatif pour un crédit.
-N'invente aucun chiffre : si un champ n'est pas lisible, mets "" ou 0.0.
+Règles : dates AAAA-MM-JJ, montants en décimal (point), débit/crédit positifs.
+Facture achat = groupe (charge 6xx + TVA 44566x au débit, fournisseur 401xxx au crédit du TTC).
+Note de frais = 6xx + 4456x au débit, remboursement 421/455 au crédit. Relevé = UNE écriture par ligne.
+PieceRef = nom du fichier. N'invente aucun chiffre illisible ("" ou 0.0 + justification).
+insert_tiers/update_tiers avec TOUS les champs légaux lus sur la pièce, AVANT les écritures (depend_de).
 """
 
 
@@ -103,7 +115,7 @@ def extract_document(
         prompt += "\n(Aucun texte OCR fourni : lis directement l'image.)"
     raw = llm.generate(prompt, images=images)
     result = _parse_json_object(raw)
-    result.setdefault("lignes", [])
+    result.setdefault("actions", [])
     result["source"] = filename
     result["ocr_enabled"] = ocr_enabled
     return result

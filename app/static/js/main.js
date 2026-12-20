@@ -28,6 +28,7 @@ import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
+import { renderPropositions } from './propositions-ui.js';
 import {
   creerImmobilisation, listerImmobilisations, getImmobilisation,
   updateImmobilisation, supprimerImmobilisation, cederImmobilisation,
@@ -3252,6 +3253,7 @@ function setupTabs() {
     ['tab-immobilisations', 'panel-immobilisations'],
     ['tab-inventaire', 'panel-inventaire'],
     ['tab-analytique', 'panel-analytique'],
+    ['tab-propositions', 'panel-propositions'],
     ...CLIENT_VIEWS.map((v) => [v.tab, v.panel]),
   ];
   for (const [tabId, panelId] of tabs) {
@@ -3271,6 +3273,7 @@ function setupTabs() {
       if (panelId === 'panel-immobilisations') { renderImmos(); renderImmoExercices(); }
       if (panelId === 'panel-inventaire') { renderInventaire(); renderInvExercices(); }
       if (panelId === 'panel-analytique') { renderSections(); }
+      if (panelId === 'panel-propositions') { renderPropositions(); }
       const clientView = CLIENT_VIEWS.find((v) => v.panel === panelId);
       if (clientView) clientView.render();
     });

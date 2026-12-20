@@ -10,6 +10,7 @@ import { getAll, put } from './db-local.js';
 import { sha256File, ajouterDocument, findDuplicata } from './documents-store.js';
 import { creerSession, recalculerReleveMensuel, proposerCompteEtTiers } from './imports.js';
 import { lignesDepuisFactureJson } from './superpdp.js';
+import { creerProposition } from './propositions.js';
 
 function nextId(nb) {
   return Date.now() + Math.floor(Math.random() * 1e6) + nb;
@@ -68,6 +69,7 @@ export async function importerDocument({
     return c ? c.id : null;
   };
   let nb = 0;
+  const lignesCreees = []; // EF-53 : pour la double écriture en proposition d'actions
   const base = {
     source: groupeId, statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
     session_id: sessionId, type_document: typeDoc, piece_hash: hash, groupe_id: groupeId,
@@ -81,7 +83,9 @@ export async function importerDocument({
       typeDoc, source: groupeId, groupeId, hash, sessionId, documentId: document.id,
     });
     for (const p of parts) {
-      await put('releve_lignes', { id: nextId(nb), ...p, statut: duplicata ? 'duplicata' : p.statut, ...base, donnees_json: base.donnees_json, created_at: new Date().toISOString() });
+      const ligne = { id: nextId(nb), ...p, statut: duplicata ? 'duplicata' : p.statut, ...base, donnees_json: base.donnees_json, created_at: new Date().toISOString() };
+      await put('releve_lignes', ligne);
+      lignesCreees.push(ligne);
       nb++;
     }
   } else {
@@ -97,27 +101,53 @@ export async function importerDocument({
       const prop = typeDoc === 'note_frais'
         ? propGroupe
         : await proposerCompteEtTiers({ libelle: ln.libelle, fournisseur });
-      await put('releve_lignes', {
+      const ligne = {
         id: nextId(nb), ...base,
         date: ln.date, libelle: ln.libelle,
         montant: typeDoc === 'note_frais' ? Math.abs(Number(ln.montant) || 0) : Number(ln.montant) || 0,
         role: typeDoc === 'note_frais' ? 'charge' : 'ligne',
         compte_id: prop.compte_id, confiance: prop.confiance,
         created_at: new Date().toISOString(),
-      });
+      };
+      await put('releve_lignes', ligne);
+      lignesCreees.push(ligne);
       nb++;
     }
     if (typeDoc === 'note_frais' && total > 0) {
       // Ligne de remboursement du salarié/gérant/associé (crédit 421, ou 455 via compte_aux)
       let compteRemb = compteByNumero(tiers?.compte_aux || '421') || compteByNumero('455');
-      await put('releve_lignes', {
+      const ligne = {
         id: nextId(nb), ...base,
         date: lignes[0]?.date || '', libelle: `Remboursement — ${fournisseur}`,
         montant: -total, role: 'tiers', compte_id: compteRemb, confiance: 0,
         created_at: new Date().toISOString(),
-      });
+      };
+      await put('releve_lignes', ligne);
+      lignesCreees.push(ligne);
       nb++;
     }
+  }
+  // EF-53 : double écriture — les lignes importées sont aussi proposées comme
+  // liste d'actions (validation expert via la vue Propositions).
+  if (lignesCreees.length && !duplicata) {
+    const actions = lignesCreees.map((l) => {
+      const m = Number(l.montant) || 0;
+      return {
+        op: 'insert_ecriture',
+        data: {
+          date: l.date || '', journal: typeDoc === 'note_frais' ? 'OD' : (typeDoc === 'releve' ? 'BQ' : 'AC'),
+          compte_id: l.compte_id || null, tiers_id: l.tiers_id || tiers?.id || null,
+          libelle: l.libelle || '', debit: m >= 0 ? m : 0, credit: m < 0 ? -m : 0,
+          piece_ref: nom, document_id: document.id,
+        },
+        justification: `Proposition d'écriture (import ${typeDoc}) — à valider par l'expert`,
+        depend_de: [],
+      };
+    });
+    await creerProposition({
+      session_id: sessionId, groupe_id: groupeId, document_id: document.id,
+      type_document: typeDoc, actions, piece_hash: hash, source,
+    });
   }
   const sessions = await getAll('sessions_import');
   const session = sessions.find((s) => s.id === sessionId) || null;

@@ -107,14 +107,18 @@ def normalize_extraction(doc: dict) -> list[dict]:
             "date": str(ln.get("date", ""))[:10],
             "montant": montant,
             "libelle": str(ln.get("libelle", "")),
-            "compte": str(ln.get("compte_suggere", "")).strip(),
+            "compte": str(ln.get("compte_suggere") or ln.get("compte") or "").strip(),
         })
     return out
 
 
 def mock_extract(data: bytes, filename: str) -> dict:
     """Backend mock (CI, hors ligne) : couche texte du PDF + parse déterministe."""
-    texte = ocr.extract_text_from_pdf(data, allow_ocr=False)
+    return mock_extract_texte(ocr.extract_text_from_pdf(data, allow_ocr=False), filename)
+
+
+def mock_extract_texte(texte: str, filename: str) -> dict:
+    """Parse déterministe d'un texte OCR déjà extrait (réutilisé par le benchmark LLM)."""
     lignes = releve.parse_releve(texte)
     if not lignes:
         m_date = re.search(r"(\d{2})[./](\d{2})[./](\d{4})", texte)
