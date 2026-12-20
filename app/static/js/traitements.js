@@ -76,17 +76,19 @@ export function plaquetteBilan(ecritures, comptes) {
 
 // TVA simplifiée : TVA collectée (comptes 4457*) - TVA déductible (44566*, 44571*).
 export function tva(ecritures, comptes) {
-  let collectee = 0, deductible = 0;
+  let collectee = 0, deductible = 0, dueIntracom = 0;
   for (const e of ecritures) {
     const num = compteNumero(comptes, e.compte_id);
     const solde = (Number(e.credit) || 0) - (Number(e.debit) || 0);
     if (num.startsWith('4457')) collectee += solde;
-    if (num.startsWith('44566') || num.startsWith('44571')) deductible += (Number(e.debit) || 0) - (Number(e.credit) || 0);
+    if (num.startsWith('44566') || num.startsWith('44571') || num.startsWith('44552')) deductible += (Number(e.debit) || 0) - (Number(e.credit) || 0);
+    if (num.startsWith('4452')) dueIntracom += (Number(e.credit) || 0) - (Number(e.debit) || 0);
   }
   return {
     tva_collectee: +collectee.toFixed(2),
     tva_deductible: +deductible.toFixed(2),
-    tva_a_payer: +(collectee - deductible).toFixed(2),
+    tva_due_intracom: +dueIntracom.toFixed(2),
+    tva_a_payer: +(collectee + dueIntracom - deductible).toFixed(2),
   };
 }
 
