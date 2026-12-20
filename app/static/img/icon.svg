@@ -6,11 +6,11 @@
     </linearGradient>
   </defs>
   <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#bg)"/>
-  <path d="M256 96 L392 146 V268 C392 356 334 420 256 448 C178 420 120 356 120 268 V146 Z"
+  <path d="M256 80 L392 130 V256 C392 342 334 404 256 432 C178 404 120 342 120 256 V130 Z"
         fill="none" stroke="#ffffff" stroke-width="26" stroke-linejoin="round"/>
-  <path d="M156 236 C 216 208, 296 264, 356 236" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.95"/>
-  <path d="M156 296 C 216 268, 296 324, 356 296" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.75"/>
-  <path d="M156 356 C 216 328, 296 384, 356 356" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
-  <circle cx="256" cy="212" r="17" fill="#3b5bdb" stroke="#ffffff" stroke-width="10"/>
-  <rect x="249" y="218" width="14" height="34" rx="7" fill="#ffffff"/>
+  <circle cx="256" cy="184" r="16" fill="#3b5bdb" stroke="#ffffff" stroke-width="10"/>
+  <rect x="249" y="190" width="14" height="28" rx="7" fill="#ffffff"/>
+  <path d="M160 264 C 220 242, 292 286, 352 264" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.95"/>
+  <path d="M160 304 C 220 282, 292 326, 352 304" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.75"/>
+  <path d="M160 344 C 220 322, 292 366, 352 344" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
 </svg>
