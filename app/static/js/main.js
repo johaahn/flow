@@ -1097,6 +1097,12 @@ async function restoreState(historyId) {
     await pullAndMerge();
     notifyChanged();
     await loadLocal();
+    // Propagation multi-serveurs (app Electron) : le blob restauré est poussé
+    // immédiatement vers tous les serveurs configurés (relais), en plus de la
+    // propagation automatique par SSE/polling vers les autres postes.
+    if (window.flowLocal && typeof window.flowLocal.sync === 'function') {
+      await window.flowLocal.sync({});
+    }
   }
 }
 

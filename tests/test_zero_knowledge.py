@@ -69,6 +69,23 @@ def test_historique_chiffre_et_restore_a_l_aveugle(client):
     assert client.get("/api/db").get_json()["blob"] == "BLOB1"
 
 
+def test_restore_est_par_client_et_propage_par_pull(client):
+    """Restaurer un snapshot d'un client ne touche pas les autres clients, et le
+    blob restauré est renvoyé par /api/sync/pull (propagation vers les postes
+    et, via le relais multi-serveurs, vers les autres serveurs)."""
+    client.post("/api/sync", json={"blob": "BLOB-A1", "head": "h1", "schema_version": 1, "client": "clientA"})
+    client.post("/api/sync", json={"blob": "BLOB-A2", "head": "h2", "schema_version": 1, "client": "clientA"})
+    client.post("/api/sync", json={"blob": "BLOB-B1", "head": "h3", "schema_version": 1, "client": "clientB"})
+    hist = client.get("/api/history?client=clientA").get_json()["history"]
+    assert len(hist) == 1
+    r = client.post(f"/api/restore/{hist[0]['id']}?client=clientA")
+    assert r.get_json()["ok"] is True
+    # le pull du client restauré renvoie le blob restauré -> propagation
+    assert client.get("/api/sync/pull?client=clientA").get_json()["blob"] == "BLOB-A1"
+    # l'autre client est intact
+    assert client.get("/api/sync/pull?client=clientB").get_json()["blob"] == "BLOB-B1"
+
+
 def test_conflit_detecte_par_hash(client):
     client.post("/api/sync", json={"blob": "BLOB1", "head": "h1", "schema_version": 1})
     r = client.post("/api/sync", json={
