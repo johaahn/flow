@@ -126,6 +126,33 @@ def download_model(data_dir: str, name: str) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+def ensure_hf_model(repo_id: str, models_dir: str) -> str:
+    """Télécharge automatiquement un modèle HuggingFace (snapshot complet) s'il
+    n'est pas déjà présent localement. Retourne le chemin local du modèle.
+
+    Le cache est <models_dir>/<repo avec '__' pour '/'> ; la présence de
+    config.json valide le téléchargement. huggingface_hub en import paresseux.
+    """
+    name = repo_id.replace("/", "__")
+    dest = os.path.join(models_dir, name)
+    if os.path.isfile(os.path.join(dest, "config.json")):
+        return dest
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError as exc:
+        raise RuntimeError(
+            f"Téléchargement auto du modèle {repo_id} : pip install huggingface_hub"
+        ) from exc
+    _set(models_dir, name, status="downloading", percent=0, error="", repo=repo_id)
+    try:
+        path = snapshot_download(repo_id=repo_id, local_dir=dest)
+    except Exception as exc:
+        _set(models_dir, name, status="error", error=str(exc))
+        raise RuntimeError(f"Téléchargement de {repo_id} échoué : {exc}") from exc
+    _set(models_dir, name, status="ready", percent=100, error="")
+    return path
+
+
 def start_download(data_dir: str, name: str) -> dict:
     """Lance le téléchargement en arrière-plan ; ignore si déjà en cours/ready."""
     if name not in MODELS:
