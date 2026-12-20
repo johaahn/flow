@@ -8,8 +8,8 @@
 
 export const DPI_MAX = 150; // dpi des ebooks
 export const A4_PX = { w: 1240, h: 1754 }; // A4 (210x297 mm) à DPI_MAX
-export const TAILLE_MAX_STOCKAGE = 5 * 1024 * 1024; // 5 Mo stockés en local (IndexedDB)
-export const TAILLE_MAX_LLM = 4 * 1024 * 1024; // 4 Mo envoyés au proxy OCR/LLM
+export const TAILLE_MAX_STOCKAGE = 1 * 1024 * 1024; // 1 Mo stocké en local (IndexedDB)
+export const TAILLE_MAX_LLM = 2 * 1024 * 1024; // 2 Mo envoyés au proxy OCR/LLM
 
 const RE_IMAGE = /\.(png|jpe?g|webp)$/i;
 const RE_PDF = /\.pdf$/i;

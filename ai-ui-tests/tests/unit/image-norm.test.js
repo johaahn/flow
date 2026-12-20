@@ -9,8 +9,8 @@ describe('image-norm — constantes EF-67', () => {
   it('DPI max = dpi des ebooks (150), A4 à 150 dpi = 1240x1754', () => {
     expect(DPI_MAX).toBe(150);
     expect(A4_PX).toEqual({ w: 1240, h: 1754 });
-    expect(TAILLE_MAX_STOCKAGE).toBe(5 * 1024 * 1024);
-    expect(TAILLE_MAX_LLM).toBe(4 * 1024 * 1024);
+    expect(TAILLE_MAX_STOCKAGE).toBe(1 * 1024 * 1024);
+    expect(TAILLE_MAX_LLM).toBe(2 * 1024 * 1024);
   });
 });
 
