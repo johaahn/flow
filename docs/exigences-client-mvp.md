@@ -227,6 +227,23 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - V-CFG-1 : création d'une section analytique visible dans la liste déroulante des lignes (test unitaire + e2e prévue).
 - V-CFG-2 : modification du barème → recalcul des indemnités km (test unitaire).
 
+### User-stories de ce PR (backlog e2e `us-notefrais-salarie.spec.ts`, Given/When/Then)
+
+- **US-SAL-1** (EF-67) : Given un utilisateur de rôle « salarie », When il se connecte, Then seul l'onglet « Mes notes de frais » est visible et il y atterrit.
+- **US-SAL-2** (EF-67) : Given un salarié connecté, When il ouvre « Mes notes de frais », Then seules ses propres sessions apparaissent (jamais celles d'un autre salarié).
+- **US-SAL-3** (EF-67) : Given un salarié, When il appelle en direct une route compta ou le dossier d'un autre client, Then le serveur répond 403.
+- **US-SAL-4** (EF-68) : Given la vue « Mes notes de frais », When le salarié crée une note (titre + salarié), Then une session « Brouillon » apparaît dans la liste.
+- **US-SAL-5** (EF-68) : Given une ligne justificatif, When il joint un PDF/PNG/JPEG, Then la pièce est conservée et rouvrable via « Voir » ; When il resoumet le même fichier, Then rejet « doublon » ; When il joint un .txt, Then refus de format.
+- **US-SAL-6** (EF-68) : Given une session en brouillon, When le salarié modifie HT/TTC, l'indication et le compte analytique d'une ligne, Then les totaux TTC sont recalculés et persistés.
+- **US-SAL-7** (EF-68/70) : Given le barème/forfaits configurés, When le salarié ajoute « Indemnités km » (km × CV) ou « Panier repas » (nb), Then HT/TTC sont calculés depuis `config_nf`.
+- **US-SAL-8** (EF-69) : Given une session en brouillon remplie, When le salarié clique « Valider », Then la session passe « Soumise », les lignes sont verrouillées et une proposition d'écriture par ligne est créée (visible compta).
+- **US-CLIENT-NF-SAL-1** (EF-69) : Given le rôle client, When une note est « Soumise », Then elle apparaît dans « à approuver » ; When il clique « Approuver », Then elle passe « Approuvée » (visible de la compta) ; « Refuser » → « Refusée » avec motif.
+- **US-SAL-9** (EF-69) : Given une session avec pièces, When le salarié clique « PDF », Then le listing téléchargé contient date/nature/HT/TVA/TTC/indication/analytique, les annexes numérotées avec images, et l'espace de signature.
+- **US-EXP-NF-1** (EF-69) : Given une note approuvée, When l'expert valide les propositions dans l'onglet Propositions, Then les écritures créées portent `piece_ref`/`piece_hash`/`note_frais_id` et `commentaire` = indication, et la note passe « Comptabilisée ».
+- **US-COMMENT-1** (EF-69) : Given le rôle comptable, When il édite le commentaire d'une écriture dans la grille, Then il est persisté et synchronisé ; le libellé reste le champ `EcritureLib` à l'export FEC.
+- **US-CLIENT-ANA-1** (EF-70) : Given le rôle client, When il crée un compte analytique, Then il apparaît dans la liste déroulante des lignes de note de frais du salarié.
+- **US-CLIENT-ANA-2** (EF-70) : Given le rôle client ou expert, When il modifie le barème km ou le panier repas, Then les forfaits des notes sont recalculés à partir de cette config.
+
 ## 4. Organisation des vues et des fichiers
 
 Flow est une **SPA monopage** : tout tient dans `app/templates/index.html` (plus `login.html` pour la connexion), le CSS dans `app/static/css/style.css`, et **un module JS par fonctionnalité** dans `app/static/js/`, orchestré par `main.js`.
