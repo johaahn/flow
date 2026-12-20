@@ -29,7 +29,8 @@ def _norm(s: str) -> str:
 
 
 class FecMock:
-    def __init__(self, fec_path: str, docs_root: str | None = None):
+    def __init__(self, fec_path: str, docs_root: str | None = None, ocr_backend: str = "text"):
+        self.ocr_backend = ocr_backend  # text | auto | paddle | mistral
         with open(fec_path, "rb") as f:
             rows, err = fec_mod.parse_fec(f.read())
         if err:
@@ -106,8 +107,16 @@ class FecMock:
             return {"ok": False, "error": f"fichier introuvable : {fichier}"}
         from app import ocr
         with open(path, "rb") as f:
-            texte = ocr.extract_text_from_pdf(f.read(), allow_ocr=False)
-        return {"ok": True, "fichier": fichier, "texte_ocr": texte}
+            data = f.read()
+        backend = self.ocr_backend
+        try:
+            if backend == "text":
+                texte = ocr.extract_text_from_pdf(data, allow_ocr=False)
+            else:
+                texte = ocr.extract_text_from_pdf(data, allow_ocr=True, backend=backend)
+        except ocr.OcrEngineUnavailable as exc:
+            return {"ok": False, "error": f"OCR '{backend}' indisponible : {exc}", "fichier": fichier}
+        return {"ok": True, "fichier": fichier, "texte_ocr": texte, "ocr_backend": backend}
 
 
 TOOLS = [
@@ -149,10 +158,11 @@ def handle(mock: FecMock, body: dict) -> dict:
 def main() -> int:
     fec_path = os.environ.get("BENCH_FEC", "")
     docs_root = os.environ.get("BENCH_DOCS", "")
+    ocr_backend = os.environ.get("BENCH_OCR", "text")  # text | auto | paddle | mistral
     if not fec_path:
         print("BENCH_FEC requis", file=sys.stderr)
         return 2
-    mock = FecMock(fec_path, docs_root)
+    mock = FecMock(fec_path, docs_root, ocr_backend)
     for line in sys.stdin:
         line = line.strip()
         if not line:
