@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { clickTab } from './helpers';
 
-const EMAIL = 'hist@example.com';
+const EMAIL = `hist-${Date.now()}@example.com`; // unique par run : évite toute contamination de rôle par un autre spec (serveur partagé en CI)
 const PASSWORD = 'mot-de-passe-hist-1';
 
 test('US historique : snapshot chiffré puis restauration', async ({ page }) => {

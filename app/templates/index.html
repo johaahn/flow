@@ -104,7 +104,7 @@
         </div>
         <div class="form-row">
           <label for="f-libelle">Libellé</label>
-          <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" />
+          <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" placeholder="Ctrl+D duplique la dernière écriture" />
           <datalist id="libelle-history"></datalist>
         </div>
         <div class="form-row">
@@ -120,11 +120,11 @@
           </select>
         </div>
         <p id="form-error" class="form-error" role="alert"></p>
-        <button type="submit" id="btn-submit-ecriture">Ajouter l'écriture</button>
+        <button type="submit" id="btn-submit-ecriture" title="Ctrl+Entrée pour valider · Échap pour vider">Ajouter l'écriture <kbd>Ctrl+Entrée</kbd></button>
       </form>
 
       <h2>Écritures enregistrées</h2>
-      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier.</p>
+      <p class="hint">Cliquez sur une cellule pour l'éditer. <kbd>Entrée</kbd> valide et descend, <kbd>Tab</kbd> change de cellule, <kbd>Échap</kbd> annule, <kbd>Ctrl+Z</kbd> annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier. Dans le formulaire : <kbd>Ctrl+Entrée</kbd> valide, <kbd>Échap</kbd> vide, <kbd>Ctrl+D</kbd> duplique la dernière écriture.</p>
       <div class="table-scroll">
         <table id="ecritures-table" tabindex="0">
           <thead>
@@ -464,7 +464,7 @@
         <div class="form-row">
           <label for="rapprochement-tolerance">Tolérance (jours)</label>
           <input id="rapprochement-tolerance" type="number" min="0" value="3" />
-          <button id="btn-rapprocher" type="button">Rapprocher</button>
+          <button id="btn-rapprocher" type="button" title="Ctrl+L">Rapprocher <kbd>Ctrl+L</kbd></button>
           <button id="btn-rapprochement-valider" type="button">Marquer les rapprochements</button>
         </div>
         <p id="rapprochement-msg" class="hint" role="status"></p>

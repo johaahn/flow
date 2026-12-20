@@ -280,6 +280,22 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 .form-error { color: var(--err); min-height: 1.2em; margin: 0.2rem 0; font-size: 0.9rem; }
 .hint { color: #555; font-size: 0.85rem; }
 
+kbd {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--card);
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.75;
+  margin-left: 0.3rem;
+}
+[data-theme='sombre'] kbd { background: #262b3a; }
+
 /* EF-13/EF-14 : sous-sections Traitement et liste des documents */
 .sub-tabs { margin-bottom: 1rem; }
 .sub-panel h3 { margin-top: 0.5rem; }
