@@ -4,10 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Flow — Connexion</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/icon.svg') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
   <main class="login-main">
+    <img class="login-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Flow" width="170" height="48" />
+    <img class="login-hero" src="{{ url_for('static', filename='img/hero.svg') }}" alt="Le navigateur travaille hors ligne et ne synchronise que des données chiffrées avec le serveur" width="320" height="180" />
     <h1>Flow — Comptabilité hors ligne</h1>
     <form id="login-form" aria-label="Formulaire de connexion">
       <label for="username">Email</label>
