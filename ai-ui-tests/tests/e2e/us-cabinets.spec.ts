@@ -7,6 +7,7 @@
 // scripts/serve-e2e.py) : seul un administrateur/expert peut créer des clients.
 
 import { test, expect } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
@@ -22,7 +23,7 @@ async function login(page, email: string, password: string) {
 }
 
 async function creerClient(page, societe: string, siren: string, fecPath?: string) {
-  await page.locator('#tab-clients').click();
+  await clickTab(page, 'tab-clients');
   await page.locator('#new-client-societe').fill(societe);
   await page.locator('#new-client-siren').fill(siren);
   if (fecPath) await page.locator('#new-client-fec').setInputFiles(fecPath);
@@ -87,7 +88,7 @@ test.describe('EF-48 — cabinets, clients et bascule', () => {
     await page.locator('#f-libelle').fill('Vente client A');
     await page.locator('#f-debit').fill('250');
     await page.locator('#btn-submit-ecriture').click();
-    await page.locator('#tab-changes').click();
+    await clickTab(page, 'tab-changes');
     await page.locator('#btn-sync').click();
     await expect(page.locator('#sync-status')).toContainText('0 opération');
 

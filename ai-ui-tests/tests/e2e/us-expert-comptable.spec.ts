@@ -8,6 +8,7 @@
 // Chaque test = une action individuelle, utilisateur dédié (isolé).
 
 import { test, expect, Page } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ec-123';
 let seq = 0;
@@ -652,7 +653,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageA.locator('#f-libelle').fill('Ecriture poste A SSE');
   await pageA.locator('#f-credit').fill('77');
   await pageA.locator('#btn-submit-ecriture').click();
-  await pageA.locator('#tab-changes').click();
+  await clickTab(pageA, 'tab-changes');
   await pageA.locator('#btn-sync').click();
   await expect(pageA.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
 
@@ -674,7 +675,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageA.locator('#f-credit').fill('33');
   await pageA.locator('#btn-submit-ecriture').click();
   await expect(pageA.locator('#ecritures-table')).toContainText('Deuxieme ecriture A', { timeout: 10000 });
-  await pageA.locator('#tab-changes').click();
+  await clickTab(pageA, 'tab-changes');
   // retry : si un autre poste a poussé entre-temps (conflit 409), on resynchronise
   for (let i = 0; i < 3; i++) {
     await pageA.locator('#btn-sync').click();
@@ -700,7 +701,7 @@ test('EC-32 hors ligne : la saisie est mise en file, puis synchronisée au retou
   await expect(page.locator('#sync-status')).toContainText('opération(s) en attente');
   await expect(page.locator('#conn-status')).toContainText('Hors ligne');
   await page.context().setOffline(false);
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   // le blob serveur contient bien l'écriture (chiffré, non lisible)
@@ -792,7 +793,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
 test('EC-35 session verrouillée au rechargement : pas de données affichées, déverrouillage restaure', async ({ page }) => {
   await login(page, 'lock');
   await saisirEcriture(page, 'VTE', '707000', 'Ecriture avant lock', '0', '55');
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   // rechargement : la clé quitte la mémoire -> overlay de déverrouillage

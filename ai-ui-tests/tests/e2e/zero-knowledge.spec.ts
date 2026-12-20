@@ -7,6 +7,7 @@
 //    l'écriture réapparaît (déchiffrée localement depuis le blob serveur).
 
 import { test, expect } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const EMAIL = 'zk@example.com';
 const PASSWORD = 'mot-de-passe-zk-123';
@@ -30,7 +31,7 @@ test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déver
   await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_SECRET);
 
   // 3. synchro puis lecture du blob côté serveur : il doit être chiffré
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération');
   const db = await page.evaluate(async () => (await fetch('/api/db')).json());
