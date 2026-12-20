@@ -22,6 +22,10 @@ const EMPTY = () => ({
   apprentissage: [], // {id, label_norm, compte_id, tiers_id, nb, updated_at}
   sync_log: [], // {id, ts, op, ecriture_id, data, hash}
   applied_keys: [], // clés d'idempotence déjà appliquées (persistantes, V-MCP-4)
+  sync_servers: [], // serveurs de synchro configurés (multi-serveurs) :
+  // {id, name, url, username, password} — le mot de passe n'est jamais stocké
+  // en clair hors du store chiffré au repos (chiffrement AES-GCM si mot de passe).
+  vaultHashes: {}, // hash du vault connu PAR serveur de synchro {serverId: hash}
 });
 
 export function createStore(filePath, { password = null } = {}) {
@@ -135,11 +139,43 @@ export function createStore(filePath, { password = null } = {}) {
     persist();
   }
 
+  // --- Serveurs de synchro configurés (multi-serveurs) ---
+  function listSyncServers() {
+    return (state.sync_servers || []).map((s) => ({ ...s }));
+  }
+
+  function saveSyncServer(server) {
+    const servers = state.sync_servers || (state.sync_servers = []);
+    const clean = {
+      id: String(server.id || `srv-${Date.now().toString(36)}-${servers.length + 1}`),
+      name: String(server.name || server.url || ''),
+      url: String(server.url || '').replace(/\/+$/, ''),
+      username: String(server.username || ''),
+      password: String(server.password || ''),
+    };
+    if (!clean.url) return null;
+    const idx = servers.findIndex((s) => s.id === clean.id);
+    if (idx >= 0) servers[idx] = clean;
+    else servers.push(clean);
+    persist();
+    return { ...clean };
+  }
+
+  function removeSyncServer(id) {
+    const servers = state.sync_servers || [];
+    state.sync_servers = servers.filter((s) => s.id !== String(id));
+    persist();
+    return { ok: true };
+  }
+
   return {
     applyBlocks,
     pullActions,
     headHash,
     replaceState,
+    listSyncServers,
+    saveSyncServer,
+    removeSyncServer,
     vaultHash: null,
     get state() { return state; },
     list: (table) => [...state[table]],

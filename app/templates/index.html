@@ -40,6 +40,7 @@
       <div class="tab-dropdown-menu" role="menu">
         <button role="menuitem" id="tab-changes" class="tab" aria-selected="false" aria-controls="panel-changes">Blocs de changement <span id="changes-count" class="badge">0</span></button>
         <button role="menuitem" id="tab-conflits" class="tab" aria-selected="false" aria-controls="panel-conflits">Conflits <span id="conflicts-count" class="badge">0</span></button>
+        <button role="menuitem" id="tab-serveurs" class="tab" aria-selected="false" aria-controls="panel-serveurs" hidden>Serveurs de synchro</button>
         <button role="menuitem" id="tab-history" class="tab" aria-selected="false" aria-controls="panel-history">Historique</button>
         <button role="menuitem" id="tab-propositions" class="tab" aria-selected="false" aria-controls="panel-propositions">Propositions <span id="propositions-count" class="badge">0</span></button>
         <button role="menuitem" id="tab-modeles" class="tab" aria-selected="false" aria-controls="panel-modeles">Modèles</button>
@@ -200,6 +201,31 @@
           <tbody></tbody>
         </table>
       </div>
+    </section>
+
+    <section id="panel-serveurs" role="tabpanel" aria-labelledby="tab-serveurs" hidden>
+      <h2>Serveurs de synchronisation (multi-serveurs)</h2>
+      <p class="hint">App Electron uniquement : plusieurs serveurs de synchro zéro connaissance peuvent être configurés (ex. serveur en ligne Flow + serveur du cabinet). Chaque serveur est vérifié avant connexion : un serveur dont la version d'API est inférieure au minimum supporté est refusé. La synchro passe par chaque serveur à tour de rôle (relais), avec détection des conflits de merge (état « Conflit », compte 471) comme en multi-postes.</p>
+      <form id="serveur-form">
+        <div class="form-row">
+          <label for="serveur-nom">Nom</label><input id="serveur-nom" type="text" placeholder="Serveur en ligne Flow" />
+          <label for="serveur-url">URL</label><input id="serveur-url" type="url" placeholder="https://flow.example.com" required />
+        </div>
+        <div class="form-row">
+          <label for="serveur-user">Identifiant</label><input id="serveur-user" type="text" autocomplete="username" />
+          <label for="serveur-password">Mot de passe</label><input id="serveur-password" type="password" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="btn-serveur-add">Ajouter / mettre à jour</button>
+      </form>
+      <table id="serveurs-table" tabindex="0">
+        <thead>
+          <tr><th>Nom</th><th>URL</th><th>Identifiant</th><th>API</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" id="btn-sync-all">Synchroniser tous les serveurs</button>
+      <ul id="serveurs-sync-result"></ul>
+      <p id="serveurs-msg" class="hint" role="status"></p>
     </section>
 
     <section id="panel-conflits" role="tabpanel" aria-labelledby="tab-conflits" hidden>

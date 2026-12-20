@@ -9,6 +9,7 @@ import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, 
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
 import { applyChangeBlocks } from './changeblocks.js';
 import { applyActionsWithConflicts, MERGE_ERRORS } from './merge.js';
+import { setupSyncServers } from './sync-servers.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
@@ -3529,6 +3530,7 @@ async function init() {
   setupUserForm();
   setupClientSelector();
   setupClientForm();
+  setupSyncServers();
   setupPdfToXmlForm();
   setupDownloads();
   setupLiasseForm();

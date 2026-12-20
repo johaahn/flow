@@ -125,6 +125,7 @@
 | 2.94 | 2026-12-20 | Flow | EF-53 suite : options OCR/LLM configurables dans le benchmark — `--ocr text|auto|paddle|mistral` (Mistral OCR API câblé, hébergement UE) servi par le MCP mock `lire_document` ; `--llm` avec registre `LLM_REGISTRY` (mock, mistral-vlm/mistral-text via API, smolvlm2-2b/500m, smollm2-360m text-only, qwen2.5-vl-3b en local HF) : l'image n'est envoyée au LLM que si le modèle est multimodal ; comparatif 2026 dans `docs/traitements/ocr-options.md` ; tests 11/11 `test_benchmark_llm.py` |
 | 2.95 | 2026-12-20 | Flow | EF-53 suite : téléchargement automatique des poids des modèles locaux HF (`app.models.ensure_hf_model`, snapshot huggingface_hub dans `--models-dir`/`FLOW_MODELS_DIR`, cache `config.json`) — exécution 100 % locale ensuite pour les petits modèles (smolvlm2, smollm2, qwen2.5-vl), API distante pour mistral-vlm/mistral-text ; tests 78/78 pytest |
 | 2.96 | 2026-12-21 | Flow | Ajout **EF-68** (fusion de la branche `vibe/ef32-conflits-merge-db2750`, ex-EF-32 de la branche) : détection des conflits de merge en local — écriture déplacée sur le compte d'attente 471 (créé si absent), état `conflit` + `merge_error` (`conflit_modification` / `conflit_suppression` / `conflit_doublon`), opération locale conservée en file d'attente, notification (bannière + compteur + vue dédiée « Conflits » avec choix local/distant) |
+| 2.97 | 2026-12-21 | Flow | Ajout **EF-69** : multi-serveurs de synchro (app Electron) — serveurs configurables persistés dans le store chiffré (onglet « Serveurs de synchro »), synchro relais séquentielle de tous les serveurs avec hash suivi par serveur ; version d'API vault exposée publiquement (`GET /api/version` : `api_version`/`min_api_version`, indépendante de la version logicielle) et **refus de connexion à tout serveur d'api_version inférieure au minimum** (check avant login) ; conflits de merge EF-68 appliqués quel que soit le serveur d'origine de l'action distante |
 
 ## 1. Contexte
 
@@ -1373,7 +1374,10 @@ Jusqu'ici ces cas étaient traités silencieusement (LWW / no-op). EF-32 rend le
   d'écrasement silencieux), l'écriture passe à l'état **`conflit`** avec `merge_error` renseigné,
   et elle est **déplacée sur le compte d'attente 471** du PCG (« Comptes d'attente », créé
   automatiquement dans le plan comptable local s'il est absent, via un bloc `insert_compte`
-  synchronisable). L'opération locale reste dans la file d'attente (`change_blocks`) :
+  synchronisable). Pour `conflit_suppression` (update distant sur une écriture supprimée
+  localement) et `conflit_doublon` (insert identique des deux côtés), il n'y a pas d'écriture
+  locale à marquer : **l'écriture distante est (re)créée directement en état `conflit` sur le
+  compte 471**. L'opération locale reste dans la file d'attente (`change_blocks`) :
   elle n'est pas perdue et sera poussée à la prochaine synchro une fois le conflit traité.
 - **Notification de l'utilisateur** (trois niveaux) :
   - une **bannière** en haut de la vue Écritures signale le nombre de conflits détectés ;
@@ -1384,10 +1388,13 @@ Jusqu'ici ces cas étaient traités silencieusement (LWW / no-op). EF-32 rend le
 - **V-CFL-1** — Un update distant sur une écriture modifiée localement passe l'écriture en
   `etat='conflit'`, `merge_error='conflit_modification'`, compte 471. *Vérifié par* : test
   unitaire client (`merge.test.js`).
-- **V-CFL-2** — Un update distant sur une écriture supprimée localement (et inversement)
-  produit `merge_error='conflit_suppression'`. *Vérifié par* : test unitaire client.
+- **V-CFL-2** — Un update distant sur une écriture supprimée localement produit
+  `merge_error='conflit_suppression'` et **recrée l'écriture distante en état `conflit` sur
+  le compte 471** (et inversement pour une suppression distante d'une écriture modifiée
+  localement, qui marque l'écriture locale). *Vérifié par* : test unitaire client.
 - **V-CFL-3** — Un insert distant identique à un insert local produit
-  `merge_error='conflit_doublon'`. *Vérifié par* : test unitaire client.
+  `merge_error='conflit_doublon'` et **crée l'écriture distante en état `conflit` sur le
+  compte 471**. *Vérifié par* : test unitaire client.
 - **V-CFL-4** — Le compte 471 est créé automatiquement s'il est absent du plan local.
   *Vérifié par* : test unitaire client.
 - **V-CFL-5** — Bannière + compteur + vue dédiée affichent les conflits. *Vérifié par* :

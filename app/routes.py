@@ -37,6 +37,14 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 VAULT_SCHEMA_VERSION = 1
 MIN_VAULT_VERSION = 1
 
+# Version de l'API de synchronisation/vault, INDÉPENDANTE de la version du
+# logiciel (APP_VERSION) : le logiciel peut évoluer (nouvelles vues, nouveaux
+# écrans) tant que la fonction vault — blob chiffré poussé/tiré tel quel — est
+# inchangée, l'API reste à la même version. Un client refuse de se connecter à
+# un serveur dont l'api_version est inférieure à MIN_API_VERSION.
+API_VERSION = 1
+MIN_API_VERSION = 1
+
 DEFAULT_CLIENT = "default"
 
 
@@ -94,8 +102,20 @@ def _require_compta_role():
 
 @api_bp.route("/version")
 def app_version():
-    """Version du logiciel déployé côté serveur (métadonnée publique, aucune donnée compta)."""
-    return jsonify({"ok": True, "version": current_app.config.get("APP_VERSION", "0.0.0")})
+    """Versions déployées côté serveur (métadonnées publiques, aucune donnée compta).
+
+    - `version` : version du logiciel (peut évoluer indépendamment de l'API) ;
+    - `api_version` : version de l'API vault/sync (inchangée tant que la fonction
+      vault — blob chiffré poussé/tiré tel quel — est inchangée) ;
+    - `min_api_version` : api_version minimale acceptée par ce serveur.
+    Un client doit refuser de se connecter si `api_version < son minimum supporté`.
+    """
+    return jsonify({
+        "ok": True,
+        "version": current_app.config.get("APP_VERSION", "0.0.0"),
+        "api_version": API_VERSION,
+        "min_api_version": MIN_API_VERSION,
+    })
 
 
 # --- Schéma (métadonnée publique) ---
@@ -110,6 +130,8 @@ def schema():
         "ok": True,
         "schema_version": VAULT_SCHEMA_VERSION,
         "min_supported_version": MIN_VAULT_VERSION,
+        "api_version": API_VERSION,
+        "min_api_version": MIN_API_VERSION,
         "migrations": [],
     })
 

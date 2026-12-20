@@ -62,6 +62,8 @@ function markConflict(ecriture, type, compteAttenteId) {
 // - conflit_suppression  : update distant sur une écriture supprimée localement (ou
 //   suppression distante d'une écriture modifiée localement) ;
 // - conflit_doublon      : insert distant identique à un insert local en attente.
+// Toute écriture en conflit (y compris recréée depuis l'action distante pour les cas
+// suppression/doublon) part en état 'conflit' sur le compte d'attente 471.
 export function applyActionsWithConflicts(localEcritures, actions, pendingBlocks = [], compteAttenteId = null) {
   const out = new Map(localEcritures.map((e) => [e.id, e]));
   const { byEcriture, inserts } = indexPending(pendingBlocks);
@@ -81,9 +83,11 @@ export function applyActionsWithConflicts(localEcritures, actions, pendingBlocks
       const replay = [...out.values()].some(
         (e) => canonicalEcriture(e) === canonicalEcriture(data) && (e.ts || '') === ts,
       );
-      // EF-32 : insert distant identique à un insert local en attente -> conflit doublon
+      // EF-32 : insert distant identique à un insert local en attente -> conflit doublon :
+      // l'écriture distante est créée en état 'conflit' sur le compte d'attente 471
       const doublon = inserts.find((p) => p.canonical === canonicalEcriture(data));
       if (doublon && !replay) {
+        out.set(id, markConflict({ ...data, id, ts }, MERGE_ERRORS.DOUBLON, compteAttenteId));
         conflicts.push({ ecritureId: id, type: MERGE_ERRORS.DOUBLON, op: a.op, ts });
         continue;
       }
@@ -93,12 +97,15 @@ export function applyActionsWithConflicts(localEcritures, actions, pendingBlocks
     } else if (a.op === 'update_ecriture') {
       const cur = out.get(data.id);
       // EF-32 : l'écriture a été supprimée localement (plus dans l'état local) mais modifiée
-      // à distance -> conflit suppression, remonté (pas d'écriture locale à marquer)
+      // à distance -> conflit suppression : l'écriture distante est recréée en état 'conflit'
+      // sur le compte d'attente 471
       if (!cur) {
         if (hasPendingOp(data.id, ['delete_ecriture'])) {
-          conflicts.push({ ecritureId: data.id, type: MERGE_ERRORS.SUPPRESSION, op: a.op, ts });
+          const id = data.id ?? a.ecriture_id;
+          out.set(id, markConflict({ ...data, id, ts }, MERGE_ERRORS.SUPPRESSION, compteAttenteId));
+          conflicts.push({ ecritureId: id, type: MERGE_ERRORS.SUPPRESSION, op: a.op, ts });
         }
-        continue; // update d'une ligne supprimée : no-op
+        continue; // update d'une ligne supprimée sans conflit local : no-op
       }
       // EF-32 : même écriture modifiée des deux côtés -> conflit modification
       if (hasPendingOp(data.id, ['update_ecriture'])) {
