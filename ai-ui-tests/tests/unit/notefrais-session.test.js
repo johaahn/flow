@@ -144,6 +144,7 @@ describe('EF-69 — workflow soumission → approbation → compta', () => {
     expect(charge.compte_id).toBe(1); // 6251 déplacements
     expect(charge.debit).toBe(10);
     expect(charge.libelle).toMatch(/trajet du 23\/05 et 24\/05/);
+    expect(charge.commentaire).toBe('trajet du 23/05 et 24/05'); // indication = commentaire de l'écriture
     expect(charge.section_analytique_id).toBe(50);
     expect(charge.note_frais_id).toBe(session.id);
     expect(charge.piece_ref).toBe(`nf:${session.id}:${prop1.groupe_id.split(':').pop()}`);

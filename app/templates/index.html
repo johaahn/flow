@@ -101,6 +101,8 @@
           <label for="f-libelle">Libellé</label>
           <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" />
           <datalist id="libelle-history"></datalist>
+          <label for="f-commentaire">Commentaire</label>
+          <input id="f-commentaire" type="text" maxlength="500" placeholder="Note interne (hors FEC)" />
         </div>
         <div class="form-row">
           <label for="f-debit">Débit</label>
@@ -123,7 +125,7 @@
       <div class="table-scroll">
         <table id="ecritures-table" tabindex="0">
           <thead>
-            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Commentaire</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>
