@@ -124,6 +124,7 @@
 | 2.93 | 2026-12-20 | Flow | Ajout **EF-67** : normalisation des imports image/PDF (DPI max = ebooks 150, taille max A4 multipage, image réduite au stockage et avant injection LLM si limite d'octets) + visionneuse de pièce justificative embarquée (popup déplaçable sur un autre écran, mise à jour dynamiquement à la sélection d'une écriture) |
 | 2.94 | 2026-12-20 | Flow | EF-53 suite : options OCR/LLM configurables dans le benchmark — `--ocr text|auto|paddle|mistral` (Mistral OCR API câblé, hébergement UE) servi par le MCP mock `lire_document` ; `--llm` avec registre `LLM_REGISTRY` (mock, mistral-vlm/mistral-text via API, smolvlm2-2b/500m, smollm2-360m text-only, qwen2.5-vl-3b en local HF) : l'image n'est envoyée au LLM que si le modèle est multimodal ; comparatif 2026 dans `docs/traitements/ocr-options.md` ; tests 11/11 `test_benchmark_llm.py` |
 | 2.95 | 2026-12-20 | Flow | EF-53 suite : téléchargement automatique des poids des modèles locaux HF (`app.models.ensure_hf_model`, snapshot huggingface_hub dans `--models-dir`/`FLOW_MODELS_DIR`, cache `config.json`) — exécution 100 % locale ensuite pour les petits modèles (smolvlm2, smollm2, qwen2.5-vl), API distante pour mistral-vlm/mistral-text ; tests 78/78 pytest |
+| 2.96 | 2026-12-21 | Flow | Ajout **EF-68** (fusion de la branche `vibe/ef32-conflits-merge-db2750`, ex-EF-32 de la branche) : détection des conflits de merge en local — écriture déplacée sur le compte d'attente 471 (créé si absent), état `conflit` + `merge_error` (`conflit_modification` / `conflit_suppression` / `conflit_doublon`), opération locale conservée en file d'attente, notification (bannière + compteur + vue dédiée « Conflits » avec choix local/distant) |
 
 ## 1. Contexte
 
@@ -1355,3 +1356,39 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
 - **V-VIS-1** — Une **visionneuse embarquée** affiche la pièce justificative : dès qu'on **sélectionne une écriture** (clic sur sa ligne dans la grille Écritures, ou lien « PJ »), la pièce s'affiche. *Vérifié par* : test Vitest — `onRowClick` de la grille et handler `pj://` appellent `afficherPieceJustificative`.
 - **V-VIS-2** — La visionneuse s'active comme une **popup** (fenêtre nommée `flow-visionneuse`, déplaçable sur un autre écran), pas comme un onglet interne. *Vérifié par* : test Vitest — `ouvrirVisionneuse` utilise `window.open('', 'flow-visionneuse', …)`.
 - **V-VIS-3** — Si la popup est **déjà ouverte**, sélectionner une autre écriture la **met à jour dynamiquement** (postMessage du blob, sans rouvrir de fenêtre ni d'onglet). *Vérifié par* : test Vitest — second appel à `afficherPieceJustificative` poste un message sur la même fenêtre sans réouvrir.
+### EF-68 — Détection des conflits de merge en local et compte d'attente 471
+
+Lors du merge (pull des actions serveur, EF-18), une action distante peut entrer en conflit
+avec une **opération locale non encore synchronisée** (présente dans `change_blocks`).
+Jusqu'ici ces cas étaient traités silencieusement (LWW / no-op). EF-32 rend le conflit
+**visible et traçable** :
+
+- **Types de conflit détectés** (champ `merge_error` de l'écriture) :
+  - `conflit_modification` : la même écriture a été modifiée des deux côtés (update local
+    + update distant) ;
+  - `conflit_suppression` : une écriture modifiée localement a été supprimée à distance
+    (ou inversement) ;
+  - `conflit_doublon` : deux ajouts identiques (même contenu canonique) côté local et distant.
+- **Comportement en cas de conflit** : l'état local de l'écriture est **conservé** (pas
+  d'écrasement silencieux), l'écriture passe à l'état **`conflit`** avec `merge_error` renseigné,
+  et elle est **déplacée sur le compte d'attente 471** du PCG (« Comptes d'attente », créé
+  automatiquement dans le plan comptable local s'il est absent, via un bloc `insert_compte`
+  synchronisable). L'opération locale reste dans la file d'attente (`change_blocks`) :
+  elle n'est pas perdue et sera poussée à la prochaine synchro une fois le conflit traité.
+- **Notification de l'utilisateur** (trois niveaux) :
+  - une **bannière** en haut de la vue Écritures signale le nombre de conflits détectés ;
+  - le **compteur** de conflits est affiché à côté du badge `sync-status` (EF-29) ;
+  - une **vue dédiée « Conflits »** liste chaque écriture en conflit avec le type de problème
+    (`merge_error`) et permet de choisir la résolution (garder la version locale ou la version
+    distante).
+- **V-CFL-1** — Un update distant sur une écriture modifiée localement passe l'écriture en
+  `etat='conflit'`, `merge_error='conflit_modification'`, compte 471. *Vérifié par* : test
+  unitaire client (`merge.test.js`).
+- **V-CFL-2** — Un update distant sur une écriture supprimée localement (et inversement)
+  produit `merge_error='conflit_suppression'`. *Vérifié par* : test unitaire client.
+- **V-CFL-3** — Un insert distant identique à un insert local produit
+  `merge_error='conflit_doublon'`. *Vérifié par* : test unitaire client.
+- **V-CFL-4** — Le compte 471 est créé automatiquement s'il est absent du plan local.
+  *Vérifié par* : test unitaire client.
+- **V-CFL-5** — Bannière + compteur + vue dédiée affichent les conflits. *Vérifié par* :
+  tests Vitest UI / E2E.

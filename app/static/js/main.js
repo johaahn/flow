@@ -8,6 +8,7 @@ import {
 import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, setVaultHash } from './sync.js';
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
 import { applyChangeBlocks } from './changeblocks.js';
+import { applyActionsWithConflicts, MERGE_ERRORS } from './merge.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
@@ -199,7 +200,14 @@ const ETATS = [
   { value: 'brouillon', label: 'Brouillon' },
   { value: 'valide', label: 'Validé' },
   { value: 'erreur', label: 'Erreur' },
+  { value: 'conflit', label: 'Conflit' },
 ];
+
+const MERGE_ERROR_LABELS = {
+  [MERGE_ERRORS.MODIFICATION]: 'Modification des deux côtés',
+  [MERGE_ERRORS.SUPPRESSION]: 'Modifiée d\'un côté, supprimée de l\'autre',
+  [MERGE_ERRORS.DOUBLON]: 'Ajout identique des deux côtés',
+};
 
 const PAGE_SIZE = 100;
 
@@ -290,6 +298,76 @@ async function refreshChangesCount() {
   }
 }
 
+// ---------- EF-32 : conflits de merge et compte d'attente 471 ----------
+
+// Crée le compte d'attente 471 du PCG s'il est absent du plan local (et enfile le bloc
+// insert_compte pour le propager au serveur). Retourne l'id du compte 471.
+async function ensureCompteAttente() {
+  const comptes = await getAll('comptes');
+  const found = comptes.find((c) => String(c.numero) === '471');
+  if (found) return found.id;
+  const id = await put('comptes', { numero: '471', libelle: 'Comptes d\'attente' });
+  await enqueueChange({ op: 'insert_compte', key: 'ins:compte:471', data: { numero: '471', libelle: 'Comptes d\'attente' } });
+  return id;
+}
+
+// Applique des actions serveur (merge EF-18) avec détection de conflits EF-32 :
+// les écritures en conflit passent à l'état 'conflit' avec merge_error et sont
+// déplacées sur le compte 471 ; les opérations locales restent en file d'attente.
+async function applyServerActions(actions) {
+  const pending = await getChanges();
+  const compteAttenteId = await ensureCompteAttente();
+  const { ecritures, conflicts } = applyActionsWithConflicts(state.ecritures, actions, pending, compteAttenteId);
+  for (const e of ecritures) {
+    await put('ecritures', e);
+  }
+  if (conflicts.length > 0) {
+    await loadLocal();
+    notifyChanged();
+  }
+  return conflicts;
+}
+
+async function refreshConflicts() {
+  const enConflit = state.ecritures.filter((e) => e.etat === 'conflit');
+  const n = enConflit.length;
+  const badge = $('conflict-status');
+  if (badge) {
+    badge.hidden = n === 0;
+    badge.textContent = `${n} conflit${n > 1 ? 's' : ''} de merge`;
+  }
+  const count = $('conflicts-count');
+  if (count) count.textContent = String(n);
+  const banner = $('conflict-banner');
+  if (banner) {
+    if (n === 0) {
+      banner.hidden = true;
+      banner.textContent = '';
+    } else {
+      banner.hidden = false;
+      banner.textContent = `${n} écriture${n > 1 ? 's' : ''} en conflit de merge — déplacée${n > 1 ? 's' : ''} sur le compte d'attente 471. Voir l'onglet « Conflits ».`;
+    }
+  }
+  renderConflicts(enConflit);
+}
+
+function renderConflicts(enConflit) {
+  const tbody = document.querySelector('#conflicts-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  for (const e of enConflit) {
+    const tr = document.createElement('tr');
+    const type = MERGE_ERROR_LABELS[e.merge_error] || e.merge_error || 'conflit';
+    tr.title = `Type de problème de merge : ${type}`;
+    tr.innerHTML = `<td>#${e.id}</td><td>${fmtDate(e.date)}</td><td></td><td>${type}</td><td>${compteName(e.compte_id)}</td><td></td>`;
+    tr.children[2].textContent = e.libelle || '';
+    tbody.appendChild(tr);
+  }
+  if (enConflit.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">Aucun conflit de merge.</td></tr>';
+  }
+}
+
 // ---------- Données ----------
 
 async function loadLocal() {
@@ -309,6 +387,7 @@ async function loadLocal() {
   renderChanges();
   renderExerciceSelect();
   await refreshChangesCount();
+  await refreshConflicts();
 }
 
 async function loadFromServer() {
