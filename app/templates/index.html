@@ -10,17 +10,19 @@
   <a href="#contenu" class="skip-link">Aller au contenu</a>
   <header class="app-header">
     <h1>Flow</h1>
+    <div class="header-actions">
+      <label for="client-select" class="visually-hidden">Client</label>
+      <select id="client-select" aria-label="Client du cabinet"></select>
+      <span class="user-label">{{ user }}</span>
+      <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
+      <button id="btn-logout" type="button">Déconnexion</button>
+    </div>
     <div class="header-status">
       <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
       <span id="sync-status" class="badge" role="status">0 opération en attente de synchro</span>
       <span id="sync-ahead" class="badge" role="status" hidden></span>
       <progress id="sync-progress" max="1" value="0" hidden style="width:110px" aria-label="Fusion en cours"></progress>
     </div>
-    <label for="client-select" class="visually-hidden">Client</label>
-    <select id="client-select" aria-label="Client du cabinet"></select>
-    <span class="user-label">{{ user }}</span>
-    <button id="btn-theme" type="button" aria-label="Changer de thème (clair/sombre)">🌙 Sombre</button>
-    <button id="btn-logout" type="button">Déconnexion</button>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Navigation principale">
@@ -29,23 +31,28 @@
     <button role="tab" id="tab-exercices" class="tab" aria-selected="false" aria-controls="panel-exercices">Exercices</button>
     <button role="tab" id="tab-traitement" class="tab" aria-selected="false" aria-controls="panel-traitement">Traitement</button>
     <button role="tab" id="tab-cerfa" class="tab" aria-selected="false" aria-controls="panel-cerfa">Cerfa &amp; EDI</button>
-    <button role="tab" id="tab-changes" class="tab" aria-selected="false" aria-controls="panel-changes">Blocs de changement <span id="changes-count" class="badge">0</span></button>
-    <button role="tab" id="tab-history" class="tab" aria-selected="false" aria-controls="panel-history">Historique</button>
     <button role="tab" id="tab-fec" class="tab" aria-selected="false" aria-controls="panel-fec">Import FEC</button>
-    <button role="tab" id="tab-clients" class="tab" aria-selected="false" aria-controls="panel-clients" hidden>Clients</button>
-    <button role="tab" id="tab-users" class="tab" aria-selected="false" aria-controls="panel-users" hidden>Utilisateurs</button>
-    <button role="tab" id="tab-modeles" class="tab" aria-selected="false" aria-controls="panel-modeles">Modèles</button>
-    <button role="tab" id="tab-immobilisations" class="tab" aria-selected="false" aria-controls="panel-immobilisations">Immobilisations</button>
-    <button role="tab" id="tab-inventaire" class="tab" aria-selected="false" aria-controls="panel-inventaire">Inventaire</button>
-    <button role="tab" id="tab-analytique" class="tab" aria-selected="false" aria-controls="panel-analytique">Analytique</button>
-    <button role="tab" id="tab-propositions" class="tab" aria-selected="false" aria-controls="panel-propositions">Propositions <span id="propositions-count" class="badge">0</span></button>
-    <button role="tab" id="tab-dashboard" class="tab" aria-selected="false" aria-controls="panel-dashboard" hidden>Dashboard</button>
-    <button role="tab" id="tab-documents" class="tab" aria-selected="false" aria-controls="panel-documents" hidden>Documents</button>
-    <button role="tab" id="tab-tiers" class="tab" aria-selected="false" aria-controls="panel-tiers" hidden>Tiers</button>
-    <button role="tab" id="tab-catalogue" class="tab" aria-selected="false" aria-controls="panel-catalogue" hidden>Catalogue</button>
-    <button role="tab" id="tab-banque" class="tab" aria-selected="false" aria-controls="panel-banque" hidden>Banque</button>
-    <button role="tab" id="tab-notefrais-client" class="tab" aria-selected="false" aria-controls="panel-notefrais-client" hidden>Notes de frais</button>
-    <button role="tab" id="tab-messages" class="tab" aria-selected="false" aria-controls="panel-messages" hidden>Messagerie</button>
+    <div class="tab-dropdown">
+      <button type="button" id="tab-plus" class="tab tab-more" aria-haspopup="true" aria-expanded="false">☰ Plus</button>
+      <div class="tab-dropdown-menu" role="menu">
+        <button role="menuitem" id="tab-changes" class="tab" aria-selected="false" aria-controls="panel-changes">Blocs de changement <span id="changes-count" class="badge">0</span></button>
+        <button role="menuitem" id="tab-history" class="tab" aria-selected="false" aria-controls="panel-history">Historique</button>
+        <button role="menuitem" id="tab-propositions" class="tab" aria-selected="false" aria-controls="panel-propositions">Propositions <span id="propositions-count" class="badge">0</span></button>
+        <button role="menuitem" id="tab-modeles" class="tab" aria-selected="false" aria-controls="panel-modeles">Modèles</button>
+        <button role="menuitem" id="tab-immobilisations" class="tab" aria-selected="false" aria-controls="panel-immobilisations">Immobilisations</button>
+        <button role="menuitem" id="tab-inventaire" class="tab" aria-selected="false" aria-controls="panel-inventaire">Inventaire</button>
+        <button role="menuitem" id="tab-analytique" class="tab" aria-selected="false" aria-controls="panel-analytique">Analytique</button>
+        <button role="menuitem" id="tab-clients" class="tab" aria-selected="false" aria-controls="panel-clients" hidden>Clients</button>
+        <button role="menuitem" id="tab-users" class="tab" aria-selected="false" aria-controls="panel-users" hidden>Utilisateurs</button>
+        <button role="menuitem" id="tab-dashboard" class="tab" aria-selected="false" aria-controls="panel-dashboard" hidden>Dashboard</button>
+        <button role="menuitem" id="tab-documents" class="tab" aria-selected="false" aria-controls="panel-documents" hidden>Documents</button>
+        <button role="menuitem" id="tab-tiers" class="tab" aria-selected="false" aria-controls="panel-tiers" hidden>Tiers</button>
+        <button role="menuitem" id="tab-catalogue" class="tab" aria-selected="false" aria-controls="panel-catalogue" hidden>Catalogue</button>
+        <button role="menuitem" id="tab-banque" class="tab" aria-selected="false" aria-controls="panel-banque" hidden>Banque</button>
+        <button role="menuitem" id="tab-notefrais-client" class="tab" aria-selected="false" aria-controls="panel-notefrais-client" hidden>Notes de frais</button>
+        <button role="menuitem" id="tab-messages" class="tab" aria-selected="false" aria-controls="panel-messages" hidden>Messagerie</button>
+      </div>
+    </div>
   </nav>
 
   <main id="contenu">
@@ -111,12 +118,14 @@
 
       <h2>Écritures enregistrées</h2>
       <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier.</p>
-      <table id="ecritures-table" tabindex="0">
-        <thead>
-          <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="ecritures-table" tabindex="0">
+          <thead>
+            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
       <div id="ecritures-pagination" class="pagination">
         <button id="btn-page-prev" type="button">← Précédent</button>
         <span id="ecritures-page" class="hint" role="status"></span>
@@ -155,12 +164,14 @@
           <button type="submit" id="btn-submit-compte">Ajouter le compte</button>
         </div>
       </form>
-      <table id="comptes-table" tabindex="0">
-        <thead>
-          <tr><th>Numéro</th><th>Libellé</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="comptes-table" tabindex="0">
+          <thead>
+            <tr><th>Numéro</th><th>Libellé</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-exercices" role="tabpanel" aria-labelledby="tab-exercices" hidden>
@@ -175,12 +186,14 @@
           <button type="submit" id="btn-submit-exercice">Ajouter l'exercice</button>
         </div>
       </form>
-      <table id="exercices-table" tabindex="0">
-        <thead>
-          <tr><th>Date de début</th><th>Date de fin</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="exercices-table" tabindex="0">
+          <thead>
+            <tr><th>Date de début</th><th>Date de fin</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
@@ -213,15 +226,19 @@
           <button type="button" id="btn-soldes-refresh">Recalculer les soldes</button>
         </div>
         <h4>Balance par compte</h4>
-        <table id="soldes-comptes-table">
-          <thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="soldes-comptes-table">
+            <thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
         <h4>Balance par tiers</h4>
-        <table id="soldes-tiers-table">
-          <thead><tr><th>Tiers</th><th>Compte aux.</th><th>Solde</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="soldes-tiers-table">
+            <thead><tr><th>Tiers</th><th>Compte aux.</th><th>Solde</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
         <ul class="doc-list">
           <li><span>Grand livre</span><span>
             <a id="dl-grand-livre-xml" href="#" download>XML</a>
@@ -249,7 +266,11 @@
       </div>
       <div id="sub-is" class="sub-panel" hidden>
         <h3>Impôt sur les sociétés</h3>
-        <div id="is-result">Chargement…</div>
+        <div id="is-result">
+          <span class="skeleton w-80"></span>
+          <span class="skeleton w-60"></span>
+          <span class="skeleton w-40 h-2"></span>
+        </div>
       </div>
       <div id="sub-liasse" class="sub-panel" hidden>
         <h3>Liasse fiscale</h3>
@@ -262,12 +283,14 @@
           <a id="dl-liasse-xml-edit" href="#" download>XML</a>
           <button type="button" id="btn-liasse-transmettre">Transmettre (EDI)</button>
         </div>
-        <table id="liasse-edit-table">
-          <thead>
-            <tr><th>Case</th><th>Libellé</th><th>Montant (€)</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="liasse-edit-table">
+            <thead>
+              <tr><th>Case</th><th>Libellé</th><th>Montant (€)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
         <p class="hint">Les montants sont éditables avant sauvegarde et transmission EDI.</p>
         <h3>Marque blanche TELEDEC (EF-49)</h3>
         <div id="teledec-bandeau" class="hint" role="status"></div>
@@ -301,7 +324,11 @@
       </div>
       <div id="sub-tva" class="sub-panel" hidden>
         <h3>TVA</h3>
-        <div id="tva-result">Chargement…</div>
+        <div id="tva-result">
+          <span class="skeleton w-80"></span>
+          <span class="skeleton w-60"></span>
+          <span class="skeleton w-40 h-2"></span>
+        </div>
         <h4>Déclaration CA3 (3310-CA3)</h4>
         <div class="form-row">
           <label for="tva-regime">Régime</label>
@@ -343,7 +370,7 @@
           <a id="dl-dsn-xml" href="#" download>XML DSN</a>
         </div>
         <div id="paie-result" role="status"></div>
-        <table id="paie-table"><thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody></tbody></table>
+        <div class="table-scroll"><table id="paie-table"><thead><tr><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div id="sub-recouvrement" class="sub-panel" hidden>
         <h3>Recouvrement clients (411*)</h3>
@@ -354,10 +381,12 @@
           <button id="btn-relance-pdf" type="button">Lettres de relance (PDF)</button>
         </div>
         <div id="recouvrement-result" role="status"></div>
-        <table id="recouvrement-table">
-          <thead><tr><th>Compte</th><th>Tiers</th><th>Solde dû</th><th>Date</th><th>Échéance</th><th>Statut</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="recouvrement-table">
+            <thead><tr><th>Compte</th><th>Tiers</th><th>Solde dû</th><th>Date</th><th>Échéance</th><th>Statut</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div id="sub-banque" class="sub-panel" hidden>
         <h3>Banque — transformer des PDF de relevé en écritures</h3>
@@ -380,12 +409,14 @@
         </div>
         <p id="banque-msg" class="hint"></p>
         <h4>Lignes proposées — à valider par l'opérateur avant insertion en compta</h4>
-        <table id="banque-table" tabindex="0">
-          <thead>
-            <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="banque-table" tabindex="0">
+            <thead>
+              <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
         <h4>Rapprochement bancaire (lignes validées ↔ écritures 512*)</h4>
         <div class="form-row">
           <label for="rapprochement-tolerance">Tolérance (jours)</label>
@@ -394,10 +425,12 @@
           <button id="btn-rapprochement-valider" type="button">Marquer les rapprochements</button>
         </div>
         <p id="rapprochement-msg" class="hint" role="status"></p>
-        <table id="rapprochement-table">
-          <thead><tr><th>Date relevé</th><th>Libellé</th><th>Montant</th><th>Écriture rapprochée</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="rapprochement-table">
+            <thead><tr><th>Date relevé</th><th>Libellé</th><th>Montant</th><th>Écriture rapprochée</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div id="sub-documents" class="sub-panel" hidden>
         <h3>Documents comptables — pipeline OCR → LLM → brouillons</h3>
@@ -420,12 +453,14 @@
         <div id="doc-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos documents ici</div>
         <p id="doc-msg" class="hint"></p>
         <h4>Lignes proposées (brouillons) — à valider avant insertion en compta</h4>
-        <table id="doc-table" tabindex="0">
-          <thead>
-            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="doc-table" tabindex="0">
+            <thead>
+              <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>État</th><th>PJ</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div id="sub-superpdp" class="sub-panel" hidden>
         <h3>SuperPDP — récupérer les factures électroniques (achat &amp; vente)</h3>
@@ -455,12 +490,14 @@
         </div>
         <p id="superpdp-msg" class="hint"></p>
         <h4>Factures récupérées — lignes proposées à valider avant insertion en compta</h4>
-        <table id="superpdp-table" tabindex="0">
-          <thead>
-            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="superpdp-table" tabindex="0">
+            <thead>
+              <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div id="sub-facturex" class="sub-panel" hidden>
         <h3>Facture-X — insérer des factures XML ou PDF</h3>
@@ -483,12 +520,14 @@
         <div id="facturex-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos factures XML/PDF ici</div>
         <p id="facturex-msg" class="hint"></p>
         <h4>Factures insérées — lignes proposées à valider (rouge = non validé)</h4>
-        <table id="facturex-table" tabindex="0">
-          <thead>
-            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="facturex-table" tabindex="0">
+            <thead>
+              <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div id="sub-notefrais" class="sub-panel" hidden>
         <h3>Notes de frais — PDF d'un salarié / gérant / associé</h3>
@@ -507,12 +546,14 @@
         <div id="notefrais-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos PDF de notes de frais ici</div>
         <p id="notefrais-msg" class="hint"></p>
         <h4>Lignes proposées — à valider avant insertion en compta (rouge = non validé)</h4>
-        <table id="notefrais-table" tabindex="0">
-          <thead>
-            <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="notefrais-table" tabindex="0">
+            <thead>
+              <tr><th>Source</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Compte proposé</th><th>Tiers</th><th>État</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -522,12 +563,14 @@
       <p>
         <a id="dl-liasse-fiscale-xml" href="/api/cerfa/liasse_fiscale" download>Liasse fiscale XML (selon type de société)</a>
       </p>
-      <table id="cerfa-table">
-        <thead>
-          <tr><th>Cerfa</th><th>Télécharger</th><th>Transmission EDI</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="cerfa-table">
+          <thead>
+            <tr><th>Cerfa</th><th>Télécharger</th><th>Transmission EDI</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
       <h3>Convertir un PDF de liasse en XML</h3>
       <form id="pdf-to-xml-form">
         <div class="form-row">
@@ -557,12 +600,14 @@
           <button type="submit" id="btn-client-create">Créer le client</button>
         </div>
       </form>
-      <table id="clients-table">
-        <thead>
-          <tr><th>ID</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Version schéma</th><th>Dernier snapshot</th><th>Actions</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="clients-table">
+          <thead>
+            <tr><th>ID</th><th>Société</th><th>SIREN</th><th>Type de société</th><th>Taille base</th><th>Version schéma</th><th>Dernier snapshot</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-modeles" role="tabpanel" aria-labelledby="tab-modeles" hidden>
@@ -593,12 +638,14 @@
           <button type="submit" id="btn-submit-user">Créer l'utilisateur</button>
         </div>
       </form>
-      <table id="users-table">
-        <thead>
-          <tr><th>Utilisateur</th><th>Rôle</th><th>Nouveau mot de passe</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="users-table">
+          <thead>
+            <tr><th>Utilisateur</th><th>Rôle</th><th>Nouveau mot de passe</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-fec" role="tabpanel" aria-labelledby="tab-fec" hidden>
@@ -677,12 +724,14 @@
       </form>
 
       <h2>Registre des immobilisations</h2>
-      <table id="immos-table" tabindex="0">
-        <thead>
-          <tr><th>Désignation</th><th>Catégorie</th><th>Date acq.</th><th>Valeur origine</th><th>Durée</th><th>Mode</th><th>Statut</th><th>VNC</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="immos-table" tabindex="0">
+          <thead>
+            <tr><th>Désignation</th><th>Catégorie</th><th>Date acq.</th><th>Valeur origine</th><th>Durée</th><th>Mode</th><th>Statut</th><th>VNC</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
 
       <h2>Tableau d'amortissement</h2>
       <div class="form-row">
@@ -690,10 +739,12 @@
         <select id="immo-select-tab"></select>
         <button id="btn-tab-amort" type="button">Afficher le tableau</button>
       </div>
-      <table id="tab-amort-table" hidden>
-        <thead><tr><th>Année</th><th>Dotation</th><th>Cumul</th><th>VNC</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="tab-amort-table" hidden>
+          <thead><tr><th>Année</th><th>Dotation</th><th>Cumul</th><th>VNC</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-inventaire" role="tabpanel" aria-labelledby="tab-inventaire" hidden>
@@ -717,10 +768,12 @@
       <div id="inv-result" role="status"></div>
 
       <h2>Propositions en attente de validation</h2>
-      <table id="inv-propositions-table">
-        <thead><tr><th>Type</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Montant</th><th></th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="inv-propositions-table">
+          <thead><tr><th>Type</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Montant</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
 
       <h2>Sessions d'inventaire</h2>
       <ul id="inv-sessions-list"></ul>
@@ -747,10 +800,12 @@
           <button type="submit" id="btn-submit-section">Ajouter la section</button>
         </div>
       </form>
-      <table id="sections-table" tabindex="0">
-        <thead><tr><th>Code</th><th>Libellé</th><th>Type</th><th>Active</th><th></th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="sections-table" tabindex="0">
+          <thead><tr><th>Code</th><th>Libellé</th><th>Type</th><th>Active</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
 
       <h3>Répartir une écriture</h3>
       <div class="form-row">
@@ -769,17 +824,21 @@
 
       <h3>Balance analytique</h3>
       <button id="btn-balance-analytique" type="button">Calculer la balance analytique</button>
-      <table id="balance-analytique-table" hidden>
-        <thead><tr><th>Code</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th><th>Nb écritures</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="balance-analytique-table" hidden>
+          <thead><tr><th>Code</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th><th>Nb écritures</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
 
       <h3>Compte de résultat analytique</h3>
       <button id="btn-cr-analytique" type="button">Calculer le CR analytique</button>
-      <table id="cr-analytique-table" hidden>
-        <thead><tr><th>Code</th><th>Libellé</th><th>Produits</th><th>Charges</th><th>Résultat</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="cr-analytique-table" hidden>
+          <thead><tr><th>Code</th><th>Libellé</th><th>Produits</th><th>Charges</th><th>Résultat</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
     <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
       <h2>Tableau de bord</h2>
@@ -809,10 +868,12 @@
         <button type="button" id="btn-nouvelle-facture-out">Nouvelle facture de vente</button>
         <button type="button" id="btn-nouvelle-facture-in">Nouvelle facture fournisseur</button>
       </div>
-      <table id="doc-com-table" tabindex="0">
-        <thead><tr><th>Numéro</th><th>Type</th><th>Tiers</th><th>Date</th><th>Échéance</th><th>Total TTC</th><th>Statut</th><th>Actions</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="doc-com-table" tabindex="0">
+          <thead><tr><th>Numéro</th><th>Type</th><th>Tiers</th><th>Date</th><th>Échéance</th><th>Total TTC</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
       <details id="doc-personnalisation">
         <summary>Personnalisation des PDF (couleurs, police, logo)</summary>
         <div class="filter-bar">
@@ -860,10 +921,12 @@
         </div>
         <p id="tr-erreur" class="form-error" role="alert"></p>
       </form>
-      <table id="tiers-client-table" tabindex="0">
-        <thead><tr><th>Nom</th><th>SIREN</th><th>Email</th><th>IBAN</th><th>Délai</th><th>Compte</th><th>Actions</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="tiers-client-table" tabindex="0">
+          <thead><tr><th>Nom</th><th>SIREN</th><th>Email</th><th>IBAN</th><th>Délai</th><th>Compte</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-catalogue" role="tabpanel" aria-labelledby="tab-catalogue" hidden>
@@ -889,10 +952,12 @@
         </div>
         <p id="cat-erreur" class="form-error" role="alert"></p>
       </form>
-      <table id="catalogue-table" tabindex="0">
-        <thead><tr><th>Nom</th><th>Description</th><th>Prix HT</th><th>TVA</th><th>Unité</th><th>Stock</th><th>Actions</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="catalogue-table" tabindex="0">
+          <thead><tr><th>Nom</th><th>Description</th><th>Prix HT</th><th>TVA</th><th>Unité</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-banque" role="tabpanel" aria-labelledby="tab-banque" hidden>
@@ -913,10 +978,12 @@
       <button type="button" id="btn-pw-connecter">Connecter le compte (OAuth)</button>
       <button type="button" id="btn-pw-sync">Synchroniser</button>
       <p id="banque-sync" class="hint"></p>
-      <table id="banque-comptes" tabindex="0">
-        <thead><tr><th>Compte</th><th>Banque</th><th>Solde</th><th>Transactions</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="banque-comptes" tabindex="0">
+          <thead><tr><th>Compte</th><th>Banque</th><th>Solde</th><th>Transactions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
       <p id="banque-rapprochement"></p>
     </section>
 
@@ -929,10 +996,12 @@
         <button type="button" id="btn-nf-import">Soumettre</button>
       </div>
       <p id="nf-erreur" class="form-error" role="alert"></p>
-      <table id="notefrais-client-table" tabindex="0">
-        <thead><tr><th>Date</th><th>Catégorie</th><th>Montant TTC</th><th>TVA</th><th>Statut</th><th>Actions</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-scroll">
+        <table id="notefrais-client-table" tabindex="0">
+          <thead><tr><th>Date</th><th>Catégorie</th><th>Montant TTC</th><th>TVA</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" hidden>
