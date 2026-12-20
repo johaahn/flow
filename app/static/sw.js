@@ -37,6 +37,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // La version du soft doit toujours venir du réseau (notification de maj dynamique).
+  if (new URL(event.request.url).pathname === '/api/version') return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetched = fetch(event.request)

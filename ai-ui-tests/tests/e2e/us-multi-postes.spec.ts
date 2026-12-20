@@ -5,6 +5,7 @@
 //  connexion, l'écriture apparaît automatiquement (pull du blob chiffré). »
 
 import { test, expect } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const EMAIL = 'multi@example.com';
 const PASSWORD = 'mot-de-passe-multi1';
@@ -26,7 +27,7 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   await pageA.locator('#f-debit').fill('42');
   await pageA.locator('#btn-submit-ecriture').click();
   await expect(pageA.locator('#ecritures-table')).toContainText(LIBELLE, { timeout: 15000 });
-  await pageA.locator('#tab-changes').click();
+  await clickTab(pageA, 'tab-changes');
   await pageA.locator('#btn-sync').click();
   await expect(pageA.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   await ctxA.close();

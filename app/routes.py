@@ -92,6 +92,12 @@ def _require_compta_role():
     return None
 
 
+@api_bp.route("/version")
+def app_version():
+    """Version du logiciel déployé côté serveur (métadonnée publique, aucune donnée compta)."""
+    return jsonify({"ok": True, "version": current_app.config.get("APP_VERSION", "0.0.0")})
+
+
 # --- Schéma (métadonnée publique) ---
 
 

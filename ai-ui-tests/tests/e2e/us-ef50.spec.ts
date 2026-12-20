@@ -6,6 +6,7 @@
 // Chaque test = une action individuelle, utilisateur dédié (isolé).
 
 import { test, expect, Page } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ef50-123';
 let seq = 0;
@@ -61,7 +62,7 @@ test('IM-01 création immobilisation via formulaire IHM', async ({ page }) => {
   await login(page, 'immo-creer');
   await creerExercice(page, '2026-01-01', '2026-12-31');
 
-  await page.locator('#tab-immobilisations').click();
+  await clickTab(page, 'tab-immobilisations');
   await expect(page.locator('#panel-immobilisations')).toBeVisible();
 
   await page.locator('#immo-designation').fill('Ordinateur portable Dell');
@@ -84,7 +85,7 @@ test('IM-02 validation formulaire : champ requis manquant', async ({ page }) => 
   await login(page, 'immo-erreur');
   await creerExercice(page, '2026-01-01', '2026-12-31');
 
-  await page.locator('#tab-immobilisations').click();
+  await clickTab(page, 'tab-immobilisations');
   await page.locator('#immo-designation').fill('Test');
   // Ne pas remplir la date -> le navigateur bloque le submit (required)
   // On vérifie que le champ date a l'attribut required
@@ -104,7 +105,7 @@ test('IM-03 tableau d\'amortissement linéaire affiché', async ({ page }) => {
     exercice_id: null,
   })`);
 
-  await page.locator('#tab-immobilisations').click();
+  await clickTab(page, 'tab-immobilisations');
   await expect(page.locator('#panel-immobilisations')).toBeVisible();
   await expect(page.locator('#immo-select-tab')).toContainText('Mobilier bureau');
   await page.locator('#btn-tab-amort').click();
@@ -147,7 +148,7 @@ test('IM-05 VNC affichée dans le registre', async ({ page }) => {
     compte_immo: '2051', compte_amort: '28051', compte_dotation: '68114',
   })`);
 
-  await page.locator('#tab-immobilisations').click();
+  await clickTab(page, 'tab-immobilisations');
   await expect(page.locator('#immos-table')).toContainText('Licence logiciel');
   // VNC à l'année en cours = valeur origine (pas encore amortie dans l'année courante)
   await expect(page.locator('#immos-table')).toContainText('1 200,00');
@@ -174,7 +175,7 @@ test('IM-06 cession d\'une immobilisation', async ({ page }) => {
   expect(cession.vnc_cession).toBe(4000);
   expect(cession.resultat_cession).toBe(5500); // 9500 - 4000
 
-  await page.locator('#tab-immobilisations').click();
+  await clickTab(page, 'tab-immobilisations');
   await expect(page.locator('#panel-immobilisations')).toBeVisible();
   await expect(page.locator('#immos-table')).toContainText('Cédée');
 });
@@ -190,7 +191,7 @@ test('IM-07 suppression d\'une immobilisation', async ({ page }) => {
     compte_immo: '2', compte_amort: '28', compte_dotation: '681',
   })`);
 
-  await page.locator('#tab-immobilisations').click();
+  await clickTab(page, 'tab-immobilisations');
   await expect(page.locator('#immos-table')).toContainText('Immo temporaire');
 
   await page.locator(`.btn-del-immo[data-id="${r.immo.id}"]`).click();
@@ -250,7 +251,7 @@ test('INV-01 génération écritures d\'inventaire avec amortissements', async (
     exercice_id: ${exId},
   })`);
 
-  await page.locator('#tab-inventaire').click();
+  await clickTab(page, 'tab-inventaire');
   await expect(page.locator('#panel-inventaire')).toBeVisible();
   await page.locator('#inv-annee').fill('2026');
   await page.locator('#inv-date-cloture').fill('2026-12-31');
@@ -277,7 +278,7 @@ test('INV-02 dépréciation créance client échue > 1 an', async ({ page }) => 
     return e.id;
   })()`);
 
-  await page.locator('#tab-inventaire').click();
+  await clickTab(page, 'tab-inventaire');
   await page.locator('#inv-annee').fill('2026');
   await page.locator('#inv-date-cloture').fill('2026-12-31');
   await page.locator('#btn-gen-inventaire').click();
@@ -294,7 +295,7 @@ test('INV-03 provision pour risque via module', async ({ page }) => {
   expect(r.proposition.type).toBe('provision_risque');
   expect(r.proposition.montant).toBe(5000);
 
-  await page.locator('#tab-inventaire').click();
+  await clickTab(page, 'tab-inventaire');
   await expect(page.locator('#panel-inventaire')).toBeVisible();
   await expect(page.locator('#inv-propositions-table')).toContainText("Litige prud'hommes");
   await expect(page.locator('#inv-propositions-table')).toContainText('5 000,00');
@@ -307,7 +308,7 @@ test('INV-04 session d\'inventaire listée', async ({ page }) => {
   await callModule(page, '/static/js/inventaire.js',
     `(m) => m.genererEcrituresInventaire(null, 2026, '2026-12-31', { inclureAmortissements: false, inclureDepreciationCreances: false })`);
 
-  await page.locator('#tab-inventaire').click();
+  await clickTab(page, 'tab-inventaire');
   await expect(page.locator('#inv-sessions-list')).toContainText('2026');
   await expect(page.locator('#inv-sessions-list')).toContainText('0 proposition(s)');
 });
@@ -320,7 +321,7 @@ test('AN-01 création section analytique via formulaire', async ({ page }) => {
   await login(page, 'an-section');
   await creerExercice(page, '2026-01-01', '2026-12-31');
 
-  await page.locator('#tab-analytique').click();
+  await clickTab(page, 'tab-analytique');
   await expect(page.locator('#panel-analytique')).toBeVisible();
 
   await page.locator('#sec-code').fill('PROJ-ALPHA');
@@ -341,7 +342,7 @@ test('AN-02 désactivation d\'une section', async ({ page }) => {
   const r = await callModule(page, '/static/js/analytique.js',
     `(m) => m.creerSection({ code: 'DEP-NORD', libelle: 'Département Nord', type: 'departement' })`);
 
-  await page.locator('#tab-analytique').click();
+  await clickTab(page, 'tab-analytique');
   await expect(page.locator('#sections-table')).toContainText('DEP-NORD');
 
   await page.locator(`.btn-desactiver-section[data-id="${r.section.id}"]`).click();
@@ -404,7 +405,7 @@ test('AN-05 balance analytique affichée', async ({ page }) => {
   await callModule(page, '/static/js/analytique.js',
     `(m) => m.repartirEcriture(${ecriture.id}, [{ section_id: ${sec.section.id}, pourcentage: 100 }], 'pourcentage')`);
 
-  await page.locator('#tab-analytique').click();
+  await clickTab(page, 'tab-analytique');
   await expect(page.locator('#panel-analytique')).toBeVisible();
   await page.locator('#btn-balance-analytique').click();
 
@@ -430,7 +431,7 @@ test('AN-06 compte de résultat analytique', async ({ page }) => {
       `(m) => m.repartirEcriture(${e.id}, [{ section_id: ${sec.section.id}, pourcentage: 100 }], 'pourcentage')`);
   }
 
-  await page.locator('#tab-analytique').click();
+  await clickTab(page, 'tab-analytique');
   await expect(page.locator('#panel-analytique')).toBeVisible();
   await page.locator('#btn-cr-analytique').click();
 
@@ -458,6 +459,6 @@ test('AN-07 suppression de section supprime les répartitions', async ({ page })
   const apres = await callModule(page, '/static/js/db-local.js', `(m, db) => db.getAll('repartitions_analytiques')`);
   expect(apres.length).toBe(0);
 
-  await page.locator('#tab-analytique').click();
+  await clickTab(page, 'tab-analytique');
   await expect(page.locator('#sections-table')).not.toContainText('P-TMP');
 });

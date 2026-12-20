@@ -5,6 +5,7 @@
 //  d'avant la modification. »
 
 import { test, expect } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const EMAIL = 'hist@example.com';
 const PASSWORD = 'mot-de-passe-hist-1';
@@ -23,7 +24,7 @@ test('US historique : snapshot chiffré puis restauration', async ({ page }) => 
   await page.locator('#f-libelle').fill('Valeur originale');
   await page.locator('#f-debit').fill('100');
   await page.locator('#btn-submit-ecriture').click();
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération');
 
@@ -35,12 +36,12 @@ test('US historique : snapshot chiffré puis restauration', async ({ page }) => 
   await input.fill('Valeur modifiée');
   await input.press('Enter');
   await expect(page.locator('#ecritures-table')).toContainText('Valeur modifiée');
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération');
 
   // Then : je restaure le premier snapshot -> la valeur originale réapparaît
-  await page.locator('#tab-history').click();
+  await clickTab(page, 'tab-history');
   await expect(page.locator('#history-list li').first()).toBeVisible();
   // restaure le snapshot le plus ancien (dernier de la liste, ordre décroissant)
   // restaure le snapshot le plus récent avant la modification (premier affiché)

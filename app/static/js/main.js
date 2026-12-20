@@ -117,6 +117,34 @@ async function withBusy(btnId, busyLabel, fn) {
   }
 }
 
+// Maj dynamique du logiciel : si le serveur déploie une nouvelle version pendant
+// que l'opérateur travaille, une bannière non bloquante l'en informe (elle
+// n'interrompt jamais un travail en cours, ex. import FEC).
+const APP_VERSION_KEY = 'flow-app-version';
+
+async function checkAppVersion() {
+  try {
+    const res = await fetch('/api/version');
+    if (!res.ok) return;
+    const body = await res.json();
+    const v = body && body.version;
+    if (!v) return;
+    let seen = '';
+    try { seen = localStorage.getItem(APP_VERSION_KEY) || ''; } catch (e) { /* stockage indisponible */ }
+    if (!seen || v === seen) {
+      if (!seen) { try { localStorage.setItem(APP_VERSION_KEY, v); } catch (e) { /* ignore */ } }
+      return;
+    }
+    try { localStorage.setItem(APP_VERSION_KEY, v); } catch (e) { /* ignore */ }
+    const el = $('update-banner');
+    if (el) {
+      el.hidden = false;
+      const txt = el.querySelector('.update-text');
+      if (txt) txt.textContent = `Nouvelle version disponible (${v}) — rechargez la page pour mettre à jour.`;
+    }
+  } catch (e) { /* hors ligne : pas de notification */ }
+}
+
 // EF-47 : badge « serveur en avance / à jour » + progression de la fusion.
 function refreshSyncAheadBadge() {
   const el = $('sync-ahead');
@@ -3432,6 +3460,17 @@ async function init() {
   setMergeFn(doPullMerge); // EF-47
   onMergeState(refreshSyncAheadBadge);
   refreshSyncAheadBadge();
+  // Maj dynamique : contrôle à l'arrivée en ligne et toutes les 60 s.
+  checkAppVersion();
+  window.addEventListener('online', checkAppVersion);
+  setInterval(checkAppVersion, 60000);
+  const btnUpd = $('btn-update-reload');
+  if (btnUpd) btnUpd.addEventListener('click', () => {
+    // Navigateur : recharger la page. App Electron : recharger via le pont local.
+    const local = window.flowLocal;
+    if (local && typeof local.reloadApp === 'function') local.reloadApp();
+    else window.location.reload();
+  });
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);
     if (extra && extra.data) {

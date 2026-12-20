@@ -93,6 +93,8 @@ app.whenReady().then(() => {
   ipcMain.handle('flow:mcp-port', () => mcpPort);
   ipcMain.handle('flow:ui-port', () => uiPort);
   ipcMain.handle('flow:version', () => app.getVersion());
+  // Maj dynamique : le renderer demande le rechargement de l'app après notification.
+  ipcMain.handle('flow:reload', () => { if (mainWindow) mainWindow.reload(); });
   // Zéro connaissance : le renderer déverrouille le store chiffré avec le mot de passe
   ipcMain.handle('flow:unlock', (_ev, password) => {
     storePassword = password || null;

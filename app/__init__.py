@@ -18,6 +18,8 @@ def create_app(data_dir: str | None = None):
     app.config["DATA_DIR"] = data_dir or os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"
     )
+    # Version du logiciel déployé (surchargeable par env pour les tests de maj dynamique).
+    app.config["APP_VERSION"] = os.environ.get("FLOW_VERSION", "1.0.0")
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
     app.register_blueprint(auth_bp)
