@@ -26,6 +26,7 @@ import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentText
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
+import { POWENS_DEFAULT_DOMAIN, getConfig as powensGetConfig, saveConfig as powensSaveConfig, authInit as powensAuthInit, getTemporaryCode as powensCode, buildWebviewUrl, listerConnexions as powensConnexions, importerReleveMensuel, estAReparer } from './powens.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
@@ -1824,6 +1825,7 @@ async function renderVueLignes(tbodySelector, prefixeSource, withSource) {
 async function renderBanque() {
   await renderVueLignes('#banque-table tbody', null, false);
   await renderLettragesProposes();
+  await renderPowens();
 }
 
 // EF-42 : listing dédié aux propositions de lettrage (facture -> banque ET banque -> facture).
@@ -1875,6 +1877,206 @@ async function renderLettragesProposes() {
     tdActions.append(ok, ' ', ko);
     tbody.appendChild(tr);
   }
+}
+
+// --- Connecteur Powens (relevé mensuel par API, 100 % côté client) ---
+
+const MOIS_NOMS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+async function renderPowens() {
+  const cfg = await powensGetConfig();
+  if (cfg) {
+    $('powens-domain').value = cfg.domain || '';
+    $('powens-client-id').value = cfg.client_id || '';
+    $('powens-client-secret').value = cfg.client_secret || '';
+  } else {
+    $('powens-domain').value = POWENS_DEFAULT_DOMAIN;
+  }
+  // sélecteur mois/année
+  const selMois = $('powens-mois');
+  if (selMois.options.length === 0) {
+    MOIS_NOMS.forEach((nom, i) => {
+      const o = document.createElement('option');
+      o.value = String(i + 1);
+      o.textContent = nom;
+      selMois.appendChild(o);
+    });
+    const now = new Date();
+    selMois.value = String(now.getMonth() + 1);
+    $('powens-annee').value = String(now.getFullYear());
+  }
+  // liste des connexions bancaires
+  const sel = $('powens-connexion');
+  const courant = sel.value;
+  sel.innerHTML = '';
+  if (cfg && cfg.access_token) {
+    try {
+      const connexions = await powensConnexions(cfg);
+      if (!connexions.length) {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = '— aucune banque connectée —';
+        sel.appendChild(o);
+      }
+      for (const c of connexions) {
+        const o = document.createElement('option');
+        o.value = String(c.id);
+        const banque = c.connector && c.connector.name ? c.connector.name : `connecteur #${c.id_connector}`;
+        o.textContent = `#${c.id} ${banque} (${c.state || '?'})`;
+        sel.appendChild(o);
+        if (estAReparer(c)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-powens-reparer';
+          b.dataset.connectionId = String(c.id);
+          b.textContent = `Réparer #${c.id}`;
+          sel.parentElement.appendChild(b);
+        }
+      }
+      if (courant) sel.value = courant;
+    } catch (e) {
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = `erreur: ${e.message}`;
+      sel.appendChild(o);
+    }
+  } else {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = cfg ? '— non authentifié —' : '— non configuré —';
+    sel.appendChild(o);
+  }
+}
+
+async function setupPowens() {
+  $('powens-config-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const res = await powensSaveConfig({
+      domain: $('powens-domain').value.trim() || POWENS_DEFAULT_DOMAIN,
+      client_id: $('powens-client-id').value.trim(),
+      client_secret: $('powens-client-secret').value,
+    });
+    if (res.error) { $('powens-msg').textContent = res.error; return; }
+    try {
+      const cfg = await powensGetConfig();
+      const auth = await powensAuthInit(cfg);
+      $('powens-msg').textContent = `Authentifié auprès de Powens (user #${auth.id_user}). Token stocké localement (chiffré).`;
+    } catch (e) {
+      $('powens-msg').textContent = `Erreur auth Powens : ${e.message}`;
+    }
+    await renderPowens();
+  });
+
+  // Polling des connexions pendant que la Webview est ouverte (pas de callback) :
+  // mode 'connect' = on attend une NOUVELLE connexion active ;
+  // mode 'reconnect' = on attend que la connexion cible repasse à 'active'.
+  let powensPollTimer = null;
+  const POWENS_POLL_MS = 2500;
+  const POWENS_POLL_TIMEOUT_MS = 5 * 60 * 1000; // 5 min max
+  const POWENS_POLL_MAX_ERREURS = 3;
+
+  function fermerWebviewPowens(msg) {
+    if (powensPollTimer) { clearInterval(powensPollTimer); powensPollTimer = null; }
+    $('powens-webview').src = 'about:blank';
+    $('powens-webview-overlay').hidden = true;
+    if (msg) $('powens-msg').textContent = msg;
+    renderPowens();
+  }
+
+  function demarrerPollingPowens(cfg, { mode, avantIds = null, cibleId = null, labelSucces }) {
+    let erreurs = 0;
+    const debut = Date.now();
+    powensPollTimer = setInterval(async () => {
+      if (Date.now() - debut > POWENS_POLL_TIMEOUT_MS) {
+        fermerWebviewPowens('Délai dépassé (5 min) : la connexion bancaire n\'a pas été validée. Réessayez.');
+        return;
+      }
+      try {
+        const apres = await powensConnexions(await powensGetConfig());
+        let ok = null;
+        if (mode === 'connect') {
+          ok = apres.find((c) => !avantIds.has(c.id) && c.state === 'active');
+        } else {
+          ok = apres.find((c) => c.id === cibleId && c.state === 'active');
+        }
+        if (ok) fermerWebviewPowens(labelSucces(ok));
+      } catch (e) {
+        erreurs++;
+        if (erreurs >= POWENS_POLL_MAX_ERREURS) {
+          fermerWebviewPowens(`Polling Powens interrompu après ${erreurs} erreurs (${e.message}).`);
+        }
+      }
+    }, POWENS_POLL_MS);
+  }
+
+  async function ouvrirWebviewPowens({ flow, connectionId = null }) {
+    const cfg = await powensGetConfig();
+    if (!cfg || !cfg.access_token) {
+      $('powens-msg').textContent = 'Enregistrez la configuration et authentifiez-vous d\'abord.';
+      return;
+    }
+    try {
+      const code = await powensCode(cfg, cfg.access_token);
+      const url = buildWebviewUrl(cfg, code, { flow, connectionId });
+      const avantIds = new Set((await powensConnexions(cfg)).map((c) => c.id));
+      $('powens-webview').src = url;
+      $('powens-webview-overlay').hidden = false;
+      $('powens-msg').textContent = flow === 'reconnect'
+        ? `Réparation de la connexion #${connectionId} en cours — validez dans la fenêtre Powens.`
+        : 'Connectez votre banque dans la fenêtre Powens — détection automatique à la validation.';
+      demarrerPollingPowens(cfg, {
+        mode: flow,
+        avantIds,
+        cibleId: connectionId,
+        labelSucces: (c) => {
+          const banque = c.connector && c.connector.name ? c.connector.name : `#${c.id}`;
+          return flow === 'reconnect'
+            ? `Connexion #${c.id} réparée : ${banque}.`
+            : `Banque connectée : ${banque} (connexion #${c.id}).`;
+        },
+      });
+    } catch (e) {
+      $('powens-msg').textContent = `Erreur Webview Powens : ${e.message}`;
+    }
+  }
+
+  $('btn-powens-connect').addEventListener('click', () => ouvrirWebviewPowens({ flow: 'connect' }));
+
+  // Boutons « Réparer » (délégation : les boutons sont recréés à chaque renderPowens)
+  $('sub-banque').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.btn-powens-reparer');
+    if (btn) ouvrirWebviewPowens({ flow: 'reconnect', connectionId: Number(btn.dataset.connectionId) });
+  });
+
+  $('btn-powens-webview-close').addEventListener('click', () => {
+    fermerWebviewPowens('Fenêtre Powens fermée manuellement — si la banque était connectée, elle apparaîtra dans la liste.');
+  });
+
+  $('btn-powens-releve').addEventListener('click', async () => {
+    await withBusy('btn-powens-releve', 'Récupération en cours…', async () => {
+      const cfg = await powensGetConfig();
+      if (!cfg || !cfg.access_token) {
+        $('powens-msg').textContent = 'Connecteur Powens non authentifié.';
+        return;
+      }
+      const annee = Number($('powens-annee').value);
+      const mois = Number($('powens-mois').value);
+      const connectionId = $('powens-connexion').value ? Number($('powens-connexion').value) : null;
+      try {
+        const res = await importerReleveMensuel(cfg, { annee, mois, connectionId });
+        if (res.error) { $('powens-msg').textContent = res.error; return; }
+        notifyChanged();
+        syncNow();
+        await loadLocal();
+        await renderBanque();
+        $('powens-msg').textContent =
+          `Relevé ${res.periode} importé : ${res.nb} ligne(s)` +
+          (res.nbDuplicata ? ` — ${res.nbDuplicata} déjà connue(s)` : '') + '. À valider ci-dessous.';
+      } catch (e) {
+        $('powens-msg').textContent = `Erreur Powens : ${e.message}`;
+      }
+    });
+  });
 }
 
 async function renderDocLignes() {
@@ -3729,6 +3931,7 @@ async function init() {
   setupSelectsAutocomplete();
   await handleConnecteurCallback();
   setupSuperPDP();
+  setupPowens();
   setupFactureX();
   setupNoteFrais();
   setupEcritureSort();
