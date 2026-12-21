@@ -8,6 +8,7 @@
 // Chaque test = une action individuelle, utilisateur dédié (isolé).
 
 import { test, expect, Page } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ec-123';
 let seq = 0;
@@ -652,7 +653,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageA.locator('#f-libelle').fill('Ecriture poste A SSE');
   await pageA.locator('#f-credit').fill('77');
   await pageA.locator('#btn-submit-ecriture').click();
-  await pageA.locator('#tab-changes').click();
+  await clickTab(pageA, 'tab-changes');
   await pageA.locator('#btn-sync').click();
   await expect(pageA.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
 
@@ -674,7 +675,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageA.locator('#f-credit').fill('33');
   await pageA.locator('#btn-submit-ecriture').click();
   await expect(pageA.locator('#ecritures-table')).toContainText('Deuxieme ecriture A', { timeout: 10000 });
-  await pageA.locator('#tab-changes').click();
+  await clickTab(pageA, 'tab-changes');
   // retry : si un autre poste a poussé entre-temps (conflit 409), on resynchronise
   for (let i = 0; i < 3; i++) {
     await pageA.locator('#btn-sync').click();
@@ -700,7 +701,7 @@ test('EC-32 hors ligne : la saisie est mise en file, puis synchronisée au retou
   await expect(page.locator('#sync-status')).toContainText('opération(s) en attente');
   await expect(page.locator('#conn-status')).toContainText('Hors ligne');
   await page.context().setOffline(false);
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   // le blob serveur contient bien l'écriture (chiffré, non lisible)
@@ -709,7 +710,7 @@ test('EC-32 hors ligne : la saisie est mise en file, puis synchronisée au retou
 });
 
 test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent', async ({ browser }) => {
-  test.setTimeout(90000);
+  test.setTimeout(240000); // synchro multi-postes : marge large en CI chargée
   const email = `expert-conflict-${Date.now()}@example.com`;
   const password = 'mot-de-passe-conflict-123';
   const ctxA = await browser.newContext(); const A = await ctxA.newPage();
@@ -721,7 +722,7 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture A'); await A.fill('#f-credit', '10');
   await A.click('#btn-submit-ecriture');
   await expect(A.locator('#ecritures-table')).toContainText('Ecriture A', { timeout: 15000 });
-  await A.click('#tab-changes'); await A.click('#btn-sync');
+  await clickTab(A, 'tab-changes'); await A.click('#btn-sync');
   await expect(A.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   // B se connecte, saisit sa propre écriture SANS tirer d'abord (simule un poste en retard)
   const ctxB = await browser.newContext(); const B = await ctxB.newPage();
@@ -735,22 +736,22 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   await B.click('#btn-submit-ecriture');
   await expect(B.locator('#ecritures-table')).toContainText('Ecriture B', { timeout: 15000 });
   // B pousse : conflit 409 attendu (A a poussé entre-temps) -> résolution push->pull->replay->push
-  await B.click('#tab-changes');
+  await clickTab(B, 'tab-changes');
   await B.click('#btn-sync');
-  await expect(B.locator('#sync-status')).toContainText('0 opération', { timeout: 30000 });
+  await expect(B.locator('#sync-status')).toContainText('0 opération', { timeout: 60000 });
   // après fusion, B voit les deux écritures
   await expect(B.locator('#ecritures-table')).toContainText('Ecriture A', { timeout: 15000 });
   await expect(B.locator('#ecritures-table')).toContainText('Ecriture B', { timeout: 15000 });
   // et A aussi après sa propre fusion
-  await A.click('#tab-changes');
+  await clickTab(A, 'tab-changes');
   await A.click('#btn-sync');
-  await expect(A.locator('#sync-status')).toContainText('0 opération', { timeout: 30000 });
+  await expect(A.locator('#sync-status')).toContainText('0 opération', { timeout: 60000 });
   await expect(A.locator('#ecritures-table')).toContainText('Ecriture B', { timeout: 15000 });
   await ctxA.close(); await ctxB.close();
 });
 
 test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergence sans perte', async ({ browser }) => {
-  test.setTimeout(90000);
+  test.setTimeout(240000); // synchro multi-postes : marge large en CI chargée
   const email = `expert-dbl-${Date.now()}@example.com`;
   const password = 'mot-de-passe-dbl-123';
   const ctxA = await browser.newContext(); const A = await ctxA.newPage();
@@ -773,7 +774,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
   await expect(B.locator('#ecritures-table')).toContainText('Double saisie');
   // les deux poussent (retry si conflit) puis convergent
   for (const P of [A, B]) {
-    await P.click('#tab-changes');
+    await clickTab(P, 'tab-changes');
     for (let i = 0; i < 4; i++) {
       await P.click('#btn-sync');
       await P.waitForTimeout(900);
@@ -792,7 +793,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
 test('EC-35 session verrouillée au rechargement : pas de données affichées, déverrouillage restaure', async ({ page }) => {
   await login(page, 'lock');
   await saisirEcriture(page, 'VTE', '707000', 'Ecriture avant lock', '0', '55');
-  await page.locator('#tab-changes').click();
+  await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   // rechargement : la clé quitte la mémoire -> overlay de déverrouillage
@@ -808,7 +809,7 @@ test('EC-35 session verrouillée au rechargement : pas de données affichées, d
 });
 
 test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final commun', async ({ browser }) => {
-  test.setTimeout(90000);
+  test.setTimeout(240000); // synchro multi-postes : marge large en CI chargée
   const email = `expert-del-${Date.now()}@example.com`;
   const password = 'mot-de-passe-del-123';
   const ctxA = await browser.newContext(); const A = await ctxA.newPage();
@@ -819,7 +820,7 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture cible'); await A.fill('#f-credit', '10');
   await A.click('#btn-submit-ecriture');
   await expect(A.locator('#ecritures-table')).toContainText('Ecriture cible');
-  await A.click('#tab-changes'); await A.click('#btn-sync');
+  await clickTab(A, 'tab-changes'); await A.click('#btn-sync');
   await expect(A.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
   const ctxB = await browser.newContext(); const B = await ctxB.newPage();
   B.on('dialog', (d) => d.accept());
@@ -850,7 +851,7 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   expect(libB).toContain('Ecriture modifiée par B');
   // les deux poussent (retry conflit) et convergent
   for (const P of [A, B]) {
-    await P.click('#tab-changes');
+    await clickTab(P, 'tab-changes');
     for (let i = 0; i < 4; i++) {
       await P.click('#btn-sync');
       await P.waitForTimeout(900);

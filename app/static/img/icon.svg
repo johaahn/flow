@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Icône Flow">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c6ef5"/>
+      <stop offset="1" stop-color="#3b5bdb"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#bg)"/>
+  <path d="M256 80 L392 130 V256 C392 342 334 404 256 432 C178 404 120 342 120 256 V130 Z"
+        fill="none" stroke="#ffffff" stroke-width="26" stroke-linejoin="round"/>
+  <circle cx="256" cy="164" r="16" fill="#3b5bdb" stroke="#ffffff" stroke-width="10"/>
+  <rect x="249" y="170" width="14" height="28" rx="7" fill="#ffffff"/>
+  <path d="M160 244 C 220 222, 292 266, 352 244" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.95"/>
+  <path d="M160 284 C 220 262, 292 306, 352 284" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.75"/>
+  <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
+</svg>

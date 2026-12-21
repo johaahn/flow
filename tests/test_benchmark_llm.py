@@ -79,7 +79,7 @@ def test_benchmark_pass1_pass2_mock(corpus, tmp_path):
     sortie = str(tmp_path / "pass1.json")
     rc = benchmark_llm.main([
         "--fec", corpus["fec"], "--docs", corpus["docs"],
-        "--backend", "mock", "--sortie-pass1", sortie, "--json",
+        "--llm", "mock", "--sortie-pass1", sortie, "--json",
     ])
     assert rc == 0
     with open(sortie, encoding="utf-8") as f:
@@ -92,7 +92,7 @@ def test_benchmark_pass1_pass2_mock(corpus, tmp_path):
 
 
 def test_benchmark_delta_avec_passe(corpus, capsys):
-    rc = benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--backend", "mock"])
+    rc = benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock"])
     assert rc == 0
     out = capsys.readouterr().out
     assert "PASS 1" in out and "PASS 2" in out and "GAIN" in out
@@ -103,7 +103,7 @@ def test_corrections_manuelles_appliquees(corpus, tmp_path):
     corr.write_text(json.dumps({"FACT001.pdf": {"date_retenue": "2026-01-01", "manuel": True}}), encoding="utf-8")
     sortie = str(tmp_path / "pass1.json")
     rc = benchmark_llm.main([
-        "--fec", corpus["fec"], "--docs", corpus["docs"], "--backend", "mock",
+        "--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock",
         "--corrections", str(corr), "--sortie-pass1", sortie, "--json",
     ])
     assert rc == 0
@@ -112,13 +112,97 @@ def test_corrections_manuelles_appliquees(corpus, tmp_path):
     import io, contextlib
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--backend", "mock",
+        benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock",
                             "--corrections", str(corr), "--json"])
     report = json.loads(buf.getvalue())
     p2 = next(p for p in report["pass2"] if p["fichier"] == "FACT001.pdf")
     assert p2["date_ref_utilisee"] == "2026-01-01"
     assert p2["manuel"] is True
     assert p2["passe_nb_lignes"] == 5  # tout le FEC est >= 2026-01-01
+
+
+def test_ocr_text_extrait_par_defaut(corpus):
+    # BENCH_OCR=text (défaut) : couche texte du PDF, aucun moteur externe
+    env = dict(os.environ, BENCH_FEC=corpus["fec"], BENCH_DOCS=corpus["docs"], BENCH_OCR="text")
+    proc = subprocess.Popen(
+        [sys.executable, os.path.join(os.path.dirname(__file__), "..", "tools", "benchmark_mcp.py")],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True,
+    )
+    proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "lire_document", "arguments": {"role": "expert", "fichier": "clientA/2026/FACT001.pdf"}}}) + "\n")
+    proc.stdin.flush()
+    res = json.loads(proc.stdout.readline())
+    payload = json.loads(res["result"]["content"][0]["text"])
+    assert payload["ok"] and "FACT001" in payload["texte_ocr"] and payload["ocr_backend"] == "text"
+    proc.stdin.close(); proc.wait(timeout=5)
+
+
+def test_ocr_mistral_sans_cle_erreur_propre(corpus, monkeypatch):
+    monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
+    mock = benchmark_mcp.FecMock(corpus["fec"], corpus["docs"], ocr_backend="mistral")
+    res = mock.lire_document("clientA/2026/FACT001.pdf")
+    assert res["ok"] is False
+    assert "MISTRAL_API_KEY" in res["error"]
+
+
+def test_benchmark_rapport_indique_ocr(corpus, capsys):
+    rc = benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock", "--ocr", "text"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "ocr=text" in out
+
+
+def test_registre_llm_multimodal():
+    # l'image n'est envoyée qu'aux modèles multimodaux
+    assert benchmark_llm.LLM_REGISTRY["mock"]["multimodal"] is False
+    assert benchmark_llm.LLM_REGISTRY["mistral-vlm"]["multimodal"] is True
+    assert benchmark_llm.LLM_REGISTRY["mistral-text"]["multimodal"] is False
+    assert benchmark_llm.LLM_REGISTRY["smolvlm2-2b"]["multimodal"] is True
+    assert benchmark_llm.LLM_REGISTRY["smolvlm2-500m"]["multimodal"] is True
+    assert benchmark_llm.LLM_REGISTRY["smollm2-360m"]["multimodal"] is False  # text-only
+    assert benchmark_llm.LLM_REGISTRY["qwen2.5-vl-3b"]["multimodal"] is True
+    assert benchmark_llm.LLM_REGISTRY["smollm2-360m"]["repo"] == "HuggingFaceTB/SmolLM2-360M-Instruct"
+    assert benchmark_llm.LLM_REGISTRY["smolvlm2-2b"]["repo"] == "HuggingFaceTB/SmolVLM2-2.2B-Instruct"
+
+
+def test_benchmark_rapport_indique_llm_et_multimodal(corpus, capsys):
+    rc = benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "llm=mock (multimodal=False)" in out
+
+
+def test_ensure_hf_model_cache_ou_download(tmp_path, monkeypatch):
+    import types
+    from app.models import ensure_hf_model
+    # 1) déjà en cache local (config.json présent) -> aucun téléchargement
+    dest = tmp_path / "models" / "HuggingFaceTB__SmolVLM2-2.2B-Instruct"
+    dest.mkdir(parents=True)
+    (dest / "config.json").write_text("{}")
+    out = ensure_hf_model("HuggingFaceTB/SmolVLM2-2.2B-Instruct", str(tmp_path / "models"))
+    assert out == str(dest)
+    # 2) absent -> snapshot_download appelé, poids déposés localement
+    calls = []
+    def fake_snapshot(repo_id, local_dir):
+        calls.append(repo_id)
+        os.makedirs(local_dir, exist_ok=True)
+        with open(os.path.join(local_dir, "config.json"), "w") as f:
+            f.write("{}")
+        return local_dir
+    monkeypatch.setitem(sys.modules, "huggingface_hub",
+                        types.SimpleNamespace(snapshot_download=fake_snapshot))
+    out2 = ensure_hf_model("Qwen/Qwen2.5-VL-3B-Instruct", str(tmp_path / "models2"))
+    assert calls == ["Qwen/Qwen2.5-VL-3B-Instruct"]
+    assert out2.endswith("Qwen__Qwen2.5-VL-3B-Instruct")
+    assert os.path.isfile(os.path.join(out2, "config.json"))
+    # 3) deuxième appel -> servi depuis le cache, plus de téléchargement
+    ensure_hf_model("Qwen/Qwen2.5-VL-3B-Instruct", str(tmp_path / "models2"))
+    assert calls == ["Qwen/Qwen2.5-VL-3B-Instruct"]
+
+
+def test_benchmark_rapport_indique_models_dir(corpus, capsys):
+    rc = benchmark_llm.main(["--fec", corpus["fec"], "--docs", corpus["docs"], "--llm", "mock", "--models-dir", "x/models"])
+    assert rc == 0
 
 
 def test_metriques_champs():

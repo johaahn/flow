@@ -47,7 +47,10 @@ describe('sync-client (blob chiffré vers serveur Flask)', () => {
       req.on('data', (c) => (body += c));
       req.on('end', () => {
         const path = new URL(req.url, 'http://localhost').pathname;
-        if (path === '/login') {
+        if (path === '/api/version') {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, version: '1.0.0', api_version: 1, min_api_version: 1 }));
+        } else if (path === '/login') {
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: true, salt: Buffer.from('0123456789abcdef').toString('base64'), user: 'a@b.co' }));
         } else if (path === '/api/sync/pull') {

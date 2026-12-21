@@ -149,6 +149,11 @@ export function renderEditableGrid(tbody, columns, rows, opts = {}) {
     rows.forEach((row, r) => {
       const tr = document.createElement('tr');
       if (row.rowClass) tr.className = row.rowClass;
+      // EF-67 : clic sur la ligne (hors éléments interactifs) = sélection -> PJ
+      tr.addEventListener('click', (ev) => {
+        if (ev.target.closest('button, a, input, select, textarea')) return;
+        opts.onRowClick && opts.onRowClick(row);
+      });
       columns.forEach((col, c) => {
         const td = document.createElement('td');
         if (col.type === 'delete') {

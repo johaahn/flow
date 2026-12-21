@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { createStore } from './store.js';
 import { createMcpServer, MCP_HOST } from './mcp-server.js';
 import { createUiServer } from './ui-server.js';
-import { syncWithServer } from './sync-client.js';
+import { syncWithServers } from './sync-client.js';
 import { createPropositionChain, createHttpLlm, createMockLlm, mcpCaller } from './llm-chain.js';
 
 // V-ARC-7 : mode debug — FLOW_DEBUG=1 journalise le spawn du sous-processus Python
@@ -93,16 +93,42 @@ app.whenReady().then(() => {
   ipcMain.handle('flow:mcp-port', () => mcpPort);
   ipcMain.handle('flow:ui-port', () => uiPort);
   ipcMain.handle('flow:version', () => app.getVersion());
+  // Maj dynamique : le renderer demande le rechargement de l'app après notification.
+  ipcMain.handle('flow:reload', () => { if (mainWindow) mainWindow.reload(); });
   // Zéro connaissance : le renderer déverrouille le store chiffré avec le mot de passe
   ipcMain.handle('flow:unlock', (_ev, password) => {
     storePassword = password || null;
     return { ok: true };
   });
-  // Synchro blob chiffré avec le serveur Flask réduit (sync/backup uniquement)
-  ipcMain.handle('flow:sync', async (_ev, { serverUrl, username, password }) => {
+  // Synchro blob chiffré avec le(s) serveur(s) Flask (multi-serveurs :
+  // ex. serveur en ligne Flow + serveur du cabinet). Si `servers` n'est pas
+  // fourni, on utilise la liste configurée (persistée dans le store chiffré).
+  // Chaque serveur est vérifié (api_version) avant connexion : un serveur dont
+  // l'API est inférieure au minimum supporté est refusé (résultat `incompatible`).
+  ipcMain.handle('flow:sync', async (_ev, { servers, serverUrl, username, password } = {}) => {
     if (!activeStore) return { ok: false, error: 'store non initialisé' };
-    return syncWithServer({ serverUrl, username, password, store: activeStore });
+    const list = servers?.length ? servers : activeStore.listSyncServers();
+    if (list.length === 0 && serverUrl) list.push({ url: serverUrl, username, password });
+    if (list.length === 0) return { ok: false, error: 'Aucun serveur de synchro configuré', results: [] };
+    return syncWithServers({ servers: list, store: activeStore, username, password });
   });
+  // Gestion des serveurs de synchro configurés (persistés dans le store chiffré).
+  ipcMain.handle('flow:sync-servers:list', async () => {
+    if (!activeStore) return { ok: false, error: 'store non initialisé' };
+    return { ok: true, servers: activeStore.listSyncServers() };
+  });
+  ipcMain.handle('flow:sync-servers:save', async (_ev, server) => {
+    if (!activeStore) return { ok: false, error: 'store non initialisé' };
+    const saved = activeStore.saveSyncServer(server || {});
+    if (!saved) return { ok: false, error: 'URL du serveur manquante' };
+    return { ok: true, server: saved };
+  });
+  ipcMain.handle('flow:sync-servers:remove', async (_ev, { id } = {}) => {
+    if (!activeStore) return { ok: false, error: 'store non initialisé' };
+    return activeStore.removeSyncServer(id);
+  });
+  // NB : le journal des actions (sync_log) se lit dans le renderer via IndexedDB
+  // (db-local.js), identique à la version web — aucun pont IPC nécessaire.
   // Proposition de compte à la demande par chaîne LLM externe (tool-calling sur le
   // MCP local). Mock si FLOW_LLM_MOCK=1, sinon endpoint chat completions externe
   // (FLOW_LLM_API_URL + FLOW_LLM_API_KEY + FLOW_LLM_MODEL_NAME).

@@ -4,12 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Flow — Comptabilité</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/icon.svg') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
   <a href="#contenu" class="skip-link">Aller au contenu</a>
   <header class="app-header">
-    <h1>Flow</h1>
+    <h1><img class="brand-icon" src="{{ url_for('static', filename='img/icon.svg') }}" alt="" width="26" height="26" /> Flow</h1>
     <div class="header-actions">
       <label for="client-select" class="visually-hidden">Client</label>
       <select id="client-select" aria-label="Client du cabinet"></select>
@@ -21,7 +22,9 @@
       <span id="conn-status" class="badge badge-offline" role="status">Hors ligne</span>
       <span id="sync-status" class="badge" role="status">0 opération en attente de synchro</span>
       <span id="sync-ahead" class="badge" role="status" hidden></span>
+      <span id="update-banner" class="badge badge-warn" role="status" hidden><span class="update-text"></span> <button id="btn-update-reload" type="button">Recharger</button></span>
       <progress id="sync-progress" max="1" value="0" hidden style="width:110px" aria-label="Fusion en cours"></progress>
+      <span id="conflict-status" class="badge badge-conflict" role="status" hidden>0 conflit de merge</span>
     </div>
   </header>
 
@@ -37,6 +40,8 @@
       <button type="button" id="tab-plus" class="tab tab-more" aria-haspopup="true" aria-expanded="false">☰ Plus</button>
       <div class="tab-dropdown-menu" role="menu">
         <button role="menuitem" id="tab-changes" class="tab" aria-selected="false" aria-controls="panel-changes">Blocs de changement <span id="changes-count" class="badge">0</span></button>
+        <button role="menuitem" id="tab-conflits" class="tab" aria-selected="false" aria-controls="panel-conflits">Conflits <span id="conflicts-count" class="badge">0</span></button>
+        <button role="menuitem" id="tab-serveurs" class="tab" aria-selected="false" aria-controls="panel-serveurs" hidden>Serveurs de synchro</button>
         <button role="menuitem" id="tab-history" class="tab" aria-selected="false" aria-controls="panel-history">Historique</button>
         <button role="menuitem" id="tab-propositions" class="tab" aria-selected="false" aria-controls="panel-propositions">Propositions <span id="propositions-count" class="badge">0</span></button>
         <button role="menuitem" id="tab-modeles" class="tab" aria-selected="false" aria-controls="panel-modeles">Modèles</button>
@@ -58,6 +63,7 @@
   </nav>
 
   <main id="contenu">
+    <div id="conflict-banner" class="conflict-banner" role="alert" hidden></div>
     <section id="panel-ecritures" role="tabpanel" aria-labelledby="tab-ecritures">
       <h2>Filtrer les écritures</h2>
       <div class="filter-bar">
@@ -75,6 +81,7 @@
           <option value="brouillon">Brouillon</option>
           <option value="valide">Validé</option>
           <option value="erreur">Erreur</option>
+          <option value="conflit">Conflit</option>
         </select>
         <button id="btn-flt-reset" type="button">Réinitialiser</button>
         <button id="btn-export-csv" type="button">Exporter CSV</button>
@@ -99,7 +106,7 @@
         </div>
         <div class="form-row">
           <label for="f-libelle">Libellé</label>
-          <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" />
+          <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" placeholder="Ctrl+D duplique la dernière écriture" />
           <datalist id="libelle-history"></datalist>
           <label for="f-commentaire">Commentaire</label>
           <input id="f-commentaire" type="text" maxlength="500" placeholder="Note interne (hors FEC)" />
@@ -117,15 +124,15 @@
           </select>
         </div>
         <p id="form-error" class="form-error" role="alert"></p>
-        <button type="submit" id="btn-submit-ecriture">Ajouter l'écriture</button>
+        <button type="submit" id="btn-submit-ecriture" title="Ctrl+Entrée pour valider · Échap pour vider">Ajouter l'écriture <kbd>Ctrl+Entrée</kbd></button>
       </form>
 
       <h2>Écritures enregistrées</h2>
-      <p class="hint">Cliquez sur une cellule pour l'éditer. Entrée valide et descend, Tab change de cellule, Échap annule, Ctrl+Z annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier.</p>
+      <p class="hint">Cliquez sur une cellule pour l'éditer. <kbd>Entrée</kbd> valide et descend, <kbd>Tab</kbd> change de cellule, <kbd>Échap</kbd> annule, <kbd>Ctrl+Z</kbd> annule la dernière opération (toutes vues). Cliquez sur un en-tête pour trier. Dans le formulaire : <kbd>Ctrl+Entrée</kbd> valide, <kbd>Échap</kbd> vide, <kbd>Ctrl+D</kbd> duplique la dernière écriture.</p>
       <div class="table-scroll">
         <table id="ecritures-table" tabindex="0">
           <thead>
-            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Commentaire</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Commentaire</th><th>Débit</th><th>Crédit</th><th>Devise</th><th>État</th><th>Exercice</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -198,6 +205,42 @@
           <tbody></tbody>
         </table>
       </div>
+    </section>
+
+    <section id="panel-serveurs" role="tabpanel" aria-labelledby="tab-serveurs" hidden>
+      <h2>Serveurs de synchronisation (multi-serveurs)</h2>
+      <p class="hint">App Electron uniquement : plusieurs serveurs de synchro zéro connaissance peuvent être configurés (ex. serveur en ligne Flow + serveur du cabinet). Chaque serveur est vérifié avant connexion : un serveur dont la version d'API est inférieure au minimum supporté est refusé. La synchro passe par chaque serveur à tour de rôle (relais), avec détection des conflits de merge (état « Conflit », compte 471) comme en multi-postes.</p>
+      <form id="serveur-form">
+        <div class="form-row">
+          <label for="serveur-nom">Nom</label><input id="serveur-nom" type="text" placeholder="Serveur en ligne Flow" />
+          <label for="serveur-url">URL</label><input id="serveur-url" type="url" placeholder="https://flow.example.com" required />
+        </div>
+        <div class="form-row">
+          <label for="serveur-user">Identifiant</label><input id="serveur-user" type="text" autocomplete="username" />
+          <label for="serveur-password">Mot de passe</label><input id="serveur-password" type="password" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="btn-serveur-add">Ajouter / mettre à jour</button>
+      </form>
+      <table id="serveurs-table" tabindex="0">
+        <thead>
+          <tr><th>Nom</th><th>URL</th><th>Identifiant</th><th>API</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" id="btn-sync-all">Synchroniser tous les serveurs</button>
+      <ul id="serveurs-sync-result"></ul>
+      <p id="serveurs-msg" class="hint" role="status"></p>
+    </section>
+
+    <section id="panel-conflits" role="tabpanel" aria-labelledby="tab-conflits" hidden>
+      <h2>Conflits de merge détectés (EF-32)</h2>
+      <p class="hint">Lorsqu'une action distante entre en conflit avec une opération locale non synchronisée, l'écriture est conservée localement, passée à l'état « Conflit » et déplacée sur le compte d'attente 471. Choisissez la version à conserver.</p>
+      <table id="conflicts-table" tabindex="0">
+        <thead>
+          <tr><th>Écriture</th><th>Date</th><th>Libellé</th><th>Type de conflit</th><th>Compte</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </section>
 
     <section id="panel-changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
@@ -316,8 +359,10 @@
           <button type="button" id="btn-new-exercice">Nouvel exercice</button>
           <button type="button" id="btn-exercice-suivant">Exercice suivant + écritures d'ouverture</button>
           <button type="button" id="btn-cloturer-exercice">Clôturer l'exercice</button>
+          <button type="button" id="btn-ecarts-change">Écarts de change de clôture</button>
           <button type="button" id="btn-reouvrir-exercice" hidden>Ré-ouvrir (admin)</button>
         </div>
+        <div id="ecarts-change-status" class="hint" role="status"></div>
         <div class="form-row">
           <label for="ex-date-debut">Début</label>
           <input id="ex-date-debut" type="date" />
@@ -397,7 +442,7 @@
         <form id="banque-upload-form">
           <div class="form-row">
             <label for="banque-file">PDF du relevé (multiple)</label>
-            <input id="banque-file" type="file" accept="application/pdf" multiple required />
+            <input id="banque-file" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple required />
             <label for="banque-type-doc">Type de document</label>
             <select id="banque-type-doc">
               <option value="releve_bancaire" selected>Relevé bancaire</option>
@@ -412,6 +457,37 @@
           Glissez-déposez vos PDF de relevé ici
         </div>
         <p id="banque-msg" class="hint"></p>
+        <h4>Récupération automatique via Powens (Open Banking DSP2) — 100 % côté client</h4>
+        <form id="powens-config-form">
+          <div class="form-row">
+            <label for="powens-domain">Domaine Powens</label>
+            <input id="powens-domain" type="text" placeholder="monapp-sandbox" />
+            <label for="powens-client-id">Client ID</label>
+            <input id="powens-client-id" type="text" autocomplete="off" />
+            <label for="powens-client-secret">Client Secret</label>
+            <input id="powens-client-secret" type="password" autocomplete="off" />
+            <button type="submit" id="btn-powens-save">Enregistrer + s'authentifier</button>
+          </div>
+        </form>
+        <div class="form-row">
+          <button type="button" id="btn-powens-connect">Connecter une banque…</button>
+          <label for="powens-connexion">Connexion</label>
+          <select id="powens-connexion"></select>
+          <label for="powens-mois">Mois</label>
+          <select id="powens-mois"></select>
+          <label for="powens-annee">Année</label>
+          <input id="powens-annee" type="number" min="2000" max="2100" />
+          <button type="button" id="btn-powens-releve">Récupérer le relevé</button>
+        </div>
+        <p id="powens-msg" class="hint" role="status"></p>
+        <div id="powens-webview-overlay" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;">
+          <div style="background:#fff;width:90%;height:90%;display:flex;flex-direction:column;">
+            <div style="padding:.5em;text-align:right;">
+              <button type="button" id="btn-powens-webview-close">Fermer</button>
+            </div>
+            <iframe id="powens-webview" style="flex:1;border:0;"></iframe>
+          </div>
+        </div>
         <h4>Lignes proposées — à valider par l'opérateur avant insertion en compta</h4>
         <div class="table-scroll">
           <table id="banque-table" tabindex="0">
@@ -421,11 +497,21 @@
             <tbody></tbody>
           </table>
         </div>
+        <h4>Propositions de lettrage (facture ↔ banque) — à valider APRÈS l'écriture, dans les deux sens</h4>
+        <div class="table-scroll">
+          <table id="lettrages-table" tabindex="0">
+            <thead>
+              <tr><th>Date banque</th><th>Libellé banque</th><th>Montant banque</th><th>Écriture</th><th>Facture lettrée</th><th>Montant lettré</th><th>Type</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="lettrages-msg" class="hint" role="status"></p>
         <h4>Rapprochement bancaire (lignes validées ↔ écritures 512*)</h4>
         <div class="form-row">
           <label for="rapprochement-tolerance">Tolérance (jours)</label>
           <input id="rapprochement-tolerance" type="number" min="0" value="3" />
-          <button id="btn-rapprocher" type="button">Rapprocher</button>
+          <button id="btn-rapprocher" type="button" title="Ctrl+L">Rapprocher <kbd>Ctrl+L</kbd></button>
           <button id="btn-rapprochement-valider" type="button">Marquer les rapprochements</button>
         </div>
         <p id="rapprochement-msg" class="hint" role="status"></p>
@@ -441,7 +527,7 @@
         <form id="doc-upload-form">
           <div class="form-row">
             <label for="doc-files">Documents (multi-fichiers)</label>
-            <input id="doc-files" type="file" multiple />
+            <input id="doc-files" type="file" accept="application/pdf,.pdf,.xml,application/xml,text/xml,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple />
             <label for="doc-dir">Ou un répertoire</label>
             <input id="doc-dir" type="file" webkitdirectory directory multiple />
             <label for="doc-type-doc">Type de document</label>
@@ -509,7 +595,7 @@
         <form id="facturex-form">
           <div class="form-row">
             <label for="facturex-files">Factures XML ou PDF (multiple)</label>
-            <input id="facturex-files" type="file" accept=".xml,.pdf,application/pdf,application/xml,text/xml" multiple required />
+            <input id="facturex-files" type="file" accept=".xml,.pdf,.png,.jpg,.jpeg,.webp,application/pdf,application/xml,text/xml,image/png,image/jpeg,image/webp" multiple required />
             <label for="facturex-dir">Ou un répertoire</label>
             <input id="facturex-dir" type="file" webkitdirectory directory multiple />
             <label for="facturex-type-doc">Type de document</label>
@@ -539,7 +625,7 @@
         <form id="notefrais-form">
           <div class="form-row">
             <label for="notefrais-files">PDF de notes de frais (multiple)</label>
-            <input id="notefrais-files" type="file" accept="application/pdf,.pdf" multiple required />
+            <input id="notefrais-files" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple required />
             <label for="notefrais-dir">Ou un répertoire</label>
             <input id="notefrais-dir" type="file" webkitdirectory directory multiple />
             <label for="notefrais-tiers">Salarié / gérant / associé</label>
@@ -679,8 +765,16 @@
 
     <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
       <h2>Historique des opérations</h2>
-      <p>Restaurer un état passé de la base de données.</p>
+      <p>Snapshots chiffrés du vault côté serveur (restaurables à l'aveugle) et journal local des actions (commits hash-chaînés, côté client).</p>
       <ul id="history-list"></ul>
+      <div id="history-log-block" hidden>
+        <h3>Journal des actions (commits)</h3>
+        <p class="hint">Chaque action est chaînée par hash (style git) : <code>hash = SHA1(hash_précédent | op | data | ts)</code>. Un journal principal (clients &amp; données indépendantes des clients) + un journal par client-dossier.</p>
+        <h4>Journal du client courant : <span id="history-log-client">—</span></h4>
+        <ul id="history-log"></ul>
+        <h4>Journal principal (indépendant des clients)</h4>
+        <ul id="history-log-global"></ul>
+      </div>
     </section>
 
     <section id="panel-immobilisations" role="tabpanel" aria-labelledby="tab-immobilisations" hidden>

@@ -37,6 +37,14 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 VAULT_SCHEMA_VERSION = 1
 MIN_VAULT_VERSION = 1
 
+# Version de l'API de synchronisation/vault, INDÉPENDANTE de la version du
+# logiciel (APP_VERSION) : le logiciel peut évoluer (nouvelles vues, nouveaux
+# écrans) tant que la fonction vault — blob chiffré poussé/tiré tel quel — est
+# inchangée, l'API reste à la même version. Un client refuse de se connecter à
+# un serveur dont l'api_version est inférieure à MIN_API_VERSION.
+API_VERSION = 1
+MIN_API_VERSION = 1
+
 DEFAULT_CLIENT = "default"
 
 
@@ -92,6 +100,24 @@ def _require_compta_role():
     return None
 
 
+@api_bp.route("/version")
+def app_version():
+    """Versions déployées côté serveur (métadonnées publiques, aucune donnée compta).
+
+    - `version` : version du logiciel (peut évoluer indépendamment de l'API) ;
+    - `api_version` : version de l'API vault/sync (inchangée tant que la fonction
+      vault — blob chiffré poussé/tiré tel quel — est inchangée) ;
+    - `min_api_version` : api_version minimale acceptée par ce serveur.
+    Un client doit refuser de se connecter si `api_version < son minimum supporté`.
+    """
+    return jsonify({
+        "ok": True,
+        "version": current_app.config.get("APP_VERSION", "0.0.0"),
+        "api_version": API_VERSION,
+        "min_api_version": MIN_API_VERSION,
+    })
+
+
 # --- Schéma (métadonnée publique) ---
 
 
@@ -104,6 +130,8 @@ def schema():
         "ok": True,
         "schema_version": VAULT_SCHEMA_VERSION,
         "min_supported_version": MIN_VAULT_VERSION,
+        "api_version": API_VERSION,
+        "min_api_version": MIN_API_VERSION,
         "migrations": [],
     })
 
@@ -221,10 +249,16 @@ def history():
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])
 def restore(history_id):
-    """Restaure un snapshot chiffré à l'aveugle (le serveur recopie le blob)."""
+    """Restaure un snapshot chiffré à l'aveugle (le serveur recopie le blob).
+
+    Réservé au rôle **expert-comptable** (rollback du serveur sur un client) :
+    un comptable ou un client ne peut pas faire revenir le serveur en arrière.
+    """
     user, cabinet_id, err = _require_cabinet()
     if err:
         return err
+    if session.get("role", "comptable") not in ("expert-comptable", "administrateur"):
+        return jsonify({"ok": False, "error": "Restauration réservée au rôle expert-comptable"}), 403
     client = _client_param()
     err = _client_access_error(client)
     if err:

@@ -93,7 +93,8 @@ button:hover { filter: brightness(1.1); }
   background: var(--card);
   border-bottom: 1px solid var(--border);
 }
-.app-header h1 { font-size: 1.3rem; margin: 0; }
+.app-header h1 { font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+.app-header .brand-icon { display: block; border-radius: 6px; }
 .header-status { display: flex; align-items: center; gap: 0.4rem; }
 .user-label { margin-left: auto; font-size: 0.9rem; color: #555; }
 
@@ -105,6 +106,16 @@ button:hover { filter: brightness(1.1); }
 }
 .badge-online { background: #d3f9d8; color: var(--ok); }
 .badge-offline { background: #ffe3e3; color: var(--err); }
+.badge-conflict { background: #ffe3e3; color: var(--err); }
+.conflict-banner {
+  margin: 0.75rem 1.5rem 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--err);
+  border-radius: 6px;
+  background: #ffe3e3;
+  color: var(--err);
+  font-weight: 600;
+}
 
 .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0 1.5rem; background: var(--card); border-bottom: 1px solid var(--border); }
 .tab {
@@ -258,6 +269,8 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 [data-theme='sombre'] .hint { color: #aab2c5; }
 [data-theme='sombre'] .badge-online { background: #14532d; color: #4ade80; }
 [data-theme='sombre'] .badge-offline { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .badge-conflict { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .conflict-banner { background: #5b1f1f; color: #f87171; }
 [data-theme='sombre'] .login-actions button[type="button"] { background: #4b5568; }
 [data-theme='sombre'] button { color: #14161c; }
 [data-theme='sombre'] td.editable:hover { background: #2a3350; }
@@ -266,6 +279,22 @@ input.cell-error, select.cell-error { border-color: var(--err); outline: 2px sol
 
 .form-error { color: var(--err); min-height: 1.2em; margin: 0.2rem 0; font-size: 0.9rem; }
 .hint { color: #555; font-size: 0.85rem; }
+
+kbd {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--card);
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.75;
+  margin-left: 0.3rem;
+}
+[data-theme='sombre'] kbd { background: #262b3a; }
 
 /* EF-13/EF-14 : sous-sections Traitement et liste des documents */
 .sub-tabs { margin-bottom: 1rem; }
@@ -377,7 +406,10 @@ td.liasse-delta { color: #b45309; font-weight: 600; }
 }
 [data-theme='sombre'] .login-main { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
 .login-main h1 { font-size: 1.5rem; margin-top: 0; margin-bottom: 1.5rem; text-align: center; }
+.login-logo { display: block; margin: 0 auto 1rem; }
+.login-hero { display: block; width: 100%; height: auto; margin: 0 auto 1.25rem; }
 .login-main input { font-size: 1rem; padding: 0.65rem 0.75rem; }
 .login-main button { padding: 0.65rem 1.2rem; font-weight: 600; }
 .login-main .login-actions { margin-top: 0.3rem; }
 .login-main #message { text-align: center; }
+#powens-webview-overlay:not([hidden]) { display: flex; }

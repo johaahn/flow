@@ -49,6 +49,8 @@
 | 2.18 | 2026-12-14 | Flow | Ajout EF-31 : ergonomie générale de l'IHM (confirmations de suppression, états vides, compteur de résultats, formatage fr-FR, navigation clavier des onglets + raccourcis Ctrl+1..9, lien d'évitement, export CSV de la vue filtrée, états de chargement) |
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
+| 2.30 | 2026-12-15 | Flow | Ajout EF-41 : TVA intracommunautaire — détection contrepartie UE (n° TVA/code pays), autoliquidation achat UE (44552 débit / 4452 crédit, fournisseur soldé au HT), flag `intracom`, agrégation TVA (tva_due_intracom, TVA à payer = collectée + due intracom − déductible) (V-INTRA-1/2) |
+| 2.102 | 2026-12-21 | Flow | Ajout EF-42 : lettrage banque↔facture bidirectionnel, porté par les écritures (`lettre_avec`/`lettre_montant`/`lettre_statut` sur lignes/écritures, pas de store dédié) — listing de lettrage dédié sous les lignes proposées, priorité « référence » (libellé bancaire contenant la réf. facture), validation en deux temps : écriture validée d'abord, lettrage validé ensuite (V-LET-1…4) |
 | 2.29 | 2026-12-15 | Flow | Pipeline d'import unique `app/static/js/import-pipeline.js` (Banque PDF, Facture-X XML/PDF, Notes de frais, SuperPDP) : document toujours attaché (`documents` + `document_id` sur lignes -> écriture, lien PJ) ; niveaux d'affectation précisés : facture/note de frais = GROUPE (document), relevé bancaire = LIGNE du relevé (V-PIPE-1) |
 | 2.28 | 2026-12-15 | Flow | Précision EF-39 (read-only SuperPDP) : Flow ne pousse AUCUN statut vers la plateforme ; en revanche la compta s'adapte aux changements lus — facture refusée/rejetée (fr:210/fr:213) → lignes du groupe en statut 'erreur' + écritures du groupe en etat='erreur' (hors traitements, EF-30), fr:212 payée → affiché seulement (V-PDP-2) |
 | 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
@@ -121,6 +123,15 @@
 | 2.90 | 2026-12-18 | Flow | Ajout **EF-51** : connecteurs API dual-mode — mode `own` (identifiants fournis par l'utilisateur, comportement historique) vs mode `flow` (provisionnement par l'app « master » de Flow) ; en mode `flow` les tokens reçus sont stockés **uniquement dans le coffre chiffré client**, zéro rétention serveur |
 | 2.91 | 2026-12-20 | Flow | Ajout **EF-52** : pipeline documentaire multimodal configurable — proxy zéro rétention `POST /api/documents/extract` (`app/vision.py`) où le LLM reçoit l'image des pages **et** la sortie OCR (ancrage factuel) ; OCR optionnel (`ocr=off` → VLM pur) ; backends au choix : local (PaddleOCR + llama.cpp) ou Mistral API (`MISTRAL_API_KEY`, `FLOW_OCR_BACKEND`/`FLOW_LLM_BACKEND=mistral`, OCR via `/v1/ocr`, VLM via chat completions) ; outil d'évaluation hors ligne `tools/eval_pipeline.py` (FEC expert = ground truth, PieceRef = nom de fichier, répertoire `<docs>/<client>/<annee>/*.pdf`, score_global = 0,5×F1_lignes + 0,5×couverture_docs) ; spec : `docs/traitements/evaluation-ocr-llm.md` ; tests `tests/test_eval_pipeline.py` (12 tests, 65/65 pytest) |
 | 2.92 | 2026-12-20 | Flow | Ajout **EF-53** : toutes les actions aboutissant à une écriture passent par un module central de **propositions d'actions** validées par l'expert — store `actions_proposees` (`app/static/js/propositions.js`) : dédup/obsolescence par clé métier (tiers = SIRET/nom, compte = n°, écriture = clé FEC), `insert_tiers`/`update_tiers` avec tous les champs légaux de la pièce, `depend_de`/`remplace`, validation = seul endroit où `etat='valide'` (MCP interdit de valider : `corriger_proposition` refuse `valide`) ; modules concernés : banque Powens, SuperPDP, fichiers PDF/XML, notes de frais, connecteurs Drive, import FEC N-1 (double écriture temporaire avec `releve_lignes`) ; LLM pur côté client `llm-ecritures.js` + skills `llm-skills.js` ; MCP Electron : `list_tiers`, `list_ecritures` filtré + `fec_text`, `lire_historique_fec`, `lire_document`, `list_propositions`, `corriger_proposition` ; benchmark `tools/benchmark_llm.py` + mock MCP `tools/benchmark_mcp.py` (pass 1 sans passé, corrections manuelles, pass 2 avec FEC N filtré `date >= date_ref`) ; vue Propositions (onglet + `propositions-ui.js`) ; spec : `docs/traitements/propositions-actions.md` ; tests : 71/71 pytest + 484/484 Vitest |
+| 2.93 | 2026-12-20 | Flow | Ajout **EF-67** : normalisation des imports image/PDF (DPI max = ebooks 150, taille max A4 multipage, image réduite au stockage et avant injection LLM si limite d'octets) + visionneuse de pièce justificative embarquée (popup déplaçable sur un autre écran, mise à jour dynamiquement à la sélection d'une écriture) |
+| 2.94 | 2026-12-20 | Flow | EF-53 suite : options OCR/LLM configurables dans le benchmark — `--ocr text|auto|paddle|mistral` (Mistral OCR API câblé, hébergement UE) servi par le MCP mock `lire_document` ; `--llm` avec registre `LLM_REGISTRY` (mock, mistral-vlm/mistral-text via API, smolvlm2-2b/500m, smollm2-360m text-only, qwen2.5-vl-3b en local HF) : l'image n'est envoyée au LLM que si le modèle est multimodal ; comparatif 2026 dans `docs/traitements/ocr-options.md` ; tests 11/11 `test_benchmark_llm.py` |
+| 2.95 | 2026-12-20 | Flow | EF-53 suite : téléchargement automatique des poids des modèles locaux HF (`app.models.ensure_hf_model`, snapshot huggingface_hub dans `--models-dir`/`FLOW_MODELS_DIR`, cache `config.json`) — exécution 100 % locale ensuite pour les petits modèles (smolvlm2, smollm2, qwen2.5-vl), API distante pour mistral-vlm/mistral-text ; tests 78/78 pytest |
+| 2.96 | 2026-12-21 | Flow | Ajout **EF-68** (fusion de la branche `vibe/ef32-conflits-merge-db2750`, ex-EF-32 de la branche) : détection des conflits de merge en local — écriture déplacée sur le compte d'attente 471 (créé si absent), état `conflit` + `merge_error` (`conflit_modification` / `conflit_suppression` / `conflit_doublon`), opération locale conservée en file d'attente, notification (bannière + compteur + vue dédiée « Conflits » avec choix local/distant) |
+| 2.97 | 2026-12-21 | Flow | Ajout **EF-69** : multi-serveurs de synchro (app Electron) — serveurs configurables persistés dans le store chiffré (onglet « Serveurs de synchro »), synchro relais séquentielle de tous les serveurs avec hash suivi par serveur ; version d'API vault exposée publiquement (`GET /api/version` : `api_version`/`min_api_version`, indépendante de la version logicielle) et **refus de connexion à tout serveur d'api_version inférieure au minimum** (check avant login) ; conflits de merge EF-68 appliqués quel que soit le serveur d'origine de l'action distante |
+| 2.98 | 2026-12-21 | Flow | **Règle d'architecture absolue ajoutée en section 1** : aucune différence web / Electron (mêmes templates, mêmes statiques, même IndexedDB côté renderer) — la seule différence admise est le serveur MCP local ; journal des commits unifié (sync_log IndexedDB des deux côtés) |
+| 2.99 | 2026-12-21 | Flow | Restauration propagée : `POST /api/restore/<id>?client=<client>` recopie à l'aveugle le snapshot restauré comme blob courant du client (hash mis à jour) — propagation par SSE/polling vers les autres postes (pull + merge EF-68) et, côté app Electron, push immédiat du blob restauré vers tous les serveurs configurés (relais multi-serveurs) ; test `test_restore_est_par_client_et_propage_par_pull` |
+| 2.100 | 2026-12-21 | Flow | **Plusieurs « gits »** : un journal principal (`sync_log` avec `client=null` : clients & données indépendantes des clients) + un journal par client (`client=<id>`, tagué via `setCurrentClient`) — la vue Historique affiche les deux (journal du client sélectionné + journal principal). **Rollback serveur réservé au rôle expert-comptable** (administrateur aussi) : `POST /api/restore/<id>` renvoie 403 pour comptable/client — un reset complet du serveur sur un client n'est possible que par l'expert-comptable, les autres utilisateurs ayant des modifs sur ce client étant protégés par la détection de conflits EF-68 à la re-synchro |
+| 2.101 | 2026-12-21 | Flow | **EF-41 implémentée** (design simplifié) : pas de store d'historique de taux — chaque écriture porte `devise` + `montant_devise` + `taux_change` (montant EUR calculé au taux BCE à l'import) ; cours récupérés EN LIGNE (BCE via Frankfurter) au traitement si besoin ; écarts de clôture 476/477 et de règlement 666/767 générés en écritures OD **brouillon** (validation expert, vue Écritures) ; colonne Devise dans la grille Écritures |
 
 ## 1. Contexte
 
@@ -140,6 +151,18 @@ permet seulement d'ajouter et de supprimer des écritures.
 > côté serveur, utilisées par l'analyse hors ligne) et les proxys zéro rétention.
 > Toute exigence métier (EF-xx) s'implémente donc en JS client + tests Vitest, et sa spec
 > doit dire « côté client » — ne jamais prévoir d'endpoint serveur métier.
+
+> **RÈGLE D'ARCHITECTURE ABSOLUE — aucune différence web / Electron** : l'app Electron
+> (EF-24) rend **les mêmes templates et les mêmes fichiers statiques** que la version web,
+> et le renderer Electron (Chromium) utilise le **même code JS et le même IndexedDB**
+> (`app/static/js/db-local.js`, schéma identique) que le navigateur. Aucune fonctionnalité,
+> vue, store ou format de données ne doit exister dans une seule des deux versions : pas de
+> branche « Electron uniquement » dans le code métier ou l'UI. **La seule différence admise
+> est le serveur MCP local** (`electron/mcp-server.js` + pont IPC `flow:*` pour le vault
+> chiffré de synchro et la configuration des serveurs), qui n'existe que parce que le
+> process main Node possède des capacités qu'un navigateur n'a pas. Conséquence concrète :
+> le journal des commits (`sync_log`) se lit via IndexedDB des deux côtés, la synchro multi-
+> serveurs reste une config de l'app Electron mais le protocole vault est identique.
 
 ## 2. Objectifs
 
@@ -929,6 +952,16 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   mouvement a sa propre proposition libellé→compte, et chaque ligne du relevé devient
   une écriture mono-ligne, distincte d'une ligne d'écriture comptable d'une facture).
   *Vérifié par* : tests Vitest (proposition groupe vs ligne).
+### EF-41 — TVA intracommunautaire (V-INTRA-1/2)
+- **V-INTRA-1** — À l'import d'une **facture d'achat**, si la contrepartie est **UE hors FR**
+  (`estIntracom` : préfixe du n° TVA ou code pays UE ≠ FR), le groupe est marqué
+  `intracom` et l'autoliquidation est générée : ligne TVA au **44552 (débit)** + ligne
+  **4452 (TVA due intracommunautaire, crédit)** ; le fournisseur (401) est soldé au **HT**
+  (la TVA UE n'est pas payée au fournisseur). Groupe équilibré (somme = 0).
+  *Vérifié par* : tests Vitest (détection DE/ES vs FR, 4 lignes équilibrées).
+- **V-INTRA-2** — Vue TVA : `tva_deductible` inclut 44566/44571 **et 44552** ;
+  `tva_due_intracom` = solde crédit 4452 ; **TVA à payer = collectée (4457) + due
+  intracom (4452) − déductible**. *Vérifié par* : test Vitest de `tva()`.
 - **V-PDP-2 (read-only SuperPDP)** — Flow **ne pousse jamais** de statut vers SuperPDP
   (aucun POST de statut côté client). À l'inverse, la **compta s'adapte** aux changements
   d'état lus lors du rafraîchissement : facture **refusée ou rejetée** (`fr:210`,
@@ -938,6 +971,26 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   ou remise en état) ; facture **payée** (`fr:212`) → affichée dans « Statut PDP »,
   sans écriture supplémentaire. *Vérifié par* : test Vitest (fr:210 → lignes + écritures
   en erreur, comptage par groupe).
+
+### EF-42 — Lettrage banque ↔ facture (appairage d'écritures, bidirectionnel)
+- **V-LET-1** — Le lettrage est porté par les **écritures** (champs `lettre_avec`
+  (ecriture_num/groupe de la facture), `lettre_montant`, `lettre_statut`
+  `propose|valide|refuse`, `lettre_type` `exact|partiel|multiple`) sur les lignes et
+  recopié sur les écritures — **aucun store dédié**. *Vérifié par* : tests Vitest.
+- **V-LET-2** — **Bidirectionnel** : facture arrivée avant le relevé → à l'import du groupe,
+  matching sur les lignes bancaires existantes (même tiers, crédit, ±90 j, non lettrées) ;
+  relevé arrivé avant la facture → à l'import de la ligne, matching sur les factures
+  ouvertes (solde restant > 0). Types : `exact` (±0,01 €), `partiel`, `multiple` (somme de
+  lignes = solde). *Vérifié par* : tests Vitest (les deux sens, partiel, multiple, hors fenêtre).
+- **V-LET-3** — **« Valider » une ligne = valider l'écriture ET le lettrage** (même geste) :
+  l'écriture bancaire (journal BQ) est insérée avec `lettre_avec` et `lettre_statut='valide'` ;
+  l'écriture facture n'est pas modifiée (compta figée). Boutons « ✓ lettrer » / « ✗ » pour
+  valider/refuser une proposition sans créer d'écriture. *Vérifié par* : tests + E2E.
+- **V-LET-4** — Solde facture = TTC (ligne tiers) − lettrages validés ; si la facture est
+  refusée côté PDP (fr:210/213), ses lettrages repassent à `refuse` (V-PDP-2).
+  *Vérifié par* : tests Vitest (`refuserLettragesDuGroupe`).
+- Implémentation : `app/static/js/lettrages.js`, câblage dans `import-pipeline.js` (les deux
+  sens à l'import), colonne « Lettré » + actions dans `renderLignes` (`main.js`).
 
 ### EF-37 — Lien facture validée → vue Écritures de l'opération (V-LIEN-2)
 - **V-LIEN-2a** — À côté de chaque ligne/facture possédant un `groupe_id`, la grille des
@@ -1342,3 +1395,55 @@ OAuth2 contre un jeton et le remet au navigateur ; celui-ci appelle TELEDEC dire
   zéro rétention, comme EF-49) : les secrets d'app restent en variables d'environnement,
   les tokens ne transitent qu'une fois vers le client. *Vérifié par* : test pytest — aucune
   écriture en base/fichier après échange de code.
+
+### EF-67 — Normalisation des imports image/PDF et visionneuse de pièce justificative embarquée
+
+- **V-IMG-1** — Les imports acceptent **PDF, PNG, JPG/JPEG et WebP** (inputs fichier + pipeline `importerFichiers`). *Vérifié par* : test Vitest — filtre d'acceptation et branche image du pipeline.
+- **V-IMG-2** — **DPI max = celui des ebooks (150 dpi)** ; **taille max = A4 (multipage)** : une image ne peut dépasser 1240×1754 px (A4 à 150 dpi). Le rendu serveur des PDF est déjà plafonné à 150 dpi / 5 pages (`vision.py`). *Vérifié par* : test Vitest — `dimensionsCible` (ratio conservé, jamais de grossissement, plafond A4).
+- **V-IMG-3** — **Au stockage**, l'image qui dépasse le plafond est **réduite** (homothétie sous plafond A4 puis qualité/dimensions décroissantes sous le plafond d'octets de stockage 1 Mo) avant d'être écrite dans le store `documents` (champ `reduit`). Un PDF supérieur à 1 Mo est refusé avec un message explicite. *Vérifié par* : test Vitest — `normaliserPiecePourStockage` (plafond d'octets, refus PDF trop gros).
+- **V-IMG-4** — **Avant injection LLM/OCR**, l'image est encore réduite si elle dépasse la limite d'octets LLM (2 Mo) : le blob envoyé au proxy zéro rétention `/api/banque/ocr` est la version normalisée, jamais le fichier original si celui-ci dépasse la limite. *Vérifié par* : test Vitest — `normaliserPourLlm` + test du pipeline (fetch bouchonné reçoit le blob réduit).
+- **V-VIS-1** — Une **visionneuse embarquée** affiche la pièce justificative : dès qu'on **sélectionne une écriture** (clic sur sa ligne dans la grille Écritures, ou lien « PJ »), la pièce s'affiche. *Vérifié par* : test Vitest — `onRowClick` de la grille et handler `pj://` appellent `afficherPieceJustificative`.
+- **V-VIS-2** — La visionneuse s'active comme une **popup** (fenêtre nommée `flow-visionneuse`, déplaçable sur un autre écran), pas comme un onglet interne. *Vérifié par* : test Vitest — `ouvrirVisionneuse` utilise `window.open('', 'flow-visionneuse', …)`.
+- **V-VIS-3** — Si la popup est **déjà ouverte**, sélectionner une autre écriture la **met à jour dynamiquement** (postMessage du blob, sans rouvrir de fenêtre ni d'onglet). *Vérifié par* : test Vitest — second appel à `afficherPieceJustificative` poste un message sur la même fenêtre sans réouvrir.
+### EF-68 — Détection des conflits de merge en local et compte d'attente 471
+
+Lors du merge (pull des actions serveur, EF-18), une action distante peut entrer en conflit
+avec une **opération locale non encore synchronisée** (présente dans `change_blocks`).
+Jusqu'ici ces cas étaient traités silencieusement (LWW / no-op). EF-32 rend le conflit
+**visible et traçable** :
+
+- **Types de conflit détectés** (champ `merge_error` de l'écriture) :
+  - `conflit_modification` : la même écriture a été modifiée des deux côtés (update local
+    + update distant) ;
+  - `conflit_suppression` : une écriture modifiée localement a été supprimée à distance
+    (ou inversement) ;
+  - `conflit_doublon` : deux ajouts identiques (même contenu canonique) côté local et distant.
+- **Comportement en cas de conflit** : l'état local de l'écriture est **conservé** (pas
+  d'écrasement silencieux), l'écriture passe à l'état **`conflit`** avec `merge_error` renseigné,
+  et elle est **déplacée sur le compte d'attente 471** du PCG (« Comptes d'attente », créé
+  automatiquement dans le plan comptable local s'il est absent, via un bloc `insert_compte`
+  synchronisable). Pour `conflit_suppression` (update distant sur une écriture supprimée
+  localement) et `conflit_doublon` (insert identique des deux côtés), il n'y a pas d'écriture
+  locale à marquer : **l'écriture distante est (re)créée directement en état `conflit` sur le
+  compte 471**. L'opération locale reste dans la file d'attente (`change_blocks`) :
+  elle n'est pas perdue et sera poussée à la prochaine synchro une fois le conflit traité.
+- **Notification de l'utilisateur** (trois niveaux) :
+  - une **bannière** en haut de la vue Écritures signale le nombre de conflits détectés ;
+  - le **compteur** de conflits est affiché à côté du badge `sync-status` (EF-29) ;
+  - une **vue dédiée « Conflits »** liste chaque écriture en conflit avec le type de problème
+    (`merge_error`) et permet de choisir la résolution (garder la version locale ou la version
+    distante).
+- **V-CFL-1** — Un update distant sur une écriture modifiée localement passe l'écriture en
+  `etat='conflit'`, `merge_error='conflit_modification'`, compte 471. *Vérifié par* : test
+  unitaire client (`merge.test.js`).
+- **V-CFL-2** — Un update distant sur une écriture supprimée localement produit
+  `merge_error='conflit_suppression'` et **recrée l'écriture distante en état `conflit` sur
+  le compte 471** (et inversement pour une suppression distante d'une écriture modifiée
+  localement, qui marque l'écriture locale). *Vérifié par* : test unitaire client.
+- **V-CFL-3** — Un insert distant identique à un insert local produit
+  `merge_error='conflit_doublon'` et **crée l'écriture distante en état `conflit` sur le
+  compte 471**. *Vérifié par* : test unitaire client.
+- **V-CFL-4** — Le compte 471 est créé automatiquement s'il est absent du plan local.
+  *Vérifié par* : test unitaire client.
+- **V-CFL-5** — Bannière + compteur + vue dédiée affichent les conflits. *Vérifié par* :
+  tests Vitest UI / E2E.

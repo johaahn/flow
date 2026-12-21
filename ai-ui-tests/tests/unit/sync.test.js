@@ -10,6 +10,7 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
   loadAll: async () => {},
   getSchemaVersion: () => 11,
   clearChanges: async () => { state.cleared = true; },
+  setLogClient: () => {},
 }));
 vi.mock('../../../app/static/js/crypto-client.js', () => ({
   encryptJson: async () => 'BLOB',

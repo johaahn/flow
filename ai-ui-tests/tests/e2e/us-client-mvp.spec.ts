@@ -6,6 +6,7 @@
 // Le compte client est créé via l'API admin (rôle « client »), puis connexion directe.
 
 import { test, expect, Page } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -89,7 +90,7 @@ test('US-CLIENT-DASH-1 : le dashboard affiche solde, CA, charges, TVA due du moi
     });
     await commerce.validerFactureOut(r.doc.id);
   });
-  await page.locator('#tab-dashboard').click();
+  await clickTab(page, 'tab-dashboard');
   await expect(page.locator('#dash-ca')).toContainText('1 000,00');
   await expect(page.locator('#dash-tva')).toContainText('200,00');
   await expect(page.locator('#dash-a-encaisser')).toContainText('1 200,00');
@@ -97,7 +98,7 @@ test('US-CLIENT-DASH-1 : le dashboard affiche solde, CA, charges, TVA due du moi
 
 test('US-CLIENT-DASH-2 : le prévisionnel 30/60/90 j est affiché', async ({ page }) => {
   await loginAsClient(page, 'dash2');
-  await page.locator('#tab-dashboard').click();
+  await clickTab(page, 'tab-dashboard');
   await expect(page.locator('#dash-prev-30')).not.toBeEmpty();
   await expect(page.locator('#dash-prev-60')).not.toBeEmpty();
   await expect(page.locator('#dash-prev-90')).not.toBeEmpty();
@@ -109,7 +110,7 @@ test('US-CLIENT-DASH-3 : les alertes stock remontent sur le dashboard', async ({
     const cat = await import('/static/js/catalogue.js');
     await cat.creerProduit({ type: 'marchandise', nom: 'Widget rupture', prix_ht: 100, stock_qty: 1, stock_alerte: 3 });
   });
-  await page.locator('#tab-dashboard').click();
+  await clickTab(page, 'tab-dashboard');
   await expect(page.locator('#dash-alertes')).toContainText('Widget rupture');
 });
 
@@ -118,7 +119,7 @@ test('US-CLIENT-DASH-3 : les alertes stock remontent sur le dashboard', async ({
 test('US-CLIENT-DOC-1 : créer une facture de vente via la modale (totaux TTC en direct)', async ({ page }) => {
   await loginAsClient(page, 'doc1');
   await creerTiersClient(page);
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#btn-nouvelle-facture-out').click();
   await expect(page.locator('#modal-document')).toBeVisible();
   await page.locator('#doc-tiers').selectOption({ label: 'ACME SARL' });
@@ -149,7 +150,7 @@ test('US-CLIENT-DOC-2 : valider une facture out -> statut Envoyée + écritures 
     });
     window.__docId = r.doc.id;
   });
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('.doc-valider').click();
   await expect(page.locator('#doc-com-table')).toContainText('Envoyée');
   const docId = await page.evaluate(() => (window as any).__docId);
@@ -172,7 +173,7 @@ test('US-CLIENT-DOC-3 : convertir un devis en facture (statut Converti, lien con
     });
     window.__devisId = r.doc.id;
   });
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#subtab-doc-devis').click();
   await expect(page.locator('#doc-com-table')).toContainText('DEV-');
   await page.locator('.doc-convertir').click();
@@ -200,7 +201,7 @@ test('US-CLIENT-DOC-4 : le PDF de la facture est téléchargé localement', asyn
       lignes: [{ description: 'Vente', qty: 1, prix_ht: 100, tva_taux: 20 }],
     });
   });
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   const dl = page.waitForEvent('download');
   await page.locator('.doc-pdf').click();
   const download = await dl;
@@ -223,7 +224,7 @@ test('US-CLIENT-DOC-5 : une facture échue passe En retard et la relance est enr
     await commerce.validerFactureOut(r.doc.id);
     window.__docId = r.doc.id;
   });
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await expect(page.locator('#doc-com-table')).toContainText('En retard');
   await page.locator('.doc-relancer').click();
   // le handler du clic est async : on pollenche la persistance des relances
@@ -241,7 +242,7 @@ test('US-CLIENT-DOC-5 : une facture échue passe En retard et la relance est enr
 
 test('US-CLIENT-TIER-1 : créer un client via le formulaire (IBAN, délai, compte 411 auto)', async ({ page }) => {
   await loginAsClient(page, 'tier1');
-  await page.locator('#tab-tiers').click();
+  await clickTab(page, 'tab-tiers');
   await page.locator('#tr-nom').fill('Client UI SARL');
   await page.locator('#tr-siret').fill('98765432100010');
   await page.locator('#tr-email').fill('ui@client.fr');
@@ -256,7 +257,7 @@ test('US-CLIENT-TIER-1 : créer un client via le formulaire (IBAN, délai, compt
 
 test('US-CLIENT-TIER-2 : le sous-onglet fournisseurs crée des tiers en compte 401', async ({ page }) => {
   await loginAsClient(page, 'tier2');
-  await page.locator('#tab-tiers').click();
+  await clickTab(page, 'tab-tiers');
   await page.locator('#subtab-tiers-fournisseurs').click();
   await page.locator('#tr-nom').fill('Fournisseur UI');
   await page.locator('#tr-iban').fill('FR7630006000011234567890189');
@@ -268,7 +269,7 @@ test('US-CLIENT-TIER-2 : le sous-onglet fournisseurs crée des tiers en compte 4
 test('US-CLIENT-TIER-3 : archiver un tiers le retire de la liste', async ({ page }) => {
   await loginAsClient(page, 'tier3');
   await creerTiersClient(page, 'Tiers Archive');
-  await page.locator('#tab-tiers').click();
+  await clickTab(page, 'tab-tiers');
   await expect(page.locator('#tiers-client-table')).toContainText('Tiers Archive');
   await page.locator('.tiers-archiver').click();
   await expect(page.locator('#tiers-client-table')).not.toContainText('Tiers Archive');
@@ -278,7 +279,7 @@ test('US-CLIENT-TIER-3 : archiver un tiers le retire de la liste', async ({ page
 
 test('US-CLIENT-CAT-1 : créer un service avec prix HT et TVA', async ({ page }) => {
   await loginAsClient(page, 'cat1');
-  await page.locator('#tab-catalogue').click();
+  await clickTab(page, 'tab-catalogue');
   await page.locator('#cat-nom').fill('Conseil hourly');
   await page.locator('#cat-desc').fill('Prestation de conseil');
   await page.locator('#cat-prix').fill('800');
@@ -290,7 +291,7 @@ test('US-CLIENT-CAT-1 : créer un service avec prix HT et TVA', async ({ page })
 
 test('US-CLIENT-CAT-2 : créer une marchandise avec stock et seuil d\'alerte', async ({ page }) => {
   await loginAsClient(page, 'cat2');
-  await page.locator('#tab-catalogue').click();
+  await clickTab(page, 'tab-catalogue');
   await page.locator('#subtab-cat-marchandises').click();
   await page.locator('#cat-nom').fill('Widget stocké');
   await page.locator('#cat-prix').fill('100');
@@ -304,7 +305,7 @@ test('US-CLIENT-CAT-2 : créer une marchandise avec stock et seuil d\'alerte', a
 
 test('US-CLIENT-CAT-3 : anti-doublon sur le nom et archivage', async ({ page }) => {
   await loginAsClient(page, 'cat3');
-  await page.locator('#tab-catalogue').click();
+  await clickTab(page, 'tab-catalogue');
   await page.locator('#cat-nom').fill('Service doublon');
   await page.locator('#btn-cat-creer').click();
   await expect(page.locator('#catalogue-table')).toContainText('Service doublon');
@@ -319,7 +320,7 @@ test('US-CLIENT-CAT-3 : anti-doublon sur le nom et archivage', async ({ page }) 
 
 test('US-CLIENT-BNQ-1 : la configuration Powens est stockée localement avec le scope AIS-only', async ({ page }) => {
   await loginAsClient(page, 'bnq1');
-  await page.locator('#tab-banque').click();
+  await clickTab(page, 'tab-banque');
   await expect(page.locator('#banque-scope')).toContainText('accounts transactions');
   await expect(page.locator('#banque-scope')).toContainText('jamais « payments »');
   await page.locator('#pw-base').fill('https://api.powens.com');
@@ -349,7 +350,7 @@ test('US-CLIENT-BNQ-3 : sans connexion OAuth, la synchro affiche « Non connect�
     const pw = await import('/static/js/banque-powens.js');
     await pw.saveConfig({ base_url: 'https://api.powens.com', client_id: 'c', client_secret: 's', redirect_uri: 'http://127.0.0.1:5001/' });
   });
-  await page.locator('#tab-banque').click();
+  await clickTab(page, 'tab-banque');
   await page.locator('#btn-pw-sync').click();
   await expect(page.locator('#banque-erreur')).toContainText('Non connecté');
 });
@@ -358,7 +359,7 @@ test('US-CLIENT-BNQ-3 : sans connexion OAuth, la synchro affiche « Non connect�
 
 test('US-CLIENT-NF-1 : soumettre une photo de justificatif crée une note « proposée »', async ({ page }) => {
   await loginAsClient(page, 'nf1');
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await page.locator('#nf-photo').setInputFiles({ name: 'recu.png', mimeType: 'image/png', buffer: PNG_1x1 });
   await page.locator('#btn-nf-import').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('propose');
@@ -366,7 +367,7 @@ test('US-CLIENT-NF-1 : soumettre une photo de justificatif crée une note « pro
 
 test('US-CLIENT-NF-2 : la même photo soumise deux fois est rejetée (anti-doublon hash)', async ({ page }) => {
   await loginAsClient(page, 'nf2');
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await page.locator('#nf-photo').setInputFiles({ name: 'recu.png', mimeType: 'image/png', buffer: PNG_1x1 });
   await page.locator('#btn-nf-import').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('propose');
@@ -382,7 +383,7 @@ test('US-CLIENT-NF-3 : valider une note génère les écritures 6xx/4456/421', a
     const r = await nf.soumettreNoteFrais({ photoHash: 'hash-e2e-nf3', montant_ttc: 110, tva_taux: 10, date: new Date().toISOString().slice(0, 10), categorie: 'Repas' });
     window.__nfId = r.note.id;
   });
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await expect(page.locator('#notefrais-client-table')).toContainText('110,00');
   await page.locator('.nf-valider').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('valide');
@@ -397,7 +398,7 @@ test('US-CLIENT-NF-3 : valider une note génère les écritures 6xx/4456/421', a
 test('US-CLIENT-NF-4 : import PC d\'une image (sans capture) crée une note avec hash SHA-256', async ({ page }) => {
   await loginAsClient(page, 'nf4');
   // import « PC » : un fichier image quel que soit son nom, via le même champ
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await page.locator('#nf-photo').setInputFiles({ name: 'scan-justificatif.jpg', mimeType: 'image/jpeg', buffer: PNG_1x1 });
   await page.locator('#btn-nf-import').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('propose');
@@ -426,7 +427,7 @@ test('US-CLIENT-NF-6 : usage réel — photo prise, OCR indisponible (501), note
   await loginAsClient(page, 'nf6');
   // Pas de mock : dans ce bac à sable le proxy OCR répond 501 (poids non installés),
   // exactement comme un poste hors ligne. La note doit quand même être créée.
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await page.locator('#nf-photo').setInputFiles({ name: 'photo-recu.png', mimeType: 'image/png', buffer: PNG_1x1 });
   await page.locator('#btn-nf-import').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('propose');
@@ -440,7 +441,7 @@ test('US-CLIENT-NF-6 : usage réel — photo prise, OCR indisponible (501), note
     n.categorie = 'Repas';
     await db.put('notesfrais', n);
   });
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await page.locator('.nf-valider').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('valide');
   const ecritures = await mod(page, '/static/js/db-local.js', `(m) => m.getAll('ecritures')`);
@@ -458,7 +459,7 @@ test('US-CLIENT-NF-7 : retour OCR mocké du proxy pré-remplit montant et catég
       lignes: [{ source: 'recu-ocr.png', date: '2026-03-10', libelle: 'Repas client', montant: 25.5 }],
     }),
   }));
-  await page.locator('#tab-notefrais-client').click();
+  await clickTab(page, 'tab-notefrais-client');
   await page.locator('#nf-photo').setInputFiles({ name: 'recu-ocr.png', mimeType: 'image/png', buffer: PNG_1x1 });
   await page.locator('#btn-nf-import').click();
   await expect(page.locator('#notefrais-client-table')).toContainText('25,50');
@@ -467,7 +468,7 @@ test('US-CLIENT-NF-7 : retour OCR mocké du proxy pré-remplit montant et catég
 
 test('US-CLIENT-MSG-1 : envoyer un message à l\'expert-comptable depuis l\'espace client', async ({ page }) => {
   await loginAsClient(page, 'msg1');
-  await page.locator('#tab-messages').click();
+  await clickTab(page, 'tab-messages');
   await page.locator('#msg-body').fill('Bonjour, où en est ma liasse ?');
   await page.locator('#btn-msg-envoyer').click();
   await expect(page.locator('#messages-list')).toContainText('Bonjour, où en est ma liasse ?');
@@ -509,7 +510,7 @@ test('US-DEVIS-PDF-1 : le PDF d\'un devis est téléchargé localement (EF-55)',
       lignes: [{ description: 'Prestation', qty: 1, prix_ht: 500, tva_taux: 20 }],
     });
   });
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#subtab-doc-devis').click();
   const dl = page.waitForEvent('download');
   await page.locator('.doc-pdf').first().click();
@@ -557,7 +558,7 @@ test('US-CLIENT-PAY-1 : payer une facture "in" -> statut Payée + écritures 401
   expect(debits.some((n) => String(n).startsWith('401'))).toBe(true);
   expect(credits.some((n) => String(n).startsWith('512'))).toBe(true);
   // UI : sous-onglet "Factures reçues", la facture apparaît Payée
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#subtab-doc-in').click();
   await expect(page.locator('#doc-com-table')).toContainText(/pay/i);
 });
@@ -581,7 +582,7 @@ async function creerDevisEtTelecharger(page: Page) {
       lignes: [{ description: 'Prestation', qty: 1, prix_ht: 200, tva_taux: 20 }],
     });
   });
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#subtab-doc-devis').click();
   const dl = page.waitForEvent('download');
   await page.locator('.doc-pdf').first().click();
@@ -591,7 +592,7 @@ async function creerDevisEtTelecharger(page: Page) {
 // EF-64 V-THEME-1 : thème personnalisé -> couleur + police présentes dans le PDF.
 test('US-CLIENT-THEME-1 : thème personnalisé (couleur #ff0000, police times) présent dans le PDF (EF-64)', async ({ page }) => {
   await loginAsClient(page, 'theme1');
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#doc-personnalisation summary').click();
   await page.locator('#pdf-couleur').fill('#ff0000');
   await page.locator('#pdf-police').selectOption('times');
@@ -623,7 +624,7 @@ test('US-CLIENT-THEME-3 : couleur invalide refusée par la validation (EF-64)', 
 // EF-65 V-LOGO-1 : logo PNG uploadé -> embarqué dans le PDF (XObject image FlateDecode).
 test('US-CLIENT-LOGO-1 : logo PNG uploadé embarqué dans le PDF (EF-65)', async ({ page }) => {
   await loginAsClient(page, 'logo1');
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#doc-personnalisation summary').click();
   await page.locator('#pdf-logo').setInputFiles({
     name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(PNG_1PX, 'base64'),
@@ -638,7 +639,7 @@ test('US-CLIENT-LOGO-1 : logo PNG uploadé embarqué dans le PDF (EF-65)', async
 // EF-65 V-LOGO-2 : fichier > 500 Ko -> refus explicite, rien en base.
 test('US-CLIENT-LOGO-2 : logo > 500 Ko refusé (EF-65)', async ({ page }) => {
   await loginAsClient(page, 'logo2');
-  await page.locator('#tab-documents').click();
+  await clickTab(page, 'tab-documents');
   await page.locator('#doc-personnalisation summary').click();
   await page.locator('#pdf-logo').setInputFiles({
     name: 'gros.png', mimeType: 'image/png', buffer: Buffer.alloc(600 * 1024, 1),

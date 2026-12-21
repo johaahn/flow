@@ -1,8 +1,10 @@
 // Base de données locale (IndexedDB) : persiste entre les redémarrages du PC.
 // Structure miroir de la base serveur : comptes, journaux, ecritures, change_blocks.
 
+import { sha1Hex } from './crypto-client.js';
+
 const DB_NAME = 'flow-local';
-const DB_VERSION = 12; // v12 : stores sessions_nf + pieces_nf (notes de frais « session » du salarié, justificatifs conservés)
+const DB_VERSION = 13; // v12 : store sync_log (journal des actions chaîné par hash, vue Historique) ; v13 : stores sessions_nf + pieces_nf (notes de frais « session » du salarié, justificatifs conservés)
 
 // EF-46 : le handle IndexedDB est ouvert une seule fois et mis en cache —
 // ouvrir la connexion à chaque put()/getAll() bloquait le thread principal
@@ -21,6 +23,8 @@ function openDb() {
       if (!db.objectStoreNames.contains('ecritures')) db.createObjectStore('ecritures', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('exercices')) db.createObjectStore('exercices', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('change_blocks')) db.createObjectStore('change_blocks', { keyPath: 'id', autoIncrement: true });
+      // v12 : journal des actions (commits) chaîné par hash — même format que le store Electron
+      if (!db.objectStoreNames.contains('sync_log')) db.createObjectStore('sync_log', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('fec_imports')) db.createObjectStore('fec_imports', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('releve_lignes')) db.createObjectStore('releve_lignes', { keyPath: 'id', autoIncrement: true });
       if (!db.objectStoreNames.contains('liasses')) db.createObjectStore('liasses', { keyPath: 'id', autoIncrement: true });
@@ -109,7 +113,7 @@ export async function getAll(store) {
   return reqToPromise(t.objectStore(store).getAll());
 }
 
-const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques', 'doc_commerciaux', 'catalogue', 'notesfrais', 'messages', 'banque_powens', 'theme_doc', 'logos', 'actions_proposees'];
+const STORES = ['comptes', 'journaux', 'ecritures', 'exercices', 'fec_imports', 'releve_lignes', 'liasses', 'documents', 'apprentissage', 'tiers', 'sessions_import', 'releves_mensuels', 'connecteurs', 'cycles', 'feuilles_revision', 'fiches_lcb', 'declarations_lcb', 'immobilisations', 'sessions_inventaire', 'ecritures_inventaire', 'sections_analytiques', 'repartitions_analytiques', 'doc_commerciaux', 'catalogue', 'notesfrais', 'messages', 'banque_powens', 'theme_doc', 'logos', 'actions_proposees', 'sync_log'];
 
 async function bufToB64(buf) {
   const bytes = new Uint8Array(buf);
@@ -176,9 +180,16 @@ export async function replaceAll(store, items) {
 
 // --- Blocs de changement (file d'attente hors ligne) ---
 
+// Hash chaîné d'une action (style git) : hash = SHA1(prev|ts|op|data), même format
+// que le sync_log du store Electron — testable isolément (fonction pure).
+export function chainActionHash(prevHash, ts, op, data) {
+  return `${prevHash || ''}|${ts || ''}|${op || ''}|${JSON.stringify(data ?? {})}`;
+}
+
 // EF-3 : anti-duplication multi-fenêtres. Un bloc portant une clé d'idempotence
 // déjà présente en file n'est pas remis en file (IndexedDB étant partagé entre
 // fenêtres, la vérification est fiable même avec plusieurs onglets ouverts).
+// Chaque bloc accepté est aussi journalisé dans sync_log (commit chaîné par hash).
 export async function enqueueChange(block) {
   const db = await openDb();
   if (block.key) {
@@ -186,12 +197,49 @@ export async function enqueueChange(block) {
     const found = existing.find((c) => c.key === block.key);
     if (found) return found.id;
   }
+  const ts = block.ts || new Date().toISOString();
   const id = await tx(db, 'change_blocks', 'readwrite', (s) => s.add({
     ...block,
-    ts: block.ts || new Date().toISOString(),
+    ts,
+    client: block.client ?? logClient ?? null,
     created_at: new Date().toISOString(),
   }));
+  await logAction(block.op, block.data, ts, block.client ?? logClient ?? null);
   return id;
+}
+
+// Journal des actions (commits) : chaque action appliquée localement y est ajoutée,
+// chaînée par hash SHA-1. Persiste après synchro (contrairement à change_blocks).
+// Chaque entrée porte le `client` concerné (null = donnée indépendante des clients,
+// ex. la liste des clients) : un « git » principal (client=null) + un « git » par client.
+let logClient = null;
+export function setLogClient(c) { logClient = c || null; }
+
+export async function logAction(op, data, ts, client) {
+  const db = await openDb();
+  const log = await getAll('sync_log');
+  const prev = log.length ? log[log.length - 1].hash : '';
+  const hash = await sha1Hex(chainActionHash(prev, ts, op, data));
+  await tx(db, 'sync_log', 'readwrite', (s) => s.add({
+    op, data, ts, hash, client: client ?? logClient ?? null, created_at: new Date().toISOString(),
+  }));
+  return hash;
+}
+
+// Filtre pur (testable) : client === undefined -> tout ; null -> journal principal
+// (données indépendantes des clients) ; chaîne -> ce client uniquement.
+export function filterLogByClient(actions, client) {
+  if (client === undefined) return actions;
+  return actions.filter((a) => (a.client ?? null) === (client ?? null));
+}
+
+// Lecture du journal : toutes les actions, ou seulement celles postérieures à
+// `since` (hash connu) ; `client` filtre par client (voir filterLogByClient).
+export async function getSyncLog(since = '', client = undefined) {
+  const log = await getAll('sync_log');
+  const idx = since ? log.findIndex((a) => a.hash === since) : -1;
+  const actions = filterLogByClient(log.slice(idx + 1), client);
+  return { actions, head: log.length ? log[log.length - 1].hash : '' };
 }
 
 export async function getChanges() {

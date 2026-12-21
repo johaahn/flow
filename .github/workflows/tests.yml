@@ -44,4 +44,4 @@ jobs:
         with:
           node-version: 22
       - working-directory: electron
-        run: node --test llm-chain.test.js
+        run: node --test llm-chain.test.js sync-client.test.js store.test.js

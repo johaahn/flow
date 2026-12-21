@@ -3,11 +3,13 @@
 
 import {
   getAll, put, del, replaceAll, enqueueChange, getChanges,
-  getSchemaVersion, applySchemaMigrations,
+  getSchemaVersion, applySchemaMigrations, getSyncLog,
 } from './db-local.js';
 import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, setVaultHash } from './sync.js';
 import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, onMergeState, mergeState } from './mergeplan.js';
 import { applyChangeBlocks } from './changeblocks.js';
+import { applyActionsWithConflicts, MERGE_ERRORS } from './merge.js';
+import { setupSyncServers } from './sync-servers.js';
 import { decryptJson } from './crypto-client.js';
 import { getSessionKey, isUnlocked, unlock } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
@@ -24,11 +26,14 @@ import { grandLivreXml, compteResultatXml, plaquetteXml, annexeXml, documentText
 import { buildPdf, downloadBlob } from './pdf.js';
 import { sha256File, findDuplicata, findDoublon, proposerCompte, enregistrerApprentissage, ajouterDocument, documentsDuFournisseur, ecrituresLiees } from './documents-store.js';
 import { SUPERPDP_DEFAULT_BASE, getConfig as superpdpGetConfig, saveConfig as superpdpSaveConfig, importerFactures, lignesDepuisFactureJson, rafraichirStatutsPDP } from './superpdp.js';
+import { POWENS_DEFAULT_DOMAIN, getConfig as powensGetConfig, saveConfig as powensSaveConfig, authInit as powensAuthInit, getTemporaryCode as powensCode, buildWebviewUrl, listerConnexions as powensConnexions, importerReleveMensuel, estAReparer } from './powens.js';
 import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres, ecrituresDuGroupe } from './imports.js';
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
+import { afficherPieceJustificative } from './visionneuse.js';
 import { renderPropositions } from './propositions-ui.js';
+import { calculerEcartsCloture } from './devises.js';
 import {
   creerImmobilisation, listerImmobilisations, getImmobilisation,
   updateImmobilisation, supprimerImmobilisation, cederImmobilisation,
@@ -45,6 +50,7 @@ import {
   repartitionsDeEcriture, balanceAnalytique, compteResultatAnalytique,
   TYPES_SECTION,
 } from './analytique.js';
+import { validerLettrageDeLigne, refuserLettrageDeLigne, peutValiderLettrage, soldeRestantGroupe } from './lettrages.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -83,6 +89,8 @@ import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js
 
 const $ = (id) => document.getElementById(id);
 
+const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 const NF_MONTANT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtMontant = (v) => NF_MONTANT.format(Number(v) || 0);
 // EF-48 : affichage des montants en euros conforme aux normes françaises :
@@ -117,6 +125,34 @@ async function withBusy(btnId, busyLabel, fn) {
     btn.classList.remove('busy');
     btn.textContent = old;
   }
+}
+
+// Maj dynamique du logiciel : si le serveur déploie une nouvelle version pendant
+// que l'opérateur travaille, une bannière non bloquante l'en informe (elle
+// n'interrompt jamais un travail en cours, ex. import FEC).
+const APP_VERSION_KEY = 'flow-app-version';
+
+async function checkAppVersion() {
+  try {
+    const res = await fetch('/api/version');
+    if (!res.ok) return;
+    const body = await res.json();
+    const v = body && body.version;
+    if (!v) return;
+    let seen = '';
+    try { seen = localStorage.getItem(APP_VERSION_KEY) || ''; } catch (e) { /* stockage indisponible */ }
+    if (!seen || v === seen) {
+      if (!seen) { try { localStorage.setItem(APP_VERSION_KEY, v); } catch (e) { /* ignore */ } }
+      return;
+    }
+    try { localStorage.setItem(APP_VERSION_KEY, v); } catch (e) { /* ignore */ }
+    const el = $('update-banner');
+    if (el) {
+      el.hidden = false;
+      const txt = el.querySelector('.update-text');
+      if (txt) txt.textContent = `Nouvelle version disponible (${v}) — rechargez la page pour mettre à jour.`;
+    }
+  } catch (e) { /* hors ligne : pas de notification */ }
 }
 
 // EF-47 : badge « serveur en avance / à jour » + progression de la fusion.
@@ -172,7 +208,14 @@ const ETATS = [
   { value: 'brouillon', label: 'Brouillon' },
   { value: 'valide', label: 'Validé' },
   { value: 'erreur', label: 'Erreur' },
+  { value: 'conflit', label: 'Conflit' },
 ];
+
+const MERGE_ERROR_LABELS = {
+  [MERGE_ERRORS.MODIFICATION]: 'Modification des deux côtés',
+  [MERGE_ERRORS.SUPPRESSION]: 'Modifiée d\'un côté, supprimée de l\'autre',
+  [MERGE_ERRORS.DOUBLON]: 'Ajout identique des deux côtés',
+};
 
 const PAGE_SIZE = 100;
 
@@ -263,6 +306,76 @@ async function refreshChangesCount() {
   }
 }
 
+// ---------- EF-32 : conflits de merge et compte d'attente 471 ----------
+
+// Crée le compte d'attente 471 du PCG s'il est absent du plan local (et enfile le bloc
+// insert_compte pour le propager au serveur). Retourne l'id du compte 471.
+async function ensureCompteAttente() {
+  const comptes = await getAll('comptes');
+  const found = comptes.find((c) => String(c.numero) === '471');
+  if (found) return found.id;
+  const id = await put('comptes', { numero: '471', libelle: 'Comptes d\'attente' });
+  await enqueueChange({ op: 'insert_compte', key: 'ins:compte:471', data: { numero: '471', libelle: 'Comptes d\'attente' } });
+  return id;
+}
+
+// Applique des actions serveur (merge EF-18) avec détection de conflits EF-32 :
+// les écritures en conflit passent à l'état 'conflit' avec merge_error et sont
+// déplacées sur le compte 471 ; les opérations locales restent en file d'attente.
+async function applyServerActions(actions) {
+  const pending = await getChanges();
+  const compteAttenteId = await ensureCompteAttente();
+  const { ecritures, conflicts } = applyActionsWithConflicts(state.ecritures, actions, pending, compteAttenteId);
+  for (const e of ecritures) {
+    await put('ecritures', e);
+  }
+  if (conflicts.length > 0) {
+    await loadLocal();
+    notifyChanged();
+  }
+  return conflicts;
+}
+
+async function refreshConflicts() {
+  const enConflit = state.ecritures.filter((e) => e.etat === 'conflit');
+  const n = enConflit.length;
+  const badge = $('conflict-status');
+  if (badge) {
+    badge.hidden = n === 0;
+    badge.textContent = `${n} conflit${n > 1 ? 's' : ''} de merge`;
+  }
+  const count = $('conflicts-count');
+  if (count) count.textContent = String(n);
+  const banner = $('conflict-banner');
+  if (banner) {
+    if (n === 0) {
+      banner.hidden = true;
+      banner.textContent = '';
+    } else {
+      banner.hidden = false;
+      banner.textContent = `${n} écriture${n > 1 ? 's' : ''} en conflit de merge — déplacée${n > 1 ? 's' : ''} sur le compte d'attente 471. Voir l'onglet « Conflits ».`;
+    }
+  }
+  renderConflicts(enConflit);
+}
+
+function renderConflicts(enConflit) {
+  const tbody = document.querySelector('#conflicts-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  for (const e of enConflit) {
+    const tr = document.createElement('tr');
+    const type = MERGE_ERROR_LABELS[e.merge_error] || e.merge_error || 'conflit';
+    tr.title = `Type de problème de merge : ${type}`;
+    tr.innerHTML = `<td>#${e.id}</td><td>${fmtDate(e.date)}</td><td></td><td>${type}</td><td>${compteName(e.compte_id)}</td><td></td>`;
+    tr.children[2].textContent = e.libelle || '';
+    tbody.appendChild(tr);
+  }
+  if (enConflit.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">Aucun conflit de merge.</td></tr>';
+  }
+}
+
 // ---------- Données ----------
 
 async function loadLocal() {
@@ -282,6 +395,7 @@ async function loadLocal() {
   renderChanges();
   renderExerciceSelect();
   await refreshChangesCount();
+  await refreshConflicts();
 }
 
 async function loadFromServer() {
@@ -525,6 +639,7 @@ function ecritureColumns() {
     { key: 'commentaire', label: 'Commentaire', type: 'text', editable: true },
     { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
+    { key: 'devise', label: 'Devise', type: 'text', editable: false, format: (v, row) => (v && v !== 'EUR' ? `${v} ${fmtMontant(row.montant_devise)} @ ${row.taux_change}` : '') },
     {
       key: 'etat', label: 'État', type: 'autocomplete', editable: true,
       items: () => ETATS,
@@ -543,6 +658,11 @@ function ecritureColumns() {
         }
         return null;
       },
+    },
+    {
+      key: 'pj', label: 'PJ', type: 'link', editable: false,
+      href: (row) => row.document_id ? `pj://${row.document_id}` : '#',
+      linkLabel: 'PJ',
     },
     { key: 'delete', label: '', type: 'delete' },
   ];
@@ -604,6 +724,11 @@ function renderEcritures() {
   renderSortIndicators();
   renderEditableGrid(tbody, ecritureColumns(), rows, {
     emptyLabel: 'Aucune écriture ne correspond aux filtres.',
+    // EF-67 : sélectionner une écriture affiche sa pièce justificative dans la
+    // visionneuse popup (mise à jour dynamiquement si elle est déjà ouverte).
+    onRowClick: (row) => {
+      if (row.document_id) afficherPieceJustificative(row.document_id);
+    },
     confirmDelete: (row) => `Supprimer l'écriture « ${row.libelle} » du ${fmtDate(row.date)} ? Cette suppression sera synchronisée.`,
     onCommit: async (row, key, value) => {
       const updated = { ...row, [key]: value };
@@ -707,6 +832,7 @@ function setupEcritureForm() {
     $('f-debit').value = '0';
     $('f-credit').value = '0';
     await loadLocal();
+    $('f-libelle').focus();
   }));
 }
 
@@ -932,7 +1058,7 @@ async function renderHistory() {
     if (!body.ok) throw new Error('err');
     for (const h of body.history) {
       const li = document.createElement('li');
-      li.innerHTML = `<span>#${h.id} — ${h.label} <em>(${h.created_at})</em></span>`;
+      li.innerHTML = `<span>#${h.id} — ${h.label} <em>(${h.created_at})</em> <code>${String(h.hash || '').slice(0, 12)}…</code></span>`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = 'Restaurer';
@@ -946,17 +1072,63 @@ async function renderHistory() {
   } catch (e) {
     list.innerHTML = '<li><span>Historique indisponible hors ligne.</span></li>';
   }
+  renderHistoryLog();
+}
+
+// Journal des actions (commits) : sync_log chaîné par hash dans IndexedDB
+// (store sync_log, schéma v12) — identique web et app Electron (le renderer
+// Electron est un Chromium : même IndexedDB, même code db-local.js).
+// Un « git » principal (client=null) + un « git » par client : on affiche le
+// journal du client sélectionné et le journal principal.
+async function renderHistoryLog() {
+  const block = $('history-log-block');
+  const list = $('history-log');
+  const listGlobal = $('history-log-global');
+  if (!block || !list || !listGlobal) return;
+  block.hidden = false;
+  list.innerHTML = '';
+  listGlobal.innerHTML = '';
+  const clientLabel = $('history-log-client');
+  if (clientLabel) clientLabel.textContent = currentClient();
+  try {
+    const client = currentClient();
+    const renderInto = (ul, actions) => {
+      for (const a of actions.slice().reverse()) { // plus récent d'abord
+        const li = document.createElement('li');
+        const data = (() => { try { return JSON.parse(a.data || '{}'); } catch { return {}; } })();
+        const label = data.libelle || data.numero || data.code || (data.id != null ? `#${data.id}` : '');
+        li.innerHTML = `<span><code>${String(a.hash || '').slice(0, 12)}…</code> ${a.op} ${label} <em>(${a.ts || ''})</em></span>`;
+        ul.appendChild(li);
+      }
+      if (actions.length === 0) ul.innerHTML = '<li><span>Aucune action journalisée.</span></li>';
+    };
+    renderInto(list, (await getSyncLog('', client)).actions);
+    renderInto(listGlobal, (await getSyncLog('', null)).actions);
+  } catch (e) {
+    list.innerHTML = '<li><span>Journal indisponible.</span></li>';
+  }
 }
 
 async function restoreState(historyId) {
   const res = await fetch(`/api/restore/${historyId}?client=${encodeURIComponent(currentClient())}`, { method: 'POST' });
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 403) {
+    // rollback réservé à l'expert-comptable (reset complet du client côté serveur)
+    alert(body.error || 'Restauration réservée au rôle expert-comptable');
+    return;
+  }
   if (!res.ok) return;
-  const body = await res.json();
   if (body.ok) {
     // le serveur a restauré le snapshot chiffré : on le re-tire et on le déchiffre
     await pullAndMerge();
     notifyChanged();
     await loadLocal();
+    // Propagation multi-serveurs (app Electron) : le blob restauré est poussé
+    // immédiatement vers tous les serveurs configurés (relais), en plus de la
+    // propagation automatique par SSE/polling vers les autres postes.
+    if (window.flowLocal && typeof window.flowLocal.sync === 'function') {
+      await window.flowLocal.sync({});
+    }
   }
 }
 
@@ -1399,6 +1571,11 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'statut_pdp', label: 'Statut PDP', type: 'text', editable: false, format: (v) => v || '—' },
     {
+      key: 'lettrage', label: 'Lettrage', type: 'text', editable: false,
+      format: (v, row) => !row.lettre_statut ? '—'
+        : `${row.lettre_statut === 'valide' ? '✓ lettré' : row.lettre_statut === 'refuse' ? '✗ refusé' : '… proposé'} ${Math.abs(Number(row.lettre_montant) || 0).toFixed(2)} €${row.lettre_type ? ` (${row.lettre_type})` : ''}`,
+    },
+    {
       key: 'etat', label: 'État', type: 'autocomplete', editable: true,
       items: () => [
         { value: 'brouillon', label: 'brouillon' },
@@ -1422,6 +1599,8 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
     { key: 'regen', label: '', type: 'action', actionLabel: '↺' },
+    { key: 'lettrer_ok', label: '', type: 'action', actionLabel: '✓ lettrer' },
+    { key: 'lettrer_ko', label: '', type: 'action', actionLabel: '✗' },
     { key: 'llm', label: '', type: 'action', actionLabel: '✨ LLM' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
@@ -1447,6 +1626,22 @@ async function renderLignes(tbody, lignes, withSource) {
     onAction: async (row, key) => {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
+      // EF-42 : valider/refuser une proposition de lettrage (sans toucher à l'écriture)
+      if (key === 'lettrer_ok') {
+        const ecrOk = target.ecriture_id ? (await getAll('ecritures')).find((e) => e.id === target.ecriture_id) : null;
+        if (!peutValiderLettrage(target, ecrOk)) {
+          alert("Lettrage verrouillé : validez d'abord l'écriture de cette ligne (bouton « Valider »), le lettrage se valide ensuite.");
+          return;
+        }
+        await validerLettrageDeLigne(target.id);
+        renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+        return;
+      }
+      if (key === 'lettrer_ko') {
+        await refuserLettrageDeLigne(target.id);
+        renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+        return;
+      }
       // IMP-11 : ajout libre d'une ligne d'écriture dans le groupe (facture) courant
       if (key === 'ajouter_ligne') {
         await put('releve_lignes', {
@@ -1561,6 +1756,11 @@ async function renderLignes(tbody, lignes, withSource) {
           piece_hash: t.piece_hash || null,
           tiers_id: t.tiers_id ?? null,
           groupe_id: t.groupe_id || null,
+          // EF-42 : le lettrage reste 'propose' à la validation de l'écriture ; il se valide après, dans le listing de lettrage.
+          lettre_avec: t.lettre_avec || null,
+          lettre_montant: t.lettre_montant ?? null,
+          lettre_statut: t.lettre_statut || null,
+          lettre_type: t.lettre_type || null,
           fournisseur,
         };
         await put('ecritures', ecriture);
@@ -1610,18 +1810,13 @@ document.addEventListener('click', (ev) => {
   if (groupe) ouvrirEcrituresGroupe(groupe);
 });
 
-// Ouverture de la pièce jointe locale (pj://<document_id>) depuis IndexedDB.
+// Ouverture de la pièce jointe locale (pj://<document_id>) dans la visionneuse
+// embarquée (EF-67) : popup nommée, réutilisée et mise à jour dynamiquement.
 document.addEventListener('click', async (ev) => {
   const a = ev.target.closest && ev.target.closest('a[href^="pj://"]');
   if (!a) return;
   ev.preventDefault();
-  const docId = Number(a.getAttribute('href').slice(5));
-  const docs = await getAll('documents');
-  const doc = docs.find((d) => d.id === docId);
-  if (!doc || !doc.contenu) return;
-  const url = URL.createObjectURL(new Blob([doc.contenu], { type: 'application/pdf' }));
-  window.open(url, '_blank');
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  await afficherPieceJustificative(Number(a.getAttribute('href').slice(5)));
 });
 
 // Rendu commun à toutes les vues de lignes proposées (Banque, Documents, SuperPDP,
@@ -1637,6 +1832,259 @@ async function renderVueLignes(tbodySelector, prefixeSource, withSource) {
 
 async function renderBanque() {
   await renderVueLignes('#banque-table tbody', null, false);
+  await renderLettragesProposes();
+  await renderPowens();
+}
+
+// EF-42 : listing dédié aux propositions de lettrage (facture -> banque ET banque -> facture).
+// Le lettrage ne se valide (✓) que si l'écriture de la ligne bancaire a d'abord été validée.
+async function renderLettragesProposes() {
+  const tbody = document.querySelector('#lettrages-table tbody');
+  const msg = $('lettrages-msg');
+  if (!tbody) return;
+  const toutes = await fetchLignes();
+  const proposees = toutes.filter((l) => l.lettre_statut === 'propose');
+  tbody.innerHTML = '';
+  msg.textContent = proposees.length
+    ? `${proposees.length} proposition(s) de lettrage en attente — validez d'abord l'écriture de la ligne, puis le lettrage.`
+    : 'Aucune proposition de lettrage en attente.';
+  const ecritures = await getAll('ecritures');
+  for (const l of proposees) {
+    const tr = document.createElement('tr');
+    const ecr = l.ecriture_id ? ecritures.find((e) => e.id === l.ecriture_id) : null;
+    const peut = peutValiderLettrage(l, ecr);
+    const solde = l.lettre_avec ? soldeRestantGroupe(l.lettre_avec, toutes) : null;
+    const ecritureTxt = l.ecriture_id ? `écriture #${l.ecriture_id} (${l.statut})` : `pas d'écriture (${l.statut})`;
+    tr.innerHTML = `
+      <td>${fmtDate(l.date)}</td>
+      <td>${escapeHtml(l.libelle || '')}</td>
+      <td>${fmtMontant(l.montant)}</td>
+      <td>${ecritureTxt}</td>
+      <td>${escapeHtml(l.lettre_avec || '—')}${solde != null ? ` (solde ${fmtMontant(solde)})` : ''}</td>
+      <td>${fmtMontant(l.lettre_montant || 0)}</td>
+      <td>${escapeHtml(l.lettre_type || '')}</td>
+      <td></td>`;
+    const tdActions = tr.lastElementChild;
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.textContent = '✓ lettrer';
+    ok.disabled = !peut;
+    if (!peut) ok.title = "Validez d'abord l'écriture de cette ligne (bouton « Valider » dans le listing ci-dessus)";
+    ok.addEventListener('click', async () => {
+      await validerLettrageDeLigne(l.id);
+      renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+    });
+    const ko = document.createElement('button');
+    ko.type = 'button';
+    ko.textContent = '✗';
+    ko.title = 'Refuser cette proposition de lettrage';
+    ko.addEventListener('click', async () => {
+      await refuserLettrageDeLigne(l.id);
+      renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+    });
+    tdActions.append(ok, ' ', ko);
+    tbody.appendChild(tr);
+  }
+}
+
+// --- Connecteur Powens (relevé mensuel par API, 100 % côté client) ---
+
+const MOIS_NOMS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+async function renderPowens() {
+  const cfg = await powensGetConfig();
+  if (cfg) {
+    $('powens-domain').value = cfg.domain || '';
+    $('powens-client-id').value = cfg.client_id || '';
+    $('powens-client-secret').value = cfg.client_secret || '';
+  } else {
+    $('powens-domain').value = POWENS_DEFAULT_DOMAIN;
+  }
+  // sélecteur mois/année
+  const selMois = $('powens-mois');
+  if (selMois.options.length === 0) {
+    MOIS_NOMS.forEach((nom, i) => {
+      const o = document.createElement('option');
+      o.value = String(i + 1);
+      o.textContent = nom;
+      selMois.appendChild(o);
+    });
+    const now = new Date();
+    selMois.value = String(now.getMonth() + 1);
+    $('powens-annee').value = String(now.getFullYear());
+  }
+  // liste des connexions bancaires
+  const sel = $('powens-connexion');
+  const courant = sel.value;
+  sel.innerHTML = '';
+  if (cfg && cfg.access_token) {
+    try {
+      const connexions = await powensConnexions(cfg);
+      if (!connexions.length) {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = '— aucune banque connectée —';
+        sel.appendChild(o);
+      }
+      for (const c of connexions) {
+        const o = document.createElement('option');
+        o.value = String(c.id);
+        const banque = c.connector && c.connector.name ? c.connector.name : `connecteur #${c.id_connector}`;
+        o.textContent = `#${c.id} ${banque} (${c.state || '?'})`;
+        sel.appendChild(o);
+        if (estAReparer(c)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-powens-reparer';
+          b.dataset.connectionId = String(c.id);
+          b.textContent = `Réparer #${c.id}`;
+          sel.parentElement.appendChild(b);
+        }
+      }
+      if (courant) sel.value = courant;
+    } catch (e) {
+      const o = document.createElement('option');
+      o.value = '';
+      o.textContent = `erreur: ${e.message}`;
+      sel.appendChild(o);
+    }
+  } else {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = cfg ? '— non authentifié —' : '— non configuré —';
+    sel.appendChild(o);
+  }
+}
+
+async function setupPowens() {
+  $('powens-config-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const res = await powensSaveConfig({
+      domain: $('powens-domain').value.trim() || POWENS_DEFAULT_DOMAIN,
+      client_id: $('powens-client-id').value.trim(),
+      client_secret: $('powens-client-secret').value,
+    });
+    if (res.error) { $('powens-msg').textContent = res.error; return; }
+    try {
+      const cfg = await powensGetConfig();
+      const auth = await powensAuthInit(cfg);
+      $('powens-msg').textContent = `Authentifié auprès de Powens (user #${auth.id_user}). Token stocké localement (chiffré).`;
+    } catch (e) {
+      $('powens-msg').textContent = `Erreur auth Powens : ${e.message}`;
+    }
+    await renderPowens();
+  });
+
+  // Polling des connexions pendant que la Webview est ouverte (pas de callback) :
+  // mode 'connect' = on attend une NOUVELLE connexion active ;
+  // mode 'reconnect' = on attend que la connexion cible repasse à 'active'.
+  let powensPollTimer = null;
+  const POWENS_POLL_MS = 2500;
+  const POWENS_POLL_TIMEOUT_MS = 5 * 60 * 1000; // 5 min max
+  const POWENS_POLL_MAX_ERREURS = 3;
+
+  function fermerWebviewPowens(msg) {
+    if (powensPollTimer) { clearInterval(powensPollTimer); powensPollTimer = null; }
+    $('powens-webview').src = 'about:blank';
+    $('powens-webview-overlay').hidden = true;
+    if (msg) $('powens-msg').textContent = msg;
+    renderPowens();
+  }
+
+  function demarrerPollingPowens(cfg, { mode, avantIds = null, cibleId = null, labelSucces }) {
+    let erreurs = 0;
+    const debut = Date.now();
+    powensPollTimer = setInterval(async () => {
+      if (Date.now() - debut > POWENS_POLL_TIMEOUT_MS) {
+        fermerWebviewPowens('Délai dépassé (5 min) : la connexion bancaire n\'a pas été validée. Réessayez.');
+        return;
+      }
+      try {
+        const apres = await powensConnexions(await powensGetConfig());
+        let ok = null;
+        if (mode === 'connect') {
+          ok = apres.find((c) => !avantIds.has(c.id) && c.state === 'active');
+        } else {
+          ok = apres.find((c) => c.id === cibleId && c.state === 'active');
+        }
+        if (ok) fermerWebviewPowens(labelSucces(ok));
+      } catch (e) {
+        erreurs++;
+        if (erreurs >= POWENS_POLL_MAX_ERREURS) {
+          fermerWebviewPowens(`Polling Powens interrompu après ${erreurs} erreurs (${e.message}).`);
+        }
+      }
+    }, POWENS_POLL_MS);
+  }
+
+  async function ouvrirWebviewPowens({ flow, connectionId = null }) {
+    const cfg = await powensGetConfig();
+    if (!cfg || !cfg.access_token) {
+      $('powens-msg').textContent = 'Enregistrez la configuration et authentifiez-vous d\'abord.';
+      return;
+    }
+    try {
+      const code = await powensCode(cfg, cfg.access_token);
+      const url = buildWebviewUrl(cfg, code, { flow, connectionId });
+      const avantIds = new Set((await powensConnexions(cfg)).map((c) => c.id));
+      $('powens-webview').src = url;
+      $('powens-webview-overlay').hidden = false;
+      $('powens-msg').textContent = flow === 'reconnect'
+        ? `Réparation de la connexion #${connectionId} en cours — validez dans la fenêtre Powens.`
+        : 'Connectez votre banque dans la fenêtre Powens — détection automatique à la validation.';
+      demarrerPollingPowens(cfg, {
+        mode: flow,
+        avantIds,
+        cibleId: connectionId,
+        labelSucces: (c) => {
+          const banque = c.connector && c.connector.name ? c.connector.name : `#${c.id}`;
+          return flow === 'reconnect'
+            ? `Connexion #${c.id} réparée : ${banque}.`
+            : `Banque connectée : ${banque} (connexion #${c.id}).`;
+        },
+      });
+    } catch (e) {
+      $('powens-msg').textContent = `Erreur Webview Powens : ${e.message}`;
+    }
+  }
+
+  $('btn-powens-connect').addEventListener('click', () => ouvrirWebviewPowens({ flow: 'connect' }));
+
+  // Boutons « Réparer » (délégation : les boutons sont recréés à chaque renderPowens)
+  $('sub-banque').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.btn-powens-reparer');
+    if (btn) ouvrirWebviewPowens({ flow: 'reconnect', connectionId: Number(btn.dataset.connectionId) });
+  });
+
+  $('btn-powens-webview-close').addEventListener('click', () => {
+    fermerWebviewPowens('Fenêtre Powens fermée manuellement — si la banque était connectée, elle apparaîtra dans la liste.');
+  });
+
+  $('btn-powens-releve').addEventListener('click', async () => {
+    await withBusy('btn-powens-releve', 'Récupération en cours…', async () => {
+      const cfg = await powensGetConfig();
+      if (!cfg || !cfg.access_token) {
+        $('powens-msg').textContent = 'Connecteur Powens non authentifié.';
+        return;
+      }
+      const annee = Number($('powens-annee').value);
+      const mois = Number($('powens-mois').value);
+      const connectionId = $('powens-connexion').value ? Number($('powens-connexion').value) : null;
+      try {
+        const res = await importerReleveMensuel(cfg, { annee, mois, connectionId });
+        if (res.error) { $('powens-msg').textContent = res.error; return; }
+        notifyChanged();
+        syncNow();
+        await loadLocal();
+        await renderBanque();
+        $('powens-msg').textContent =
+          `Relevé ${res.periode} importé : ${res.nb} ligne(s)` +
+          (res.nbDuplicata ? ` — ${res.nbDuplicata} déjà connue(s)` : '') + '. À valider ci-dessous.';
+      } catch (e) {
+        $('powens-msg').textContent = `Erreur Powens : ${e.message}`;
+      }
+    });
+  });
 }
 
 async function renderDocLignes() {
@@ -2720,6 +3168,36 @@ function setupExercices() {
     renderExercices();
     await loadLocal();
   });
+  const btnEcarts = $('btn-ecarts-change');
+  if (btnEcarts) btnEcarts.addEventListener('click', async () => {
+    // EF-41 DEV-5 : écarts de change latents à la clôture (art. 321-5, 476/477),
+    // proposés en écritures OD BROUILLON pour validation par l'expert.
+    const st = $('ecarts-change-status');
+    const exercices = await getAll('exercices');
+    const actif = exercices.find((e) => e.statut === 'ouvert') || exercices.slice(-1)[0];
+    if (!actif) { if (st) st.textContent = 'Aucun exercice.'; return; }
+    try {
+      const { ecarts, ecritures } = await calculerEcartsCloture({
+        dateCloture: actif.date_fin,
+        ecritures: state.ecritures,
+        comptes: state.comptes,
+        journaux: state.journaux,
+      });
+      for (const e of ecritures) {
+        await put('ecritures', e);
+        await enqueueChange({ op: 'insert_ecriture', key: `ins:ecriture:${e.id}`, data: e });
+      }
+      notifyChanged();
+      syncNow();
+      await loadLocal();
+      renderEcritures();
+      if (st) st.textContent = ecarts.length
+        ? `${ecarts.length} écart(s) de change généré(s) en brouillon (journal OD, comptes 476/477) — à valider dans la vue Écritures.`
+        : 'Aucun écart de change (aucun solde en devise sur 401/411).';
+    } catch (err) {
+      if (st) st.textContent = `Cours de clôture indisponible (hors ligne ?) : ${err.message}`;
+    }
+  });
   const btnReouv = $('btn-reouvrir-exercice');
   if (btnReouv) btnReouv.addEventListener('click', async () => {
     const exercices = await getAll('exercices');
@@ -3351,6 +3829,53 @@ function setupTabDropdown() {
   });
 }
 
+function setupKeyboardShortcuts() {
+  document.addEventListener('keydown', (ev) => {
+    const inField = ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA' || ev.target.tagName === 'SELECT' || ev.target.isContentEditable);
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && inField) {
+      ev.preventDefault();
+      const form = ev.target.closest('form');
+      if (form) form.requestSubmit();
+      return;
+    }
+    if (ev.key === 'Escape' && inField && ev.target.closest('#ecriture-form')) {
+      const f = $('ecriture-form');
+      if (f) {
+        $('f-journal').value = '';
+        $('f-compte').value = '';
+        $('f-libelle').value = '';
+        $('f-debit').value = '0';
+        $('f-credit').value = '0';
+        $('form-error').textContent = '';
+        $('f-date').focus();
+      }
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'l' && !$('panel-traitement').hidden && !$('sub-banque').hidden) {
+      ev.preventDefault();
+      const btn = $('btn-rapprocher');
+      if (btn) btn.click();
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd' && !$('panel-ecritures').hidden && inField) {
+      ev.preventDefault();
+      const last = state.ecritures[state.ecritures.length - 1];
+      if (last) {
+        $('f-date').value = last.date;
+        $('f-journal').value = state.journaux.find((j) => j.id === last.journal_id)?.code || '';
+        $('f-compte').value = state.comptes.find((c) => c.id === last.compte_id)?.numero || '';
+        $('f-libelle').value = last.libelle;
+        $('f-debit').value = String(last.debit || 0);
+        $('f-credit').value = String(last.credit || 0);
+        $('f-etat').value = last.etat || 'brouillon';
+        $('f-libelle').focus();
+        $('f-libelle').select();
+      }
+      return;
+    }
+  });
+}
+
 function applyRoleVisibility() {
   const isAdmin = state.role === 'administrateur';
   const isExpert = state.role === 'expert-comptable';
@@ -3412,6 +3937,7 @@ async function init() {
 
   setupTabs();
   setupTabDropdown();
+  setupKeyboardShortcuts();
   setupClientViews(state.role);
   setupSalarieViews();
   // EF-51 : le rôle « client » atterrit sur son dashboard, pas sur les écritures.
@@ -3422,6 +3948,7 @@ async function init() {
   setupSelectsAutocomplete();
   await handleConnecteurCallback();
   setupSuperPDP();
+  setupPowens();
   setupFactureX();
   setupNoteFrais();
   setupEcritureSort();
@@ -3433,6 +3960,7 @@ async function init() {
   setupUserForm();
   setupClientSelector();
   setupClientForm();
+  setupSyncServers();
   setupPdfToXmlForm();
   setupDownloads();
   setupLiasseForm();
@@ -3449,6 +3977,17 @@ async function init() {
   setMergeFn(doPullMerge); // EF-47
   onMergeState(refreshSyncAheadBadge);
   refreshSyncAheadBadge();
+  // Maj dynamique : contrôle à l'arrivée en ligne et toutes les 60 s.
+  checkAppVersion();
+  window.addEventListener('online', checkAppVersion);
+  setInterval(checkAppVersion, 60000);
+  const btnUpd = $('btn-update-reload');
+  if (btnUpd) btnUpd.addEventListener('click', () => {
+    // Navigateur : recharger la page. App Electron : recharger via le pont local.
+    const local = window.flowLocal;
+    if (local && typeof local.reloadApp === 'function') local.reloadApp();
+    else window.location.reload();
+  });
   setupAutoSync((online, extra) => {
     setConnStatus(online, extra);
     if (extra && extra.data) {
