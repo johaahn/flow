@@ -1877,6 +1877,7 @@ async function renderLettragesProposes() {
     tdActions.append(ok, ' ', ko);
     tbody.appendChild(tr);
   }
+}
 
 // --- Connecteur Powens (relevé mensuel par API, 100 % côté client) ---
 
@@ -2076,8 +2077,6 @@ async function setupPowens() {
       }
     });
   });
-}
-
 }
 
 async function renderDocLignes() {
