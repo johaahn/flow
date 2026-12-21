@@ -156,8 +156,10 @@ test('US-SAL-6 : HT/TTC, indication et compte analytique éditables, totaux reca
   await page.locator('#nf-add-justificatif').click();
   await page.locator('.lg-ht').fill('10');
   await page.locator('.lg-ht').dispatchEvent('change');
+  await expect(page.locator('#nf-total')).toContainText('10,00'); // attend le re-render
   await page.locator('.lg-ttc').fill('12');
   await page.locator('.lg-ttc').dispatchEvent('change');
+  await expect(page.locator('#nf-total')).toContainText('12,00'); // attend le re-render
   await page.locator('.lg-ind').fill('trajet du 23/05 et 24/05');
   await page.locator('.lg-ind').dispatchEvent('change');
   await page.locator('.lg-sec').selectOption({ label: 'PROJ1 — Projet 1' });
