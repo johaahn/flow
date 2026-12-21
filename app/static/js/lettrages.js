@@ -170,17 +170,19 @@ export async function appliquerPropositions(props) {
   return nb;
 }
 
-// Un lettrage ne peut être validé que si l'écriture de la ligne bancaire a été
-// validée une première fois SANS lettrage (statut 'valide' + ecriture_id posé).
-export function peutValiderLettrage(ligne) {
-  return !!(ligne && ligne.lettre_statut === 'propose' && ligne.statut === 'valide' && ligne.ecriture_id);
+// Un lettrage ne peut être validé que si l'écriture associée à la ligne bancaire
+// a été validée une première fois SANS lettrage (ecriture_id posé + etat 'valide').
+export function peutValiderLettrage(ligne, ecriture) {
+  return !!(ligne && ligne.lettre_statut === 'propose' && ligne.ecriture_id
+    && ecriture && ecriture.id === ligne.ecriture_id && ecriture.etat === 'valide');
 }
 
 // Validation d'un lettrage, UNIQUEMENT après validation de l'écriture de la ligne.
 export async function validerLettrageDeLigne(ligneId) {
   const lignes = await getAll('releve_lignes');
   const l = lignes.find((x) => x.id === ligneId);
-  if (l && peutValiderLettrage(l)) {
+  const ecriture = l && l.ecriture_id ? (await getAll('ecritures')).find((e) => e.id === l.ecriture_id) : null;
+  if (l && peutValiderLettrage(l, ecriture)) {
     l.lettre_statut = 'valide';
     await put('releve_lignes', l);
   }

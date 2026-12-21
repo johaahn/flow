@@ -1619,7 +1619,8 @@ async function renderLignes(tbody, lignes, withSource) {
       const target = stored.find((l) => l.id === row.id) || row;
       // EF-42 : valider/refuser une proposition de lettrage (sans toucher à l'écriture)
       if (key === 'lettrer_ok') {
-        if (!peutValiderLettrage(target)) {
+        const ecrOk = target.ecriture_id ? (await getAll('ecritures')).find((e) => e.id === target.ecriture_id) : null;
+        if (!peutValiderLettrage(target, ecrOk)) {
           alert("Lettrage verrouillé : validez d'abord l'écriture de cette ligne (bouton « Valider »), le lettrage se valide ensuite.");
           return;
         }
@@ -1837,9 +1838,11 @@ async function renderLettragesProposes() {
   msg.textContent = proposees.length
     ? `${proposees.length} proposition(s) de lettrage en attente — validez d'abord l'écriture de la ligne, puis le lettrage.`
     : 'Aucune proposition de lettrage en attente.';
+  const ecritures = await getAll('ecritures');
   for (const l of proposees) {
     const tr = document.createElement('tr');
-    const peut = peutValiderLettrage(l);
+    const ecr = l.ecriture_id ? ecritures.find((e) => e.id === l.ecriture_id) : null;
+    const peut = peutValiderLettrage(l, ecr);
     const solde = l.lettre_avec ? soldeRestantGroupe(l.lettre_avec, toutes) : null;
     const ecritureTxt = l.ecriture_id ? `écriture #${l.ecriture_id} (${l.statut})` : `pas d'écriture (${l.statut})`;
     tr.innerHTML = `

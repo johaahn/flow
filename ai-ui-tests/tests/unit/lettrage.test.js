@@ -35,13 +35,20 @@ describe('lettrage banque <-> facture (EF-42)', () => {
     expect(l.lettre_avec).toBe('facturex:h9');
     expect(l.lettre_statut).toBe('propose');
     expect(soldeRestantGroupe('facturex:h9', stores.releve_lignes)).toBe(120); // pas encore validé
-    // garde-fou : tant que l'écriture n'est pas validée, le lettrage ne peut pas l'être
-    expect(peutValiderLettrage(stores.releve_lignes.find((x) => x.id === 1))).toBe(false);
+    // garde-fou : tant que l'écriture associée n'est pas validée, le lettrage ne peut pas l'être
+    const l1 = stores.releve_lignes.find((x) => x.id === 1);
+    expect(peutValiderLettrage(l1, null)).toBe(false);
     await validerLettrageDeLigne(1);
     expect(stores.releve_lignes.find((x) => x.id === 1).lettre_statut).toBe('propose');
-    // validation de l'écriture (comme le bouton « Valider ») -> le lettrage devient validable
-    const l1 = stores.releve_lignes.find((x) => x.id === 1);
-    l1.statut = 'valide'; l1.ecriture_id = 99;
+    // écriture créée mais encore brouillon -> toujours verrouillé
+    l1.ecriture_id = 99;
+    stores.ecritures.push({ id: 99, etat: 'brouillon' });
+    expect(peutValiderLettrage(l1, stores.ecritures.find((e) => e.id === 99))).toBe(false);
+    await validerLettrageDeLigne(1);
+    expect(stores.releve_lignes.find((x) => x.id === 1).lettre_statut).toBe('propose');
+    // écriture passée à 'valide' (comme la colonne État) -> le lettrage devient validable
+    stores.ecritures[0].etat = 'valide';
+    expect(peutValiderLettrage(l1, stores.ecritures.find((e) => e.id === 99))).toBe(true);
     await validerLettrageDeLigne(1);
     expect(stores.releve_lignes.find((x) => x.id === 1).lettre_statut).toBe('valide');
     expect(soldeRestantGroupe('facturex:h9', stores.releve_lignes)).toBe(0);
