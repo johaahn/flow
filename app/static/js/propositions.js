@@ -124,7 +124,7 @@ async function appliquerAction(action) {
       piece_ref: d.piece_ref || '', piece_hash: d.piece_hash || null,
       document_id: d.document_id || null,
       // commentaire libre (champ local — le FEC n'a pas de champ commentaire :
-      // EcritureLib en est le seul champ texte, voir EF-69)
+      // EcritureLib en est le seul champ texte, voir EF-73)
       commentaire: d.commentaire || '',
       // note de frais attachée à l'écriture comme pièce justificative (pièces dans pieces_nf)
       note_frais_id: d.note_frais_id || null,

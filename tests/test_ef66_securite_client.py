@@ -109,7 +109,7 @@ def test_role_client_sans_liaison_utilise_default(app, client):
 
 
 def test_role_salarie_meme_protection_que_client(app, client):
-    """EF-67/V-SEC : le rôle « salarié » est protégé comme le rôle « client » :
+    """EF-71/V-SEC : le rôle « salarié » est protégé comme le rôle « client » :
     propre dossier uniquement, routes compta interdites (403)."""
     r = client.post("/register", json={"username": ADMIN[0], "password": ADMIN[1]})
     assert r.get_json()["ok"]

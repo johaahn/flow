@@ -1,4 +1,4 @@
-// USER STORIES — rôle « salarié » et workflow notes de frais en session (EF-67..EF-70) :
+// USER STORIES — rôle « salarié » et workflow notes de frais en session (EF-71..EF-74) :
 // « En tant que salarié, je dépose mes justificatifs (PDF/PNG/JPEG conservés), je saisis
 //  HT/TTC, une indication et un compte analytique par ligne (ou des forfaits km/panier),
 //  je valide : mon client approuve, puis l'expert-comptable valide les écritures. »
@@ -82,7 +82,7 @@ async function creerSessionUI(page: Page, titre: string) {
   await expect(page.locator('#nf-session-edit')).toBeVisible();
 }
 
-// ---------- EF-67 : rôle salarié, vue unique, scoping ----------
+// ---------- EF-71 : rôle salarié, vue unique, scoping ----------
 
 test('US-SAL-1 : le rôle salarie ne voit que « Mes notes de frais » et y atterrit', async ({ page }) => {
   await loginAsRole(page, 'sal1', 'salarie');
@@ -118,7 +118,7 @@ test('US-SAL-3 : le salarié a 403 sur les routes compta et les autres dossiers'
   expect(codes).toEqual([403, 403, 403]);
 });
 
-// ---------- EF-68 : lignes, pièces justificatives, forfaits ----------
+// ---------- EF-72 : lignes, pièces justificatives, forfaits ----------
 
 test('US-SAL-4 : créer une note de frais (titre) -> session « Brouillon » dans la liste', async ({ page }) => {
   await loginAsRole(page, 'sal4', 'salarie');
@@ -191,7 +191,7 @@ test('US-SAL-7 : forfaits km (km x barème) et panier repas calculés depuis la 
   await expect(page.locator('.lg-ttc').nth(1)).toHaveValue('33'); // +10 % TVA
 });
 
-// ---------- EF-69 : soumission, approbation, PDF, validation expert, commentaire ----------
+// ---------- EF-73 : soumission, approbation, PDF, validation expert, commentaire ----------
 
 test('US-SAL-8 : « Valider » -> session Soumise, lignes verrouillées, propositions d\'écriture par ligne', async ({ page }) => {
   const email = await loginAsRole(page, 'sal8', 'salarie');
@@ -350,7 +350,7 @@ test('US-COMMENT-1 : le comptable saisit un commentaire sur une écriture (colon
   expect(saved.libelle).toBe('Péage autoroute'); // libellé = EcritureLib au FEC
 });
 
-// ---------- EF-70 : configuration analytique et forfaits ----------
+// ---------- EF-74 : configuration analytique et forfaits ----------
 
 test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la liste déroulante des lignes', async ({ page }) => {
   await loginAsRole(page, 'cli12', 'client');
