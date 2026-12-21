@@ -110,3 +110,16 @@ Audit croisé `id="btn-*"` de `app/templates/index.html` × références dans `a
 Actions de grilles : `Valider` ✅ (us-banque, us-lettrage), `✓ lettrer`/`✗` ✅ (us-lettrage), `↺`/`＋`/`✨ LLM` ⏳ (propositions LLM hors Electron, `↺` régénération EF-38 à couvrir dans us-documents).
 
 Objectif : 100 % des boutons action opérateurs couverts par au moins un test e2e flask.
+
+### Avancement (2026-12-21)
+
+| PR | Spec | Boutons couverts | État |
+|---|---|---|---|
+| #41 | `us-superpdp-ui.spec.ts` | btn-superpdp-save/achat/vente/statuts/flow | ✅ 1/1 |
+| #42 | `us-boutons-admin.spec.ts` | btn-logout, btn-export-csv, btn-page-prev/next, btn-prop-refresh, btn-ecarts-change, btn-reouvrir-exercice | ✅ 6/6 |
+| #43 | `us-ocr-boutons.spec.ts` | btn-facturex-ocr, btn-notefrais-ocr | ✅ 2/2 |
+| #44 | `us-client-boutons.spec.ts` | btn-nouveau-devis, btn-nouvelle-facture-in, btn-pdf-logo-suppr, btn-pdf-to-xml | ✅ 4/4 |
+| #45 | `us-reps-user-boutons.spec.ts` | btn-charger-reps, btn-save-reps, btn-submit-user | ✅ 2/2 |
+| #46 | `us-edi-boutons.spec.ts` | btn-cfe-edi, btn-liasse-sauvegarder, btn-liasse-transmettre, btn-go-cerfa | ✅ 3/3 |
+
+**24/27 boutons couverts.** Restants : `btn-serveur-add`, `btn-sync-all` — Electron uniquement (multi-serveurs via `window.flowLocal`, panneau masqué en web), à couvrir par un test Electron (`electron/`), pas par le projet flask. Actions de grilles restantes : `↺` (régénération EF-38), `＋` (ligne libre), `✨ LLM` (Electron uniquement).
