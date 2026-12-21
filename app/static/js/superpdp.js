@@ -6,10 +6,12 @@
 // proposées (releve_lignes) rattachées à une session d'import (source 'api_facture').
 
 import { getAll, put } from './db-local.js';
+import { appliquerDeviseLignes } from './devises.js';
 import { labelNorm } from './documents-store.js';
 import { creerTiers, rechercherTiers } from './tiers.js';
 import { creerSession, proposerCompteEtTiers, recalculerReleveMensuel } from './imports.js';
 import { ajouterDocument } from './documents-store.js';
+import { refuserLettragesDuGroupe } from './lettrages.js';
 
 export const SUPERPDP_DEFAULT_BASE = 'https://api.superpdp.tech';
 export const CONFIG_ID = 'superpdp';
@@ -165,7 +167,10 @@ export async function rafraichirStatutsPDP(cfg, fetchImpl = fetch) {
             await put('ecritures', e);
           }
         }
-        if (groupe) groupesRefuses.add(groupe);
+        if (groupe) {
+          groupesRefuses.add(groupe);
+          await refuserLettragesDuGroupe(groupe); // EF-42 : lettrages du groupe refusés
+        }
       }
       await put('releve_lignes', l);
       nb++;
@@ -257,7 +262,7 @@ export function decomposerFacture(inv, typeDoc) {
 // produit toujours le même groupe de lignes proposées (HT + TVA + tiers), utilisé par
 // SuperPDP (API) et par l'import manuel Facture-X (XML/PDF) -> tests minimisés.
 
-export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, hash, sessionId, documentId = null }) {
+export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, hash, sessionId, documentId = null, fetchImpl = fetch } = {}) {
   const comptes = await getAll('comptes');
   const compteByNumero = (num) => {
     const c = comptes.find((x) => x.numero === num || String(x.numero || '').startsWith(num));
@@ -285,7 +290,9 @@ export async function lignesDepuisFactureJson(inv, { typeDoc, source, groupeId, 
       statut_pdp: inv.status || null, statut_pdp_at: inv.status ? new Date().toISOString() : null,
     });
   }
-  return lignes;
+  // EF-41 DEV-3 : facture en devise -> conversion EUR au taux BCE de la date de facture
+  // (montant devise + taux conservés sur la ligne ; fallback saisie manuelle si hors ligne)
+  return appliquerDeviseLignes(lignes, { currency_code: inv.currency_code, issue_date: lg.date }, fetchImpl);
 }
 
 async function hashExterne(externeId) {
@@ -335,7 +342,7 @@ export async function importerFactures(cfg, direction, fetchImpl = fetch) {
     });
     // Code commun : facture JSON -> groupe de lignes HT + TVA + tiers (IMP-7)
     const parts = await lignesDepuisFactureJson(inv, {
-      typeDoc, source: groupeId, groupeId, hash, sessionId: session.id, documentId: document.id,
+      typeDoc, source: groupeId, groupeId, hash, sessionId: session.id, documentId: document.id, fetchImpl,
     });
     for (const part of parts) {
       await put('releve_lignes', {

@@ -128,7 +128,7 @@
       <div class="table-scroll">
         <table id="ecritures-table" tabindex="0">
           <thead>
-            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>État</th><th>Exercice</th><th></th></tr>
+            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Devise</th><th>État</th><th>Exercice</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -355,8 +355,10 @@
           <button type="button" id="btn-new-exercice">Nouvel exercice</button>
           <button type="button" id="btn-exercice-suivant">Exercice suivant + écritures d'ouverture</button>
           <button type="button" id="btn-cloturer-exercice">Clôturer l'exercice</button>
+          <button type="button" id="btn-ecarts-change">Écarts de change de clôture</button>
           <button type="button" id="btn-reouvrir-exercice" hidden>Ré-ouvrir (admin)</button>
         </div>
+        <div id="ecarts-change-status" class="hint" role="status"></div>
         <div class="form-row">
           <label for="ex-date-debut">Début</label>
           <input id="ex-date-debut" type="date" />
@@ -491,6 +493,16 @@
             <tbody></tbody>
           </table>
         </div>
+        <h4>Propositions de lettrage (facture ↔ banque) — à valider APRÈS l'écriture, dans les deux sens</h4>
+        <div class="table-scroll">
+          <table id="lettrages-table" tabindex="0">
+            <thead>
+              <tr><th>Date banque</th><th>Libellé banque</th><th>Montant banque</th><th>Écriture</th><th>Facture lettrée</th><th>Montant lettré</th><th>Type</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="lettrages-msg" class="hint" role="status"></p>
         <h4>Rapprochement bancaire (lignes validées ↔ écritures 512*)</h4>
         <div class="form-row">
           <label for="rapprochement-tolerance">Tolérance (jours)</label>

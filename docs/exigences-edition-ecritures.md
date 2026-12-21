@@ -50,6 +50,7 @@
 | 2.19 | 2026-12-14 | Flow | EF-31 (suite, structurel) livrée : tri cliquable des colonnes (aria-sort), pagination 100/page de la liste des écritures, annulation Ctrl+Z applicative sur les écritures (pile d'annulation + blocs de changement inverses idempotents), formulaire de saisie en grille compacte, badges d'en-tête regroupés |
 | 2.20 | 2026-12-14 | Flow | EF-31 : annulation Ctrl+Z étendue à toutes les vues (écritures, comptes, exercices — grilles et formulaires) ; CI GitHub Actions à la racine (`.github/workflows/tests.yml` : pytest backend + Vitest + Playwright) ; devDependencies déclarées dans `ai-ui-tests/package.json` |
 | 2.30 | 2026-12-15 | Flow | Ajout EF-41 : TVA intracommunautaire — détection contrepartie UE (n° TVA/code pays), autoliquidation achat UE (44552 débit / 4452 crédit, fournisseur soldé au HT), flag `intracom`, agrégation TVA (tva_due_intracom, TVA à payer = collectée + due intracom − déductible) (V-INTRA-1/2) |
+| 2.102 | 2026-12-21 | Flow | Ajout EF-42 : lettrage banque↔facture bidirectionnel, porté par les écritures (`lettre_avec`/`lettre_montant`/`lettre_statut` sur lignes/écritures, pas de store dédié) — listing de lettrage dédié sous les lignes proposées, priorité « référence » (libellé bancaire contenant la réf. facture), validation en deux temps : écriture validée d'abord, lettrage validé ensuite (V-LET-1…4) |
 | 2.29 | 2026-12-15 | Flow | Pipeline d'import unique `app/static/js/import-pipeline.js` (Banque PDF, Facture-X XML/PDF, Notes de frais, SuperPDP) : document toujours attaché (`documents` + `document_id` sur lignes -> écriture, lien PJ) ; niveaux d'affectation précisés : facture/note de frais = GROUPE (document), relevé bancaire = LIGNE du relevé (V-PIPE-1) |
 | 2.28 | 2026-12-15 | Flow | Précision EF-39 (read-only SuperPDP) : Flow ne pousse AUCUN statut vers la plateforme ; en revanche la compta s'adapte aux changements lus — facture refusée/rejetée (fr:210/fr:213) → lignes du groupe en statut 'erreur' + écritures du groupe en etat='erreur' (hors traitements, EF-30), fr:212 payée → affiché seulement (V-PDP-2) |
 | 2.27 | 2026-12-15 | Flow | Ajout EF-39 : statut SuperPDP des factures importées — `statut_pdp` stocké à l'import (champ `status` de la facture), colonne « Statut PDP » dans les grilles de lignes, bouton « Rafraîchir les statuts PDP » (`GET /v1.beta/invoices/{id}`) ; changement d'état local d'une ligne déjà importée = colonne « État » éditable, ou « ↺ » si duplicata (V-PDP-1) |
@@ -130,6 +131,7 @@
 | 2.98 | 2026-12-21 | Flow | **Règle d'architecture absolue ajoutée en section 1** : aucune différence web / Electron (mêmes templates, mêmes statiques, même IndexedDB côté renderer) — la seule différence admise est le serveur MCP local ; journal des commits unifié (sync_log IndexedDB des deux côtés) |
 | 2.99 | 2026-12-21 | Flow | Restauration propagée : `POST /api/restore/<id>?client=<client>` recopie à l'aveugle le snapshot restauré comme blob courant du client (hash mis à jour) — propagation par SSE/polling vers les autres postes (pull + merge EF-68) et, côté app Electron, push immédiat du blob restauré vers tous les serveurs configurés (relais multi-serveurs) ; test `test_restore_est_par_client_et_propage_par_pull` |
 | 2.100 | 2026-12-21 | Flow | **Plusieurs « gits »** : un journal principal (`sync_log` avec `client=null` : clients & données indépendantes des clients) + un journal par client (`client=<id>`, tagué via `setCurrentClient`) — la vue Historique affiche les deux (journal du client sélectionné + journal principal). **Rollback serveur réservé au rôle expert-comptable** (administrateur aussi) : `POST /api/restore/<id>` renvoie 403 pour comptable/client — un reset complet du serveur sur un client n'est possible que par l'expert-comptable, les autres utilisateurs ayant des modifs sur ce client étant protégés par la détection de conflits EF-68 à la re-synchro |
+| 2.101 | 2026-12-21 | Flow | **EF-41 implémentée** (design simplifié) : pas de store d'historique de taux — chaque écriture porte `devise` + `montant_devise` + `taux_change` (montant EUR calculé au taux BCE à l'import) ; cours récupérés EN LIGNE (BCE via Frankfurter) au traitement si besoin ; écarts de clôture 476/477 et de règlement 666/767 générés en écritures OD **brouillon** (validation expert, vue Écritures) ; colonne Devise dans la grille Écritures |
 
 ## 1. Contexte
 
@@ -969,6 +971,26 @@ apprentissage 2D (IMP-9/10), rouge tant que non validé (V-FX-4).
   ou remise en état) ; facture **payée** (`fr:212`) → affichée dans « Statut PDP »,
   sans écriture supplémentaire. *Vérifié par* : test Vitest (fr:210 → lignes + écritures
   en erreur, comptage par groupe).
+
+### EF-42 — Lettrage banque ↔ facture (appairage d'écritures, bidirectionnel)
+- **V-LET-1** — Le lettrage est porté par les **écritures** (champs `lettre_avec`
+  (ecriture_num/groupe de la facture), `lettre_montant`, `lettre_statut`
+  `propose|valide|refuse`, `lettre_type` `exact|partiel|multiple`) sur les lignes et
+  recopié sur les écritures — **aucun store dédié**. *Vérifié par* : tests Vitest.
+- **V-LET-2** — **Bidirectionnel** : facture arrivée avant le relevé → à l'import du groupe,
+  matching sur les lignes bancaires existantes (même tiers, crédit, ±90 j, non lettrées) ;
+  relevé arrivé avant la facture → à l'import de la ligne, matching sur les factures
+  ouvertes (solde restant > 0). Types : `exact` (±0,01 €), `partiel`, `multiple` (somme de
+  lignes = solde). *Vérifié par* : tests Vitest (les deux sens, partiel, multiple, hors fenêtre).
+- **V-LET-3** — **« Valider » une ligne = valider l'écriture ET le lettrage** (même geste) :
+  l'écriture bancaire (journal BQ) est insérée avec `lettre_avec` et `lettre_statut='valide'` ;
+  l'écriture facture n'est pas modifiée (compta figée). Boutons « ✓ lettrer » / « ✗ » pour
+  valider/refuser une proposition sans créer d'écriture. *Vérifié par* : tests + E2E.
+- **V-LET-4** — Solde facture = TTC (ligne tiers) − lettrages validés ; si la facture est
+  refusée côté PDP (fr:210/213), ses lettrages repassent à `refuse` (V-PDP-2).
+  *Vérifié par* : tests Vitest (`refuserLettragesDuGroupe`).
+- Implémentation : `app/static/js/lettrages.js`, câblage dans `import-pipeline.js` (les deux
+  sens à l'import), colonne « Lettré » + actions dans `renderLignes` (`main.js`).
 
 ### EF-37 — Lien facture validée → vue Écritures de l'opération (V-LIEN-2)
 - **V-LIEN-2a** — À côté de chaque ligne/facture possédant un `groupe_id`, la grille des
