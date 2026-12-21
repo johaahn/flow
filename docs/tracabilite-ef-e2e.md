@@ -90,3 +90,23 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 - Collision d'ID à corriger : **EF-51** est défini deux fois (connecteurs dual-mode dans
   `exigences-edition-ecritures.md`, rôle client dans `exigences-client-mvp.md`) — renommer
   l'un des deux (ex. EF-64 pour le rôle client) à la prochaine édition des documents.
+
+## Audit couverture des boutons action opérateurs (2026-12-21)
+
+Audit croisé `id="btn-*"` de `app/templates/index.html` × références dans `ai-ui-tests/tests/e2e/`.
+157 tests e2e existants ; **27 boutons opérateurs sans aucun test e2e** :
+
+| Domaine | Boutons non couverts | Spec cible proposée |
+|---|---|---|
+| SuperPDP (UI) | `btn-superpdp-save`, `btn-superpdp-achat`, `btn-superpdp-vente`, `btn-superpdp-statuts`, `btn-superpdp-flow` | nouveau `us-superpdp-ui.spec.ts` (fetch mocké, comme US-PDP-1) |
+| Client MVP | `btn-nouveau-devis`, `btn-nouvelle-facture-in`, `btn-pdf-to-xml`, `btn-pdf-logo-suppr` | étendre `us-client-mvp.spec.ts` (US-CLIENT-DOC/THEME/LOGO) |
+| Devises | `btn-ecarts-change` | nouveau `us-devises-ecarts.spec.ts` (écarts de change clôture/règlement 476/477/666/767) |
+| CFE/CVAE | `btn-cfe-edi` (calcul couvert) | étendre `us-cfe-cvae.spec.ts` (EC-42 + EDI mocké) |
+| Liasse | `btn-liasse-sauvegarder`, `btn-liasse-transmettre` (générer couvert) | étendre `us-liasse-annexe.spec.ts` (EC-41 + save/transmit) |
+| CERFA | `btn-go-cerfa` | étendre `us-teledec.spec.ts` |
+| Notes de frais / Facture-X OCR | `btn-notefrais-ocr`, `btn-facturex-ocr` | étendre `us-documents-ocr.spec.ts` |
+| Comptes/exercices/admin | `btn-export-csv`, `btn-page-next`, `btn-page-prev`, `btn-reouvrir-exercice`, `btn-submit-user`, `btn-serveur-add`, `btn-charger-reps`, `btn-save-reps`, `btn-sync-all`, `btn-logout`, `btn-prop-refresh` | nouveau `us-boutons-admin.spec.ts` |
+
+Actions de grilles : `Valider` ✅ (us-banque, us-lettrage), `✓ lettrer`/`✗` ✅ (us-lettrage), `↺`/`＋`/`✨ LLM` ⏳ (propositions LLM hors Electron, `↺` régénération EF-38 à couvrir dans us-documents).
+
+Objectif : 100 % des boutons action opérateurs couverts par au moins un test e2e flask.
