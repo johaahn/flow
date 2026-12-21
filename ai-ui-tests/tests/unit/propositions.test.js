@@ -71,6 +71,17 @@ describe('validation expert', () => {
     expect(props[0].actions[0].statut).toBe('valide');
   });
 
+  it('validerAction insert_ecriture -> commentaire local porté sur l\'écriture (hors FEC)', async () => {
+    const p = await creerProposition({
+      session_id: 's1',
+      actions: [{ op: 'insert_ecriture', data: { date: '2026-03-15', journal: 'AC', compte_id: 10, libelle: 'Péage', commentaire: 'trajet du 23/05 et 24/05', debit: 12, credit: 0, piece_ref: 'NF1' } }],
+    });
+    await validerAction(p.actions[0].id);
+    const ecritures = stores.ecritures || [];
+    expect(ecritures[0].commentaire).toBe('trajet du 23/05 et 24/05');
+    expect(ecritures[0].libelle).toBe('Péage'); // libellé = EcritureLib à l'export FEC
+  });
+
   it('validerAction insert_tiers -> tiers créé avec tous les champs légaux', async () => {
     const p = await creerProposition({ session_id: 's1', actions: [actionTiers()] });
     await validerAction(p.actions[0].id);

@@ -79,6 +79,10 @@ Légende statut : ✅ couvert E2E · 🧪 autre couche (justifiée) · ⏳ E2E �
 | EF-64 | Thème PDF devis/factures (couleur/police) | `us-client-mvp.spec.ts` | US-CLIENT-THEME-1..3 | ✅ |
 | EF-65 | Logo client sur les PDF | `us-client-mvp.spec.ts` | US-CLIENT-LOGO-1..3 | ✅ |
 | EF-66 | Protection serveur rôle client (écritures, autres clients, vues compta/expert) | `us-client-securite.spec.ts` + `tests/test_ef66_securite_client.py` | US-CLIENT-SEC-1..3 + 4 tests pytest | ✅ |
+| EF-71 | Rôle « salarié » : vue unique notes de frais (les siennes), protection serveur | `us-notefrais-salarie.spec.ts` + pytest (`test_auth.py`, `test_ef66_securite_client.py`) + Vitest | US-SAL-1..3 | ✅ |
+| EF-72 | Session note de frais : lignes HT/TTC éditables, indication, analytique, pièces PDF/PNG/JPEG conservées, forfaits km/panier | `us-notefrais-salarie.spec.ts` + Vitest (`notefrais-session.test.js`) | US-SAL-4..7 | ✅ |
+| EF-73 | Workflow soumission → approbation client → visible compta → validation expert ; PDF annexes + signature ; injection prédiction ; commentaire écriture | `us-notefrais-salarie.spec.ts` + Vitest (workflow, PDF, commentaire via `propositions.test.js`) | US-SAL-8..9, US-CLIENT-NF-SAL-1, US-EXP-NF-1, US-COMMENT-1 | ✅ |
+| EF-74 | Config client/expert : comptes analytiques + barème/forfaits | `us-notefrais-salarie.spec.ts` + Vitest (`calculerForfait`, `saveConfigNF`) | US-CLIENT-ANA-1..2 | ✅ |
 
 ## Règles de mise à jour
 

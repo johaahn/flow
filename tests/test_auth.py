@@ -26,6 +26,16 @@ def test_register_validation(tmp_path):
     assert not ok
 
 
+def test_role_salarie_autorise(tmp_path):
+    data = str(tmp_path)
+    register_user(data, "admin@example.com", "supersecret")  # premier inscrit = administrateur
+    ok, err = register_user(data, "salarie@example.com", "supersecret", role="salarie")
+    assert ok, err
+    assert verify_user(data, "salarie@example.com", "supersecret") == "salarie"
+    ok, err = register_user(data, "bad@example.com", "supersecret", role="inconnu")
+    assert not ok and "Rôle invalide" in err
+
+
 def test_hash_password_deterministic():
     assert hash_password("abc", "sel") == hash_password("abc", "sel")
     assert hash_password("abc", "sel") != hash_password("abd", "sel")

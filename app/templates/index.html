@@ -35,6 +35,7 @@
     <button role="tab" id="tab-traitement" class="tab" aria-selected="false" aria-controls="panel-traitement">Traitement</button>
     <button role="tab" id="tab-cerfa" class="tab" aria-selected="false" aria-controls="panel-cerfa">Cerfa &amp; EDI</button>
     <button role="tab" id="tab-fec" class="tab" aria-selected="false" aria-controls="panel-fec">Import FEC</button>
+    <button role="tab" id="tab-notefrais-salarie" class="tab" aria-selected="false" aria-controls="panel-notefrais-salarie" hidden>Mes notes de frais</button>
     <div class="tab-dropdown">
       <button type="button" id="tab-plus" class="tab tab-more" aria-haspopup="true" aria-expanded="false">☰ Plus</button>
       <div class="tab-dropdown-menu" role="menu">
@@ -55,6 +56,7 @@
         <button role="menuitem" id="tab-catalogue" class="tab" aria-selected="false" aria-controls="panel-catalogue" hidden>Catalogue</button>
         <button role="menuitem" id="tab-banque" class="tab" aria-selected="false" aria-controls="panel-banque" hidden>Banque</button>
         <button role="menuitem" id="tab-notefrais-client" class="tab" aria-selected="false" aria-controls="panel-notefrais-client" hidden>Notes de frais</button>
+        <button role="menuitem" id="tab-analytique-client" class="tab" aria-selected="false" aria-controls="panel-analytique-client" hidden>Analytique</button>
         <button role="menuitem" id="tab-messages" class="tab" aria-selected="false" aria-controls="panel-messages" hidden>Messagerie</button>
       </div>
     </div>
@@ -106,6 +108,8 @@
           <label for="f-libelle">Libellé</label>
           <input id="f-libelle" type="text" required maxlength="200" list="libelle-history" placeholder="Ctrl+D duplique la dernière écriture" />
           <datalist id="libelle-history"></datalist>
+          <label for="f-commentaire">Commentaire</label>
+          <input id="f-commentaire" type="text" maxlength="500" placeholder="Note interne (hors FEC)" />
         </div>
         <div class="form-row">
           <label for="f-debit">Débit</label>
@@ -128,7 +132,7 @@
       <div class="table-scroll">
         <table id="ecritures-table" tabindex="0">
           <thead>
-            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Devise</th><th>État</th><th>Exercice</th><th></th></tr>
+            <tr><th>Date</th><th>Journal</th><th>Compte</th><th>Libellé</th><th>Commentaire</th><th>Débit</th><th>Crédit</th><th>Devise</th><th>État</th><th>Exercice</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -720,6 +724,7 @@
             <option value="expert-comptable">Expert-comptable</option>
             <option value="administrateur">Administrateur</option>
             <option value="client">Client (dirigeant)</option>
+            <option value="salarie">Salarié (notes de frais)</option>
           </select>
           <button type="submit" id="btn-submit-user">Créer l'utilisateur</button>
         </div>
@@ -916,6 +921,9 @@
       <button id="btn-save-reps" type="button">Enregistrer les répartitions</button>
       <p id="rep-error" class="form-error" role="alert"></p>
 
+      <h3>Barème kilométrique &amp; forfaits (notes de frais salariés)</h3>
+      <div id="forfaits-config"></div>
+
       <h3>Balance analytique</h3>
       <button id="btn-balance-analytique" type="button">Calculer la balance analytique</button>
       <div class="table-scroll">
@@ -1095,6 +1103,86 @@
           <thead><tr><th>Date</th><th>Catégorie</th><th>Montant TTC</th><th>TVA</th><th>Statut</th><th>Actions</th></tr></thead>
           <tbody></tbody>
         </table>
+      </div>
+      <h3>Notes de frais des salariés à approuver</h3>
+      <p class="hint">Une note approuvée devient visible de la comptabilité : l'expert-comptable peut alors valider les écritures proposées ligne par ligne.</p>
+      <div class="table-scroll">
+        <table id="nf-approbations-table" tabindex="0">
+          <thead><tr><th>Salarié</th><th>Titre</th><th>Total TTC</th><th>Soumise le</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="nf-approbation-msg" class="form-error" role="alert"></p>
+    </section>
+
+    <section id="panel-analytique-client" role="tabpanel" aria-labelledby="tab-analytique-client" hidden>
+      <h2>Analytique &amp; forfaits</h2>
+      <p class="hint">Comptes analytiques proposés aux salariés sur leurs notes de frais, et barème/forfaits (indemnités kilométriques, panier repas) utilisés pour calculer les frais forfaitaires.</p>
+      <h3>Comptes analytiques</h3>
+      <form id="sec-client-form">
+        <div class="form-row">
+          <label for="sec-client-code">Code</label>
+          <input id="sec-client-code" type="text" required maxlength="20" />
+          <label for="sec-client-libelle">Libellé</label>
+          <input id="sec-client-libelle" type="text" required maxlength="200" />
+          <label for="sec-client-type">Type</label>
+          <select id="sec-client-type">
+            <option value="projet">Projet</option>
+            <option value="departement">Département</option>
+            <option value="activite">Activité</option>
+            <option value="autre">Autre</option>
+          </select>
+          <button type="submit" id="btn-submit-section-client">Ajouter</button>
+        </div>
+        <p id="sec-client-erreur" class="form-error" role="alert"></p>
+      </form>
+      <div class="table-scroll">
+        <table id="sections-client-table" tabindex="0">
+          <thead><tr><th>Code</th><th>Libellé</th><th>Type</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Barème kilométrique &amp; forfaits</h3>
+      <div id="forfaits-config-client"></div>
+    </section>
+
+    <section id="panel-notefrais-salarie" role="tabpanel" aria-labelledby="tab-notefrais-salarie" hidden>
+      <h2>Mes notes de frais</h2>
+      <p class="hint">Déposez vos justificatifs (PDF, PNG ou JPEG — conservés avec la note), renseignez pour chaque ligne une indication (ex. « trajet du 23/05 et 24/05 ») et un compte analytique, ou ajoutez des frais forfaitaires (indemnités km, panier repas). Puis validez : votre client approuve la note avant comptabilisation.</p>
+      <div class="form-row">
+        <label for="nf-titre">Titre</label>
+        <input id="nf-titre" type="text" placeholder="Note de frais de juin 2026" />
+        <label for="nf-tiers">Salarié</label>
+        <select id="nf-tiers"></select>
+        <button type="button" id="btn-nf-nouvelle">Nouvelle note de frais</button>
+      </div>
+      <p id="nf-salarie-erreur" class="form-error" role="alert"></p>
+      <div class="table-scroll">
+        <table id="nf-sessions-table" tabindex="0">
+          <thead><tr><th>Titre</th><th>Créée le</th><th>Lignes</th><th>Total TTC</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="nf-session-edit" hidden>
+        <h3 id="nf-edit-titre"></h3>
+        <div class="form-row">
+          <button type="button" id="nf-add-justificatif">+ Justificatif</button>
+          <button type="button" id="nf-add-km">+ Indemnités km</button>
+          <button type="button" id="nf-add-panier">+ Panier repas</button>
+        </div>
+        <div class="table-scroll">
+          <table id="nf-lignes-table" tabindex="0">
+            <thead><tr><th>Type</th><th>Catégorie</th><th>Date</th><th>HT</th><th>TVA %</th><th>TTC</th><th>Indication</th><th>Compte analytique</th><th>Pièce</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="nf-total"></p>
+        <div class="form-row">
+          <button type="button" id="btn-nf-soumettre">Valider (soumettre au client)</button>
+          <button type="button" id="btn-nf-fermer">Fermer</button>
+        </div>
+        <p id="nf-edit-erreur" class="form-error" role="alert"></p>
       </div>
     </section>
 

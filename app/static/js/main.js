@@ -82,6 +82,8 @@ async function fichiersDepuisDataTransfer(dt) {
 import { createAutocomplete, enhanceSelect } from './autocomplete.js';
 import { renderEditableGrid } from './grid.js';
 import { CLIENT_VIEWS, setupClientViews, applyClientRoleVisibility } from './client-ui.js';
+import { setupSalarieViews, applySalarieRoleVisibility } from './salarie-ui.js';
+import { mountForfaitsConfig } from './forfaits-ui.js';
 import { notifyChanged, onRemoteChange } from './bus.js';
 import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js';
 
@@ -243,8 +245,8 @@ function pushUndo(entry) {
 // un undo resynchronisé ne crée jamais de doublon côté serveur.
 const CHANGE_FOR = {
   ecritures: {
-    update: (r) => ({ op: 'update_ecriture', key: `upd:ecriture:${r.id}`, data: { id: r.id, date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle, debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null } }),
-    insert: (r) => ({ op: 'insert_ecriture', key: `ins:ecriture:${r.id}`, data: { date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle, debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null } }),
+    update: (r) => ({ op: 'update_ecriture', key: `upd:ecriture:${r.id}`, data: { id: r.id, date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle, commentaire: r.commentaire || '', debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null } }),
+    insert: (r) => ({ op: 'insert_ecriture', key: `ins:ecriture:${r.id}`, data: { date: r.date, journal_id: r.journal_id, compte_id: r.compte_id, libelle: r.libelle, commentaire: r.commentaire || '', debit: r.debit, credit: r.credit, etat: r.etat || 'brouillon', exercice_id: r.exercice_id ?? null } }),
     delete: (id) => ({ op: 'delete_ecriture', key: `del:ecriture:${id}`, data: { id } }),
   },
   comptes: {
@@ -634,6 +636,7 @@ function ecritureColumns() {
       format: (v) => compteName(v),
     },
     { key: 'libelle', label: 'Libellé', type: 'text', editable: true },
+    { key: 'commentaire', label: 'Commentaire', type: 'text', editable: true },
     { key: 'debit', label: 'Débit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     { key: 'credit', label: 'Crédit', type: 'number', editable: true, format: (v) => fmtMontant(v) },
     { key: 'devise', label: 'Devise', type: 'text', editable: false, format: (v, row) => (v && v !== 'EUR' ? `${v} ${fmtMontant(row.montant_devise)} @ ${row.taux_change}` : '') },
@@ -665,13 +668,14 @@ function ecritureColumns() {
   ];
 }
 
-const SORT_KEYS = ['date', 'journal_id', 'compte_id', 'libelle', 'debit', 'credit', 'etat', 'exercice_id'];
+const SORT_KEYS = ['date', 'journal_id', 'compte_id', 'libelle', 'commentaire', 'debit', 'credit', 'etat', 'exercice_id'];
 const collator = new Intl.Collator('fr-FR');
 const SORT_FNS = {
   date: (a, b) => (a.date || '').localeCompare(b.date || ''),
   journal_id: (a, b) => collator.compare(journalName(a.journal_id), journalName(b.journal_id)),
   compte_id: (a, b) => collator.compare(compteName(a.compte_id), compteName(b.compte_id)),
   libelle: (a, b) => collator.compare(a.libelle || '', b.libelle || ''),
+  commentaire: (a, b) => collator.compare(a.commentaire || '', b.commentaire || ''),
   debit: (a, b) => (Number(a.debit) || 0) - (Number(b.debit) || 0),
   credit: (a, b) => (Number(a.credit) || 0) - (Number(b.credit) || 0),
   etat: (a, b) => collator.compare(a.etat || '', b.etat || ''),
@@ -743,6 +747,7 @@ function renderEcritures() {
           journal_id: updated.journal_id,
           compte_id: updated.compte_id,
           libelle: updated.libelle,
+          commentaire: updated.commentaire || '',
           debit: updated.debit,
           credit: updated.credit,
           etat: updated.etat || 'brouillon',
@@ -811,6 +816,7 @@ function setupEcritureForm() {
       journal_id: journal.id,
       compte_id: compte.id,
       libelle: $('f-libelle').value.trim(),
+      commentaire: ($('f-commentaire') ? $('f-commentaire').value : '').trim(),
       debit: Number($('f-debit').value) || 0,
       credit: Number($('f-credit').value) || 0,
       etat: $('f-etat').value,
@@ -1134,6 +1140,8 @@ const ROLE_LABELS = {
   'administrateur': 'Administrateur',
   'expert-comptable': 'Expert-comptable',
   'comptable': 'Comptable',
+  'client': 'Client',
+  'salarie': 'Salarié',
 };
 
 async function renderUsers() {
@@ -3624,6 +3632,9 @@ async function refreshRepSectionOptions(selectEl) {
 }
 
 function setupAnalytique() {
+  // Barème kilométrique & forfaits des notes de frais salariés (configurable expert/comptable aussi)
+  const fc = $('forfaits-config');
+  if (fc) mountForfaitsConfig(fc)();
   const form = $('section-form');
   if (form) form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -3732,6 +3743,7 @@ function setupTabs() {
     ['tab-inventaire', 'panel-inventaire'],
     ['tab-analytique', 'panel-analytique'],
     ['tab-propositions', 'panel-propositions'],
+    ['tab-notefrais-salarie', 'panel-notefrais-salarie'],
     ...CLIENT_VIEWS.map((v) => [v.tab, v.panel]),
   ];
   for (const [tabId, panelId] of tabs) {
@@ -3871,6 +3883,8 @@ function applyRoleVisibility() {
   $('tab-clients').hidden = !(isAdmin || isExpert);
   // EF-51 (MVP client) : le rôle « client » ne voit que les vues client.
   applyClientRoleVisibility(state.role);
+  // Rôle « salarié » : une seule vue visible — ses notes de frais.
+  applySalarieRoleVisibility(state.role);
 }
 
 // ---------- Amorçage ----------
@@ -3925,8 +3939,11 @@ async function init() {
   setupTabDropdown();
   setupKeyboardShortcuts();
   setupClientViews(state.role);
+  setupSalarieViews();
   // EF-51 : le rôle « client » atterrit sur son dashboard, pas sur les écritures.
   if (state.role === 'client' && $('tab-dashboard')) $('tab-dashboard').click();
+  // le rôle « salarié » atterrit sur ses notes de frais.
+  if (state.role === 'salarie' && $('tab-notefrais-salarie')) $('tab-notefrais-salarie').click();
   setupTraitementSubTabs();
   setupSelectsAutocomplete();
   await handleConnecteurCallback();
