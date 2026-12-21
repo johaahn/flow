@@ -6,6 +6,7 @@
 // (addInitScript) : 401, 429, 500, réseau coupé, connexion webauthRequired.
 
 import { test, expect } from '@playwright/test';
+import { clickTab } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
@@ -64,7 +65,7 @@ async function login(page, email = ADMIN, password = PASSWORD) {
 }
 
 async function creerEtBasculerSurClient(page, societe: string, siren: string) {
-  await page.locator('#tab-clients').click();
+  await clickTab(page, 'tab-clients');
   await page.locator('#new-client-societe').fill(societe);
   await page.locator('#new-client-siren').fill(siren);
   await page.locator('#btn-client-create').click();
@@ -76,7 +77,7 @@ async function creerEtBasculerSurClient(page, societe: string, siren: string) {
 }
 
 async function configurerPowens(page) {
-  await page.locator('#tab-traitement').click();
+  await clickTab(page, 'tab-traitement');
   await page.locator('#subtab-banque').click();
   await page.locator('#powens-domain').fill('testsandbox');
   await page.locator('#powens-client-id').fill('cid');
@@ -86,7 +87,7 @@ async function configurerPowens(page) {
 }
 
 async function allerVueBanque(page) {
-  await page.locator('#tab-traitement').click();
+  await clickTab(page, 'tab-traitement');
   await page.locator('#subtab-banque').click();
 }
 
