@@ -12,6 +12,7 @@ import { estImage, estPdf, normaliserPiecePourStockage, normaliserPourLlm } from
 import { creerSession, recalculerReleveMensuel, proposerCompteEtTiers } from './imports.js';
 import { lignesDepuisFactureJson } from './superpdp.js';
 import { creerProposition } from './propositions.js';
+import { propositionsPourGroupe, propositionsPourLigneBanque, appliquerPropositions } from './lettrages.js';
 
 function nextId(nb) {
   return Date.now() + Math.floor(Math.random() * 1e6) + nb;
@@ -72,6 +73,7 @@ export async function importerDocument({
   };
   let nb = 0;
   const lignesCreees = []; // EF-53 : pour la double écriture en proposition d'actions
+  const idsCrees = []; // EF-42 : lettrage par ligne
   const base = {
     source: groupeId, statut: duplicata ? 'duplicata' : 'propose', ecriture_id: null,
     session_id: sessionId, type_document: typeDoc, piece_hash: hash, groupe_id: groupeId,
@@ -88,6 +90,7 @@ export async function importerDocument({
       const ligne = { id: nextId(nb), ...p, statut: duplicata ? 'duplicata' : p.statut, ...base, donnees_json: base.donnees_json, created_at: new Date().toISOString() };
       await put('releve_lignes', ligne);
       lignesCreees.push(ligne);
+      idsCrees.push(ligne.id);
       nb++;
     }
   } else {
@@ -113,6 +116,7 @@ export async function importerDocument({
       };
       await put('releve_lignes', ligne);
       lignesCreees.push(ligne);
+      idsCrees.push(ligne.id);
       nb++;
     }
     if (typeDoc === 'note_frais' && total > 0) {
@@ -150,6 +154,16 @@ export async function importerDocument({
       session_id: sessionId, groupe_id: groupeId, document_id: document.id,
       type_document: typeDoc, actions, piece_hash: hash, source,
     });
+  }
+  // EF-42 : lettrage bidirectionnel — facture avant relevé (groupe) ou relevé avant facture (ligne)
+  const toutes = await getAll('releve_lignes');
+  if (inv) {
+    await appliquerPropositions(propositionsPourGroupe(groupeId, toutes));
+  } else {
+    for (const id of idsCrees) {
+      const l = toutes.find((x) => x.id === id);
+      if (l) await appliquerPropositions(propositionsPourLigneBanque(l, toutes));
+    }
   }
   const sessions = await getAll('sessions_import');
   const session = sessions.find((s) => s.id === sessionId) || null;

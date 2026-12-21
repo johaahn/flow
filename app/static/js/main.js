@@ -49,6 +49,7 @@ import {
   repartitionsDeEcriture, balanceAnalytique, compteResultatAnalytique,
   TYPES_SECTION,
 } from './analytique.js';
+import { validerLettrageDeLigne, refuserLettrageDeLigne, peutValiderLettrage, soldeRestantGroupe } from './lettrages.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -84,6 +85,8 @@ import { notifyChanged, onRemoteChange } from './bus.js';
 import { resolveTheme, getSavedTheme, applyTheme, toggleTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
+
+const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const NF_MONTANT = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtMontant = (v) => NF_MONTANT.format(Number(v) || 0);
@@ -1559,6 +1562,11 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'statut_pdp', label: 'Statut PDP', type: 'text', editable: false, format: (v) => v || '—' },
     {
+      key: 'lettrage', label: 'Lettrage', type: 'text', editable: false,
+      format: (v, row) => !row.lettre_statut ? '—'
+        : `${row.lettre_statut === 'valide' ? '✓ lettré' : row.lettre_statut === 'refuse' ? '✗ refusé' : '… proposé'} ${Math.abs(Number(row.lettre_montant) || 0).toFixed(2)} €${row.lettre_type ? ` (${row.lettre_type})` : ''}`,
+    },
+    {
       key: 'etat', label: 'État', type: 'autocomplete', editable: true,
       items: () => [
         { value: 'brouillon', label: 'brouillon' },
@@ -1582,6 +1590,8 @@ async function renderLignes(tbody, lignes, withSource) {
     },
     { key: 'ajouter_ligne', label: '', type: 'action', actionLabel: '＋' },
     { key: 'regen', label: '', type: 'action', actionLabel: '↺' },
+    { key: 'lettrer_ok', label: '', type: 'action', actionLabel: '✓ lettrer' },
+    { key: 'lettrer_ko', label: '', type: 'action', actionLabel: '✗' },
     { key: 'llm', label: '', type: 'action', actionLabel: '✨ LLM' },
     { key: 'valider', label: '', type: 'action', actionLabel: 'Valider' },
   );
@@ -1607,6 +1617,22 @@ async function renderLignes(tbody, lignes, withSource) {
     onAction: async (row, key) => {
       const stored = await getAll('releve_lignes');
       const target = stored.find((l) => l.id === row.id) || row;
+      // EF-42 : valider/refuser une proposition de lettrage (sans toucher à l'écriture)
+      if (key === 'lettrer_ok') {
+        const ecrOk = target.ecriture_id ? (await getAll('ecritures')).find((e) => e.id === target.ecriture_id) : null;
+        if (!peutValiderLettrage(target, ecrOk)) {
+          alert("Lettrage verrouillé : validez d'abord l'écriture de cette ligne (bouton « Valider »), le lettrage se valide ensuite.");
+          return;
+        }
+        await validerLettrageDeLigne(target.id);
+        renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+        return;
+      }
+      if (key === 'lettrer_ko') {
+        await refuserLettrageDeLigne(target.id);
+        renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+        return;
+      }
       // IMP-11 : ajout libre d'une ligne d'écriture dans le groupe (facture) courant
       if (key === 'ajouter_ligne') {
         await put('releve_lignes', {
@@ -1721,6 +1747,11 @@ async function renderLignes(tbody, lignes, withSource) {
           piece_hash: t.piece_hash || null,
           tiers_id: t.tiers_id ?? null,
           groupe_id: t.groupe_id || null,
+          // EF-42 : le lettrage reste 'propose' à la validation de l'écriture ; il se valide après, dans le listing de lettrage.
+          lettre_avec: t.lettre_avec || null,
+          lettre_montant: t.lettre_montant ?? null,
+          lettre_statut: t.lettre_statut || null,
+          lettre_type: t.lettre_type || null,
           fournisseur,
         };
         await put('ecritures', ecriture);
@@ -1792,6 +1823,58 @@ async function renderVueLignes(tbodySelector, prefixeSource, withSource) {
 
 async function renderBanque() {
   await renderVueLignes('#banque-table tbody', null, false);
+  await renderLettragesProposes();
+}
+
+// EF-42 : listing dédié aux propositions de lettrage (facture -> banque ET banque -> facture).
+// Le lettrage ne se valide (✓) que si l'écriture de la ligne bancaire a d'abord été validée.
+async function renderLettragesProposes() {
+  const tbody = document.querySelector('#lettrages-table tbody');
+  const msg = $('lettrages-msg');
+  if (!tbody) return;
+  const toutes = await fetchLignes();
+  const proposees = toutes.filter((l) => l.lettre_statut === 'propose');
+  tbody.innerHTML = '';
+  msg.textContent = proposees.length
+    ? `${proposees.length} proposition(s) de lettrage en attente — validez d'abord l'écriture de la ligne, puis le lettrage.`
+    : 'Aucune proposition de lettrage en attente.';
+  const ecritures = await getAll('ecritures');
+  for (const l of proposees) {
+    const tr = document.createElement('tr');
+    const ecr = l.ecriture_id ? ecritures.find((e) => e.id === l.ecriture_id) : null;
+    const peut = peutValiderLettrage(l, ecr);
+    const solde = l.lettre_avec ? soldeRestantGroupe(l.lettre_avec, toutes) : null;
+    const ecritureTxt = l.ecriture_id ? `écriture #${l.ecriture_id} (${l.statut})` : `pas d'écriture (${l.statut})`;
+    tr.innerHTML = `
+      <td>${fmtDate(l.date)}</td>
+      <td>${escapeHtml(l.libelle || '')}</td>
+      <td>${fmtMontant(l.montant)}</td>
+      <td>${ecritureTxt}</td>
+      <td>${escapeHtml(l.lettre_avec || '—')}${solde != null ? ` (solde ${fmtMontant(solde)})` : ''}</td>
+      <td>${fmtMontant(l.lettre_montant || 0)}</td>
+      <td>${escapeHtml(l.lettre_type || '')}</td>
+      <td></td>`;
+    const tdActions = tr.lastElementChild;
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.textContent = '✓ lettrer';
+    ok.disabled = !peut;
+    if (!peut) ok.title = "Validez d'abord l'écriture de cette ligne (bouton « Valider » dans le listing ci-dessus)";
+    ok.addEventListener('click', async () => {
+      await validerLettrageDeLigne(l.id);
+      renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+    });
+    const ko = document.createElement('button');
+    ko.type = 'button';
+    ko.textContent = '✗';
+    ko.title = 'Refuser cette proposition de lettrage';
+    ko.addEventListener('click', async () => {
+      await refuserLettrageDeLigne(l.id);
+      renderBanque(); renderDocLignes(); renderSuperPDP(); renderFactureX(); renderNoteFrais();
+    });
+    tdActions.append(ok, ' ', ko);
+    tbody.appendChild(tr);
+  }
 }
 
 async function renderDocLignes() {
