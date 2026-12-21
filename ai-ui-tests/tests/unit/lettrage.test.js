@@ -9,6 +9,7 @@ vi.mock('../../../app/static/js/db-local.js', () => ({
 import {
   propositionsPourGroupe, propositionsPourLigneBanque, appliquerPropositions,
   soldeRestantGroupe, validerLettrageDeLigne, refuserLettrageDeLigne, refuserLettragesDuGroupe,
+  peutValiderLettrage, referencesDuGroupe, libelleContientReference,
 } from '../../../app/static/js/lettrages.js';
 
 beforeEach(() => { stores.releve_lignes = []; stores.ecritures = []; });
@@ -34,6 +35,13 @@ describe('lettrage banque <-> facture (EF-42)', () => {
     expect(l.lettre_avec).toBe('facturex:h9');
     expect(l.lettre_statut).toBe('propose');
     expect(soldeRestantGroupe('facturex:h9', stores.releve_lignes)).toBe(120); // pas encore validé
+    // garde-fou : tant que l'écriture n'est pas validée, le lettrage ne peut pas l'être
+    expect(peutValiderLettrage(stores.releve_lignes.find((x) => x.id === 1))).toBe(false);
+    await validerLettrageDeLigne(1);
+    expect(stores.releve_lignes.find((x) => x.id === 1).lettre_statut).toBe('propose');
+    // validation de l'écriture (comme le bouton « Valider ») -> le lettrage devient validable
+    const l1 = stores.releve_lignes.find((x) => x.id === 1);
+    l1.statut = 'valide'; l1.ecriture_id = 99;
     await validerLettrageDeLigne(1);
     expect(stores.releve_lignes.find((x) => x.id === 1).lettre_statut).toBe('valide');
     expect(soldeRestantGroupe('facturex:h9', stores.releve_lignes)).toBe(0);
@@ -79,5 +87,27 @@ describe('lettrage banque <-> facture (EF-42)', () => {
     const nb = await refuserLettragesDuGroupe('facturex:h5');
     expect(nb).toBe(1);
     expect(stores.releve_lignes.find((x) => x.id === 2).lettre_statut).toBe('refuse');
+  });
+
+  it('PRIORITÉ référence : le libellé bancaire contenant la réf. facture prime sur le montant exact', () => {
+    // ligne sans correspondance de montant, mais avec la référence dans le libellé
+    const l = ligneBanque(1, -120, '2026-03-15');
+    l.libelle = 'VIR FACT-2026-042 ACME';
+    const g = groupeFacture('facturex:h6', 120, '2026-03-10');
+    g[1].donnees_json = JSON.stringify({ number: 'FACT-2026-042' });
+    stores.releve_lignes.push(l, ...g);
+    const props = propositionsPourGroupe('facturex:h6', stores.releve_lignes);
+    expect(props).toHaveLength(1);
+    expect(props[0]).toMatchObject({ releve_ligne_id: 1, montant: 120, type: 'reference' });
+    // sens inverse : banque -> facture, la référence dans le libellé prime aussi
+    const l2 = ligneBanque(2, -90, '2026-04-02');
+    l2.libelle = 'PRLV SEPA REF FA-77';
+    const g2 = groupeFacture('superpdp:B2', 90, '2026-04-05');
+    g2[1].donnees_json = JSON.stringify({ number: 'FA-77' });
+    stores.releve_lignes.push(l2, ...g2);
+    const props2 = propositionsPourLigneBanque(l2, stores.releve_lignes);
+    expect(props2.some((p) => p.type === 'reference' && p.groupe_id === 'superpdp:B2')).toBe(true);
+    expect(libelleContientReference('virement fa-77 urgent', referencesDuGroupe(g2))).toBe(true);
+    expect(libelleContientReference('VIR ACME', ['FA-77'])).toBe(false);
   });
 });

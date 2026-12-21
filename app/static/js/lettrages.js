@@ -31,6 +31,37 @@ export function soldeRestantGroupe(groupeId, lignes) {
   return +(ttc - lette).toFixed(2);
 }
 
+// --- Référence facture : extraite du JSON de la pièce (number/document_number/...)
+// ou du libellé, puis recherchée dans le libellé de la ligne bancaire. ---
+
+export function referencesDuGroupe(groupe) {
+  const refs = new Set();
+  for (const l of groupe || []) {
+    if (l.donnees_json) {
+      try {
+        const inv = JSON.parse(l.donnees_json);
+        for (const k of ['number', 'document_number', 'invoice_number', 'reference', 'id']) {
+          if (inv && inv[k] && String(inv[k]).trim().length >= 3) refs.add(String(inv[k]).trim());
+        }
+      } catch (e) { /* JSON invalide : on ignore */ }
+    }
+    if (l.libelle) {
+      const m = String(l.libelle).match(/\b([A-Za-z0-9][A-Za-z0-9\-\/]{2,})\b/);
+      if (m) refs.add(m[1]);
+    }
+  }
+  return [...refs];
+}
+
+function normaliseRef(s) {
+  return String(s || '').toUpperCase().replace(/[\s\-_\/.]+/g, '');
+}
+
+export function libelleContientReference(libelle, refs) {
+  const n = normaliseRef(libelle);
+  return (refs || []).some((r) => n.includes(normaliseRef(r)));
+}
+
 function combinaisonSomme(items, cible, maxN = 5) {
   const out = [];
   const rec = (start, acc, sum) => {
@@ -60,6 +91,24 @@ export function propositionsPourGroupe(groupeId, lignes) {
     Number(l.montant) < 0 && joursEntre(l.date, tiersLigne.date) <= FENETRE_JOURS
   );
   const props = [];
+  // PRIORITÉ : si le libellé bancaire contient la référence de la facture,
+  // c'est la proposition retenue (les autres critères — tiers, date, débit — sont déjà ok).
+  const refs = referencesDuGroupe(groupe);
+  const parRef = candidates.filter((l) => libelleContientReference(l.libelle, refs));
+  if (parRef.length) {
+    const exactRef = parRef.find((l) => Math.abs(Math.abs(Number(l.montant) || 0) - solde) <= TOLERANCE);
+    if (exactRef) {
+      props.push({ releve_ligne_id: exactRef.id, groupe_id: groupeId, montant: solde, type: 'reference' });
+      return props;
+    }
+    const combi = combinaisonSomme(parRef.map((l) => ({ id: l.id, m: Math.abs(Number(l.montant) || 0) })), solde);
+    if (combi.length > 1) {
+      props.push({ releve_ligne_id: combi.map((c) => c.id).join(','), groupe_id: groupeId, montant: solde, type: 'reference' });
+      return props;
+    }
+    props.push({ releve_ligne_id: parRef[0].id, groupe_id: groupeId, montant: Math.abs(Number(parRef[0].montant) || 0), type: 'reference' });
+    return props;
+  }
   const exact = candidates.find((l) => Math.abs(Math.abs(l.montant) - solde) <= TOLERANCE);
   if (exact) {
     props.push({ releve_ligne_id: exact.id, groupe_id: groupeId, montant: solde, type: 'exact' });
@@ -83,16 +132,22 @@ export function propositionsPourLigneBanque(ligne, lignes) {
     .filter((l) => l.role === 'tiers' && l.groupe_id && !estGroupeBanque(l.groupe_id))
     .map((l) => l.groupe_id))];
   const props = [];
+  const refProps = [];
   for (const g of groupesFactures) {
     const gr = (lignes || []).filter((l) => l.groupe_id === g);
     const tiers = gr.find((l) => l.role === 'tiers');
     if (!tiers || tiers.tiers_id !== ligne.tiers_id) continue;
     const solde = soldeRestantGroupe(g, lignes);
     if (solde <= 0 || joursEntre(ligne.date, tiers.date) > FENETRE_JOURS) continue;
+    // PRIORITÉ : la référence de la facture présente dans le libellé bancaire
+    if (libelleContientReference(ligne.libelle, referencesDuGroupe(gr))) {
+      refProps.push({ releve_ligne_id: ligne.id, groupe_id: g, montant: Math.min(m, solde), type: 'reference' });
+      continue;
+    }
     if (Math.abs(m - solde) <= TOLERANCE) props.push({ releve_ligne_id: ligne.id, groupe_id: g, montant: solde, type: 'exact' });
     else if (m < solde) props.push({ releve_ligne_id: ligne.id, groupe_id: g, montant: m, type: 'partiel' });
   }
-  return props;
+  return refProps.length ? refProps : props;
 }
 
 // Pose les propositions sur les lignes bancaires (statut 'propose').
@@ -115,11 +170,17 @@ export async function appliquerPropositions(props) {
   return nb;
 }
 
-// Validation d'un lettrage (appelée avec la validation de la ligne relevé).
+// Un lettrage ne peut être validé que si l'écriture de la ligne bancaire a été
+// validée une première fois SANS lettrage (statut 'valide' + ecriture_id posé).
+export function peutValiderLettrage(ligne) {
+  return !!(ligne && ligne.lettre_statut === 'propose' && ligne.statut === 'valide' && ligne.ecriture_id);
+}
+
+// Validation d'un lettrage, UNIQUEMENT après validation de l'écriture de la ligne.
 export async function validerLettrageDeLigne(ligneId) {
   const lignes = await getAll('releve_lignes');
   const l = lignes.find((x) => x.id === ligneId);
-  if (l && l.lettre_statut === 'propose') {
+  if (l && peutValiderLettrage(l)) {
     l.lettre_statut = 'valide';
     await put('releve_lignes', l);
   }
