@@ -16,6 +16,7 @@
 | 0.4 | 2026-12-19 | Flow | Implémentation v1 : stores `doc_commerciaux`/`catalogue`/`notesfrais`/`messages`/`banque_powens` (IndexedDB v9, schéma local v13), modules `commerce.js`, `catalogue.js`, `dashboard.js`, `messages.js`, `banque-powens.js`, `client-ui.js`, rôle `client` + visibilité des onglets, 7 vues + modale document ; tests unitaires Vitest (38 fichiers, 449 tests OK) |
 | 0.5 | 2026-12-19 | Flow | Ajout EF-64 (thème PDF personnalisable couleur/police), EF-65 (logo client sur les PDF), EF-66 (protection serveur renforcée rôle client : pas d'accès écritures/autres clients/vues comptable-expert) avec règles V-THEME/V-LOGO/V-SEC et user-stories e2e prévues (matrice `docs/tracabilite-ef-e2e.md`) |
 | 0.6 | 2026-12-20 | Flow | Ajout EF-71 (rôle « salarié » : interface notes de frais dédiée, uniquement les siennes), EF-72 (session note de frais : justificatifs PDF/PNG/JPEG conservés, HT/TTC éditables, indication + compte analytique par ligne, forfaits km/panier), EF-73 (workflow soumission → approbation client → visible compta → validation expert, listing PDF avec annexes numérotées et signature, injection dans la prédiction d'écriture et pièce attachée à l'écriture), EF-74 (compte client configure les comptes analytiques ; barème/forfaits configurables client ou expert) ; stores `sessions_nf`/`pieces_nf`/`config_nf` (schéma local v12) |
+| 0.7 | 2026-12-22 | Flow | Ajout EF-75 (spécifiée, **non implémentée** — à traiter plus tard) : vue « Dépôt de documents » côté client, PDF vers le serveur, catégories facture de vente / facture d'achat / relevé bancaire, affectation à un compte analytique, sélection par l'expert-comptable lors de l'import PDF |
 
 ## 1. Contexte et objectifs
 
@@ -226,6 +227,14 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - Le **barème kilométrique et les forfaits** (panier repas) sont configurables par le **client ou l'expert** (store `config_nf`, formulaire monté dans la vue Analytique client et dans le panneau Analytique compta).
 - V-CFG-1 : création d'une section analytique visible dans la liste déroulante des lignes (test unitaire + e2e prévue).
 - V-CFG-2 : modification du barème → recalcul des indemnités km (test unitaire).
+
+### EF-75 — Dépôt de documents PDF par le client pour l'import expert *(standby — spécifiée, non implémentée, à traiter plus tard)*
+- Nouvelle **vue « Dépôt de documents »** dans l'interface du rôle **client** (à côté du monitoring des notes de frais) permettant d'**insérer des documents PDF**.
+- Les PDF sont **téléversés sur le serveur** et classés par **catégorie** : **facture de vente**, **facture d'achat**, **relevé bancaire**.
+- Chaque pièce déposée peut être **affectée à un compte analytique** (liste issue de la config EF-74, store `sections_analytiques`).
+- Côté **expert-comptable**, lors de l'**import au format PDF**, les pièces déposées par le client sur le serveur sont **sélectionnables** pour alimenter le pipeline OCR → brouillons (EF-19/EF-22).
+- **Point ouvert (à trancher à l'implémentation)** : le dépôt de PDF sur le serveur déroge à la règle absolue « zéro connaissance serveur » (§0) — modalités de stockage à définir (blob chiffré vs store serveur dédié) lors du traitement de cette EF.
+- Aucun code écrit pour l'instant : cette entrée est une spécification en attente.
 
 ### User-stories de ce PR (backlog e2e `us-notefrais-salarie.spec.ts`, Given/When/Then)
 
