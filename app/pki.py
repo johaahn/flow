@@ -50,6 +50,16 @@ CREATE TABLE IF NOT EXISTS user_blob (
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (cabinet_id, username)
 );
+CREATE TABLE IF NOT EXISTS client_exercices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cabinet_id INTEGER NOT NULL,
+    client_id TEXT NOT NULL,
+    exercice TEXT NOT NULL,
+    actif INTEGER NOT NULL DEFAULT 1,
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (cabinet_id, client_id, exercice)
+);
 """
 
 
@@ -59,6 +69,118 @@ def _init_pki(data_dir: str) -> None:
     conn.executescript(PKI_SCHEMA)
     conn.commit()
     conn.close()
+
+
+# --- Registre des exercices par client (création réservée à l'expert-comptable) ---
+
+
+def creer_exercice_client(
+    data_dir: str, cabinet_id: int, client_id: str, exercice: str, created_by: str,
+) -> tuple[bool, str]:
+    """Enregistre un nouvel exercice pour un client. La clé AES de l'exercice est
+    générée côté client (expert-comptable) et enveloppée vers les utilisateurs
+    autorisés via leur blob — le serveur ne voit que du chiffré."""
+    _init_pki(data_dir)
+    if not client_id or not exercice:
+        return False, "client_id et exercice requis"
+    conn = _users_conn(data_dir)
+    try:
+        conn.execute(
+            "INSERT INTO client_exercices (cabinet_id, client_id, exercice, created_by) VALUES (?, ?, ?, ?)",
+            (cabinet_id, client_id, str(exercice), created_by),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return False, "Exercice déjà enregistré pour ce client"
+    conn.close()
+    return True, ""
+
+
+def list_exercices_client(data_dir: str, cabinet_id: int, client_id: str | None = None) -> list[dict]:
+    _init_pki(data_dir)
+    conn = _users_conn(data_dir)
+    conn.row_factory = sqlite3.Row
+    if client_id:
+        rows = conn.execute(
+            "SELECT client_id, exercice, actif, created_by, created_at FROM client_exercices "
+            "WHERE cabinet_id = ? AND client_id = ? ORDER BY exercice",
+            (cabinet_id, client_id),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT client_id, exercice, actif, created_by, created_at FROM client_exercices "
+            "WHERE cabinet_id = ? ORDER BY client_id, exercice",
+            (cabinet_id,),
+        ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def exercice_actif(data_dir: str, cabinet_id: int, client_id: str, exercice: str) -> bool:
+    _init_pki(data_dir)
+    conn = _users_conn(data_dir)
+    row = conn.execute(
+        "SELECT actif FROM client_exercices WHERE cabinet_id = ? AND client_id = ? AND exercice = ?",
+        (cabinet_id, client_id, str(exercice)),
+    ).fetchone()
+    conn.close()
+    return bool(row and row[0])
+
+
+# --- Phase 5 : réplication des métadonnées (certs publics, droits, exercices) ---
+
+
+def export_meta(data_dir: str, cabinet_id: int) -> dict:
+    """Métadonnées publiques de contrôle d'accès du cabinet (jamais de clé privée,
+    jamais de blob chiffré) — pour réplication serveur↔serveur."""
+    _init_pki(data_dir)
+    conn = _users_conn(data_dir)
+    conn.row_factory = sqlite3.Row
+    certs = [dict(r) for r in conn.execute(
+        "SELECT username, serial, spki_b64, cert_der_b64, not_after, revoked_at FROM certs WHERE cabinet_id = ?",
+        (cabinet_id,),
+    ).fetchall()]
+    rights = [dict(r) for r in conn.execute(
+        "SELECT username, client_id, actif FROM rights WHERE cabinet_id = ?", (cabinet_id,),
+    ).fetchall()]
+    exercices = [dict(r) for r in conn.execute(
+        "SELECT client_id, exercice, actif, created_by FROM client_exercices WHERE cabinet_id = ?",
+        (cabinet_id,),
+    ).fetchall()]
+    conn.close()
+    return {"format": "flow-cabinet-meta", "version": 1, "certs": certs, "rights": rights, "exercices": exercices}
+
+
+def import_meta(data_dir: str, cabinet_id: int, payload: dict) -> tuple[bool, str]:
+    """Importe des métadonnées de contrôle d'accès (réplication multi-serveurs).
+    Ignore les serials déjà présents."""
+    if not isinstance(payload, dict) or payload.get("format") != "flow-cabinet-meta":
+        return False, "Format inconnu (attendu : flow-cabinet-meta)"
+    _init_pki(data_dir)
+    conn = _users_conn(data_dir)
+    for c in payload.get("certs", []):
+        conn.execute(
+            "INSERT OR IGNORE INTO certs (cabinet_id, username, serial, spki_b64, cert_der_b64, not_after, revoked_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (cabinet_id, c.get("username", ""), c.get("serial", ""), c.get("spki_b64", ""),
+             c.get("cert_der_b64", ""), c.get("not_after", ""), c.get("revoked_at")),
+        )
+    for r in payload.get("rights", []):
+        conn.execute(
+            "INSERT INTO rights (cabinet_id, username, client_id, actif) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT (cabinet_id, username, client_id) DO UPDATE SET actif = excluded.actif",
+            (cabinet_id, r.get("username", ""), r.get("client_id", ""), r.get("actif", 1)),
+        )
+    for e in payload.get("exercices", []):
+        conn.execute(
+            "INSERT OR IGNORE INTO client_exercices (cabinet_id, client_id, exercice, actif, created_by) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (cabinet_id, e.get("client_id", ""), e.get("exercice", ""), e.get("actif", 1), e.get("created_by", "")),
+        )
+    conn.commit()
+    conn.close()
+    return True, ""
 
 
 def _now() -> str:

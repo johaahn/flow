@@ -7,6 +7,8 @@ import { deriveKey } from './crypto-client.js';
 
 let sessionKey = null;
 let sessionUser = null;
+// Phase 1 : clés par (client, exercice) — map exercice -> CryptoKey AES-GCM
+const exerciseKeys = new Map();
 
 export function setSessionKey(key, user) {
   sessionKey = key;
@@ -15,6 +17,14 @@ export function setSessionKey(key, user) {
 
 export function getSessionKey() {
   return sessionKey;
+}
+
+export function setExerciseKey(exercice, key) {
+  exerciseKeys.set(String(exercice), key);
+}
+
+export function getExerciseKey(exercice) {
+  return exerciseKeys.get(String(exercice)) || null;
 }
 
 export function getSessionUser() {
@@ -28,6 +38,7 @@ export function isUnlocked() {
 export function lock() {
   sessionKey = null;
   sessionUser = null;
+  exerciseKeys.clear();
 }
 
 export async function unlock(password, salt, user) {
