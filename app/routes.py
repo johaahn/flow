@@ -16,7 +16,7 @@ import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
 
-from app import llm, liasse_pdf, ocr, pipeline, releve, teledec, vault, vision
+from app import llm, liasse_pdf, ocr, pipeline, pki, releve, teledec, vault, vision
 from app.auth import (
     TYPES_SOCIETE,
     create_client,
@@ -467,6 +467,170 @@ def me_profile():
     if not profile:
         return jsonify({"ok": False, "error": "Profil introuvable"}), 404
     return jsonify({"ok": True, "profile": profile})
+
+
+# --- PKI : certificats (partie publique), droits user↔client, blob de clés ---
+
+
+def _require_role(*roles: str):
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return None, None, err
+    if session.get("role", "comptable") not in roles:
+        return None, None, (jsonify({
+            "ok": False,
+            "error": f"Accès réservé aux rôles : {'/'.join(roles)}",
+        }), 403)
+    return user, cabinet_id, None
+
+
+def _target_username(data: dict, self_user: str) -> str:
+    """Utilisateur cible d'une requête PKI : soi-même par défaut, ou un autre
+    utilisateur du même cabinet (admin/expert uniquement, vérifié par _same_cabinet)."""
+    return data.get("username") or self_user
+
+
+@api_bp.route("/pki/register", methods=["POST"])
+def pki_register():
+    """Enregistre la partie publique d'un certificat généré côté client (admin)."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user and not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    ok, error = pki.register_cert(
+        current_app.config["DATA_DIR"], cabinet_id, target,
+        str(data.get("serial", "")), str(data.get("spki_b64", "")),
+        str(data.get("cert_der_b64", "")), str(data.get("not_after", "")),
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/pki/renew", methods=["POST"])
+def pki_renew():
+    """Renouvellement (admin) : révoque le certificat actif de l'utilisateur et
+    enregistre le nouveau (généré côté client dans la vue admin)."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user and not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    ok, error = pki.renew_cert(
+        current_app.config["DATA_DIR"], cabinet_id, target,
+        str(data.get("serial", "")), str(data.get("spki_b64", "")),
+        str(data.get("cert_der_b64", "")), str(data.get("not_after", "")),
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/pki/revoke", methods=["POST"])
+def pki_revoke():
+    """Révoque un certificat (admin) : serial précis, ou tous ceux de l'utilisateur."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user and not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    error = pki.revoke_cert(current_app.config["DATA_DIR"], cabinet_id, target, data.get("serial") or None)
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/pki/crl")
+def pki_crl():
+    """CRL interne du cabinet : certificats révoqués ou expirés (serials)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    return jsonify({"ok": True, "crl": pki.list_crl(current_app.config["DATA_DIR"], cabinet_id)})
+
+
+@api_bp.route("/keys/blob", methods=["GET"])
+def keys_blob_get():
+    """Blob chiffré de clés de l'utilisateur connecté (enveloppé vers sa clé publique)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    target = request.args.get("username") or user
+    if target != user:
+        if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+            return jsonify({"ok": False, "error": "Lecture réservée à soi-même, à l'admin ou à l'expert-comptable"}), 403
+        if not _same_cabinet(target, cabinet_id):
+            return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    blob = pki.get_user_blob(current_app.config["DATA_DIR"], cabinet_id, target)
+    if not blob:
+        return jsonify({"ok": True, "wrap_b64": None, "version": 0})
+    return jsonify({"ok": True, "wrap_b64": blob["wrap_b64"], "version": blob["version"]})
+
+
+@api_bp.route("/keys/blob", methods=["PUT"])
+def keys_blob_put():
+    """Enregistre/remplace le blob chiffré de l'utilisateur (soi-même, ou admin/expert
+    pour un utilisateur du même cabinet). `expected_version` optionnel → 409 si conflit."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user:
+        if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+            return jsonify({"ok": False, "error": "Écriture réservée à soi-même, à l'admin ou à l'expert-comptable"}), 403
+        if not _same_cabinet(target, cabinet_id):
+            return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    ok, error, version = pki.put_user_blob(
+        current_app.config["DATA_DIR"], cabinet_id, target,
+        str(data.get("wrap_b64", "")),
+        data.get("expected_version"),
+    )
+    if not ok:
+        if error == "Conflit de version":
+            return jsonify({"ok": False, "conflict": True, "current_version": version}), 409
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "version": version})
+
+
+@api_bp.route("/rights", methods=["GET"])
+def rights_get():
+    """Droits d'accès user↔client du cabinet (métadonnées de contrôle d'accès)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    return jsonify({"ok": True, "rights": pki.list_rights(
+        current_app.config["DATA_DIR"], cabinet_id, request.args.get("username") or None,
+    )})
+
+
+@api_bp.route("/rights", methods=["PUT"])
+def rights_put():
+    """Attache/détache un client à un utilisateur — géré par l'expert-comptable."""
+    user, cabinet_id, err = _require_role("expert-comptable")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    client_id = str(data.get("client_id", ""))
+    if not client_id:
+        return jsonify({"ok": False, "error": "client_id requis"}), 400
+    error = pki.set_right(
+        current_app.config["DATA_DIR"], cabinet_id, target, client_id,
+        bool(data.get("actif", True)),
+    )
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
 
 
 # --- Métadonnées publiques CERFA ---
