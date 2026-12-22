@@ -4,6 +4,7 @@ const ASSETS = [
   '/',
   '/static/css/style.css',
   '/static/js/main.js',
+  '/static/js/api.js',
   '/static/js/auth.js',
   '/static/js/db-local.js',
   '/static/js/sync.js',

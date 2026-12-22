@@ -6,6 +6,7 @@
   <title>Flow — Comptabilité</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/icon.svg') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
 </head>
 <body>
   <a href="#contenu" class="skip-link">Aller au contenu</a>
@@ -717,7 +718,7 @@
           <label for="u-username">Email</label>
           <input id="u-username" type="email" required />
           <label for="u-password">Mot de passe</label>
-          <input id="u-password" type="password" required minlength="8" />
+          <input id="u-password" type="password" required minlength="10" />
           <label for="u-role">Rôle</label>
           <select id="u-role">
             <option value="comptable">Comptable</option>

@@ -432,15 +432,6 @@ async function ensureUnlocked() {
   const me = await (await fetch('/api/me')).json().catch(() => ({}));
   if (!me.ok || !me.salt) return false;
   state.role = me.role || 'comptable';
-  // re-dérivation automatique depuis le sessionStorage de l'onglet (post-login)
-  try {
-    const stash = JSON.parse(sessionStorage.getItem('flow-unlock') || 'null');
-    if (stash && stash.password && stash.user === me.user) {
-      await unlock(stash.password, me.salt, me.user);
-      sessionStorage.removeItem('flow-unlock');
-      return true;
-    }
-  } catch (e) { /* stash illisible */ }
   const overlay = document.createElement('div');
   overlay.id = 'unlock-overlay';
   overlay.innerHTML = `

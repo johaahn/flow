@@ -100,6 +100,13 @@ def _require_compta_role():
     return None
 
 
+@api_bp.route("/csrf-token")
+def csrf_token():
+    """Renvoie le jeton CSRF de la session (GET, sans protection CSRF)."""
+    from app.csrf import ensure_csrf_token
+    return jsonify({"ok": True, "token": ensure_csrf_token()})
+
+
 @api_bp.route("/version")
 def app_version():
     """Versions déployées côté serveur (métadonnées publiques, aucune donnée compta).

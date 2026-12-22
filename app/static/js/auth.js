@@ -6,8 +6,8 @@ export function validateCredentials(username, password) {
   if (!username || !username.includes('@')) {
     return { ok: false, error: 'Email invalide' };
   }
-  if (!password || password.length < 8) {
-    return { ok: false, error: 'Mot de passe trop court (8 caractères min.)' };
+  if (!password || password.length < 10) {
+    return { ok: false, error: 'Mot de passe trop court (10 caractères min.)' };
   }
   return { ok: true };
 }
@@ -42,7 +42,6 @@ if (typeof document !== 'undefined') {
     }
     const { status, body } = await postAuth('/login', username, password);
     if (body.ok) {
-      stashUnlock(username, password);
       window.location.href = '/';
     } else {
       showMessage(message, body.error || 'Identifiants invalides', false);
@@ -59,19 +58,9 @@ if (typeof document !== 'undefined') {
     }
     const { body } = await postAuth('/register', username, password);
     if (body.ok) {
-      stashUnlock(username, password);
       window.location.href = '/';
     } else {
       showMessage(message, body.error || 'Erreur lors de la création du compte', false);
     }
   });
-}
-
-// Le mot de passe transite par sessionStorage (onglet courant uniquement, jamais
-// persisté sur disque) pour re-dériver la clé de chiffrement après le rechargement
-// de page qui suit le login. Il est consommé puis effacé au déverrouillage.
-function stashUnlock(username, password) {
-  try {
-    sessionStorage.setItem('flow-unlock', JSON.stringify({ user: username, password }));
-  } catch (e) { /* sessionStorage indisponible */ }
 }
