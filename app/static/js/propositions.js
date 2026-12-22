@@ -13,6 +13,7 @@
 
 import { getAll, put } from './db-local.js';
 import { labelNorm, enregistrerApprentissage } from './documents-store.js';
+import { repartitionPiecePourEcriture } from './imports.js';
 
 export const STATUTS = ['propose', 'brouillon', 'valide', 'erreur', 'obsolete', 'duplicata'];
 export const OPS = ['insert_tiers', 'update_tiers', 'insert_compte', 'insert_ecriture'];
@@ -117,7 +118,7 @@ async function appliquerAction(action) {
     return put('comptes', { numero: d.numero, libelle: d.libelle || d.numero, created_at: new Date().toISOString() });
   }
   if (action.op === 'insert_ecriture') {
-    return put('ecritures', {
+    const ecritureId = await put('ecritures', {
       date: d.date, journal: d.journal || '', libelle: d.libelle || '',
       debit: Number(d.debit || 0), credit: Number(d.credit || 0),
       compte_id: d.compte_id || null, tiers_id: d.tiers_id || null,
@@ -131,6 +132,9 @@ async function appliquerAction(action) {
       etat: 'valide', // SEUL endroit où etat='valide' est posé (validation expert)
       created_at: new Date().toISOString(),
     });
+    // EF-75 : compte analytique de la pièce repris sur l'écriture validée
+    if (d.document_id) await repartitionPiecePourEcriture(d.document_id, ecritureId);
+    return ecritureId;
   }
   throw new Error(`op inconnue : ${action.op}`);
 }

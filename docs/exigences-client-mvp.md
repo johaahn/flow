@@ -1,6 +1,6 @@
 # Document d'exigences — MVP rôle « client » (Flow)
 
-- **Statut** : amorcé (v0.9) — document vivant, à mettre à jour à chaque évolution du projet
+- **Statut** : amorcé (v0.10) — document vivant, à mettre à jour à chaque évolution du projet
 - **Date de création** : 2026-12-19
 - **Périmètre** : nouveau rôle utilisateur **« client »** (dirigeant TPE/PME, non comptable) dans l'interface web Flow : facturation (devis/factures in/out, conversion devis→facture), gestion des tiers (clients/fournisseurs), catalogue produits/services avec stock marchandises, banque live read-only via Powens, notes de frais par photo, dashboard trésorerie, messagerie avec l'expert-comptable. Les déclarations fiscales (TVA, liasse, IS) restent côté cabinet (rôle expert-comptable), le client voit uniquement le montant « TVA due » en lecture.
 
@@ -19,6 +19,7 @@
 | 0.7 | 2026-12-22 | Flow | Ajout EF-75 (spécifiée, **non implémentée**) : vue « Dépôt de documents » côté client, PDF vers le serveur, catégories facture de vente / facture d'achat / relevé bancaire, affectation à un compte analytique, sélection par l'expert-comptable lors de l'import PDF |
 | 0.8 | 2026-12-22 | Flow | EF-75 revue : plus de vue dédiée ni de stockage serveur de PDF — import PDF **initié par le client** dans la vue d'import existante (facture d'achat / facture de vente / relevé) ; la session amorce les propositions d'écriture par le pipeline OCR→LLM ; côté client : liste des pièces, compte analytique par pièce, retour de validité de la reconnaissance |
 | 0.9 | 2026-12-22 | Flow | EF-75 complétée : **listing de toutes les sessions d'import effectuées** dans la vue d'import (traitement), avec pour chaque import le **pourcentage d'écritures validées** (validées / proposées), visible notamment par l'expert-comptable |
+| 0.10 | 2026-12-22 | Flow | EF-75 **implémentée** : sous-onglet « Imports » dans la vue Traitement (visible rôle client aussi), upload PDF client/expert/comptable via le pipeline OCR→LLM existant, listing des sessions avec % validées, détail par session (pièces, compte analytique par pièce, avis de reconnaissance), répartition analytique reprise sur les écritures validées, pièce jointe EF-21 ; tests unitaires Vitest |
 
 ## 1. Contexte et objectifs
 
@@ -230,7 +231,7 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - V-CFG-1 : création d'une section analytique visible dans la liste déroulante des lignes (test unitaire + e2e prévue).
 - V-CFG-2 : modification du barème → recalcul des indemnités km (test unitaire).
 
-### EF-75 — Import PDF initié par le client (facture d'achat / facture de vente / relevé) *(standby — spécifiée, non implémentée, à traiter plus tard)*
+### EF-75 — Import PDF initié par le client, l'expert-comptable ou le comptable (facture d'achat / facture de vente / relevé) *(implémentée v0.10)*
 - **Pas de vue supplémentaire** : on réutilise la **vue d'import existante** (sessions d'import EF-32), pour les trois types de document : **facture d'achat**, **facture de vente**, **relevé bancaire**.
 - La session d'import PDF peut être **initiée par le client, l'expert-comptable ou le comptable** ; le client y transfère tous les PDF qu'il amène (source `pdf`, multi-fichiers comme DOC-1).
 - La session **amorce les propositions d'écriture par la méthodologie existante** : pipeline OCR → LLM → brouillons (EF-17/EF-19/DOC-2), sans nouveau pipeline. Les PDF transitent par le proxy OCR zéro rétention : **aucun stockage serveur persistant** de PDF (la règle absolue « zéro connaissance serveur » §0 est préservée ; les pièces sont conservées chiffrées côté client, dans le blob de synchro, comme `pieces_nf`).
@@ -241,7 +242,7 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - **Listing de tous les imports effectués** : la vue d'import (traitement) présente la **liste de toutes les sessions d'import** réalisées (tous types confondus : facture d'achat, facture de vente, relevé, note de frais), avec pour chacune : type, période, date, nombre de pièces, nombre de propositions.
 - **Pourcentage d'écritures validées par import** : chaque session du listing affiche le **taux de validation** (écritures validées / écritures proposées, en %), calculé depuis les statuts EF-22 ; ce pourcentage est **visible de l'expert-comptable** (et du client pour ses propres imports), en complément du badge « N éléments à valider » des relevés mensuels (IMP-2).
 - **Pièce jointe aux écritures** : oui — chaque écriture issue d'une pièce de la session porte la pièce jointe conformément à **EF-21** (`piece_ref` = nom du PDF, `piece_hash` = SHA-256, `piece_binaire` = PDF réduit N&B, `piece_json` = JSON OCRisé), stockée **chiffrée côté client** dans le store `documents` du blob de synchro, jamais en clair sur le serveur ; anti-doublons par `piece_hash` (statut `duplicata`, aucune écriture créée).
-- Aucun code écrit pour l'instant : cette entrée est une spécification en attente.
+- **Implémentation (v0.10)** : sous-onglet « **Imports** » dans la vue Traitement (`subtab-imports`/`sub-imports`, module `imports-ui.js`) — visible aussi pour le rôle **client** (seul sous-onglet visible pour lui) ; upload PDF multi-fichiers (types facture d'achat / vente / relevé) via `importerFichiers` (pipeline existant) ; listing de toutes les sessions (`listerSessionsAvecStats` : pièces, proposées, validées, **% validées**) ; détail d'une session (`piecesDeSession`) avec **compte analytique par pièce** (`affecterSectionAnalytiquePiece`) et **avis de reconnaissance** (`avisReconnaissancePiece` : valide / à revoir + corrections montant/fournisseur) ; à la validation, la répartition analytique de la pièce est reprise sur l'écriture (`repartitionPiecePourEcriture`, dans les deux chemins de validation : lignes de relevé et actions proposées). Les routes OCR (`/api/banque/ocr`, `/api/documents/extract`) étaient déjà accessibles à tout utilisateur authentifié (zéro rétention) : aucun changement serveur.
 
 ### User-stories de ce PR (backlog e2e `us-notefrais-salarie.spec.ts`, Given/When/Then)
 

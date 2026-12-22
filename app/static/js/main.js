@@ -31,6 +31,8 @@ import { listerRelevesMensuels, enregistrerApprentissage2d, groupesDesequilibres
 import { hashFichier } from './facturex.js';
 import { tiersNoteDeFrais } from './notefrais.js';
 import { importerFichiers } from './import-pipeline.js';
+import { setupImportsUI, renderImports } from './imports-ui.js';
+import { repartitionPiecePourEcriture } from './imports.js';
 import { afficherPieceJustificative } from './visionneuse.js';
 import { renderPropositions } from './propositions-ui.js';
 import { calculerEcartsCloture } from './devises.js';
@@ -1432,8 +1434,11 @@ function setupTraitementSubTabs() {
       if (btn.dataset.sub === 'superpdp') renderSuperPDP();
       if (btn.dataset.sub === 'facturex') renderFactureX();
       if (btn.dataset.sub === 'notefrais') renderNoteFrais();
+      if (btn.dataset.sub === 'imports') renderImports();
     });
   });
+  // EF-75 : le rôle « client » atterrit sur le sous-onglet « Imports » de Traitement.
+  if (state.role === 'client' && $('subtab-imports')) $('subtab-imports').click();
   $('btn-go-cerfa').addEventListener('click', () => $('tab-cerfa').click());
 
   // Upload avec pièce jointe : hash SHA-256, stockage du document, détection
@@ -1717,6 +1722,7 @@ async function renderLignes(tbody, lignes, withSource) {
         renderSuperPDP();
         renderFactureX();
         renderNoteFrais();
+        renderImports();
         return;
       }
       // IMP-7 : une facture (groupe_id) = plusieurs écritures validées ensemble
@@ -1757,6 +1763,8 @@ async function renderLignes(tbody, lignes, withSource) {
         await put('ecritures', ecriture);
         ecritures.push(ecriture);
         idsCreees.push(ecriture.id);
+        // EF-75 : si la pièce a un compte analytique, la répartition est reprise sur l'écriture
+        if (ecriture.document_id) await repartitionPiecePourEcriture(ecriture.document_id, ecriture.id);
         // EF-20 : apprentissage libellé -> compte + retour enrichi (même fournisseur)
         await enregistrerApprentissage(t.libelle, t.compte_id);
         // EF-32 IMP-10 : correction opérateur (compte/tiers) réinjectée pour la prochaine facture
@@ -3936,6 +3944,7 @@ async function init() {
   // le rôle « salarié » atterrit sur ses notes de frais.
   if (state.role === 'salarie' && $('tab-notefrais-salarie')) $('tab-notefrais-salarie').click();
   setupTraitementSubTabs();
+  setupImportsUI();
   setupSelectsAutocomplete();
   await handleConnecteurCallback();
   setupSuperPDP();

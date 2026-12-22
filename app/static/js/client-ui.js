@@ -65,7 +65,7 @@ export function applyClientRoleVisibility(role) {
     if (tab) tab.hidden = !isClient;
   }
   const COMPTA_TABS = [
-    'tab-ecritures', 'tab-comptes', 'tab-exercices', 'tab-traitement', 'tab-cerfa',
+    'tab-ecritures', 'tab-comptes', 'tab-exercices', 'tab-cerfa',
     'tab-changes', 'tab-history', 'tab-fec', 'tab-clients', 'tab-users', 'tab-modeles',
     'tab-immobilisations', 'tab-inventaire', 'tab-analytique',
   ];
@@ -77,6 +77,13 @@ export function applyClientRoleVisibility(role) {
     // gérées par applyRoleVisibility dans main.js) ; les autres redeviennent visibles.
     else if (t !== 'tab-clients' && t !== 'tab-users') el.hidden = false;
   }
+  // EF-75 : le rôle « client » voit la vue Traitement, mais UNIQUEMENT le sous-onglet
+  // « Imports » (initier un import PDF, listing des imports, pièces + analytique + avis).
+  const tabTraitement = $('tab-traitement');
+  if (tabTraitement) tabTraitement.hidden = false;
+  document.querySelectorAll('.sub-tab').forEach((b) => {
+    b.hidden = isClient && b.id !== 'subtab-imports';
+  });
 }
 
 let docSub = 'out';

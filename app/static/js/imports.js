@@ -3,6 +3,7 @@
 
 import { getAll, put } from './db-local.js';
 import { labelNorm, labelTokens, similariteTokens, SEUIL_FLOU } from './documents-store.js';
+import { repartirEcriture } from './analytique.js';
 
 export const TYPES_DOCUMENTS = ['releve_bancaire', 'facture_achat', 'note_frais', 'facture_vente'];
 export const SOURCES = ['pdf', 'api_banque', 'api_facture'];
@@ -194,4 +195,97 @@ export async function enregistrerApprentissage2d(libelle, compteId, tiersId = nu
       updated_at: new Date().toISOString(),
     });
   }
+}
+
+// --- EF-75 : import PDF initié par client / expert-comptable / comptable ---
+// Listing de toutes les sessions d'import avec % d'écritures validées, pièces
+// de chaque session, affectation d'un compte analytique par pièce et retour de
+// validité de la reconnaissance OCR/LLM. Tout reste côté client (chiffré).
+
+// Liste toutes les sessions d'import avec leurs statistiques (pièces, proposées,
+// validées, % validées). Le % est visible par l'expert-comptable comme par le client.
+export async function listerSessionsAvecStats() {
+  const sessions = await getAll('sessions_import');
+  const lignes = await getAll('releve_lignes');
+  const out = [];
+  for (const s of sessions) {
+    const duSession = lignes.filter((l) => l.session_id === s.id);
+    const nbPieces = new Set(duSession.map((l) => l.document_id).filter(Boolean)).size;
+    const nbProposees = duSession.length;
+    const nbValidees = duSession.filter((l) => l.statut === 'valide').length;
+    out.push({
+      ...s,
+      nb_pieces: nbPieces,
+      nb_proposees: nbProposees,
+      nb_validees: nbValidees,
+      pct_validees: nbProposees ? Math.round((nbValidees / nbProposees) * 100) : null,
+    });
+  }
+  return out.sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+}
+
+// Pièces (documents) d'une session, avec leurs lignes agrégées et les champs EF-75
+// (compte analytique, avis sur la reconnaissance).
+export async function piecesDeSession(sessionId) {
+  const lignes = (await getAll('releve_lignes')).filter((l) => l.session_id === sessionId);
+  const docs = await getAll('documents');
+  const parDoc = new Map();
+  for (const l of lignes) {
+    if (!l.document_id) continue;
+    if (!parDoc.has(l.document_id)) parDoc.set(l.document_id, []);
+    parDoc.get(l.document_id).push(l);
+  }
+  const pieces = [];
+  for (const [docId, lignesDoc] of parDoc) {
+    const doc = docs.find((d) => d.id === docId) || { id: docId, filename: `document-${docId}`, fournisseur: '' };
+    pieces.push({
+      document: doc,
+      nb_lignes: lignesDoc.length,
+      montant_total: lignesDoc.reduce((s, l) => s + Math.abs(Number(l.montant) || 0), 0),
+      fournisseur: doc.fournisseur || lignesDoc[0]?.fournisseur || '',
+      section_analytique_id: doc.section_analytique_id ?? null,
+      reco_statut: doc.reco_statut || null,
+      reco_montant_corrige: doc.reco_montant_corrige ?? null,
+      reco_fournisseur_corrige: doc.reco_fournisseur_corrige || null,
+      reco_commentaire: doc.reco_commentaire || '',
+    });
+  }
+  return pieces;
+}
+
+// Affecte un compte analytique à une pièce (liste des sections EF-74).
+export async function affecterSectionAnalytiquePiece(documentId, sectionId) {
+  const docs = await getAll('documents');
+  const doc = docs.find((d) => d.id === documentId);
+  if (!doc) return { error: 'pièce introuvable' };
+  doc.section_analytique_id = sectionId || null;
+  doc.updated_at = new Date().toISOString();
+  await put('documents', doc);
+  return { document: doc };
+}
+
+// Retour de validité de la reconnaissance (montant/fournisseur bien reconnus ou non),
+// avec éventuellement une correction manuelle. statut = 'valide' | 'a_revoir'.
+export async function avisReconnaissancePiece(documentId, { statut, montant_corrige = null, fournisseur_corrige = null, commentaire = '' }) {
+  if (!['valide', 'a_revoir'].includes(statut)) return { error: "statut attendu : 'valide' ou 'a_revoir'" };
+  const docs = await getAll('documents');
+  const doc = docs.find((d) => d.id === documentId);
+  if (!doc) return { error: 'pièce introuvable' };
+  doc.reco_statut = statut;
+  doc.reco_montant_corrige = montant_corrige;
+  doc.reco_fournisseur_corrige = fournisseur_corrige || null;
+  doc.reco_commentaire = String(commentaire || '');
+  doc.updated_at = new Date().toISOString();
+  await put('documents', doc);
+  return { document: doc };
+}
+
+// Propage le compte analytique de la pièce sur l'écriture créée à la validation (EF-75 :
+// la répartition de la pièce est reprise sur les écritures proposées correspondantes).
+export async function repartitionPiecePourEcriture(documentId, ecritureId) {
+  if (!documentId || !ecritureId) return null;
+  const docs = await getAll('documents');
+  const doc = docs.find((d) => d.id === documentId);
+  if (!doc || !doc.section_analytique_id) return null;
+  return repartirEcriture(ecritureId, [{ section_id: doc.section_analytique_id, pourcentage: 100 }]);
 }
