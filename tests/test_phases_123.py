@@ -5,7 +5,7 @@ import base64
 
 import pytest
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from app import create_app
 
@@ -42,7 +42,7 @@ def _make_client(client, societe="Sté A"):
 
 
 def _gen_key_spki():
-    key = ec.generate_private_key(ec.SECP256R1())
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     from cryptography.hazmat.primitives import serialization
     spki = base64.b64encode(key.public_key().public_bytes(
         serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)).decode()
@@ -62,7 +62,11 @@ def _register_cert(client, username, serial, key_spki=None):
 def _cert_login(client, username, serial, key):
     ch = client.get(f"/api/auth/challenge?username={username}&serial={serial}").get_json()
     assert ch["ok"]
-    sig = base64.b64encode(key.sign(ch["challenge"].encode(), ec.ECDSA(hashes.SHA256()))).decode()
+    sig = base64.b64encode(key.sign(
+        ch["challenge"].encode(),
+        padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),
+        hashes.SHA256(),
+    )).decode()
     r = client.post("/api/auth/cert-login", json={"username": username, "serial": serial, "signature": sig})
     return r
 

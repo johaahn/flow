@@ -768,6 +768,28 @@
           <tbody></tbody>
         </table>
       </div>
+
+      <h2>Certificats des utilisateurs</h2>
+      <p class="hint">Génération côté client : la paire RSA-2048 et le certificat auto-signé sont créés
+        dans ce navigateur, la clé privée n'est jamais envoyée au serveur. Le bundle PKCS#12 signé est
+        téléchargé ici, transféré manuellement vers le poste de l'utilisateur, puis chargé à la connexion.</p>
+      <div class="form-row">
+        <label for="cert-user">Utilisateur</label>
+        <select id="cert-user"></select>
+        <label for="cert-passphrase">Passphrase du .p12</label>
+        <input id="cert-passphrase" type="password" autocomplete="new-password" />
+        <button type="button" id="btn-cert-generate">Générer et télécharger le certificat</button>
+        <button type="button" id="btn-cert-renew">Renouveler le certificat</button>
+      </div>
+      <p id="cert-admin-status" class="hint" role="status"></p>
+      <div class="table-scroll">
+        <table id="certs-table">
+          <thead>
+            <tr><th>Utilisateur</th><th>Serial</th><th>Valable jusqu'au</th><th>État</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="panel-fec" role="tabpanel" aria-labelledby="tab-fec" hidden>
@@ -1252,6 +1274,7 @@
     </div>
   </div>
 
+  <script src="{{ url_for('static', filename='js/vendor/forge.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

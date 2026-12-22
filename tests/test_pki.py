@@ -8,7 +8,7 @@ import datetime
 import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.x509.oid import NameOID
 
 from app import create_app, pki
@@ -44,8 +44,8 @@ def _make_user(client, username, role="comptable"):
 
 
 def _gen_cert(username: str, serial: str):
-    """Génère côté « client » une paire ECDH P-256 + un certificat auto-signé."""
-    key = ec.generate_private_key(ec.SECP256R1())
+    """Génère côté « client » une paire RSA-2048 + un certificat auto-signé."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     spki = base64.b64encode(
         key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
     ).decode()
@@ -151,7 +151,11 @@ def test_revoke_et_crl_endpoint(client):
 def test_verify_signature(app):
     key, spki, _ = _gen_cert("u@cabinet.fr", "0A")
     msg = "challenge-123"
-    sig = base64.b64encode(key.sign(msg.encode(), ec.ECDSA(hashes.SHA256()))).decode()
+    sig = base64.b64encode(key.sign(
+        msg.encode(),
+        padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),
+        hashes.SHA256(),
+    )).decode()
     assert pki.verify_signature(spki, msg, sig) is True
     assert pki.verify_signature(spki, "autre", sig) is False
     assert pki.verify_signature("pas-une-cle", msg, sig) is False

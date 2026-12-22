@@ -290,6 +290,27 @@ def list_crl(data_dir: str, cabinet_id: int) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def list_certs(data_dir: str, cabinet_id: int, username: str | None = None) -> list[dict]:
+    """Certificats publics du cabinet (jamais de clé privée) — pour la vue admin."""
+    _init_pki(data_dir)
+    conn = _users_conn(data_dir)
+    conn.row_factory = sqlite3.Row
+    if username:
+        rows = conn.execute(
+            "SELECT username, serial, not_after, created_at, revoked_at FROM certs "
+            "WHERE cabinet_id = ? AND username = ? ORDER BY created_at DESC",
+            (cabinet_id, username),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT username, serial, not_after, created_at, revoked_at FROM certs "
+            "WHERE cabinet_id = ? ORDER BY username, created_at DESC",
+            (cabinet_id,),
+        ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
 def cert_is_active(data_dir: str, cabinet_id: int, username: str, serial: str) -> bool:
     """Un certificat est utilisable s'il est enregistré, non révoqué et non expiré."""
     _init_pki(data_dir)
@@ -321,18 +342,22 @@ def get_cert_pub(data_dir: str, cabinet_id: int, username: str, serial: str) -> 
 
 
 def verify_signature(spki_b64: str, message: str, signature_b64: str) -> bool:
-    """Vérifie une signature ECDSA P-256 (challenge-response au login)."""
+    """Vérifie une signature RSA-PSS (challenge-response au login)."""
     from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
     try:
         pub = serialization.load_der_public_key(base64.b64decode(spki_b64))
     except Exception:
         return False
-    if not isinstance(pub, ec.EllipticCurvePublicKey):
+    if not isinstance(pub, rsa.RSAPublicKey):
         return False
     try:
-        pub.verify(base64.b64decode(signature_b64), message.encode("utf-8"), ec.ECDSA(hashes.SHA256()))
+        pub.verify(
+            base64.b64decode(signature_b64), message.encode("utf-8"),
+            padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),
+            hashes.SHA256(),
+        )
         return True
     except Exception:
         return False

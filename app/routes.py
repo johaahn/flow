@@ -602,6 +602,17 @@ def pki_revoke():
     return jsonify({"ok": True})
 
 
+@api_bp.route("/pki/certs")
+def pki_certs():
+    """Liste des certificats publics du cabinet (admin) — pour la vue admin."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    return jsonify({"ok": True, "certs": pki.list_certs(
+        current_app.config["DATA_DIR"], cabinet_id, request.args.get("username") or None,
+    )})
+
+
 @api_bp.route("/pki/crl")
 def pki_crl():
     """CRL interne du cabinet : certificats révoqués ou expirés (serials)."""

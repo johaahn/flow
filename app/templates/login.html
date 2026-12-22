@@ -23,7 +23,24 @@
       </div>
     </form>
     <p id="message" role="status" aria-live="polite">{{ error or '' }}</p>
+    <hr />
+    <h2>Connexion par certificat</h2>
+    <p class="hint">Sélectionnez un certificat chargé sur ce poste, ou importez un fichier .p12 (passphrase requise).</p>
+    <div class="form-row">
+      <label for="cert-select">Certificat</label>
+      <select id="cert-select"></select>
+      <button type="button" id="btn-cert-login">Se connecter avec le certificat</button>
+    </div>
+    <div class="form-row">
+      <label for="cert-file">Importer un .p12</label>
+      <input id="cert-file" type="file" accept=".p12,.pfx" />
+      <label for="cert-pass">Passphrase</label>
+      <input id="cert-pass" type="password" autocomplete="off" />
+      <button type="button" id="btn-cert-import">Charger</button>
+    </div>
+    <p id="cert-message" role="status" aria-live="polite"></p>
   </main>
+  <script src="{{ url_for('static', filename='js/vendor/forge.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>
