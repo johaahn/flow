@@ -91,10 +91,14 @@ en clair).
 
 ## Phase 7 — Migration & tests
 
-- Migration des comptes existants (hash de mot de passe) → enrollment certificat ;
-  re-chiffrement des données existantes vers les clés (client, exercice), côté client.
-- pytest (PKI, droits, middleware 403, wrap/unwrap, renouvellement) + vitest
-  (parse PKCS#12, challenge-response, unwrap, pinning).
+- **Migration progressive** : le login par mot de passe reste actif (transitoire) ;
+  chaque utilisateur migre vers un certificat via la vue admin (enrollment). Les données
+  existantes sont re-chiffrées vers les nouvelles clés (client, exercice) côté client.
+- Quand tous les utilisateurs d'un cabinet ont un certificat, le mode « droits »
+  s'active (le middleware bloque par défaut) et le login par mot de passe peut être retiré.
+- pytest (PKI, droits, middleware 403, wrap/unwrap, renouvellement, backup) +
+  vitest (parse PKCS#12, challenge-response, unwrap, pinning). Statut : **129 tests
+  passent** ; login mot de passe encore supporté en transitoire.
 
 ## Ordre conseillé
 
