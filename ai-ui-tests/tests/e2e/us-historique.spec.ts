@@ -7,14 +7,16 @@
 import { test, expect } from '@playwright/test';
 import { clickTab, unlockIfNeeded } from './helpers';
 
-const EMAIL = `hist-${Date.now()}@example.com`; // unique par run : évite toute contamination de rôle par un autre spec (serveur partagé en CI)
-const PASSWORD = 'mot-de-passe-hist-1';
+// Compte admin pré-créé par scripts/serve-e2e.py : la restauration est réservée
+// au rôle expert-comptable/administrateur.
+const EMAIL = 'admin@example.com';
+const PASSWORD = 'admin-password-1';
 
 test('US historique : snapshot chiffré puis restauration', async ({ page }) => {
   await page.goto('/login');
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
+  await page.locator('#btn-login').click();
   await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé

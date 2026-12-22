@@ -720,6 +720,7 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   A.on('dialog', (d) => d.accept());
   await A.goto('/login');
   await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
+  await unlockIfNeeded(A, password);
   await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
   // A saisit et pousse
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture A'); await A.fill('#f-credit', '10');
@@ -732,6 +733,7 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   B.on('dialog', (d) => d.accept());
   await B.goto('/login');
   await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
+  await unlockIfNeeded(B, password);
   await B.waitForSelector('#ecritures-table');
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
@@ -761,6 +763,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
   A.on('dialog', (d) => d.accept());
   await A.goto('/login');
   await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
+  await unlockIfNeeded(A, password);
   await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
   // A et B saisissent la même écriture (simultanéité : B ne tire pas avant)
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Double saisie'); await A.fill('#f-credit', '99');
@@ -770,6 +773,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
   B.on('dialog', (d) => d.accept());
   await B.goto('/login');
   await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
+  await unlockIfNeeded(B, password);
   await B.waitForSelector('#ecritures-table');
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
   await B.fill('#f-journal', 'VTE'); await B.fill('#f-compte', '707000'); await B.fill('#f-libelle', 'Double saisie'); await B.fill('#f-credit', '99');
@@ -819,6 +823,7 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   A.on('dialog', (d) => d.accept());
   await A.goto('/login');
   await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
+  await unlockIfNeeded(A, password);
   await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture cible'); await A.fill('#f-credit', '10');
   await A.click('#btn-submit-ecriture');
@@ -829,6 +834,7 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   B.on('dialog', (d) => d.accept());
   await B.goto('/login');
   await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
+  await unlockIfNeeded(B, password);
   await B.waitForSelector('#ecritures-table');
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
   await expect(B.locator('#ecritures-table')).toContainText('Ecriture cible', { timeout: 15000 });
