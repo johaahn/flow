@@ -240,6 +240,7 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - Côté **expert-comptable** : la session et ses pièces/propositions apparaissent comme les autres sessions d'import (visible compta, EF-32/EF-73) ; la validation des écritures reste côté compta.
 - **Listing de tous les imports effectués** : la vue d'import (traitement) présente la **liste de toutes les sessions d'import** réalisées (tous types confondus : facture d'achat, facture de vente, relevé, note de frais), avec pour chacune : type, période, date, nombre de pièces, nombre de propositions.
 - **Pourcentage d'écritures validées par import** : chaque session du listing affiche le **taux de validation** (écritures validées / écritures proposées, en %), calculé depuis les statuts EF-22 ; ce pourcentage est **visible de l'expert-comptable** (et du client pour ses propres imports), en complément du badge « N éléments à valider » des relevés mensuels (IMP-2).
+- **Pièce jointe aux écritures** : oui — chaque écriture issue d'une pièce de la session porte la pièce jointe conformément à **EF-21** (`piece_ref` = nom du PDF, `piece_hash` = SHA-256, `piece_binaire` = PDF réduit N&B, `piece_json` = JSON OCRisé), stockée **chiffrée côté client** dans le store `documents` du blob de synchro, jamais en clair sur le serveur ; anti-doublons par `piece_hash` (statut `duplicata`, aucune écriture créée).
 - Aucun code écrit pour l'instant : cette entrée est une spécification en attente.
 
 ### User-stories de ce PR (backlog e2e `us-notefrais-salarie.spec.ts`, Given/When/Then)
