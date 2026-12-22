@@ -647,7 +647,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageA.locator('#username').fill(email);
   await pageA.locator('#password').fill(password);
   await pageA.locator('#btn-register').click();
-  await unlockIfNeeded(page, password);
+  await unlockIfNeeded(pageA, password);
   await expect(pageA.locator('#ecritures-table')).toBeVisible();
   await pageA.waitForTimeout(500);
   await pageA.locator('#f-journal').fill('VTE');
@@ -666,7 +666,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageB.locator('#username').fill(email);
   await pageB.locator('#password').fill(password);
   await pageB.locator('#btn-login').click();
-  await unlockIfNeeded(page, password);
+  await unlockIfNeeded(pageB, password);
   await expect(pageB.locator('#ecritures-table')).toContainText('Ecriture poste A SSE', { timeout: 15000 });
   await expect(pageB.locator('#sync-ahead')).toContainText('à jour', { timeout: 15000 });
 
