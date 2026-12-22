@@ -232,7 +232,7 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 
 ### EF-75 — Import PDF initié par le client (facture d'achat / facture de vente / relevé) *(standby — spécifiée, non implémentée, à traiter plus tard)*
 - **Pas de vue supplémentaire** : on réutilise la **vue d'import existante** (sessions d'import EF-32), pour les trois types de document : **facture d'achat**, **facture de vente**, **relevé bancaire**.
-- Le rôle **client** peut **initier une session d'import PDF** et y transférer tous les PDF qu'il amène (source `pdf`, multi-fichiers comme DOC-1).
+- La session d'import PDF peut être **initiée par le client, l'expert-comptable ou le comptable** ; le client y transfère tous les PDF qu'il amène (source `pdf`, multi-fichiers comme DOC-1).
 - La session **amorce les propositions d'écriture par la méthodologie existante** : pipeline OCR → LLM → brouillons (EF-17/EF-19/DOC-2), sans nouveau pipeline. Les PDF transitent par le proxy OCR zéro rétention : **aucun stockage serveur persistant** de PDF (la règle absolue « zéro connaissance serveur » §0 est préservée ; les pièces sont conservées chiffrées côté client, dans le blob de synchro, comme `pieces_nf`).
 - **Côté client, ça s'arrête là** : le client voit la **liste des pièces insérées** à la session, avec pour chaque pièce la proposition d'écriture issue du pipeline, et peut :
   - **affecter un compte analytique à chaque pièce** (liste déroulante issue de la config EF-74, store `sections_analytiques`) — la répartition est reprise sur les écritures proposées correspondantes (`repartitions_analytiques`) ;
