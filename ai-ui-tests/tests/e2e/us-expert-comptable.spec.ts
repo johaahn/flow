@@ -8,7 +8,7 @@
 // Chaque test = une action individuelle, utilisateur dédié (isolé).
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ec-123';
 let seq = 0;
@@ -21,6 +21,7 @@ async function login(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé (handlers attachés)
 }
@@ -646,6 +647,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageA.locator('#username').fill(email);
   await pageA.locator('#password').fill(password);
   await pageA.locator('#btn-register').click();
+  await unlockIfNeeded(page, password);
   await expect(pageA.locator('#ecritures-table')).toBeVisible();
   await pageA.waitForTimeout(500);
   await pageA.locator('#f-journal').fill('VTE');
@@ -664,6 +666,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageB.locator('#username').fill(email);
   await pageB.locator('#password').fill(password);
   await pageB.locator('#btn-login').click();
+  await unlockIfNeeded(page, password);
   await expect(pageB.locator('#ecritures-table')).toContainText('Ecriture poste A SSE', { timeout: 15000 });
   await expect(pageB.locator('#sync-ahead')).toContainText('à jour', { timeout: 15000 });
 

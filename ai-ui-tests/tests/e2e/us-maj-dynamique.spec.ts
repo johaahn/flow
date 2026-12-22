@@ -9,7 +9,7 @@
 // interception de /api/version, comme un nouveau déploiement).
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
@@ -36,6 +36,7 @@ test('US-MAJ-DYNAMIQUE : notification de nouvelle version pendant l\'import FEC,
   await page.locator('#username').fill(ADMIN);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé (version initiale enregistrée)
 

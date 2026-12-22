@@ -4,7 +4,7 @@
 // Boutons couverts : btn-nouveau-devis, btn-nouvelle-facture-in, btn-pdf-logo-suppr, btn-pdf-to-xml.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -19,6 +19,7 @@ async function loginAsClient(page: Page, tag: string) {
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
     const res = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.email, password: u.password, role: 'client' }) });
@@ -30,6 +31,7 @@ async function loginAsClient(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, CLIENT_PASSWORD);
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   await page.waitForTimeout(800);
   return email;
@@ -113,6 +115,7 @@ test('US boutons : convertir un PDF de liasse en XML (btn-pdf-to-xml)', async ({
   await page.locator('#username').fill(`cerfa-btn-${Date.now()}@example.com`);
   await page.locator('#password').fill('mot-de-passe-cerfa-123');
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, 'mot-de-passe-cerfa-123');
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
   await clickTab(page, 'tab-cerfa');

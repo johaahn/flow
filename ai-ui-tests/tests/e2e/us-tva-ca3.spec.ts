@@ -4,6 +4,7 @@
 // la déclaration CA3 (cerfa 3310-CA3) de la période et la transmets en EDI. »
 
 import { test, expect } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 
 async function loginOrRegister(page: import('@playwright/test').Page, email: string, password: string) {
@@ -11,6 +12,7 @@ async function loginOrRegister(page: import('@playwright/test').Page, email: str
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, password);
   try {
     await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 4000 });
   } catch {
@@ -18,6 +20,7 @@ async function loginOrRegister(page: import('@playwright/test').Page, email: str
     await page.locator('#username').fill(email);
     await page.locator('#password').fill(password);
     await page.locator('#btn-register').click();
+    await unlockIfNeeded(page, password);
     await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 8000 });
   }
 }
@@ -40,6 +43,7 @@ test('EC-40 : calcul CA3 mensuelle et XML 3310-CA3 depuis les écritures TVA', a
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

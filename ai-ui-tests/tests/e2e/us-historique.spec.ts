@@ -5,7 +5,7 @@
 //  d'avant la modification. »
 
 import { test, expect } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const EMAIL = `hist-${Date.now()}@example.com`; // unique par run : évite toute contamination de rôle par un autre spec (serveur partagé en CI)
 const PASSWORD = 'mot-de-passe-hist-1';
@@ -15,6 +15,7 @@ test('US historique : snapshot chiffré puis restauration', async ({ page }) => 
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 

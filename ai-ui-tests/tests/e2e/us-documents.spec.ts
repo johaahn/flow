@@ -4,6 +4,7 @@
 //  générés localement (zéro connaissance) et contiennent les bonnes écritures. »
 
 import { test, expect } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 const EMAIL = 'docs@example.com';
 const PASSWORD = 'mot-de-passe-doc-123';
@@ -13,6 +14,7 @@ test('US documents : grand livre XML/PDF générés localement', async ({ page }
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

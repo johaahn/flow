@@ -1,6 +1,7 @@
 // USER STORIES (EF-19 pipeline Documents OCR→LLM→brouillons, EF-20 lien document↔écriture) :
 // « En tant que comptable, j'importe un document (OCR/LLM) : il est stocké, les lignes
 //  sont proposées, un réimport est marqué duplicata, et chaque écriture reste liée
+import { unlockIfNeeded } from './helpers';
 //  à sa pièce. »
 // EF couverts : EF-19, EF-20, EF-21 — matrice : docs/tracabilite-ef-e2e.md
 
@@ -17,6 +18,7 @@ async function login(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 }

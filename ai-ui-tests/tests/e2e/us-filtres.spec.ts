@@ -4,6 +4,7 @@
 //  montant, puis je réinitialise les filtres pour tout revoir. »
 
 import { test, expect } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 const EMAIL = 'filtres@example.com';
 const PASSWORD = 'mot-de-passe-filtres-1';
@@ -13,6 +14,7 @@ async function login(page: import('@playwright/test').Page) {
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 }
