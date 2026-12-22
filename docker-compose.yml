@@ -1,0 +1,52 @@
+name: flow
+
+# Point de montage unique et dédié aux données : tout ce que le serveur persiste
+# (users.db, vault.db, server_settings.json, cabinets/<id>/clients/<id>/…) vit
+# dans le volume nommé `flow-data`, monté sur /data dans le conteneur.
+volumes:
+  flow-data:
+  flow-src:
+
+services:
+  flow:
+    build: .
+    image: flow-server:latest
+    restart: unless-stopped
+    ports:
+      - "${FLOW_PORT:-5000}:5000"
+    environment:
+      FLOW_PRODUCTION: "1"
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?Deffinissez FLASK_SECRET_KEY dans l'environnement ou un fichier .env}
+      FLOW_HOST: 0.0.0.0
+      FLOW_PORT: "5000"
+      FLOW_VERSION: ${FLOW_VERSION:-1.0.0}
+      DATA_DIR: /data
+      # Option démo : si FLOW_DEMO_RESET=1, chaque mise à jour automatique
+      # (service `updater`) écrase la base avec la variante démo régénérée.
+      FLOW_DEMO_RESET: ${FLOW_DEMO_RESET:-0}
+      FLOW_DEMO_EMAIL: ${FLOW_DEMO_EMAIL:-demo@flow.local}
+      FLOW_DEMO_PASSWORD: ${FLOW_DEMO_PASSWORD:-demo-demo-demo}
+    volumes:
+      - flow-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/login', timeout=5)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Mise à jour automatique du serveur depuis le code sur GitHub (branche main) :
+  # scrute le dépôt, et à chaque nouveau commit sur main reconstruit l'image et
+  # redémarre le service `flow` avec le code frais.
+  updater:
+    build: ./docker/updater
+    restart: unless-stopped
+    environment:
+      FLOW_REPO: ${FLOW_REPO:-johaahn/flow}
+      FLOW_BRANCH: ${FLOW_BRANCH:-main}
+      FLOW_UPDATE_INTERVAL: ${FLOW_UPDATE_INTERVAL:-300}
+      FLOW_DEMO_RESET: ${FLOW_DEMO_RESET:-0}
+      COMPOSE_FILE: /src/docker-compose.yml
+      COMPOSE_PROJECT_NAME: flow
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - flow-src:/src
