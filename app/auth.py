@@ -6,6 +6,8 @@ import uuid
 
 from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 
+from app.rate_limit import rate_limited
+
 auth_bp = Blueprint("auth", __name__)
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -124,6 +126,21 @@ def hash_password(password: str, salt: str) -> str:
     ).hex()
 
 
+_MIN_PASSWORD_LEN = 10
+_PASSWORD_BLACKLIST = {
+    "password", "motdepasse", "qwertyuiop", "azertyuiop", "123456789",
+    "12345678910", "adminadmin", "aaaaaaaaaa", "mot de passe",
+}
+
+
+def _validate_password(password: str) -> str | None:
+    if not password or len(password) < _MIN_PASSWORD_LEN:
+        return f"Mot de passe trop court ({_MIN_PASSWORD_LEN} caractères min.)"
+    if password.lower() in _PASSWORD_BLACKLIST:
+        return "Mot de passe trop courant, choisissez-en un autre"
+    return None
+
+
 def register_user(
     data_dir: str,
     username: str,
@@ -137,8 +154,9 @@ def register_user(
         return False, "Nom d'utilisateur trop court (3 caractères min.)"
     if not _EMAIL_RE.match(username):
         return False, "Le nom d'utilisateur doit être un email valide"
-    if not password or len(password) < 8:
-        return False, "Mot de passe trop court (8 caractères min.)"
+    pwd_err = _validate_password(password)
+    if pwd_err:
+        return False, pwd_err
     if role not in ROLES:
         return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})"
     conn = _users_conn(data_dir)
@@ -304,8 +322,10 @@ def update_user(
     _init_users_db(data_dir)
     if role is not None and role not in ROLES:
         return f"Rôle invalide (attendu : {'/'.join(ROLES)})"
-    if password is not None and len(password) < 8:
-        return "Mot de passe trop court (8 caractères min.)"
+    if password is not None:
+        pwd_err = _validate_password(password)
+        if pwd_err:
+            return pwd_err
     conn = _users_conn(data_dir)
     row = conn.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
     if not row:
@@ -413,6 +433,7 @@ def get_user_client_id(data_dir: str, username: str) -> str | None:
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
+@rate_limited
 def login():
     from flask import current_app
 
@@ -424,6 +445,7 @@ def login():
         if role:
             cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
             session.clear()
+            session.permanent = True
             session["user"] = username
             session["role"] = role
             session["cabinet_id"] = cabinet["id"] if cabinet else None
@@ -442,8 +464,18 @@ def login():
 
 
 @auth_bp.route("/register", methods=["POST"])
+@rate_limited
 def register():
     from flask import current_app
+
+    import os
+    production = os.environ.get("FLOW_PRODUCTION") == "1" or os.environ.get("FLASK_ENV") == "production"
+    open_registration = os.environ.get("FLOW_OPEN_REGISTRATION") == "1"
+    if production and not open_registration and _user_count(current_app.config["DATA_DIR"]) > 0:
+        msg = "Inscription fermée : contacter l'administrateur"
+        if request.is_json:
+            return jsonify({"ok": False, "error": msg}), 403
+        return render_template("login.html", error=msg), 403
 
     data = request.get_json(silent=True) or request.form
     username = (data.get("username") or "").strip()
@@ -455,6 +487,7 @@ def register():
         return render_template("login.html", error=error), 400
     cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
     session.clear()
+    session.permanent = True
     session["user"] = username
     session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
     session["cabinet_id"] = cabinet["id"] if cabinet else None

@@ -1,9 +1,13 @@
 import os
+from datetime import timedelta
 
-from flask import Flask
+from flask import Flask, jsonify, request, session
 
 from app.auth import auth_bp
 from app.routes import api_bp
+from app.csrf import ensure_csrf_token, csrf_protect_request
+
+_PRODUCTION = os.environ.get("FLOW_PRODUCTION") == "1" or os.environ.get("FLASK_ENV") == "production"
 
 
 def create_app(data_dir: str | None = None):
@@ -12,9 +16,21 @@ def create_app(data_dir: str | None = None):
         template_folder="templates",
         static_folder="static",
     )
-    app.config["SECRET_KEY"] = os.environ.get(
-        "FLASK_SECRET_KEY", "dev-secret-change-me-in-production"
-    )
+    secret_key = os.environ.get("FLASK_SECRET_KEY")
+    if not secret_key:
+        if _PRODUCTION:
+            raise RuntimeError(
+                "FLASK_SECRET_KEY est obligatoire en production "
+                "(définir la variable d'environnement FLASK_SECRET_KEY)"
+            )
+        secret_key = "dev-secret-change-me-in-production"
+        import warnings
+        warnings.warn(
+            "FLASK_SECRET_KEY non définie : utilisation d'une clé de développement. "
+            "Ne pas utiliser en production.",
+            stacklevel=2,
+        )
+    app.config["SECRET_KEY"] = secret_key
     app.config["DATA_DIR"] = data_dir or os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"
     )
@@ -22,8 +38,31 @@ def create_app(data_dir: str | None = None):
     app.config["APP_VERSION"] = os.environ.get("FLOW_VERSION", "1.0.0")
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
 
+    # Cookies de session renforcés : HttpOnly + SameSite=Lax (anti-CSRF navigateur),
+    # Secure uniquement en production (HTTPS). Session permanente limitée à 8 h.
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = _PRODUCTION
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
+
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
+
+    @app.before_request
+    def _csrf_guard():
+        if app.config.get("TESTING"):
+            return None
+        ensure_csrf_token()
+        return csrf_protect_request()
+
+    @app.after_request
+    def _security_headers(resp):
+        resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        if _PRODUCTION:
+            resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return resp
 
     # Sécurité cross-domain OPTIONNELLE (désactivée par défaut) : activer avec
     # FLOW_CSP=1 pour poser un CSP connect-src restrictif. Les origines de base
