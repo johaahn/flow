@@ -1,6 +1,6 @@
 # Document d'exigences — MVP rôle « client » (Flow)
 
-- **Statut** : amorcé (v0.8) — document vivant, à mettre à jour à chaque évolution du projet
+- **Statut** : amorcé (v0.9) — document vivant, à mettre à jour à chaque évolution du projet
 - **Date de création** : 2026-12-19
 - **Périmètre** : nouveau rôle utilisateur **« client »** (dirigeant TPE/PME, non comptable) dans l'interface web Flow : facturation (devis/factures in/out, conversion devis→facture), gestion des tiers (clients/fournisseurs), catalogue produits/services avec stock marchandises, banque live read-only via Powens, notes de frais par photo, dashboard trésorerie, messagerie avec l'expert-comptable. Les déclarations fiscales (TVA, liasse, IS) restent côté cabinet (rôle expert-comptable), le client voit uniquement le montant « TVA due » en lecture.
 
@@ -18,6 +18,7 @@
 | 0.6 | 2026-12-20 | Flow | Ajout EF-71 (rôle « salarié » : interface notes de frais dédiée, uniquement les siennes), EF-72 (session note de frais : justificatifs PDF/PNG/JPEG conservés, HT/TTC éditables, indication + compte analytique par ligne, forfaits km/panier), EF-73 (workflow soumission → approbation client → visible compta → validation expert, listing PDF avec annexes numérotées et signature, injection dans la prédiction d'écriture et pièce attachée à l'écriture), EF-74 (compte client configure les comptes analytiques ; barème/forfaits configurables client ou expert) ; stores `sessions_nf`/`pieces_nf`/`config_nf` (schéma local v12) |
 | 0.7 | 2026-12-22 | Flow | Ajout EF-75 (spécifiée, **non implémentée**) : vue « Dépôt de documents » côté client, PDF vers le serveur, catégories facture de vente / facture d'achat / relevé bancaire, affectation à un compte analytique, sélection par l'expert-comptable lors de l'import PDF |
 | 0.8 | 2026-12-22 | Flow | EF-75 revue : plus de vue dédiée ni de stockage serveur de PDF — import PDF **initié par le client** dans la vue d'import existante (facture d'achat / facture de vente / relevé) ; la session amorce les propositions d'écriture par le pipeline OCR→LLM ; côté client : liste des pièces, compte analytique par pièce, retour de validité de la reconnaissance |
+| 0.9 | 2026-12-22 | Flow | EF-75 complétée : **listing de toutes les sessions d'import effectuées** dans la vue d'import (traitement), avec pour chaque import le **pourcentage d'écritures validées** (validées / proposées), visible notamment par l'expert-comptable |
 
 ## 1. Contexte et objectifs
 
@@ -237,6 +238,8 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
   - **affecter un compte analytique à chaque pièce** (liste déroulante issue de la config EF-74, store `sections_analytiques`) — la répartition est reprise sur les écritures proposées correspondantes (`repartitions_analytiques`) ;
   - donner un **retour sur la qualité de la reconnaissance** : la pièce est-elle **valide** (montant, fournisseur, date bien reconnus par l'OCR/LLM) ou « à revoir », avec éventuellement une correction manuelle du montant/fournisseur proposé.
 - Côté **expert-comptable** : la session et ses pièces/propositions apparaissent comme les autres sessions d'import (visible compta, EF-32/EF-73) ; la validation des écritures reste côté compta.
+- **Listing de tous les imports effectués** : la vue d'import (traitement) présente la **liste de toutes les sessions d'import** réalisées (tous types confondus : facture d'achat, facture de vente, relevé, note de frais), avec pour chacune : type, période, date, nombre de pièces, nombre de propositions.
+- **Pourcentage d'écritures validées par import** : chaque session du listing affiche le **taux de validation** (écritures validées / écritures proposées, en %), calculé depuis les statuts EF-22 ; ce pourcentage est **visible de l'expert-comptable** (et du client pour ses propres imports), en complément du badge « N éléments à valider » des relevés mensuels (IMP-2).
 - Aucun code écrit pour l'instant : cette entrée est une spécification en attente.
 
 ### User-stories de ce PR (backlog e2e `us-notefrais-salarie.spec.ts`, Given/When/Then)
