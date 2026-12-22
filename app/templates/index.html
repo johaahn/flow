@@ -266,6 +266,7 @@
         <button type="button" id="subtab-superpdp" class="tab sub-tab" data-sub="superpdp">SuperPDP</button>
         <button type="button" id="subtab-facturex" class="tab sub-tab" data-sub="facturex">Facture-X</button>
         <button type="button" id="subtab-notefrais" class="tab sub-tab" data-sub="notefrais">Notes de frais</button>
+        <button type="button" id="subtab-imports" class="tab sub-tab" data-sub="imports">Imports</button>
       </nav>
       <div id="sub-bilan" class="sub-panel">
         <h3>Bilan</h3>
@@ -645,6 +646,34 @@
             <tbody></tbody>
           </table>
         </div>
+      </div>
+      <div id="sub-imports" class="sub-panel" hidden>
+        <h3>Imports PDF — initiables par le client, l'expert-comptable ou le comptable (EF-75)</h3>
+        <form id="import-upload-form">
+          <div class="form-row">
+            <label for="import-files">PDF (multiple)</label>
+            <input id="import-files" type="file" accept="application/pdf,.pdf" multiple required />
+            <label for="import-type-doc">Type de document</label>
+            <select id="import-type-doc">
+              <option value="facture_achat" selected>Facture d'achat</option>
+              <option value="facture_vente">Facture de vente</option>
+              <option value="releve_bancaire">Relevé bancaire</option>
+            </select>
+            <button type="submit" id="btn-import-analyser">Analyser (OCR → LLM)</button>
+          </div>
+        </form>
+        <div id="import-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos PDF ici</div>
+        <p id="import-msg" class="hint" role="status"></p>
+        <h4>Tous les imports effectués — avec le % d'écritures validées par import</h4>
+        <div class="table-scroll">
+          <table id="imports-table" tabindex="0">
+            <thead>
+              <tr><th>Type</th><th>Période</th><th>Date</th><th>Pièces</th><th>Propositions</th><th>Validées</th><th>% validées</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="imports-detail"></div>
       </div>
     </section>
 
