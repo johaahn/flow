@@ -48,6 +48,29 @@ pip install -r requirements.txt
 python run.py          # http://127.0.0.1:5000
 ```
 
+## Déploiement Docker
+
+```bash
+export FLASK_SECRET_KEY=$(python -c "import secrets;print(secrets.token_hex(32))")
+scripts/docker-compose.sh            # build + up -d (service flow + updater)
+```
+
+- **Données** : un seul point de montage dédié, le volume nommé `flow-data` monté
+  sur `/data` dans le conteneur (users.db, vault.db, `cabinets/…`).
+- **Mise à jour automatique** : le service `updater` scrute
+  `https://github.com/johaahn/flow` (branche `main`, intervalle
+  `FLOW_UPDATE_INTERVAL`, défaut 300 s) ; à chaque nouveau commit il reconstruit
+  l'image depuis le code frais et redémarre `flow`.
+- **Variante démo (optionnelle, env uniquement)** : `FLOW_DEMO_RESET=1` — à chaque
+  mise à jour automatique, la base est écrasée par la variante de démonstration
+  régénérée (`tools/build_demo_db.py --reset`). Compte de démo :
+  `FLOW_DEMO_EMAIL` (défaut `demo@flow.local`) / `FLOW_DEMO_PASSWORD` (défaut
+  `demo-demo-demo`). Le blob reste chiffré zéro connaissance : le serveur ne peut
+  pas lire les données de démo.
+- Commandes usuelles : `scripts/docker-compose.sh logs -f flow`,
+  `scripts/docker-compose.sh down` (ajoutez `-v` pour supprimer aussi les
+  volumes, donc les données).
+
 ## Backend tests (pytest)
 
 ```bash
