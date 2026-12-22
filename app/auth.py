@@ -26,7 +26,7 @@ def _users_conn(data_dir: str) -> sqlite3.Connection:
 # EF-51 (MVP client) : le rôle « client » (dirigeant) rejoint le périmètre facturation/tiers/banque.
 # Rôle « salarié » : interface limitée à ses propres notes de frais (dépôt de
 # justificatifs, indications, comptes analytiques, soumission) — jamais la compta.
-ROLES = ("administrateur", "expert-comptable", "comptable", "client", "salarie")
+ROLES = ("super-admin", "administrateur", "expert-comptable", "comptable", "client", "salarie")
 
 TYPES_SOCIETE = ("SCI_IR", "SCI_IS", "SAS_IS")
 
@@ -83,7 +83,7 @@ def _init_users_db(data_dir: str) -> None:
     # EF-48 : les utilisateurs historiques sans cabinet rejoignent chacun un
     # cabinet dédié (migration paresseuse, une fois).
     orphans = conn.execute(
-        "SELECT username FROM users WHERE cabinet_id IS NULL"
+        "SELECT username FROM users WHERE cabinet_id IS NULL AND role != 'super-admin'"
     ).fetchall()
     for (username,) in orphans:
         cur = conn.execute(
@@ -148,6 +148,7 @@ def register_user(
     role: str = "comptable",
     cabinet_id: int | None = None,
     client_id: str | None = None,
+    allow_superadmin: bool = False,
 ) -> tuple[bool, str]:
     _init_users_db(data_dir)
     if not username or len(username) < 3:
@@ -159,11 +160,15 @@ def register_user(
         return False, pwd_err
     if role not in ROLES:
         return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})"
+    if role == "super-admin" and not allow_superadmin:
+        return False, "Le rôle super-admin ne peut être créé que lors de l'installation (variables d'environnement)"
     conn = _users_conn(data_dir)
-    count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-    if count == 0:
-        role = "administrateur"  # le premier inscrit est administrateur
-    if cabinet_id is None:
+    count = conn.execute(
+        "SELECT COUNT(*) FROM users WHERE role != 'super-admin'"
+    ).fetchone()[0]
+    if count == 0 and role != "super-admin":
+        role = "administrateur"  # le premier inscrit (hors super-admin) est administrateur
+    if cabinet_id is None and role != "super-admin":
         # EF-48 : un nouvel inscrit hors administration fonde son propre cabinet
         cur = conn.execute("INSERT INTO cabinets (name) VALUES (?)", (f"cabinet-{username}",))
         cabinet_id = cur.lastrowid
@@ -184,9 +189,34 @@ def register_user(
 def _user_count(data_dir: str) -> int:
     _init_users_db(data_dir)
     conn = _users_conn(data_dir)
-    count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    count = conn.execute(
+        "SELECT COUNT(*) FROM users WHERE role != 'super-admin'"
+    ).fetchone()[0]
     conn.close()
     return count
+
+
+def ensure_superadmin_from_env(data_dir: str) -> bool:
+    """Crée le compte super-admin à l'installation si les variables
+    FLOW_SUPERADMIN_EMAIL + FLOW_SUPERADMIN_PASSWORD sont définies.
+    Le super-admin n'appartient à aucun cabinet (cabinet_id NULL) et son
+    mot de passe est configuré à l'installation, jamais via l'API."""
+    email = os.environ.get("FLOW_SUPERADMIN_EMAIL", "").strip()
+    password = os.environ.get("FLOW_SUPERADMIN_PASSWORD", "")
+    if not email or not password:
+        return False
+    _init_users_db(data_dir)
+    conn = _users_conn(data_dir)
+    row = conn.execute(
+        "SELECT role FROM users WHERE username = ?", (email,)
+    ).fetchone()
+    conn.close()
+    if row:
+        return row[0] == "super-admin"
+    ok, err = register_user(
+        data_dir, email, password, role="super-admin", allow_superadmin=True,
+    )
+    return ok
 
 
 def list_users(data_dir: str, cabinet_id: int | None = None) -> list[dict]:
@@ -322,6 +352,8 @@ def update_user(
     _init_users_db(data_dir)
     if role is not None and role not in ROLES:
         return f"Rôle invalide (attendu : {'/'.join(ROLES)})"
+    if role == "super-admin":
+        return "Le rôle super-admin ne peut pas être attribué depuis l'application"
     if password is not None:
         pwd_err = _validate_password(password)
         if pwd_err:
@@ -331,6 +363,9 @@ def update_user(
     if not row:
         conn.close()
         return "Utilisateur introuvable"
+    if row[0] == "super-admin":
+        conn.close()
+        return "Impossible de modifier un compte super-admin"
     if role is not None and row[0] == "administrateur" and role != "administrateur":
         admins = conn.execute(
             "SELECT COUNT(*) FROM users WHERE role = 'administrateur'"
@@ -369,6 +404,9 @@ def delete_user(data_dir: str, username: str, current: str) -> str | None:
     if not row:
         conn.close()
         return "Utilisateur introuvable"
+    if row[0] == "super-admin":
+        conn.close()
+        return "Impossible de supprimer un compte super-admin"
     if row[0] == "administrateur":
         admins = conn.execute(
             "SELECT COUNT(*) FROM users WHERE role = 'administrateur'"
@@ -442,6 +480,14 @@ def login():
         username = (data.get("username") or "").strip()
         password = data.get("password") or ""
         role = verify_user(current_app.config["DATA_DIR"], username, password)
+        from app.security_log import log_event
+        if role:
+            cab = get_user_cabinet(current_app.config["DATA_DIR"], username)
+            log_event(current_app.config["DATA_DIR"], "login_ok", user=username,
+                      cabinet_id=cab["id"] if cab else None)
+        else:
+            log_event(current_app.config["DATA_DIR"], "login_failed", user=username,
+                      detail=request.remote_addr or "")
         if role:
             cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
             session.clear()
@@ -481,6 +527,11 @@ def register():
     username = (data.get("username") or "").strip()
     password = data.get("password") or ""
     ok, error = register_user(current_app.config["DATA_DIR"], username, password)
+    if ok:
+        from app.security_log import log_event
+        cab = get_user_cabinet(current_app.config["DATA_DIR"], username)
+        log_event(current_app.config["DATA_DIR"], "register", user=username,
+                  cabinet_id=cab["id"] if cab else None)
     if not ok:
         if request.is_json:
             return jsonify({"ok": False, "error": error}), 400

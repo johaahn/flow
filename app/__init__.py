@@ -3,8 +3,9 @@ from datetime import timedelta
 
 from flask import Flask, jsonify, request, session
 
-from app.auth import auth_bp
+from app.auth import auth_bp, ensure_superadmin_from_env
 from app.routes import api_bp
+from app.superadmin import superadmin_bp
 from app.csrf import ensure_csrf_token, csrf_protect_request
 
 _PRODUCTION = os.environ.get("FLOW_PRODUCTION") == "1" or os.environ.get("FLASK_ENV") == "production"
@@ -47,6 +48,10 @@ def create_app(data_dir: str | None = None):
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(superadmin_bp)
+
+    # Compte super-admin créé à l'installation (env FLOW_SUPERADMIN_*).
+    ensure_superadmin_from_env(app.config["DATA_DIR"])
 
     @app.before_request
     def _csrf_guard():
