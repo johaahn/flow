@@ -7,7 +7,7 @@
 // scripts/serve-e2e.py) : seul un administrateur/expert peut créer des clients.
 
 import { test, expect } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
@@ -18,6 +18,7 @@ async function login(page, email: string, password: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, password);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 }
@@ -110,6 +111,7 @@ test.describe('EF-48 — cabinets, clients et bascule', () => {
     await page.locator('#username').fill(AUTRE_CABINET);
     await page.locator('#password').fill('mot-de-passe-autre-1');
     await page.locator('#btn-register').click();
+    await unlockIfNeeded(page, 'mot-de-passe-autre-1');
     await expect(page.locator('#ecritures-table')).toBeVisible();
     await page.waitForTimeout(500);
 

@@ -7,7 +7,7 @@
 // Testé de bout en bout dans un vrai navigateur contre l'app Flask (projet « flask »).
 
 import { test, expect } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const EMAIL = 'story@example.com';
 const PASSWORD = 'mot-de-passe-story-1';
@@ -20,6 +20,7 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 

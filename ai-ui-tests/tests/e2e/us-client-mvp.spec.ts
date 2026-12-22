@@ -6,7 +6,7 @@
 // Le compte client est créé via l'API admin (rôle « client »), puis connexion directe.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -22,6 +22,7 @@ async function loginAsClient(page: Page, tag: string) {
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
     const res = await fetch('/api/users', {
@@ -39,6 +40,7 @@ async function loginAsClient(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, CLIENT_PASSWORD);
   // EF-51 : le rôle client voit son dashboard, pas les onglets comptables
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   await expect(page.locator('#tab-ecritures')).toBeHidden();

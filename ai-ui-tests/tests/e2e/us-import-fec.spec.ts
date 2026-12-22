@@ -1,4 +1,5 @@
 // USER STORY (import FEC) :
+import { unlockIfNeeded } from './helpers';
 // EF couverts : EF-32 (sessions d'import), EF-40 (pipeline d'import unique)
 // « En tant que comptable, j'importe un fichier FEC (format à plat) : les
 //  écritures sont insérées dans ma comptabilité locale, et si je réimporte le
@@ -18,6 +19,7 @@ test('US import FEC : insertion puis idempotence (pas de doublon)', async ({ pag
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 

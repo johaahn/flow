@@ -3,7 +3,7 @@
 // Boutons couverts : btn-cfe-edi, btn-liasse-sauvegarder, btn-liasse-transmettre, btn-go-cerfa.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const PASSWORD = 'mot-de-passe-edi-123';
 let seq = 0;
@@ -16,6 +16,7 @@ async function login(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 }
@@ -46,6 +47,7 @@ test('US boutons : sauvegarder puis transmettre la liasse (btn-liasse-sauvegarde
   await page.locator('#username').fill(`edi-liasse-${seq}@example.com`);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

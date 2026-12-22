@@ -5,6 +5,7 @@
 // Chaque test = une user story, utilisateur dédié (isolé). Spec exécutée sur le projet flask.
 
 import { test, expect, Page } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 import fs from 'fs';
 
 const ADMIN_EMAIL = 'admin@example.com';
@@ -25,6 +26,7 @@ async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', 
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
     const res = await fetch('/api/users', {
@@ -40,6 +42,7 @@ async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', 
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, password);
   await page.waitForTimeout(800); // init() terminé
   return email;
 }
@@ -242,6 +245,7 @@ test('US-CLIENT-NF-SAL-1 : le client approuve une note soumise -> Approuvée (vi
   await page.locator('#username').fill(ADMIN_EMAIL); // admin voit tout ; on crée un vrai client ci-dessous
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async () => {
     const res = await fetch('/api/users', {
@@ -256,6 +260,7 @@ test('US-CLIENT-NF-SAL-1 : le client approuve une note soumise -> Approuvée (vi
   await page.locator('#username').fill('client-approuve-9@example.com');
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, 'mot-de-passe-123');
   await page.waitForTimeout(800);
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   await page.locator('#tab-plus').click(); // ouvre le menu « Plus »
@@ -307,6 +312,7 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   const res = await page.evaluate(async () => {
@@ -333,6 +339,7 @@ test('US-COMMENT-1 : le comptable saisit un commentaire sur une écriture (colon
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await seedDossier(page);
   await expect(page.locator('#ecritures-table thead')).toContainText('Commentaire');
@@ -378,6 +385,7 @@ test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la 
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.evaluate(async (email) => {
     await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: email, password: 'mot-de-passe-123', role: 'salarie' }) });
@@ -387,6 +395,7 @@ test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la 
   await page.locator('#username').fill(salEmail);
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, 'mot-de-passe-123');
   await page.waitForTimeout(800);
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   await ouvrirVueSalarie(page);
@@ -414,6 +423,7 @@ test('US-CLIENT-ANA-2 : le client modifie le barème km -> les indemnités km so
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.evaluate(async (email) => {
     await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: email, password: 'mot-de-passe-123', role: 'salarie' }) });
@@ -423,6 +433,7 @@ test('US-CLIENT-ANA-2 : le client modifie le barème km -> les indemnités km so
   await page.locator('#username').fill(salEmail);
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, 'mot-de-passe-123');
   await page.waitForTimeout(800);
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   await creerSessionUI(page, 'NF bareme');

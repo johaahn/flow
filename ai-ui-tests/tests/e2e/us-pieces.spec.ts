@@ -4,6 +4,7 @@
 //  aucune écriture n'est recréée. »
 
 import { test, expect } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 const EMAIL = 'pieces@example.com';
 const PASSWORD = 'mot-de-passe-pj-123';
@@ -30,6 +31,7 @@ test('US pièces jointes : même PDF re-uploadé -> duplicata, pas de 2e écritu
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

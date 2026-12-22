@@ -4,6 +4,7 @@
 // EF couverts : EF-5, EF-15 — matrice : docs/tracabilite-ef-e2e.md
 
 import { test, expect, Page } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 const PASSWORD = 'mot-de-passe-rt-123';
 let seq = 0;
@@ -16,6 +17,7 @@ async function login(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 }

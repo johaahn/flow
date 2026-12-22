@@ -6,6 +6,7 @@
 // (les équivalents pytest sont dans tests/test_ef66_securite_client.py)
 
 import { test, expect, Page } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -20,6 +21,7 @@ async function setupCabinetEtClient(page: Page) {
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, ADMIN_PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
     const mk = async (societe: string) => {
@@ -43,6 +45,7 @@ async function setupCabinetEtClient(page: Page) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, CLIENT_PASSWORD);
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   return r;
 }

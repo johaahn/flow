@@ -6,7 +6,7 @@
 // btn-serveur-add, btn-sync-all, btn-reouvrir-exercice, btn-ecarts-change.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const PASSWORD = 'mot-de-passe-admin-123';
 let seq = 0;
@@ -19,6 +19,7 @@ async function login(page: Page, tag: string) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 }

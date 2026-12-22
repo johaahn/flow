@@ -4,6 +4,7 @@
 //  Liasse : le bandeau indique alors qu'aucun exercice n'est ouvert. »
 
 import { test, expect } from '@playwright/test';
+import { unlockIfNeeded } from './helpers';
 
 const EMAIL = 'comptes@example.com';
 const PASSWORD = 'mot-de-passe-cpt-123';
@@ -14,6 +15,7 @@ test('US comptes & exercices : créer un compte, un exercice, clôturer', async 
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
+  await unlockIfNeeded(page, PASSWORD);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé (handlers attachés)
 

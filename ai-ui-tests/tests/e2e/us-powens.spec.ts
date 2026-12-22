@@ -6,7 +6,7 @@
 // (addInitScript) : 401, 429, 500, réseau coupé, connexion webauthRequired.
 
 import { test, expect } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, unlockIfNeeded } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
@@ -60,6 +60,7 @@ async function login(page, email = ADMIN, password = PASSWORD) {
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#btn-login').click();
+  await unlockIfNeeded(page, password);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 }
