@@ -10,6 +10,10 @@ from app import create_app
 from app.auth import register_user
 
 app = create_app(tempfile.mkdtemp(prefix="flow-e2e-"))
+# Serveur dédié aux tests e2e : CSRF et rate limiting désactivés (les specs
+# Playwright ne portent pas le jeton CSRF) — le CSRF est couvert par les tests
+# backend pytest.
+app.config["TESTING"] = True
 
 # Compte administrateur dédié pour les tests e2e (création de clients, rôles).
 register_user(app.config["DATA_DIR"], "admin@example.com", "admin-password-1", role="administrateur")

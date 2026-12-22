@@ -8,7 +8,9 @@ from app.routes import api_bp
 from app.superadmin import superadmin_bp
 from app.csrf import ensure_csrf_token, csrf_protect_request
 
-_PRODUCTION = os.environ.get("FLOW_PRODUCTION") == "1" or os.environ.get("FLASK_ENV") == "production"
+
+def _is_production() -> bool:
+    return os.environ.get("FLOW_PRODUCTION") == "1" or os.environ.get("FLASK_ENV") == "production"
 
 
 def create_app(data_dir: str | None = None):
@@ -19,7 +21,7 @@ def create_app(data_dir: str | None = None):
     )
     secret_key = os.environ.get("FLASK_SECRET_KEY")
     if not secret_key:
-        if _PRODUCTION:
+        if _is_production():
             raise RuntimeError(
                 "FLASK_SECRET_KEY est obligatoire en production "
                 "(définir la variable d'environnement FLASK_SECRET_KEY)"
@@ -43,7 +45,7 @@ def create_app(data_dir: str | None = None):
     # Secure uniquement en production (HTTPS). Session permanente limitée à 8 h.
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    app.config["SESSION_COOKIE_SECURE"] = _PRODUCTION
+    app.config["SESSION_COOKIE_SECURE"] = _is_production()
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
 
     app.register_blueprint(auth_bp)
@@ -65,7 +67,7 @@ def create_app(data_dir: str | None = None):
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        if _PRODUCTION:
+        if _is_production():
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return resp
 
