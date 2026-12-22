@@ -16,7 +16,7 @@ import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
 
-from app import llm, liasse_pdf, ocr, pipeline, releve, teledec, vault, vision
+from app import backup, llm, liasse_pdf, ocr, pipeline, releve, teledec, vault, vision
 from app.auth import (
     TYPES_SOCIETE,
     create_client,
@@ -460,6 +460,68 @@ def me_profile():
     if not profile:
         return jsonify({"ok": False, "error": "Profil introuvable"}), 404
     return jsonify({"ok": True, "profile": profile})
+
+
+# --- Sauvegarde / restauration du cabinet (réservé à l'administrateur) ---
+
+
+def _require_admin():
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return None, None, err
+    if session.get("role", "comptable") != "administrateur":
+        return None, None, (jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403)
+    return user, cabinet_id, None
+
+
+@api_bp.route("/admin/backup")
+def admin_backup_export():
+    """Exporte TOUTES les données du cabinet de l'administrateur (utilisateurs,
+    clients, blobs chiffrés + historique, accusés EDI) dans un fichier JSON.
+
+    Les données comptables restent chiffrées (illisibles sans la clé du cabinet) ;
+    le fichier contient néanmoins les hashs de mots de passe : à conserver hors
+    du serveur. Sert à restaurer le cabinet sur une autre instance vierge de flow.
+    """
+    user, cabinet_id, err = _require_admin()
+    if err:
+        return err
+    payload = backup.export_cabinet(current_app.config["DATA_DIR"], cabinet_id)
+    if not payload:
+        return jsonify({"ok": False, "error": "Cabinet introuvable"}), 404
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
+    body = _json.dumps(payload, ensure_ascii=False, indent=2)
+    return Response(
+        body,
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment; filename=flow-cabinet-{cabinet_id}-{stamp}.json"},
+    )
+
+
+@api_bp.route("/admin/backup/import", methods=["POST"])
+def admin_backup_import():
+    """Restaure un fichier de sauvegarde de cabinet sur cette instance (vierge de
+    préférence) : recrée le cabinet, ses utilisateurs (mêmes mots de passe), ses
+    clients et recopie les blobs chiffrés à l'aveugle. Réservé à l'administrateur.
+    """
+    user, cabinet_id, err = _require_admin()
+    if err:
+        return err
+    upload = request.files.get("file")
+    if upload is not None and upload.filename:
+        try:
+            payload = _json.loads(upload.read().decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return jsonify({"ok": False, "error": "Fichier de sauvegarde JSON invalide"}), 400
+    else:
+        payload = request.get_json(silent=True)
+        if payload is None:
+            return jsonify({"ok": False, "error": "Aucun fichier 'file' ni corps JSON fourni"}), 400
+    ok, error, new_cabinet_id = backup.import_cabinet(current_app.config["DATA_DIR"], payload)
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "cabinet_id": new_cabinet_id})
 
 
 # --- Métadonnées publiques CERFA ---

@@ -737,6 +737,31 @@
           <tbody></tbody>
         </table>
       </div>
+
+      <h2>Sauvegarde du cabinet &amp; clé d'accès</h2>
+      <p class="hint">Exportez l'intégralité du cabinet (utilisateurs, clients, données chiffrées et leur
+        historique) pour la restaurer sur une autre instance vierge de flow. Le fichier contient les
+        blobs chiffrés (illisibles sans la clé) mais aussi les empreintes des mots de passe :
+        <strong>fichier sensible, à conserver hors du serveur</strong>.</p>
+      <div class="form-row">
+        <button type="button" id="btn-backup-export">Exporter toutes les données du cabinet</button>
+        <label for="backup-file">Fichier de sauvegarde</label>
+        <input id="backup-file" type="file" accept=".json,application/json" />
+        <button type="button" id="btn-backup-import">Restaurer sur cette instance</button>
+      </div>
+      <p id="backup-status" class="hint" role="status"></p>
+
+      <h3>Clé d'accès aux données (AES-256)</h3>
+      <p class="hint">La clé déchiffre le coffre chiffré du cabinet. L'extraire permet de rouvrir les
+        données restaurées sur une autre instance sans le mot de passe (la clé n'est pas dérivée du
+        sel de la nouvelle instance). <strong>Ne la communiquez à personne</strong>.</p>
+      <div class="form-row">
+        <button type="button" id="btn-key-export">Extraire la clé</button>
+        <button type="button" id="btn-key-import">Importer une clé</button>
+      </div>
+      <textarea id="key-text" rows="3" spellcheck="false"
+        placeholder="La clé extraite apparaîtra ici ; collez une clé ici puis « Importer une clé »."></textarea>
+      <p id="key-status" class="hint" role="status"></p>
     </section>
 
     <section id="panel-fec" role="tabpanel" aria-labelledby="tab-fec" hidden>

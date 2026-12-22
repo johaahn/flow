@@ -51,6 +51,7 @@ import {
   TYPES_SECTION,
 } from './analytique.js';
 import { validerLettrageDeLigne, refuserLettrageDeLigne, peutValiderLettrage, soldeRestantGroupe } from './lettrages.js';
+import { setupAdminBackup } from './admin-backup.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -3958,6 +3959,7 @@ async function init() {
   setupCompteForm();
   setupExerciceForm();
   setupUserForm();
+  setupAdminBackup();
   setupClientSelector();
   setupClientForm();
   setupSyncServers();
@@ -4022,6 +4024,12 @@ async function init() {
 
   // EF-2 : une modification dans une autre fenêtre/onglet re-rend l'interface ici.
   onRemoteChange(() => loadLocal());
+
+  // Clé d'accès importée par l'administrateur : recharger le coffre avec la nouvelle clé.
+  window.addEventListener('flow:key-imported', async () => {
+    const loaded = await loadWhenUnlocked();
+    if (!loaded && isUnlocked()) await loadLocal();
+  });
 
   // EF-47 : un formulaire rempli mais non soumis = travail en cours — la fusion auto
   // ne doit pas re-rendre l'interface pendant la saisie manuelle.
