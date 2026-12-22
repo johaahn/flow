@@ -1,6 +1,6 @@
 # Document d'exigences — MVP rôle « client » (Flow)
 
-- **Statut** : amorcé (v0.3) — document vivant, à mettre à jour à chaque évolution du projet
+- **Statut** : amorcé (v0.8) — document vivant, à mettre à jour à chaque évolution du projet
 - **Date de création** : 2026-12-19
 - **Périmètre** : nouveau rôle utilisateur **« client »** (dirigeant TPE/PME, non comptable) dans l'interface web Flow : facturation (devis/factures in/out, conversion devis→facture), gestion des tiers (clients/fournisseurs), catalogue produits/services avec stock marchandises, banque live read-only via Powens, notes de frais par photo, dashboard trésorerie, messagerie avec l'expert-comptable. Les déclarations fiscales (TVA, liasse, IS) restent côté cabinet (rôle expert-comptable), le client voit uniquement le montant « TVA due » en lecture.
 
@@ -16,7 +16,8 @@
 | 0.4 | 2026-12-19 | Flow | Implémentation v1 : stores `doc_commerciaux`/`catalogue`/`notesfrais`/`messages`/`banque_powens` (IndexedDB v9, schéma local v13), modules `commerce.js`, `catalogue.js`, `dashboard.js`, `messages.js`, `banque-powens.js`, `client-ui.js`, rôle `client` + visibilité des onglets, 7 vues + modale document ; tests unitaires Vitest (38 fichiers, 449 tests OK) |
 | 0.5 | 2026-12-19 | Flow | Ajout EF-64 (thème PDF personnalisable couleur/police), EF-65 (logo client sur les PDF), EF-66 (protection serveur renforcée rôle client : pas d'accès écritures/autres clients/vues comptable-expert) avec règles V-THEME/V-LOGO/V-SEC et user-stories e2e prévues (matrice `docs/tracabilite-ef-e2e.md`) |
 | 0.6 | 2026-12-20 | Flow | Ajout EF-71 (rôle « salarié » : interface notes de frais dédiée, uniquement les siennes), EF-72 (session note de frais : justificatifs PDF/PNG/JPEG conservés, HT/TTC éditables, indication + compte analytique par ligne, forfaits km/panier), EF-73 (workflow soumission → approbation client → visible compta → validation expert, listing PDF avec annexes numérotées et signature, injection dans la prédiction d'écriture et pièce attachée à l'écriture), EF-74 (compte client configure les comptes analytiques ; barème/forfaits configurables client ou expert) ; stores `sessions_nf`/`pieces_nf`/`config_nf` (schéma local v12) |
-| 0.7 | 2026-12-22 | Flow | Ajout EF-75 (spécifiée, **non implémentée** — à traiter plus tard) : vue « Dépôt de documents » côté client, PDF vers le serveur, catégories facture de vente / facture d'achat / relevé bancaire, affectation à un compte analytique, sélection par l'expert-comptable lors de l'import PDF |
+| 0.7 | 2026-12-22 | Flow | Ajout EF-75 (spécifiée, **non implémentée**) : vue « Dépôt de documents » côté client, PDF vers le serveur, catégories facture de vente / facture d'achat / relevé bancaire, affectation à un compte analytique, sélection par l'expert-comptable lors de l'import PDF |
+| 0.8 | 2026-12-22 | Flow | EF-75 revue : plus de vue dédiée ni de stockage serveur de PDF — import PDF **initié par le client** dans la vue d'import existante (facture d'achat / facture de vente / relevé) ; la session amorce les propositions d'écriture par le pipeline OCR→LLM ; côté client : liste des pièces, compte analytique par pièce, retour de validité de la reconnaissance |
 
 ## 1. Contexte et objectifs
 
@@ -228,12 +229,14 @@ Champs ajoutés aux stores existants : `ecritures.document_id` (lien facture↔�
 - V-CFG-1 : création d'une section analytique visible dans la liste déroulante des lignes (test unitaire + e2e prévue).
 - V-CFG-2 : modification du barème → recalcul des indemnités km (test unitaire).
 
-### EF-75 — Dépôt de documents PDF par le client pour l'import expert *(standby — spécifiée, non implémentée, à traiter plus tard)*
-- Nouvelle **vue « Dépôt de documents »** dans l'interface du rôle **client** (à côté du monitoring des notes de frais) permettant d'**insérer des documents PDF**.
-- Les PDF sont **téléversés sur le serveur** et classés par **catégorie** : **facture de vente**, **facture d'achat**, **relevé bancaire**.
-- Chaque pièce déposée peut être **affectée à un compte analytique** (liste issue de la config EF-74, store `sections_analytiques`).
-- Côté **expert-comptable**, lors de l'**import au format PDF**, les pièces déposées par le client sur le serveur sont **sélectionnables** pour alimenter le pipeline OCR → brouillons (EF-19/EF-22).
-- **Point ouvert (à trancher à l'implémentation)** : le dépôt de PDF sur le serveur déroge à la règle absolue « zéro connaissance serveur » (§0) — modalités de stockage à définir (blob chiffré vs store serveur dédié) lors du traitement de cette EF.
+### EF-75 — Import PDF initié par le client (facture d'achat / facture de vente / relevé) *(standby — spécifiée, non implémentée, à traiter plus tard)*
+- **Pas de vue supplémentaire** : on réutilise la **vue d'import existante** (sessions d'import EF-32), pour les trois types de document : **facture d'achat**, **facture de vente**, **relevé bancaire**.
+- Le rôle **client** peut **initier une session d'import PDF** et y transférer tous les PDF qu'il amène (source `pdf`, multi-fichiers comme DOC-1).
+- La session **amorce les propositions d'écriture par la méthodologie existante** : pipeline OCR → LLM → brouillons (EF-17/EF-19/DOC-2), sans nouveau pipeline. Les PDF transitent par le proxy OCR zéro rétention : **aucun stockage serveur persistant** de PDF (la règle absolue « zéro connaissance serveur » §0 est préservée ; les pièces sont conservées chiffrées côté client, dans le blob de synchro, comme `pieces_nf`).
+- **Côté client, ça s'arrête là** : le client voit la **liste des pièces insérées** à la session, avec pour chaque pièce la proposition d'écriture issue du pipeline, et peut :
+  - **affecter un compte analytique à chaque pièce** (liste déroulante issue de la config EF-74, store `sections_analytiques`) — la répartition est reprise sur les écritures proposées correspondantes (`repartitions_analytiques`) ;
+  - donner un **retour sur la qualité de la reconnaissance** : la pièce est-elle **valide** (montant, fournisseur, date bien reconnus par l'OCR/LLM) ou « à revoir », avec éventuellement une correction manuelle du montant/fournisseur proposé.
+- Côté **expert-comptable** : la session et ses pièces/propositions apparaissent comme les autres sessions d'import (visible compta, EF-32/EF-73) ; la validation des écritures reste côté compta.
 - Aucun code écrit pour l'instant : cette entrée est une spécification en attente.
 
 ### User-stories de ce PR (backlog e2e `us-notefrais-salarie.spec.ts`, Given/When/Then)
