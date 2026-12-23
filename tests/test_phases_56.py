@@ -113,3 +113,110 @@ def test_backup_refuse_non_admin(client):
     _login(client, "compta@cabinet.fr")
     assert client.get("/api/admin/backup").status_code == 403
     assert client.get("/api/admin/replication/export").status_code == 403
+
+
+# --- Restauration nominale sur une instance neuve (extract complet du cabinet) ---
+
+
+def _gen_rsa_cert(serial):
+    import base64
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    spki = base64.b64encode(key.public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)).decode()
+    return key, spki, serial
+
+
+def _cert_login(client, key, username, serial):
+    r = client.get(f"/api/auth/challenge?username={username}&serial={serial}")
+    challenge = r.get_json()["challenge"]
+    import base64
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+    sig = base64.b64encode(key.sign(
+        challenge.encode(),
+        padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),
+        hashes.SHA256(),
+    )).decode()
+    r = client.post("/api/auth/cert-login", json={"username": username, "serial": serial, "signature": sig})
+    assert r.get_json()["ok"] is True
+    me = client.get("/api/me").get_json()
+    assert me["ok"] and me["user"] == username
+    return me
+
+
+def test_backup_restore_nominal_instance_neuve(app, client, tmp_path):
+    """Extract complet du cabinet puis restore sur une instance neuve :
+    utilisateurs, clients, métadonnées publiques, blobs chiffrés (vaults global +
+    exercice + historiques), accusés EDI — et login par certificat fonctionnel."""
+    import os
+    from app import pki, vault
+
+    cid = _setup_cabinet(client)
+    # certificat RSA réel pour admin@cabinet.fr (login par certificat vérifiable)
+    key, spki, serial = _gen_rsa_cert("BB")
+    client.post("/api/pki/register", json={
+        "username": "admin@cabinet.fr", "serial": serial, "spki_b64": spki, "cert_der_b64": "Yw==",
+    })
+    # accusé EDI + historique global du vault client
+    data_dir = app.config["DATA_DIR"]
+    vconn = vault._conn(data_dir)
+    vconn.execute(
+        "INSERT INTO transmissions (user, cerfa, id_transmission, statut, created_at) VALUES (?,?,?,?,?)",
+        ("admin@cabinet.fr", "2065", "T1", "OK", "2026-01-01 00:00:00"),
+    )
+    vconn.commit()
+    vconn.close()
+    hdir = os.path.join(vault.client_vault_dir(data_dir, 1, cid), "history")
+    os.makedirs(hdir, exist_ok=True)
+    vault._write_json_atomic(os.path.join(hdir, "1.json"), {
+        "id": 1, "label": "snap-avant", "blob": "BLOB-HIST-🔒", "hash": "h1", "created_at": "2026-01-01T00:00:00Z",
+    })
+
+    payload = json.loads(client.get("/api/admin/backup").get_data(as_text=True))
+    assert payload["vaults"][0]["history"], "l'export doit contenir l'historique global du vault"
+
+    # instance neuve + restore
+    app2 = create_app(data_dir=str(tmp_path / "data-neuve"))
+    app2.config["TESTING"] = True
+    client2 = app2.test_client()
+    _register(client2, "root@instance2.fr")
+    r = client2.post("/api/admin/backup/import", json=payload)
+    assert r.status_code == 200 and r.get_json()["ok"] is True
+    new_cid = r.get_json()["cabinet_id"]
+    data2 = app2.config["DATA_DIR"]
+
+    # utilisateurs et clients restaurés
+    from app.auth import _init_users_db, _users_conn
+    _init_users_db(data2)
+    conn = _users_conn(data2)
+    users = [r[0] for r in conn.execute("SELECT username FROM users WHERE cabinet_id = ?", (new_cid,)).fetchall()]
+    clients = [r[0] for r in conn.execute("SELECT societe FROM clients WHERE cabinet_id = ?", (new_cid,)).fetchall()]
+    conn.close()
+    assert set(users) >= {"admin@cabinet.fr", "expert@cabinet.fr"}
+    assert clients == ["Sté A"]
+
+    # métadonnées publiques (certificats, droits, exercices) + blob utilisateur
+    assert any(c["serial"] == "BB" for c in pki.export_meta(data2, new_cid)["certs"])
+    blob = pki.get_user_blob(data2, new_cid, "admin@cabinet.fr")
+    assert blob and blob["wrap_b64"] == "WRAP-USER-🔒"
+    # vaults : global + exercice + historique global restauré
+    v = vault.get_vault(data2, new_cid, cid, "2026")
+    assert v and v["blob"] == "BLOB-EX2026-🔒"
+    vg = vault.get_vault(data2, new_cid, cid)
+    assert vg and vg["blob"] == "BLOB-CHIFFRE-🔒"
+    hist = vault.list_history(data2, new_cid, cid)
+    assert any(h.get("id") == 1 and h.get("label") == "snap-avant" for h in hist), "historique global du vault restauré"
+    with open(os.path.join(vault.client_vault_dir(data2, new_cid, cid), "history", "1.json"), encoding="utf-8") as fh:
+        assert json.load(fh)["blob"] == "BLOB-HIST-🔒"
+    # accusés EDI
+    vconn2 = vault._conn(data2)
+    t = vconn2.execute("SELECT cerfa, statut FROM transmissions WHERE user = ?", ("admin@cabinet.fr",)).fetchall()
+    vconn2.close()
+    assert any(r[0] == "2065" and r[1] == "OK" for r in t)
+
+    # login par certificat de l'utilisateur restauré, sur l'instance neuve
+    me = _cert_login(client2, key, "admin@cabinet.fr", "BB")
+    assert me["role"] == "administrateur"
+    assert me["cabinet"]["id"] == new_cid

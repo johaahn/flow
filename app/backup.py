@@ -23,6 +23,19 @@ def _now() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _read_history_full(data_dir: str, cabinet_id: int, client_id: str, exercice=None) -> list[dict]:
+    """Historique complet (avec blob chiffré) — list_history ne renvoie pas le blob."""
+    hist_dir = vault._history_dir(data_dir, cabinet_id, client_id, exercice)
+    out = []
+    if os.path.isdir(hist_dir):
+        for f in sorted(os.listdir(hist_dir)):
+            if f.endswith(".json"):
+                with open(os.path.join(hist_dir, f), "r", encoding="utf-8") as fh:
+                    out.append(json.load(fh))
+    out.sort(key=lambda r: r.get("id") or 0, reverse=True)
+    return out
+
+
 def _read_vault_tree(data_dir: str, cabinet_id: int, client_id: str) -> dict:
     """Blob courant + historique du client, y compris les sous-répertoires d'exercices."""
     out = {"client_id": client_id, "global": vault.get_vault(data_dir, cabinet_id, client_id), "exercices": {}}
@@ -30,10 +43,10 @@ def _read_vault_tree(data_dir: str, cabinet_id: int, client_id: str) -> dict:
     if os.path.isdir(ex_dir):
         for ex in sorted(os.listdir(ex_dir)):
             v = vault.get_vault(data_dir, cabinet_id, client_id, ex)
-            hist = vault.list_history(data_dir, cabinet_id, client_id, ex)
+            hist = _read_history_full(data_dir, cabinet_id, client_id, ex)
             if v or hist:
                 out["exercices"][ex] = {"current": v, "history": hist}
-    out["history"] = vault.list_history(data_dir, cabinet_id, client_id)
+    out["history"] = _read_history_full(data_dir, cabinet_id, client_id)
     return out
 
 
@@ -153,6 +166,14 @@ def import_cabinet(data_dir: str, payload) -> tuple[bool, str, int | None]:
                         {"id": snap["id"], "label": snap.get("label", ""), "blob": snap.get("blob", ""),
                          "hash": snap.get("hash", ""), "created_at": snap.get("created_at", _now())},
                     )
+        for snap in v.get("history") or []:
+            if snap.get("id") is not None:
+                vault._write_json_atomic(
+                    os.path.join(vault.client_vault_dir(data_dir, new_cabinet_id, client_id),
+                                 "history", f"{int(snap['id'])}.json"),
+                    {"id": snap["id"], "label": snap.get("label", ""), "blob": snap.get("blob", ""),
+                     "hash": snap.get("hash", ""), "created_at": snap.get("created_at", _now())},
+                )
 
     vconn = vault._conn(data_dir)
     for t in payload.get("transmissions", []):
