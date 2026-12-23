@@ -35,8 +35,17 @@ export async function clickTab(page: Page, id: string) {
 // par une réponse de synchro en vol qui re-pose le cookie de session (session
 // permanente rafraîchie à chaque requête) -> GET /login répondrait 302.
 export async function logout(page: Page) {
-  await page.evaluate(() => fetch('/logout', { method: 'POST' }));
-  await page.context().clearCookies();
-  await page.goto('/login');
-  await expect(page.locator('#username')).toBeVisible({ timeout: 15000 });
+  // Une réponse de synchro en vol peut re-poser le cookie de session après le
+  // clearCookies (session permanente rafraîchie à chaque requête) : on boucle
+  // jusqu'à obtenir réellement la page de login.
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => fetch('/logout', { method: 'POST' }));
+    await page.context().clearCookies();
+    await page.goto('/login');
+    try {
+      await expect(page.locator('#username')).toBeVisible({ timeout: 5000 });
+      return;
+    } catch { /* re-essaie */ }
+  }
+  throw new Error('logout: page de login introuvable après 4 tentatives');
 }

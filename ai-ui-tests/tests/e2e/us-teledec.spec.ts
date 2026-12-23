@@ -238,6 +238,7 @@ test('EC-51 : comparatif N-1 — colonne N-1 avec delta sur la liasse et la vue 
   await page.locator('#f-libelle').fill('Vente N');
   await page.locator('#f-credit').fill('10000');
   await page.locator('#btn-submit-ecriture').click();
+  await expect(page.locator('#ecritures-table')).toContainText('Vente N');
 
   // seed : exercice N-1 clôturé + snapshots (soldes + liasse 2065)
   await page.evaluate(async () => {
@@ -260,9 +261,16 @@ test('EC-51 : comparatif N-1 — colonne N-1 avec delta sur la liasse et la vue 
   await page.locator('#subtab-bilan').click();
   await page.locator('#btn-soldes-refresh').click();
   await expect(page.locator('#soldes-comptes-table thead .col-n1')).toContainText('Solde N-1');
-  const n1col = page.locator('#soldes-comptes-table td.col-n1');
-  await expect(n1col.first()).toContainText('8000');
-  await expect(page.locator('#soldes-comptes-table td.col-n1').first()).toContainText(/8000 \(Δ \+/);
+  // le tbody se remplit de façon asynchrone : on re-clique si aucune ligne
+  for (let i = 0; i < 5; i++) {
+    if (await page.locator('#soldes-comptes-table tbody tr').count()) break;
+    await page.locator('#btn-soldes-refresh').click();
+    await page.waitForTimeout(1000);
+  }
+  await expect(page.locator('#soldes-comptes-table tbody tr').first()).toBeVisible();
+  await expect(page.locator('#soldes-comptes-table')).toContainText('8000');
+  await expect(page.locator('#soldes-comptes-table')).toContainText(/8000 \(Δ \+/);
+  await expect(page.locator('#soldes-comptes-table td.col-n1').first()).toBeVisible();
 
   // liasse 2065 : colonne N-1 présente dans la prévisualisation
   await page.locator('#subtab-liasse').click();

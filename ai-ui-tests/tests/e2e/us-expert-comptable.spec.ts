@@ -850,7 +850,10 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
     await db.del('ecritures', e.id);
     await db.enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${e.id}`, data: { id: e.id } });
   });
+  // re-rendu déterministe du tableau (le delete a été fait via la couche db, hors bus UI)
+  await clickTab(A, 'tab-ecritures');
   await expect(A.locator('#ecritures-table')).not.toContainText('Ecriture cible', { timeout: 15000 });
+  await clickTab(A, 'tab-changes');
   // B modifie le libellé via la couche de persistance (édition cellule = asWork)
   await B.evaluate(async () => {
     const db = await import('/static/js/db-local.js');
