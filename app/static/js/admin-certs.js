@@ -74,8 +74,13 @@ async function generateForSelected(renew) {
 
 export function setupAdminCerts() {
   if (!$('btn-cert-generate')) return;
-  refreshUsers();
-  refreshCerts();
+  // la section n'est visible que pour l'administrateur (panel-users) : ne rien
+  // appeler du tout pour les autres rôles (évite les 403 inutiles)
+  fetch('/api/me').then((r) => r.json()).then((me) => {
+    if (!me.ok || me.role !== 'administrateur') return;
+    refreshUsers();
+    refreshCerts();
+  }).catch(() => {});
   $('btn-cert-generate').addEventListener('click', () => generateForSelected(false));
   $('btn-cert-renew').addEventListener('click', () => generateForSelected(true));
 }
