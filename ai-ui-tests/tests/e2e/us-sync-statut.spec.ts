@@ -4,15 +4,15 @@
 // EF couverts : EF-29 — matrice : docs/tracabilite-ef-e2e.md
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-sync-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `sync-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `sync-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);

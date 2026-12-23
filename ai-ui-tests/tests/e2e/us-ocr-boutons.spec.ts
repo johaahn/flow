@@ -4,15 +4,15 @@
 // Boutons couverts : btn-facturex-ocr, btn-notefrais-ocr.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ocr-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `ocr-btn-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `ocr-btn-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);

@@ -6,15 +6,15 @@
 // Chaque test = une action individuelle, utilisateur dédié (isolé).
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ef50-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `ef50-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `ef50-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);

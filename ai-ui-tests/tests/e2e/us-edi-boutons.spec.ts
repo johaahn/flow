@@ -3,15 +3,15 @@
 // Boutons couverts : btn-cfe-edi, btn-liasse-sauvegarder, btn-liasse-transmettre, btn-go-cerfa.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-edi-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `edi-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `edi-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);
@@ -41,10 +41,10 @@ test('US boutons : EDI CFE (btn-cfe-edi) après calcul', async ({ page }) => {
 
 test('US boutons : sauvegarder puis transmettre la liasse (btn-liasse-sauvegarder, btn-liasse-transmettre)', async ({ page }) => {
   let dialogMsg = '';
-  page.on('dialog', async (d) => { dialogMsg = d.message(); await d.accept(); });
+  page.on('dialog', (d) => { dialogMsg = d.message(); d.accept().catch(() => {}); });
   seq += 1;
   await page.goto('/login');
-  await page.locator('#username').fill(`edi-liasse-${seq}@example.com`);
+  await page.locator('#username').fill(`edi-liasse-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
   await unlockIfNeeded(page, PASSWORD);

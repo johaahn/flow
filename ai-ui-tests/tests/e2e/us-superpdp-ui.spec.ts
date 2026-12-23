@@ -6,7 +6,7 @@
 // btn-superpdp-statuts, btn-superpdp-flow (API SuperPDP mockée par page.route).
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-pdp-ui-123';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
@@ -14,8 +14,8 @@ let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `pdpui-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `pdpui-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);

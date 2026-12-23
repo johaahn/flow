@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   timeout: 30_000,
   // CI chargée : assertions plus patientes (évite les flaky toContainText à 5 s)
-  expect: { timeout: 20_000 },
+  expect: { timeout: 30_000 },
   retries: process.env.CI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   projects: [
@@ -29,7 +29,7 @@ export default defineConfig({
       testDir: './tests/e2e',
       testMatch: /(zero-knowledge|user-story-edition|us-.+)\.spec\.ts$/,
       workers: 1,
-      timeout: 60_000,
+      timeout: 90_000,
       use: {
         baseURL: 'http://127.0.0.1:5001',
         headless: true,

@@ -7,7 +7,8 @@
 // Testé de bout en bout dans un vrai navigateur contre l'app Flask (projet « flask »).
 
 import { test, expect } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { acceptDialogs } from './helpers';
+import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 const EMAIL = 'story@example.com';
 const PASSWORD = 'mot-de-passe-story-1';
@@ -15,6 +16,7 @@ const LIBELLE_INITIAL = 'Libellé initial';
 const LIBELLE_MODIFIE = 'Libellé modifié en ligne';
 
 test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', async ({ page }) => {
+  acceptDialogs(page);
   // Connexion (création du compte)
   await page.goto('/login');
   await page.locator('#username').fill(EMAIL);
@@ -36,15 +38,15 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   const cellule = page.locator('#ecritures-table tbody tr td', { hasText: LIBELLE_INITIAL }).first();
   await cellule.click();
   const input = page.locator('#ecritures-table tbody input').first();
+  await expect(input).toBeVisible();
   await input.fill(LIBELLE_MODIFIE);
-  await input.press('Enter');
+  // Enter via le clavier : le locator input peut être détaché par un re-rendu entre fill et press
+  await page.keyboard.press('Enter');
   await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_MODIFIE);
   await expect(page.locator('#ecritures-table')).not.toContainText(LIBELLE_INITIAL);
 
   // Then : la synchro pousse un blob chiffré qui ne contient ni l'ancien ni le nouveau libellé
-  await clickTab(page, 'tab-changes');
-  await page.locator('#btn-sync').click();
-  await expect(page.locator('#sync-status')).toContainText('0 opération');
+  await syncUntilDone(page);
   const db = await page.evaluate(async () => (await fetch('/api/db')).json());
   expect(db.blob).not.toContain(LIBELLE_MODIFIE);
   expect(db.blob).not.toContain(LIBELLE_INITIAL);

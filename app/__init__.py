@@ -92,6 +92,6 @@ def create_app(data_dir: str | None = None):
 
         if "user" not in session:
             return redirect(url_for("auth.login"))
-        return render_template("index.html", user=session["user"])
+        return render_template("index.html", user=session["user"], testing=app.config.get("TESTING", False))
 
     return app

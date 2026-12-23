@@ -4,7 +4,7 @@
 //  aucune écriture n'est recréée. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, acceptDialogs } from './helpers';
 
 const EMAIL = 'pieces@example.com';
 const PASSWORD = 'mot-de-passe-pj-123';
@@ -26,7 +26,7 @@ trailer << /Root 1 0 R >>
 const PDF_RELEVE = pdfMinimal('15/03/2026 PAIEMENT FOURNISSEUR X -1 240,00 EUR');
 
 test('US pièces jointes : même PDF re-uploadé -> duplicata, pas de 2e écriture', async ({ page }) => {
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);

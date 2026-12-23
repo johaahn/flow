@@ -18,6 +18,7 @@ const MIME = {
 export function renderTemplate(filePath, vars = {}) {
   let html = readFileSync(filePath, 'utf8');
   html = html.replaceAll(/\{\{ url_for\('static', filename='([^']+)'\) \}\}/g, '/static/$1');
+  html = html.replaceAll(/\{\{ 'true' if (\w+) else 'false' \}\}/g, (_, k) => (vars[k] ? 'true' : 'false'));
   for (const [k, v] of Object.entries(vars)) {
     html = html.replaceAll(new RegExp(`\\{\\{ ${k} \\}\\}`, 'g'), String(v ?? ''));
   }

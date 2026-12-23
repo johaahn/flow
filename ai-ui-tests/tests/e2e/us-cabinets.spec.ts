@@ -7,11 +7,11 @@
 // scripts/serve-e2e.py) : seul un administrateur/expert peut créer des clients.
 
 import { test, expect } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
-const AUTRE_CABINET = 'autre-cabinet@example.com';
+const AUTRE_CABINET = `autre-cabinet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
 async function login(page, email: string, password: string) {
   await page.goto('/login');
@@ -89,9 +89,7 @@ test.describe('EF-48 — cabinets, clients et bascule', () => {
     await page.locator('#f-libelle').fill('Vente client A');
     await page.locator('#f-debit').fill('250');
     await page.locator('#btn-submit-ecriture').click();
-    await clickTab(page, 'tab-changes');
-    await page.locator('#btn-sync').click();
-    await expect(page.locator('#sync-status')).toContainText('0 opération');
+    await syncUntilDone(page);
 
     // When : je bascule sur le client B (jamais synchronisé -> base vide)
     await basculerSurClient(page, 'Client B');

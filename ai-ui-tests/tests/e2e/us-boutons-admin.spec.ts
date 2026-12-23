@@ -6,15 +6,15 @@
 // btn-serveur-add, btn-sync-all, btn-reouvrir-exercice, btn-ecarts-change.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-admin-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `admin-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `admin-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);

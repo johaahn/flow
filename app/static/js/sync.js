@@ -118,10 +118,14 @@ export function setupAutoSync(onStatus, onCommit) {
   update();
 
   let es = null;
+  // Environnement e2e (TESTING) : pas de polling/SSE en arrière-plan, les tests
+  // déclenchent la synchro explicitement (bouton #btn-sync / syncNow()).
+  const e2e = typeof window !== 'undefined' && window.FLOW_E2E;
   // EF-47 : le polling 5 s tourne TOUJOURS, en filet de sécurité du SSE (le flux SSE
   // peut être coupé par un proxy/onglet inactif). Il ne fait que détecter que le
   // serveur est en avance (hash différent) et passer la main à mergeplan.js.
   const pollTimer = setInterval(() => {
+    if (typeof window !== 'undefined' && window.FLOW_E2E) return;
     if (!navigator.onLine || !getSessionKey()) return;
     const client = currentClient();
     fetch(`/api/sync/pull?client=${encodeURIComponent(client)}`)
@@ -134,7 +138,7 @@ export function setupAutoSync(onStatus, onCommit) {
       })
       .catch(() => {});
   }, 5000);
-  if (typeof EventSource !== 'undefined') {
+  if (!e2e && typeof EventSource !== 'undefined') {
     es = new EventSource('/api/sync/events?client=' + encodeURIComponent(currentClient())
       + '&since=' + encodeURIComponent(getVaultHash()));
     es.addEventListener('commit', (ev) => {
@@ -152,6 +156,6 @@ export function setupAutoSync(onStatus, onCommit) {
     window.removeEventListener('online', update);
     window.removeEventListener('offline', update);
     if (es) es.close();
-    clearInterval(pollTimer);
+    if (pollTimer) clearInterval(pollTimer);
   };
 }

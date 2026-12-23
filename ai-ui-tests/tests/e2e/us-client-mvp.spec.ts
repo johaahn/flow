@@ -6,7 +6,7 @@
 // Le compte client est créé via l'API admin (rôle « client »), puis connexion directe.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, logout, acceptDialogs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -16,8 +16,8 @@ let seq = 0;
 // Crée un utilisateur de rôle « client » via l'admin, puis se connecte avec.
 async function loginAsClient(page: Page, tag: string) {
   seq += 1;
-  const email = `client-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `client-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
@@ -34,8 +34,7 @@ async function loginAsClient(page: Page, tag: string) {
   }, { email, password: CLIENT_PASSWORD });
   expect(r.ok).toBe(true);
   // déconnexion déterministe : on coupe la session puis on recharge la page de login
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await expect(page.locator('#username')).toBeVisible({ timeout: 15000 });
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);
@@ -44,7 +43,8 @@ async function loginAsClient(page: Page, tag: string) {
   // EF-51 : le rôle client voit son dashboard, pas les onglets comptables
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   await expect(page.locator('#tab-ecritures')).toBeHidden();
-  await expect(page.locator('#tab-traitement')).toBeHidden();
+  // EF-75 : le rôle client voit aussi la vue Traitement (sous-onglet Imports uniquement)
+  await expect(page.locator('#tab-traitement')).toBeVisible();
   await page.waitForTimeout(800); // init() terminé
   // Dossier préparé côté cabinet (comptes PCG, journaux, exercice en cours)
   await page.evaluate(async () => {

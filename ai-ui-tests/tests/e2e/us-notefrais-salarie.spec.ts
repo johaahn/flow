@@ -5,7 +5,7 @@
 // Chaque test = une user story, utilisateur dédié (isolé). Spec exécutée sur le projet flask.
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, logout, acceptDialogs } from './helpers';
 import fs from 'fs';
 
 const ADMIN_EMAIL = 'admin@example.com';
@@ -20,8 +20,8 @@ const PNG_1x1 = Buffer.from(
 // Crée un utilisateur du rôle donné via l'admin, puis se connecte avec.
 async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', password = 'mot-de-passe-123') {
   seq += 1;
-  const email = `${role}-${tag}-${seq}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  const email = `${role}-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
@@ -37,8 +37,7 @@ async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', 
     return res.json();
   }, { email, password, role });
   expect(r.ok).toBe(true);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#btn-login').click();
@@ -240,8 +239,7 @@ test('US-CLIENT-NF-SAL-1 : le client approuve une note soumise -> Approuvée (vi
      })`, { email: salEmail });
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   // reconnexion en tant que client (même dossier 'default')
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(ADMIN_EMAIL); // admin voit tout ; on crée un vrai client ci-dessous
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
@@ -255,8 +253,7 @@ test('US-CLIENT-NF-SAL-1 : le client approuve une note soumise -> Approuvée (vi
     return res.json();
   });
   expect(r.ok).toBe(true);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill('client-approuve-9@example.com');
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
@@ -307,8 +304,7 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
      })`, { email: salEmail });
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   // connexion admin (comptable/expert) : valider les propositions
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
@@ -318,19 +314,31 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
   const res = await page.evaluate(async () => {
     const db = await import('/static/js/db-local.js');
     const props = (await db.getAll('actions_proposees')).filter((p) => String(p.session_id).startsWith('nf:') && p.statut === 'propose');
-    const pjs = await import('/static/js/propositions.js');
-    for (const p of props) await pjs.validerProposition(p.id);
     const nfs = await import('/static/js/notefrais-session.js');
     const sessions = await db.getAll('sessions_nf');
     const s = sessions.find((x) => String(x.user_id).includes('sal11'));
     await nfs.marquerTraitee(s.id);
-    const ecritures = (await db.getAll('ecritures')).filter((e) => e.note_frais_id === s.id);
-    return { nbProps: props.length, ecritures: ecritures.map((e) => ({ commentaire: e.commentaire, piece_ref: e.piece_ref, libelle: e.libelle })), statut: (await db.getAll('sessions_nf')).find((x) => x.id === s.id).statut };
+    return { nbProps: props.length, sessionId: s.id, statut: (await db.getAll('sessions_nf')).find((x) => x.id === s.id).statut };
   });
   expect(res.nbProps).toBeGreaterThanOrEqual(1);
-  expect(res.ecritures.length).toBeGreaterThanOrEqual(3); // charge + TVA + crédit
-  expect(res.ecritures[0].commentaire).toBe('trajet du 23/05 et 24/05');
-  expect(res.ecritures[0].piece_ref).toMatch(/^nf:/);
+  // charge + TVA + crédit : on (re)valide les propositions encore « propose » et on sonde
+  // jusqu'à la persistance des écritures (écriture asynchrone, éventuelle reprise sur poll)
+  await expect.poll(async () => {
+    return await page.evaluate(async (sid) => {
+      const db = await import('/static/js/db-local.js');
+      const pjs = await import('/static/js/propositions.js');
+      const props = (await db.getAll('actions_proposees')).filter((p) => String(p.session_id).startsWith('nf:') && p.statut === 'propose');
+      for (const p of props) await pjs.validerProposition(p.id);
+      return (await db.getAll('ecritures')).filter((e) => e.note_frais_id === sid).length;
+    }, res.sessionId);
+  }).toBeGreaterThanOrEqual(3);
+  const ecritures = await page.evaluate(async (sid) => {
+    const db = await import('/static/js/db-local.js');
+    return (await db.getAll('ecritures')).filter((e) => e.note_frais_id === sid)
+      .map((e) => ({ commentaire: e.commentaire, piece_ref: e.piece_ref, libelle: e.libelle }));
+  }, res.sessionId);
+  expect(ecritures[0].commentaire).toBe('trajet du 23/05 et 24/05');
+  expect(ecritures[0].piece_ref).toMatch(/^nf:/);
   expect(res.statut).toBe('traite');
 });
 
@@ -379,8 +387,7 @@ test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la 
        return r.session.id;
      })`, { email: salEmail });
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   // compte salarié dédié
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
@@ -390,8 +397,7 @@ test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la 
   await page.evaluate(async (email) => {
     await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: email, password: 'mot-de-passe-123', role: 'salarie' }) });
   }, salEmail);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(salEmail);
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
@@ -418,8 +424,7 @@ test('US-CLIENT-ANA-2 : le client modifie le barème km -> les indemnités km so
   expect(cfg.bareme_km[0].eur_km).toBe(1);
   // côté salarié : 10 km -> 10,00 HT
   const salEmail = 'salarie-ana-13@example.com';
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
@@ -428,8 +433,7 @@ test('US-CLIENT-ANA-2 : le client modifie le barème km -> les indemnités km so
   await page.evaluate(async (email) => {
     await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: email, password: 'mot-de-passe-123', role: 'salarie' }) });
   }, salEmail);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(salEmail);
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
