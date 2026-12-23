@@ -15,7 +15,7 @@ let seq = 0;
 
 async function setupCabinetEtClient(page: Page) {
   seq += 1;
-  const email = `sec-${seq}@example.com`;
+  const email = `sec-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   page.on('dialog', (d) => d.accept());
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);

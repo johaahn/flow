@@ -15,7 +15,7 @@ let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `expert-${tag}-${seq}@example.com`;
+  const email = `expert-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   page.on('dialog', (d) => d.accept());
   await page.goto('/login');
   await page.locator('#username').fill(email);

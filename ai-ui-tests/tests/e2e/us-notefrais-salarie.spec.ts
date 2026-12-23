@@ -20,7 +20,7 @@ const PNG_1x1 = Buffer.from(
 // Crée un utilisateur du rôle donné via l'admin, puis se connecte avec.
 async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', password = 'mot-de-passe-123') {
   seq += 1;
-  const email = `${role}-${tag}-${seq}@example.com`;
+  const email = `${role}-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   page.on('dialog', (d) => d.accept());
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);

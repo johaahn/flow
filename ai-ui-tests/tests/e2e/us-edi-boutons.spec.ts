@@ -10,7 +10,7 @@ let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `edi-${tag}-${seq}@example.com`;
+  const email = `edi-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   page.on('dialog', (d) => d.accept());
   await page.goto('/login');
   await page.locator('#username').fill(email);
@@ -44,7 +44,7 @@ test('US boutons : sauvegarder puis transmettre la liasse (btn-liasse-sauvegarde
   page.on('dialog', async (d) => { dialogMsg = d.message(); await d.accept(); });
   seq += 1;
   await page.goto('/login');
-  await page.locator('#username').fill(`edi-liasse-${seq}@example.com`);
+  await page.locator('#username').fill(`edi-liasse-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`);
   await page.locator('#password').fill(PASSWORD);
   await page.locator('#btn-register').click();
   await unlockIfNeeded(page, PASSWORD);

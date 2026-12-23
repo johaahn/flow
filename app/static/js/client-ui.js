@@ -81,9 +81,11 @@ export function applyClientRoleVisibility(role) {
   // « Imports » (initier un import PDF, listing des imports, pièces + analytique + avis).
   const tabTraitement = $('tab-traitement');
   if (tabTraitement) tabTraitement.hidden = false;
-  document.querySelectorAll('.sub-tab').forEach((b) => {
-    b.hidden = isClient && b.id !== 'subtab-imports';
-  });
+  if (isClient) {
+    document.querySelectorAll('#panel-traitement .sub-tab').forEach((b) => {
+      b.hidden = b.id !== 'subtab-imports';
+    });
+  }
 }
 
 let docSub = 'out';

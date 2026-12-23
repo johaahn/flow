@@ -16,7 +16,7 @@ let seq = 0;
 // Crée un utilisateur de rôle « client » via l'admin, puis se connecte avec.
 async function loginAsClient(page: Page, tag: string) {
   seq += 1;
-  const email = `client-${tag}-${seq}@example.com`;
+  const email = `client-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   page.on('dialog', (d) => d.accept());
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
@@ -44,7 +44,8 @@ async function loginAsClient(page: Page, tag: string) {
   // EF-51 : le rôle client voit son dashboard, pas les onglets comptables
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   await expect(page.locator('#tab-ecritures')).toBeHidden();
-  await expect(page.locator('#tab-traitement')).toBeHidden();
+  // EF-75 : le rôle client voit aussi la vue Traitement (sous-onglet Imports uniquement)
+  await expect(page.locator('#tab-traitement')).toBeVisible();
   await page.waitForTimeout(800); // init() terminé
   // Dossier préparé côté cabinet (comptes PCG, journaux, exercice en cours)
   await page.evaluate(async () => {

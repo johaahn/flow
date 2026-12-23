@@ -13,7 +13,7 @@ let seq = 0;
 
 async function loginAsClient(page: Page, tag: string) {
   seq += 1;
-  const email = `client-btn-${tag}-${seq}@example.com`;
+  const email = `client-btn-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   page.on('dialog', (d) => d.accept());
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
