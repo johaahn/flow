@@ -5,7 +5,7 @@
 // EF couverts : EF-34, EF-35, EF-39 — matrice : docs/tracabilite-ef-e2e.md
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, acceptDialogs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-pdp-123';
 let seq = 0;
@@ -13,7 +13,7 @@ let seq = 0;
 async function login(page: Page, tag: string) {
   seq += 1;
   const email = `pdp-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(PASSWORD);

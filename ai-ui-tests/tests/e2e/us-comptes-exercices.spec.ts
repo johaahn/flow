@@ -4,13 +4,13 @@
 //  Liasse : le bandeau indique alors qu'aucun exercice n'est ouvert. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, acceptDialogs } from './helpers';
 
 const EMAIL = 'comptes@example.com';
 const PASSWORD = 'mot-de-passe-cpt-123';
 
 test('US comptes & exercices : créer un compte, un exercice, clôturer', async ({ page }) => {
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);

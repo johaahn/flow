@@ -49,3 +49,9 @@ export async function logout(page: Page) {
   }
   throw new Error('logout: page de login introuvable après 4 tentatives');
 }
+
+// Accepte les boîtes de dialogue ; insensible à un dialog tardif (arrivant
+// après la fin du test, d.accept() rejette alors avec « Test ended »).
+export function acceptDialogs(page: Page) {
+  page.on('dialog', (d) => { d.accept().catch(() => {}); });
+}

@@ -4,7 +4,7 @@
 // Boutons couverts : btn-nouveau-devis, btn-nouvelle-facture-in, btn-pdf-logo-suppr, btn-pdf-to-xml.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, logout } from './helpers';
+import { clickTab, unlockIfNeeded, logout, acceptDialogs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -14,7 +14,7 @@ let seq = 0;
 async function loginAsClient(page: Page, tag: string) {
   seq += 1;
   const email = `client-btn-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
@@ -109,7 +109,7 @@ test('US client boutons : supprimer le logo PDF via btn-pdf-logo-suppr', async (
 });
 
 test('US boutons : convertir un PDF de liasse en XML (btn-pdf-to-xml)', async ({ page }) => {
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(`cerfa-btn-${Date.now()}@example.com`);
   await page.locator('#password').fill('mot-de-passe-cerfa-123');

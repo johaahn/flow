@@ -4,10 +4,10 @@
 // Boutons couverts : btn-charger-reps, btn-save-reps, btn-submit-user.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab } from './helpers';
+import { clickTab, acceptDialogs } from './helpers';
 
 async function login(page: Page, email: string, password: string) {
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);

@@ -5,7 +5,7 @@
 // Chaque test = une user story, utilisateur dédié (isolé). Spec exécutée sur le projet flask.
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded, logout } from './helpers';
+import { unlockIfNeeded, logout, acceptDialogs } from './helpers';
 import fs from 'fs';
 
 const ADMIN_EMAIL = 'admin@example.com';
@@ -21,7 +21,7 @@ const PNG_1x1 = Buffer.from(
 async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', password = 'mot-de-passe-123') {
   seq += 1;
   const email = `${role}-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);

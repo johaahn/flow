@@ -6,7 +6,7 @@
 // (les équivalents pytest sont dans tests/test_ef66_securite_client.py)
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded, logout } from './helpers';
+import { unlockIfNeeded, logout, acceptDialogs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -16,7 +16,7 @@ let seq = 0;
 async function setupCabinetEtClient(page: Page) {
   seq += 1;
   const email = `sec-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);

@@ -6,7 +6,7 @@
 // Le compte client est créé via l'API admin (rôle « client »), puis connexion directe.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, logout } from './helpers';
+import { clickTab, unlockIfNeeded, logout, acceptDialogs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -17,7 +17,7 @@ let seq = 0;
 async function loginAsClient(page: Page, tag: string) {
   seq += 1;
   const email = `client-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  page.on('dialog', (d) => d.accept());
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
