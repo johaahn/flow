@@ -33,11 +33,14 @@ test('US historique : snapshot chiffré puis restauration', async ({ page }) => 
 
   // When : je modifie le libellé et je resynchronise (snapshot n°2)
   await page.locator('#tab-ecritures').click();
+  await expect(page.locator('#ecritures-table')).toContainText('Valeur originale');
   const cellule = page.locator('#ecritures-table tbody tr td', { hasText: 'Valeur originale' }).first();
   await cellule.click();
   const input = page.locator('#ecritures-table tbody input').first();
+  await expect(input).toBeVisible();
   await input.fill('Valeur modifiée');
-  await input.press('Enter');
+  // Enter via le clavier : le locator input peut être détaché par un re-rendu entre fill et press
+  await page.keyboard.press('Enter');
   await expect(page.locator('#ecritures-table')).toContainText('Valeur modifiée');
   await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();

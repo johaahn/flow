@@ -36,8 +36,10 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   const cellule = page.locator('#ecritures-table tbody tr td', { hasText: LIBELLE_INITIAL }).first();
   await cellule.click();
   const input = page.locator('#ecritures-table tbody input').first();
+  await expect(input).toBeVisible();
   await input.fill(LIBELLE_MODIFIE);
-  await input.press('Enter');
+  // Enter via le clavier : le locator input peut être détaché par un re-rendu entre fill et press
+  await page.keyboard.press('Enter');
   await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_MODIFIE);
   await expect(page.locator('#ecritures-table')).not.toContainText(LIBELLE_INITIAL);
 
