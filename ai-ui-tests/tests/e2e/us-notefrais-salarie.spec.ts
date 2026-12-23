@@ -324,13 +324,23 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
     const sessions = await db.getAll('sessions_nf');
     const s = sessions.find((x) => String(x.user_id).includes('sal11'));
     await nfs.marquerTraitee(s.id);
-    const ecritures = (await db.getAll('ecritures')).filter((e) => e.note_frais_id === s.id);
-    return { nbProps: props.length, ecritures: ecritures.map((e) => ({ commentaire: e.commentaire, piece_ref: e.piece_ref, libelle: e.libelle })), statut: (await db.getAll('sessions_nf')).find((x) => x.id === s.id).statut };
+    return { nbProps: props.length, sessionId: s.id, statut: (await db.getAll('sessions_nf')).find((x) => x.id === s.id).statut };
   });
   expect(res.nbProps).toBeGreaterThanOrEqual(1);
-  expect(res.ecritures.length).toBeGreaterThanOrEqual(3); // charge + TVA + crédit
-  expect(res.ecritures[0].commentaire).toBe('trajet du 23/05 et 24/05');
-  expect(res.ecritures[0].piece_ref).toMatch(/^nf:/);
+  // charge + TVA + crédit : les écritures sont persistées de façon asynchrone, on sonde
+  await expect.poll(async () => {
+    return await page.evaluate(async (sid) => {
+      const db = await import('/static/js/db-local.js');
+      return (await db.getAll('ecritures')).filter((e) => e.note_frais_id === sid).length;
+    }, res.sessionId);
+  }).toBeGreaterThanOrEqual(3);
+  const ecritures = await page.evaluate(async (sid) => {
+    const db = await import('/static/js/db-local.js');
+    return (await db.getAll('ecritures')).filter((e) => e.note_frais_id === sid)
+      .map((e) => ({ commentaire: e.commentaire, piece_ref: e.piece_ref, libelle: e.libelle }));
+  }, res.sessionId);
+  expect(ecritures[0].commentaire).toBe('trajet du 23/05 et 24/05');
+  expect(ecritures[0].piece_ref).toMatch(/^nf:/);
   expect(res.statut).toBe('traite');
 });
 

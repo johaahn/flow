@@ -149,12 +149,14 @@ test('EC-09 production de la liasse fiscale (cases générées éditables)', asy
   await page.locator('#subtab-liasse').click();
   await expect(page.locator('#sub-liasse')).toBeVisible();
   await page.locator('#btn-liasse-generer').click();
-  await expect(page.locator('#liasse-edit-table input.montant-input').first()).toBeVisible();
   // les montants sont des inputs éditables : au moins une case vaut 2500
-  const montants = await page.locator('#liasse-edit-table input.montant-input').evaluateAll(
-    (els) => els.map((e) => parseFloat((e as HTMLInputElement).value))
-  );
-  expect(montants.some((m) => Math.abs(m - 2500) < 0.01)).toBe(true);
+  // (tableau re-rendu après génération : on sonde jusqu'à la valeur attendue)
+  await expect.poll(async () => {
+    const montants = await page.locator('#liasse-edit-table input.montant-input').evaluateAll(
+      (els) => els.map((e) => parseFloat((e as HTMLInputElement).value))
+    );
+    return montants.some((m) => Math.abs(m - 2500) < 0.01);
+  }).toBe(true);
 });
 
 test('EC-10 bilan : grand livre et compte de résultat disponibles (XML/PDF)', async ({ page }) => {
@@ -575,8 +577,9 @@ test('EC-28 import FEC sur l\'exercice + facture d\'achat + relevé bancaire + l
   // Liasse fiscale générée depuis l'interface
   await page.locator('#subtab-liasse').click();
   await page.locator('#btn-liasse-generer').click();
-  await expect(page.locator('#liasse-edit-table input.montant-input').first()).toBeVisible();
-  expect(await page.locator('#liasse-edit-table input.montant-input').count()).toBeGreaterThan(0);
+  const liasseInputs = page.locator('#liasse-edit-table input.montant-input');
+  await expect(liasseInputs.first()).toBeVisible();
+  await expect(liasseInputs).not.toHaveCount(0);
 });
 
 test('EC-29 import FEC puis contrôle cycle par cycle (instancier -> viser -> verrouiller)', async ({ page }) => {
