@@ -7,14 +7,14 @@ const PBKDF2_ITERATIONS = 100000;
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 
-function b64ToBuf(b64) {
+export function b64ToBuf(b64) {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes.buffer;
 }
 
-function bufToB64(buf) {
+export function bufToB64(buf) {
   const bytes = new Uint8Array(buf);
   let bin = '';
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -70,4 +70,48 @@ export async function sha256B64(text) {
 export async function sha1Hex(text) {
   const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// --- PKI client (phase 4) : RSA-2048, challenge-response RSA-PSS, enveloppement RSA-OAEP ---
+
+export async function generateRsaKeyPair(extractable = false) {
+  return crypto.subtle.generateKey(
+    { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    extractable, ['wrapKey', 'unwrapKey', 'sign'],
+  );
+}
+
+export async function exportSpkiB64(pubKey) {
+  const der = await crypto.subtle.exportKey('spki', pubKey);
+  return bufToB64(der);
+}
+
+export async function importSpkiB64(spkiB64) {
+  return crypto.subtle.importKey(
+    'spki', b64ToBuf(spkiB64),
+    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['wrapKey'],
+  );
+}
+
+export async function signChallenge(privKey, message) {
+  // la paire RSA-OAEP est réimportée en RSA-PSS pour signer le challenge
+  const pkcs8 = await crypto.subtle.exportKey('pkcs8', privKey);
+  const signKey = await crypto.subtle.importKey(
+    'pkcs8', pkcs8, { name: 'RSA-PSS', hash: 'SHA-256' }, false, ['sign'],
+  );
+  const sig = await crypto.subtle.sign(
+    { name: 'RSA-PSS', saltLength: 32 }, signKey, new TextEncoder().encode(message),
+  );
+  return bufToB64(sig);
+}
+
+export async function rsaOaepWrap(pubSpkiB64, rawKeyBytes) {
+  const pub = await importSpkiB64(pubSpkiB64);
+  const ct = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, rawKeyBytes);
+  return bufToB64(ct);
+}
+
+export async function rsaOaepUnwrap(privKey, wrapB64) {
+  const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privKey, b64ToBuf(wrapB64));
+  return new Uint8Array(raw);
 }

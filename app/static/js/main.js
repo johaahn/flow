@@ -53,6 +53,7 @@ import {
   TYPES_SECTION,
 } from './analytique.js';
 import { validerLettrageDeLigne, refuserLettrageDeLigne, peutValiderLettrage, soldeRestantGroupe } from './lettrages.js';
+import { setupAdminCerts } from './admin-certs.js';
 
 // Drag & drop commun : multifichier natif + répertoires (webkitGetAsEntry, récursif)
 async function fichiersDepuisDataTransfer(dt) {
@@ -3958,6 +3959,7 @@ async function init() {
   setupCompteForm();
   setupExerciceForm();
   setupUserForm();
+  setupAdminCerts();
   setupClientSelector();
   setupClientForm();
   setupSyncServers();

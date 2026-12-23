@@ -59,19 +59,23 @@ def _safe(name) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]", "_", str(name))
 
 
-def client_vault_dir(data_dir: str, cabinet_id, client_id: str) -> str:
-    """EF-48 : la base (chiffrée) d'un client d'un cabinet = son propre répertoire."""
-    return os.path.join(
+def client_vault_dir(data_dir: str, cabinet_id, client_id: str, exercice=None) -> str:
+    """EF-48 : la base (chiffrée) d'un client d'un cabinet = son propre répertoire.
+    Phase 1 (clés par exercice) : un sous-répertoire `exercices/<exercice>` par exercice."""
+    base = os.path.join(
         data_dir, "cabinets", _safe(cabinet_id), "clients", _safe(client_id)
     )
+    if exercice is None or str(exercice) == "":
+        return base
+    return os.path.join(base, "exercices", _safe(exercice))
 
 
-def _vault_file(data_dir, cabinet_id, client_id) -> str:
-    return os.path.join(client_vault_dir(data_dir, cabinet_id, client_id), "vault.json")
+def _vault_file(data_dir, cabinet_id, client_id, exercice=None) -> str:
+    return os.path.join(client_vault_dir(data_dir, cabinet_id, client_id, exercice), "vault.json")
 
 
-def _history_dir(data_dir, cabinet_id, client_id) -> str:
-    return os.path.join(client_vault_dir(data_dir, cabinet_id, client_id), "history")
+def _history_dir(data_dir, cabinet_id, client_id, exercice=None) -> str:
+    return os.path.join(client_vault_dir(data_dir, cabinet_id, client_id, exercice), "history")
 
 
 def _now() -> str:
@@ -89,18 +93,18 @@ def _write_json_atomic(path: str, obj: dict) -> None:
     os.replace(tmp, path)
 
 
-def get_vault(data_dir: str, cabinet_id, client_id: str) -> dict | None:
-    """Blob chiffré courant du client, ou None si jamais synchronisé."""
-    path = _vault_file(data_dir, cabinet_id, client_id)
+def get_vault(data_dir: str, cabinet_id, client_id: str, exercice=None) -> dict | None:
+    """Blob chiffré courant du client (ou de l'exercice demandé), ou None si jamais synchronisé."""
+    path = _vault_file(data_dir, cabinet_id, client_id, exercice)
     if not os.path.exists(path):
         return None
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def _archive(data_dir: str, cabinet_id, client_id: str, cur: dict, label: str) -> None:
+def _archive(data_dir: str, cabinet_id, client_id: str, cur: dict, label: str, exercice=None) -> None:
     """Archive le blob courant (chiffré) dans history/<id>.json."""
-    hist_dir = _history_dir(data_dir, cabinet_id, client_id)
+    hist_dir = _history_dir(data_dir, cabinet_id, client_id, exercice)
     existing = []
     if os.path.isdir(hist_dir):
         existing = [int(f[:-5]) for f in os.listdir(hist_dir) if f.endswith(".json") and f[:-5].isdigit()]
@@ -114,7 +118,7 @@ def _archive(data_dir: str, cabinet_id, client_id: str, cur: dict, label: str) -
 
 def put_vault(
     data_dir: str, cabinet_id, client_id: str, blob: str, head: str = "", label: str = "",
-    schema_version: int = 1, expected_hash: str | None = None,
+    schema_version: int = 1, expected_hash: str | None = None, exercice=None,
 ) -> dict:
     """Remplace le blob chiffré du client (un fichier dédié par client).
 
@@ -122,22 +126,22 @@ def put_vault(
     un conflit (409) : le client devra tirer le blob distant et fusionner.
     L'ancien blob est archivé chiffré dans history/ avant remplacement.
     """
-    cur = get_vault(data_dir, cabinet_id, client_id)
+    cur = get_vault(data_dir, cabinet_id, client_id, exercice)
     if expected_hash and cur and cur["hash"] != expected_hash:
         return {"ok": False, "conflict": True, "current_hash": cur["hash"]}
     new_hash = sha256_hex(blob)
     if cur:
-        _archive(data_dir, cabinet_id, client_id, cur, label or "auto")
+        _archive(data_dir, cabinet_id, client_id, cur, label or "auto", exercice)
     _write_json_atomic(
-        _vault_file(data_dir, cabinet_id, client_id),
+        _vault_file(data_dir, cabinet_id, client_id, exercice),
         {"blob": blob, "hash": new_hash, "head": head,
          "schema_version": schema_version, "updated_at": _now()},
     )
     return {"ok": True, "hash": new_hash, "head": head}
 
 
-def list_history(data_dir: str, cabinet_id, client_id: str) -> list[dict]:
-    hist_dir = _history_dir(data_dir, cabinet_id, client_id)
+def list_history(data_dir: str, cabinet_id, client_id: str, exercice=None) -> list[dict]:
+    hist_dir = _history_dir(data_dir, cabinet_id, client_id, exercice)
     out = []
     if os.path.isdir(hist_dir):
         for f in os.listdir(hist_dir):
@@ -151,19 +155,19 @@ def list_history(data_dir: str, cabinet_id, client_id: str) -> list[dict]:
     return out
 
 
-def restore_history(data_dir: str, cabinet_id, client_id: str, history_id: int) -> dict | None:
+def restore_history(data_dir: str, cabinet_id, client_id: str, history_id: int, exercice=None) -> dict | None:
     """Restaure un snapshot chiffré à l'aveugle : le blob archivé devient le blob
     courant (l'actuel est archivé à son tour). Retourne le nouveau hash ou None."""
-    snap_path = os.path.join(_history_dir(data_dir, cabinet_id, client_id), f"{int(history_id)}.json")
+    snap_path = os.path.join(_history_dir(data_dir, cabinet_id, client_id, exercice), f"{int(history_id)}.json")
     if not os.path.exists(snap_path):
         return None
     with open(snap_path, "r", encoding="utf-8") as f:
         snap = json.load(f)
-    cur = get_vault(data_dir, cabinet_id, client_id)
+    cur = get_vault(data_dir, cabinet_id, client_id, exercice)
     if cur:
-        _archive(data_dir, cabinet_id, client_id, cur, "avant restauration")
+        _archive(data_dir, cabinet_id, client_id, cur, "avant restauration", exercice)
     _write_json_atomic(
-        _vault_file(data_dir, cabinet_id, client_id),
+        _vault_file(data_dir, cabinet_id, client_id, exercice),
         {"blob": snap["blob"], "hash": snap["hash"], "head": cur.get("head", "") if cur else "",
          "schema_version": cur.get("schema_version", 1) if cur else 1, "updated_at": _now()},
     )

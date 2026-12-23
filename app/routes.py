@@ -16,7 +16,7 @@ import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
 
-from app import llm, liasse_pdf, ocr, pipeline, releve, teledec, vault, vision
+from app import backup, llm, liasse_pdf, ocr, pipeline, pki, releve, teledec, vault, vision
 from app.auth import (
     TYPES_SOCIETE,
     create_client,
@@ -25,6 +25,7 @@ from app.auth import (
     get_user_cabinet,
     get_user_client_id,
     get_user_profile,
+    get_user_salt,
     list_clients,
     list_users,
     register_user,
@@ -72,6 +73,35 @@ def _client_param(payload=None) -> str:
     if payload and payload.get("client"):
         return str(payload["client"])
     return request.args.get("client") or DEFAULT_CLIENT
+
+
+def _exercice_param(payload=None) -> str | None:
+    """Phase 1 : exercice courant de la synchro (paramètre `exercice`, défaut None
+    = blob global du client)."""
+    if payload and payload.get("exercice"):
+        return str(payload["exercice"])
+    v = request.args.get("exercice")
+    return str(v) if v else None
+
+
+def _check_data_access(cabinet_id: int, client: str, exercice: str | None = None):
+    """Phase 3 — middleware d'autorisation centralisé sur les routes de données :
+    - certificat de session révoqué/expiré → 403 ;
+    - mode droits actif pour l'utilisateur (au moins une ligne `rights`) → le client
+      demandé doit être actif, sinon 403 (révocation = blocage serveur) ;
+    - exercice demandé enregistré et inactif → 403."""
+    data_dir = current_app.config["DATA_DIR"]
+    user = session["user"]
+    serial = session.get("cert_serial")
+    if serial and not pki.cert_is_active(data_dir, cabinet_id, user, serial):
+        return jsonify({"ok": False, "error": "Certificat révoqué ou expiré", "code": "cert_revoked"}), 403
+    if pki.list_rights(data_dir, cabinet_id, user) and not pki.get_right(data_dir, cabinet_id, user, client):
+        return jsonify({"ok": False, "error": "Accès à ce client désactivé", "code": "access_disabled"}), 403
+    if exercice:
+        exs = pki.list_exercices_client(data_dir, cabinet_id, client)
+        if exs and not pki.exercice_actif(data_dir, cabinet_id, client, exercice):
+            return jsonify({"ok": False, "error": "Exercice inactif pour ce client", "code": "exercice_inactif"}), 403
+    return None
 
 
 def _client_access_error(client: str):
@@ -156,7 +186,11 @@ def get_db():
     err = _client_access_error(client)
     if err:
         return err
-    v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client)
+    exercice = _exercice_param()
+    err = _check_data_access(cabinet_id, client, exercice)
+    if err:
+        return err
+    v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client, exercice)
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": "", "schema_version": VAULT_SCHEMA_VERSION})
     return jsonify({"ok": True, **v})
@@ -181,6 +215,10 @@ def sync():
     err = _client_access_error(client)
     if err:
         return err
+    exercice = _exercice_param(payload)
+    err = _check_data_access(cabinet_id, client, exercice)
+    if err:
+        return err
     client_version = payload.get("schema_version") or MIN_VAULT_VERSION
     if client_version < MIN_VAULT_VERSION or client_version > VAULT_SCHEMA_VERSION:
         return jsonify({"ok": False, "error": "Version de schéma non supportée"}), 409
@@ -193,6 +231,7 @@ def sync():
         label=payload.get("label", ""),
         schema_version=client_version,
         expected_hash=payload.get("expected_hash") or None,
+        exercice=exercice,
     )
     if not result.get("ok"):
         return jsonify({"ok": False, "conflict": True, "current_hash": result.get("current_hash")}), 409
@@ -209,7 +248,11 @@ def sync_pull():
     err = _client_access_error(client)
     if err:
         return err
-    v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client)
+    exercice = _exercice_param()
+    err = _check_data_access(cabinet_id, client, exercice)
+    if err:
+        return err
+    v = vault.get_vault(current_app.config["DATA_DIR"], cabinet_id, client, exercice)
     if not v:
         return jsonify({"ok": True, "blob": None, "hash": None, "head": ""})
     return jsonify({"ok": True, "blob": v["blob"], "hash": v["hash"], "head": v["head"]})
@@ -226,13 +269,17 @@ def sync_events():
     err = _client_access_error(client)
     if err:
         return err
+    exercice = _exercice_param()
+    err = _check_data_access(cabinet_id, client, exercice)
+    if err:
+        return err
     since = request.args.get("since", "")
 
     def stream():
         last = since
         yield ": connected\n\n"
         while True:
-            v = vault.get_vault(data_dir, cabinet_id, client)
+            v = vault.get_vault(data_dir, cabinet_id, client, exercice)
             h = v["hash"] if v else ""
             if h and h != last:
                 last = h
@@ -251,7 +298,11 @@ def history():
     err = _client_access_error(client)
     if err:
         return err
-    return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], cabinet_id, client)})
+    exercice = _exercice_param()
+    err = _check_data_access(cabinet_id, client, exercice)
+    if err:
+        return err
+    return jsonify({"ok": True, "history": vault.list_history(current_app.config["DATA_DIR"], cabinet_id, client, exercice)})
 
 
 @api_bp.route("/restore/<int:history_id>", methods=["POST"])
@@ -270,7 +321,11 @@ def restore(history_id):
     err = _client_access_error(client)
     if err:
         return err
-    result = vault.restore_history(current_app.config["DATA_DIR"], cabinet_id, client, history_id)
+    exercice = _exercice_param()
+    err = _check_data_access(cabinet_id, client, exercice)
+    if err:
+        return err
+    result = vault.restore_history(current_app.config["DATA_DIR"], cabinet_id, client, history_id, exercice)
     if result is None:
         return jsonify({"ok": False, "error": "Snapshot introuvable"}), 404
     return jsonify(result)
@@ -467,6 +522,341 @@ def me_profile():
     if not profile:
         return jsonify({"ok": False, "error": "Profil introuvable"}), 404
     return jsonify({"ok": True, "profile": profile})
+
+
+# --- PKI : certificats (partie publique), droits user↔client, blob de clés ---
+
+
+def _require_role(*roles: str):
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return None, None, err
+    if session.get("role", "comptable") not in roles:
+        return None, None, (jsonify({
+            "ok": False,
+            "error": f"Accès réservé aux rôles : {'/'.join(roles)}",
+        }), 403)
+    return user, cabinet_id, None
+
+
+def _target_username(data: dict, self_user: str) -> str:
+    """Utilisateur cible d'une requête PKI : soi-même par défaut, ou un autre
+    utilisateur du même cabinet (admin/expert uniquement, vérifié par _same_cabinet)."""
+    return data.get("username") or self_user
+
+
+@api_bp.route("/pki/register", methods=["POST"])
+def pki_register():
+    """Enregistre la partie publique d'un certificat généré côté client (admin)."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user and not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    ok, error = pki.register_cert(
+        current_app.config["DATA_DIR"], cabinet_id, target,
+        str(data.get("serial", "")), str(data.get("spki_b64", "")),
+        str(data.get("cert_der_b64", "")), str(data.get("not_after", "")),
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/pki/renew", methods=["POST"])
+def pki_renew():
+    """Renouvellement (admin) : révoque le certificat actif de l'utilisateur et
+    enregistre le nouveau (généré côté client dans la vue admin)."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user and not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    ok, error = pki.renew_cert(
+        current_app.config["DATA_DIR"], cabinet_id, target,
+        str(data.get("serial", "")), str(data.get("spki_b64", "")),
+        str(data.get("cert_der_b64", "")), str(data.get("not_after", "")),
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/pki/revoke", methods=["POST"])
+def pki_revoke():
+    """Révoque un certificat (admin) : serial précis, ou tous ceux de l'utilisateur."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user and not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    error = pki.revoke_cert(current_app.config["DATA_DIR"], cabinet_id, target, data.get("serial") or None)
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/pki/certs")
+def pki_certs():
+    """Liste des certificats publics du cabinet (admin) — pour la vue admin."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    return jsonify({"ok": True, "certs": pki.list_certs(
+        current_app.config["DATA_DIR"], cabinet_id, request.args.get("username") or None,
+    )})
+
+
+@api_bp.route("/pki/crl")
+def pki_crl():
+    """CRL interne du cabinet : certificats révoqués ou expirés (serials)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    return jsonify({"ok": True, "crl": pki.list_crl(current_app.config["DATA_DIR"], cabinet_id)})
+
+
+@api_bp.route("/keys/blob", methods=["GET"])
+def keys_blob_get():
+    """Blob chiffré de clés de l'utilisateur connecté (enveloppé vers sa clé publique)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    target = request.args.get("username") or user
+    if target != user:
+        if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+            return jsonify({"ok": False, "error": "Lecture réservée à soi-même, à l'admin ou à l'expert-comptable"}), 403
+        if not _same_cabinet(target, cabinet_id):
+            return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    blob = pki.get_user_blob(current_app.config["DATA_DIR"], cabinet_id, target)
+    if not blob:
+        return jsonify({"ok": True, "wrap_b64": None, "version": 0})
+    return jsonify({"ok": True, "wrap_b64": blob["wrap_b64"], "version": blob["version"]})
+
+
+@api_bp.route("/keys/blob", methods=["PUT"])
+def keys_blob_put():
+    """Enregistre/remplace le blob chiffré de l'utilisateur (soi-même, ou admin/expert
+    pour un utilisateur du même cabinet). `expected_version` optionnel → 409 si conflit."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if target != user:
+        if session.get("role", "comptable") not in ("administrateur", "expert-comptable"):
+            return jsonify({"ok": False, "error": "Écriture réservée à soi-même, à l'admin ou à l'expert-comptable"}), 403
+        if not _same_cabinet(target, cabinet_id):
+            return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    ok, error, version = pki.put_user_blob(
+        current_app.config["DATA_DIR"], cabinet_id, target,
+        str(data.get("wrap_b64", "")),
+        data.get("expected_version"),
+    )
+    if not ok:
+        if error == "Conflit de version":
+            return jsonify({"ok": False, "conflict": True, "current_version": version}), 409
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "version": version})
+
+
+@api_bp.route("/rights", methods=["GET"])
+def rights_get():
+    """Droits d'accès user↔client du cabinet (métadonnées de contrôle d'accès)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    return jsonify({"ok": True, "rights": pki.list_rights(
+        current_app.config["DATA_DIR"], cabinet_id, request.args.get("username") or None,
+    )})
+
+
+@api_bp.route("/rights", methods=["PUT"])
+def rights_put():
+    """Attache/détache un client à un utilisateur — géré par l'expert-comptable."""
+    user, cabinet_id, err = _require_role("expert-comptable")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    target = _target_username(data, user)
+    if not _same_cabinet(target, cabinet_id):
+        return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
+    client_id = str(data.get("client_id", ""))
+    if not client_id:
+        return jsonify({"ok": False, "error": "client_id requis"}), 400
+    error = pki.set_right(
+        current_app.config["DATA_DIR"], cabinet_id, target, client_id,
+        bool(data.get("actif", True)),
+    )
+    if error:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+# --- Phase 1 : exercices par client (création réservée à l'expert-comptable) ---
+
+
+@api_bp.route("/exercices/creer", methods=["POST"])
+def exercice_creer():
+    """Crée un nouvel exercice pour un client. Réservé à l'expert-comptable :
+    la clé AES de l'exercice est générée côté client et enveloppée vers les
+    utilisateurs autorisés (leur blob) — le serveur ne stocke que du chiffré."""
+    user, cabinet_id, err = _require_role("expert-comptable")
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    client_id = str(data.get("client_id", ""))
+    exercice = str(data.get("exercice", ""))
+    if not client_id or not exercice:
+        return jsonify({"ok": False, "error": "client_id et exercice requis"}), 400
+    ok, error = pki.creer_exercice_client(
+        current_app.config["DATA_DIR"], cabinet_id, client_id, exercice, user,
+    )
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+@api_bp.route("/exercices/registre")
+def exercices_list():
+    """Liste les exercices enregistrés du cabinet (par client si client_id fourni)."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    err = _require_compta_role()
+    if err:
+        return err
+    return jsonify({"ok": True, "exercices": pki.list_exercices_client(
+        current_app.config["DATA_DIR"], cabinet_id, request.args.get("client_id") or None,
+    )})
+
+
+# --- Phase 2 : authentification par certificat (challenge-response signé) ---
+
+
+@api_bp.route("/auth/challenge")
+def auth_challenge():
+    """Émet un challenge (nonce) pour le login par certificat. Le nonce est conservé
+    en session et devra être signé par la clé privée du certificat."""
+    username = (request.args.get("username") or "").strip()
+    serial = str(request.args.get("serial") or "")
+    if not username or not serial:
+        return jsonify({"ok": False, "error": "username et serial requis"}), 400
+    import secrets
+    nonce = secrets.token_hex(16)
+    session["auth_challenge"] = nonce
+    session["auth_user"] = username
+    session["auth_serial"] = serial
+    return jsonify({"ok": True, "challenge": nonce})
+
+
+@api_bp.route("/auth/cert-login", methods=["POST"])
+def auth_cert_login():
+    """Login par certificat : vérifie la signature du challenge avec la clé publique
+    enregistrée, refuse si le certificat est révoqué/expiré, puis ouvre la session."""
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or session.get("auth_user") or "").strip()
+    serial = str(data.get("serial") or session.get("auth_serial") or "")
+    signature = str(data.get("signature") or "")
+    challenge = session.get("auth_challenge") or ""
+    if not username or not serial or not signature:
+        return jsonify({"ok": False, "error": "username, serial et signature requis"}), 400
+    if not challenge:
+        return jsonify({"ok": False, "error": "Challenge manquant (GET /api/auth/challenge d'abord)"}), 400
+    data_dir = current_app.config["DATA_DIR"]
+    cabinet = get_user_cabinet(data_dir, username)
+    if not cabinet:
+        return jsonify({"ok": False, "error": "Utilisateur introuvable"}), 401
+    if not pki.cert_is_active(data_dir, cabinet["id"], username, serial):
+        return jsonify({"ok": False, "error": "Certificat révoqué ou expiré"}), 403
+    spki = pki.get_cert_pub(data_dir, cabinet["id"], username, serial)
+    if not spki or not pki.verify_signature(spki, challenge, signature):
+        return jsonify({"ok": False, "error": "Signature invalide"}), 401
+    profile = get_user_profile(data_dir, username) or {}
+    session.clear()
+    session["user"] = username
+    session["role"] = profile.get("role") or "comptable"
+    session["cabinet_id"] = cabinet["id"]
+    session["cert_serial"] = serial
+    return jsonify({
+        "ok": True, "user": username, "role": session["role"],
+        "salt": get_user_salt(data_dir, username),
+    })
+
+
+# --- Phase 5 : réplication des métadonnées de contrôle d'accès entre serveurs (admin) ---
+
+
+@api_bp.route("/admin/replication/export")
+def replication_export():
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    return jsonify({"ok": True, **pki.export_meta(current_app.config["DATA_DIR"], cabinet_id)})
+
+
+@api_bp.route("/admin/replication/import", methods=["POST"])
+def replication_import():
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    payload = request.get_json(silent=True)
+    if payload is None:
+        return jsonify({"ok": False, "error": "Corps JSON requis"}), 400
+    ok, error = pki.import_meta(current_app.config["DATA_DIR"], cabinet_id, payload)
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True})
+
+
+# --- Phase 6 : sauvegarde/restauration du cabinet (modèle certificats, admin) ---
+
+
+@api_bp.route("/admin/backup")
+def admin_backup_export():
+    """Exporte le cabinet : métadonnées publiques (certs/rights/exercices) + blobs
+    chiffrés (vaults par client/exercice, blobs utilisateurs). Aucune clé privée."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    payload = backup.export_cabinet(current_app.config["DATA_DIR"], cabinet_id)
+    if not payload:
+        return jsonify({"ok": False, "error": "Cabinet introuvable"}), 404
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
+    return Response(
+        _json.dumps(payload, ensure_ascii=False, indent=2),
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment; filename=flow-cabinet-{cabinet_id}-{stamp}.json"},
+    )
+
+
+@api_bp.route("/admin/backup/import", methods=["POST"])
+def admin_backup_import():
+    """Restaure une sauvegarde de cabinet sur cette instance (vierge de préférence)."""
+    user, cabinet_id, err = _require_role("administrateur")
+    if err:
+        return err
+    upload = request.files.get("file")
+    if upload is not None and upload.filename:
+        try:
+            payload = _json.loads(upload.read().decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return jsonify({"ok": False, "error": "Fichier de sauvegarde JSON invalide"}), 400
+    else:
+        payload = request.get_json(silent=True)
+        if payload is None:
+            return jsonify({"ok": False, "error": "Aucun fichier 'file' ni corps JSON fourni"}), 400
+    ok, error, new_cabinet_id = backup.import_cabinet(current_app.config["DATA_DIR"], payload)
+    if not ok:
+        return jsonify({"ok": False, "error": error}), 400
+    return jsonify({"ok": True, "cabinet_id": new_cabinet_id})
 
 
 # --- Métadonnées publiques CERFA ---

@@ -118,3 +118,19 @@ sous forme de scénario observable :
   correspondant, (3) passer le job `ui`.
 - Régression : si un test E2E existant échoue, la PR est bloquée — on corrige le code ou
   le test, on ne supprime pas le test.
+
+### 6.5 Règles de merge (obligatoires)
+
+1. Tout module client modifié doit passer le test unitaire `imports-exports`
+   (`ai-ui-tests/tests/unit/imports-exports.test.js`, exécuté par `npm run test:unit`) :
+   aucun import nommé sans export correspondant — sinon le bundle plante au chargement
+   et tous les tests e2e bloquent.
+2. Ne jamais baisser les timeouts Playwright ni réintroduire de `waitForTimeout` dans les
+   specs e2e : attentes sur état + mode `FLOW_E2E` + helpers déterministes
+   (`syncUntilDone`, `logout`).
+3. Avant toute PR touchant `app/static/js` ou les routes de données : `pytest` +
+   `npm run test:unit` + suite e2e flask complète en local.
+4. Rebase systématique sur `main` avant merge (les correctifs e2e vivent sur main).
+5. **Si `main` est en erreur (CI rouge sur main), correction automatique obligatoire
+   avant tout merge** : aucun merge tant que main n'est pas vert — on corrige d'abord,
+   on ne merge pas par-dessus une main cassée.
