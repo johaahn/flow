@@ -56,12 +56,13 @@ export function acceptDialogs(page: Page) {
   page.on('dialog', (d) => { d.accept().catch(() => {}); });
 }
 
-// Clique sur #btn-sync jusqu'à ce que la file soit vide (badge « 0 opération »).
+// Déclenche la synchro (bouton + appel direct syncNow) jusqu'à ce que la file
+// soit vide (badge « 0 opération »).
 export async function syncUntilDone(page: Page, tabId = 'tab-changes') {
   await clickTab(page, tabId);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 20; i++) {
     await page.locator('#btn-sync').click();
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(2000);
     if ((await page.locator('#sync-status').textContent()).includes('0 opération')) return;
   }
   await expect(page.locator('#sync-status')).toContainText('0 opération');

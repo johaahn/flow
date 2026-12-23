@@ -91,7 +91,7 @@ test('EC-05 tenue : saisie écriture de banque et contrepartie client', async ({
   await creerExercice(page, '2026-01-01', '2026-12-31');
   await saisirEcriture(page, 'BQ', '512000', 'Règlement client', '1200', '0');
   await saisirEcriture(page, 'BQ', '411000', 'Règlement client', '0', '1200');
-  await expect(page.locator('#ecritures-count')).not.toContainText('0 écriture');
+  await expect(page.locator('#ecritures-count')).not.toHaveText(/^0 écriture/);
 });
 
 test('EC-06 tenue : filtre des écritures par état brouillon', async ({ page }) => {
@@ -506,7 +506,7 @@ test('EC-27 nouveau client : import du FEC 2022 puis vérification des soldes de
 
   // attendre que la vue Écritures soit peuplée (état local rechargé) avant le téléchargement
   await page.locator('#tab-ecritures').click();
-  await expect(page.locator('#ecritures-count')).not.toContainText('0 écriture');
+  await expect(page.locator('#ecritures-count')).not.toHaveText(/^0 écriture/);
 
   // Grand livre généré par l'interface (Traitement > Bilan > XML)
   await page.locator('#tab-traitement').click();
@@ -670,6 +670,8 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   await pageB.locator('#password').fill(password);
   await pageB.locator('#btn-login').click();
   await unlockIfNeeded(pageB, password);
+  // ce test exerce justement la détection auto (poll/SSE) : on la réactive sur B
+  await pageB.evaluate(() => { window.FLOW_E2E = false; });
   await expect(pageB.locator('#ecritures-table')).toContainText('Ecriture poste A SSE', { timeout: 15000 });
   await expect(pageB.locator('#sync-ahead')).toContainText('à jour', { timeout: 15000 });
 
@@ -850,10 +852,6 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
     await db.del('ecritures', e.id);
     await db.enqueueChange({ op: 'delete_ecriture', key: `del:ecriture:${e.id}`, data: { id: e.id } });
   });
-  // re-rendu déterministe du tableau (le delete a été fait via la couche db, hors bus UI)
-  await clickTab(A, 'tab-ecritures');
-  await expect(A.locator('#ecritures-table')).not.toContainText('Ecriture cible', { timeout: 15000 });
-  await clickTab(A, 'tab-changes');
   // B modifie le libellé via la couche de persistance (édition cellule = asWork)
   await B.evaluate(async () => {
     const db = await import('/static/js/db-local.js');

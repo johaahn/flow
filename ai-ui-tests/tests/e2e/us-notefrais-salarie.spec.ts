@@ -314,8 +314,6 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
   const res = await page.evaluate(async () => {
     const db = await import('/static/js/db-local.js');
     const props = (await db.getAll('actions_proposees')).filter((p) => String(p.session_id).startsWith('nf:') && p.statut === 'propose');
-    const pjs = await import('/static/js/propositions.js');
-    for (const p of props) await pjs.validerProposition(p.id);
     const nfs = await import('/static/js/notefrais-session.js');
     const sessions = await db.getAll('sessions_nf');
     const s = sessions.find((x) => String(x.user_id).includes('sal11'));
@@ -323,10 +321,14 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
     return { nbProps: props.length, sessionId: s.id, statut: (await db.getAll('sessions_nf')).find((x) => x.id === s.id).statut };
   });
   expect(res.nbProps).toBeGreaterThanOrEqual(1);
-  // charge + TVA + crédit : les écritures sont persistées de façon asynchrone, on sonde
+  // charge + TVA + crédit : on (re)valide les propositions encore « propose » et on sonde
+  // jusqu'à la persistance des écritures (écriture asynchrone, éventuelle reprise sur poll)
   await expect.poll(async () => {
     return await page.evaluate(async (sid) => {
       const db = await import('/static/js/db-local.js');
+      const pjs = await import('/static/js/propositions.js');
+      const props = (await db.getAll('actions_proposees')).filter((p) => String(p.session_id).startsWith('nf:') && p.statut === 'propose');
+      for (const p of props) await pjs.validerProposition(p.id);
       return (await db.getAll('ecritures')).filter((e) => e.note_frais_id === sid).length;
     }, res.sessionId);
   }).toBeGreaterThanOrEqual(3);

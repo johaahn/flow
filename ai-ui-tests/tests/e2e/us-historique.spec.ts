@@ -5,6 +5,7 @@
 //  d'avant la modification. »
 
 import { test, expect } from '@playwright/test';
+import { acceptDialogs } from './helpers';
 import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 // Compte admin pré-créé par scripts/serve-e2e.py : la restauration est réservée
@@ -13,6 +14,7 @@ const EMAIL = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
 
 test('US historique : snapshot chiffré puis restauration', async ({ page }) => {
+  acceptDialogs(page);
   await page.goto('/login');
   await page.locator('#username').fill(EMAIL);
   await page.locator('#password').fill(PASSWORD);
