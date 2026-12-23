@@ -5,7 +5,7 @@
 //  d'avant la modification. »
 
 import { test, expect } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 // Compte admin pré-créé par scripts/serve-e2e.py : la restauration est réservée
 // au rôle expert-comptable/administrateur.
@@ -27,9 +27,7 @@ test('US historique : snapshot chiffré puis restauration', async ({ page }) => 
   await page.locator('#f-libelle').fill('Valeur originale');
   await page.locator('#f-debit').fill('100');
   await page.locator('#btn-submit-ecriture').click();
-  await clickTab(page, 'tab-changes');
-  await page.locator('#btn-sync').click();
-  await expect(page.locator('#sync-status')).toContainText('0 opération');
+  await syncUntilDone(page);
 
   // When : je modifie le libellé et je resynchronise (snapshot n°2)
   await page.locator('#tab-ecritures').click();
@@ -42,9 +40,7 @@ test('US historique : snapshot chiffré puis restauration', async ({ page }) => 
   // Enter via le clavier : le locator input peut être détaché par un re-rendu entre fill et press
   await page.keyboard.press('Enter');
   await expect(page.locator('#ecritures-table')).toContainText('Valeur modifiée');
-  await clickTab(page, 'tab-changes');
-  await page.locator('#btn-sync').click();
-  await expect(page.locator('#sync-status')).toContainText('0 opération');
+  await syncUntilDone(page);
 
   // Then : je restaure le premier snapshot -> la valeur originale réapparaît
   await clickTab(page, 'tab-history');

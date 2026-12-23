@@ -7,7 +7,7 @@
 // Testé de bout en bout dans un vrai navigateur contre l'app Flask (projet « flask »).
 
 import { test, expect } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 const EMAIL = 'story@example.com';
 const PASSWORD = 'mot-de-passe-story-1';
@@ -44,9 +44,7 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   await expect(page.locator('#ecritures-table')).not.toContainText(LIBELLE_INITIAL);
 
   // Then : la synchro pousse un blob chiffré qui ne contient ni l'ancien ni le nouveau libellé
-  await clickTab(page, 'tab-changes');
-  await page.locator('#btn-sync').click();
-  await expect(page.locator('#sync-status')).toContainText('0 opération');
+  await syncUntilDone(page);
   const db = await page.evaluate(async () => (await fetch('/api/db')).json());
   expect(db.blob).not.toContain(LIBELLE_MODIFIE);
   expect(db.blob).not.toContain(LIBELLE_INITIAL);

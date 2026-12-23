@@ -55,3 +55,14 @@ export async function logout(page: Page) {
 export function acceptDialogs(page: Page) {
   page.on('dialog', (d) => { d.accept().catch(() => {}); });
 }
+
+// Clique sur #btn-sync jusqu'à ce que la file soit vide (badge « 0 opération »).
+export async function syncUntilDone(page: Page, tabId = 'tab-changes') {
+  await clickTab(page, tabId);
+  for (let i = 0; i < 6; i++) {
+    await page.locator('#btn-sync').click();
+    await page.waitForTimeout(1000);
+    if ((await page.locator('#sync-status').textContent()).includes('0 opération')) return;
+  }
+  await expect(page.locator('#sync-status')).toContainText('0 opération');
+}
