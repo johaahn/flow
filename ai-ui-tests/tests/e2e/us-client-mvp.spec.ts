@@ -6,7 +6,7 @@
 // Le compte client est créé via l'API admin (rôle « client »), puis connexion directe.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, logout } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -34,8 +34,7 @@ async function loginAsClient(page: Page, tag: string) {
   }, { email, password: CLIENT_PASSWORD });
   expect(r.ok).toBe(true);
   // déconnexion déterministe : on coupe la session puis on recharge la page de login
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await expect(page.locator('#username')).toBeVisible({ timeout: 15000 });
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);

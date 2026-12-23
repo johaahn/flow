@@ -4,7 +4,7 @@
 // Boutons couverts : btn-nouveau-devis, btn-nouvelle-facture-in, btn-pdf-logo-suppr, btn-pdf-to-xml.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, logout } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -26,8 +26,7 @@ async function loginAsClient(page: Page, tag: string) {
     return res.json();
   }, { email, password: CLIENT_PASSWORD });
   expect(r.ok).toBe(true);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);
   await page.locator('#btn-login').click();

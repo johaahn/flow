@@ -5,7 +5,7 @@
 // Chaque test = une user story, utilisateur dédié (isolé). Spec exécutée sur le projet flask.
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, logout } from './helpers';
 import fs from 'fs';
 
 const ADMIN_EMAIL = 'admin@example.com';
@@ -37,8 +37,7 @@ async function loginAsRole(page: Page, tag: string, role: 'salarie' | 'client', 
     return res.json();
   }, { email, password, role });
   expect(r.ok).toBe(true);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#btn-login').click();
@@ -240,8 +239,7 @@ test('US-CLIENT-NF-SAL-1 : le client approuve une note soumise -> Approuvée (vi
      })`, { email: salEmail });
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   // reconnexion en tant que client (même dossier 'default')
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(ADMIN_EMAIL); // admin voit tout ; on crée un vrai client ci-dessous
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
@@ -255,8 +253,7 @@ test('US-CLIENT-NF-SAL-1 : le client approuve une note soumise -> Approuvée (vi
     return res.json();
   });
   expect(r.ok).toBe(true);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill('client-approuve-9@example.com');
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
@@ -307,8 +304,7 @@ test('US-EXP-NF-1 : l\'expert valide les propositions -> écritures avec note_fr
      })`, { email: salEmail });
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
   // connexion admin (comptable/expert) : valider les propositions
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
@@ -389,8 +385,7 @@ test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la 
        return r.session.id;
      })`, { email: salEmail });
   await mod(page, '/static/js/sync.js', `(m) => m.syncNow()`, null);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   // compte salarié dédié
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
@@ -400,8 +395,7 @@ test('US-CLIENT-ANA-1 : le client crée un compte analytique -> visible dans la 
   await page.evaluate(async (email) => {
     await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: email, password: 'mot-de-passe-123', role: 'salarie' }) });
   }, salEmail);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(salEmail);
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();
@@ -428,8 +422,7 @@ test('US-CLIENT-ANA-2 : le client modifie le barème km -> les indemnités km so
   expect(cfg.bareme_km[0].eur_km).toBe(1);
   // côté salarié : 10 km -> 10,00 HT
   const salEmail = 'salarie-ana-13@example.com';
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(ADMIN_EMAIL);
   await page.locator('#password').fill(ADMIN_PASSWORD);
   await page.locator('#btn-login').click();
@@ -438,8 +431,7 @@ test('US-CLIENT-ANA-2 : le client modifie le barème km -> les indemnités km so
   await page.evaluate(async (email) => {
     await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: email, password: 'mot-de-passe-123', role: 'salarie' }) });
   }, salEmail);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(salEmail);
   await page.locator('#password').fill('mot-de-passe-123');
   await page.locator('#btn-login').click();

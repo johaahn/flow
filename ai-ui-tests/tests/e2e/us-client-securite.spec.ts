@@ -6,7 +6,7 @@
 // (les équivalents pytest sont dans tests/test_ef66_securite_client.py)
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, logout } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -40,8 +40,7 @@ async function setupCabinetEtClient(page: Page) {
     return { a: a.id, b: b.id, user: await ru.json() };
   }, email);
   expect(r.user.ok).toBe(true);
-  await page.context().clearCookies();
-  await page.goto('/login');
+  await logout(page);
   await page.locator('#username').fill(email);
   await page.locator('#password').fill(CLIENT_PASSWORD);
   await page.locator('#btn-login').click();
