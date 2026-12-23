@@ -149,7 +149,7 @@ test('EC-09 production de la liasse fiscale (cases générées éditables)', asy
   await page.locator('#subtab-liasse').click();
   await expect(page.locator('#sub-liasse')).toBeVisible();
   await page.locator('#btn-liasse-generer').click();
-  await expect(page.locator('#liasse-edit-table tbody tr').first()).toBeVisible();
+  await expect(page.locator('#liasse-edit-table input.montant-input').first()).toBeVisible();
   // les montants sont des inputs éditables : au moins une case vaut 2500
   const montants = await page.locator('#liasse-edit-table input.montant-input').evaluateAll(
     (els) => els.map((e) => parseFloat((e as HTMLInputElement).value))
@@ -575,7 +575,7 @@ test('EC-28 import FEC sur l\'exercice + facture d\'achat + relevé bancaire + l
   // Liasse fiscale générée depuis l'interface
   await page.locator('#subtab-liasse').click();
   await page.locator('#btn-liasse-generer').click();
-  await expect(page.locator('#liasse-edit-table tbody tr').first()).toBeVisible();
+  await expect(page.locator('#liasse-edit-table input.montant-input').first()).toBeVisible();
   expect(await page.locator('#liasse-edit-table input.montant-input').count()).toBeGreaterThan(0);
 });
 
