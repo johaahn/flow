@@ -207,3 +207,38 @@ def download_backup(filename: str):
     if not os.path.isfile(p):
         return jsonify({"ok": False, "error": "Backup introuvable"}), 404
     return send_file(p, as_attachment=True, download_name=filename)
+
+
+
+# --- Onboarding manuel d'un cabinet : le super-admin enregistre la clé publique ---
+# L'admin du cabinet envoie sa clé PUBLIQUE (SPKI + cert DER) au super-admin du
+# serveur, qui crée le cabinet + le compte admin + enregistre le certificat.
+# Ensuite l'admin se connecte avec son PKCS#12 (clé privée côté client).
+
+
+@superadmin_bp.route("/cabinets/onboard", methods=["POST"])
+def onboard_cabinet():
+    err = _require_superadmin()
+    if err:
+        return err
+    from app import pki
+    from app.auth import register_user
+    data_dir = current_app.config["DATA_DIR"]
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    admin_username = (data.get("admin_username") or "").strip()
+    serial = str(data.get("serial") or "")
+    spki_b64 = str(data.get("spki_b64") or "")
+    cert_der_b64 = str(data.get("cert_der_b64") or "")
+    if not name or not admin_username or not serial or not spki_b64 or not cert_der_b64:
+        return jsonify({"ok": False, "error": "name, admin_username, serial, spki_b64, cert_der_b64 requis"}), 400
+    cid = create_cabinet(data_dir, name)
+    # compte admin SANS mot de passe : authentification par certificat uniquement
+    ok, uerr = register_user(data_dir, admin_username, "cert-only-" + os.urandom(8).hex(), role="administrateur", cabinet_id=cid)
+    if not ok:
+        return jsonify({"ok": False, "error": uerr}), 400
+    ok, cerr = pki.register_cert(data_dir, cid, admin_username, serial, spki_b64, cert_der_b64)
+    if not ok:
+        return jsonify({"ok": False, "error": cerr}), 400
+    log_event(data_dir, "cabinet_onboarded", user=session.get("user", ""), cabinet_id=cid, detail=name)
+    return jsonify({"ok": True, "cabinet_id": cid, "admin": admin_username})

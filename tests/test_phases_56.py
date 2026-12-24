@@ -220,3 +220,102 @@ def test_backup_restore_nominal_instance_neuve(app, client, tmp_path):
     me = _cert_login(client2, key, "admin@cabinet.fr", "BB")
     assert me["role"] == "administrateur"
     assert me["cabinet"]["id"] == new_cid
+
+
+# --- Chemin canonique hors-ligne : CLI local + push vers serveur vierge (modèle git) ---
+
+
+def test_cli_export_import_local_sans_serveur(app, client, tmp_path):
+    """`tools/flow_backup.py export/import` : aucun serveur requis, round-trip local."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    cid = _setup_cabinet(client)
+    repo = Path(__file__).resolve().parent.parent
+    out = tmp_path / "cabinet.json"
+    r = subprocess.run(
+        [sys.executable, str(repo / "tools" / "flow_backup.py"), "export",
+         "--data-dir", app.config["DATA_DIR"], "--cabinet-id", "1", "-o", str(out)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert out.exists()
+    data2 = str(tmp_path / "data-neuve")
+    r = subprocess.run(
+        [sys.executable, str(repo / "tools" / "flow_backup.py"), "import",
+         "--data-dir", data2, str(out)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    from app import vault as _vault
+    v = _vault.get_vault(data2, 1, cid, "2026")
+    assert v and v["blob"] == "BLOB-EX2026-🔒"
+
+
+def _push(client, payload):
+    return client.post("/api/sync/backup-push", json=payload)
+
+
+def test_backup_push_apres_onboard_superadmin(app, client, tmp_path, monkeypatch):
+    """Flux git-like : export -> nouveau serveur -> super-admin onboard manuellement
+    la clé publique de l'admin -> login cert -> push remplit le cabinet pré-créé."""
+    cid = _setup_cabinet(client)
+    key, spki, serial = _gen_rsa_cert("BB")
+    client.post("/api/pki/register", json={
+        "username": "admin@cabinet.fr", "serial": serial, "spki_b64": spki, "cert_der_b64": "Yw==",
+    })
+    payload = json.loads(client.get("/api/admin/backup").get_data(as_text=True))
+
+    # nouvelle instance + super-admin d'installation
+    monkeypatch.setenv("FLOW_SUPERADMIN_EMAIL", "root@flow.local")
+    monkeypatch.setenv("FLOW_SUPERADMIN_PASSWORD", "install-password-1")
+    app2 = create_app(data_dir=str(tmp_path / "data-neuve"))
+    app2.config["TESTING"] = True
+    client2 = app2.test_client()
+    assert client2.post("/login", json={"username": "root@flow.local", "password": "install-password-1"}).get_json()["ok"]
+
+    # le super-admin enregistre manuellement la clé publique de l'admin du cabinet
+    r = client2.post("/api/superadmin/cabinets/onboard", json={
+        "name": "Sté A restaurée", "admin_username": "admin@cabinet.fr",
+        "serial": serial, "spki_b64": spki, "cert_der_b64": "Yw==",
+    })
+    assert r.get_json()["ok"] is True
+    new_cid = r.get_json()["cabinet_id"]
+
+    # l'admin se connecte avec son PKCS#12 (clé privée) puis pousse la sauvegarde
+    me = _cert_login(client2, key, "admin@cabinet.fr", serial)
+    assert me["role"] == "administrateur" and me["cabinet"]["id"] == new_cid
+    r = _push(client2, payload)
+    assert r.status_code == 200 and r.get_json()["cabinet_id"] == new_cid
+
+    from app import pki, vault
+    data2 = app2.config["DATA_DIR"]
+    assert vault.get_vault(data2, new_cid, cid, "2026")["blob"] == "BLOB-EX2026-🔒"
+    assert any(c["serial"] == "AA" for c in pki.export_meta(data2, new_cid)["certs"])
+    # deuxième push : cabinet plus vierge -> 409 (aucun écrasement)
+    assert _push(client2, payload).status_code == 409
+
+
+def test_backup_push_refuse_non_privilegie(app, client, tmp_path, monkeypatch):
+    """Un comptable du cabinet ne peut pas pousser (403)."""
+    cid = _setup_cabinet(client)
+    key, spki, serial = _gen_rsa_cert("BB")
+    client.post("/api/pki/register", json={
+        "username": "admin@cabinet.fr", "serial": serial, "spki_b64": spki, "cert_der_b64": "Yw==",
+    })
+    payload = json.loads(client.get("/api/admin/backup").get_data(as_text=True))
+
+    monkeypatch.setenv("FLOW_SUPERADMIN_EMAIL", "root@flow.local")
+    monkeypatch.setenv("FLOW_SUPERADMIN_PASSWORD", "install-password-1")
+    app2 = create_app(data_dir=str(tmp_path / "data-neuve"))
+    app2.config["TESTING"] = True
+    client2 = app2.test_client()
+    client2.post("/login", json={"username": "root@flow.local", "password": "install-password-1"})
+    client2.post("/api/superadmin/cabinets/onboard", json={
+        "name": "Sté A restaurée", "admin_username": "admin@cabinet.fr",
+        "serial": serial, "spki_b64": spki, "cert_der_b64": "Yw==",
+    })
+    me = _cert_login(client2, key, "admin@cabinet.fr", serial)
+    new_cid = me["cabinet"]["id"]
+    # l'admin crée un comptable dans le cabinet pré-créé
+    client2.post("/api/users", json={"username": "compta@cabinet.fr", "password": "password123", "role": "comptable"})
+    _login(client2, "compta@cabinet.fr")
+    assert _push(client2, payload).status_code == 403

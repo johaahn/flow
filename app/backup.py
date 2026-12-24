@@ -99,13 +99,20 @@ def export_cabinet(data_dir: str, cabinet_id: int) -> dict:
     }
 
 
+def _validate_payload(payload) -> tuple[bool, str]:
+    if not isinstance(payload, dict) or payload.get("format") != BACKUP_FORMAT:
+        return False, f"Format inconnu (attendu : {BACKUP_FORMAT})"
+    if payload.get("version") != BACKUP_VERSION:
+        return False, "Version de sauvegarde non supportée"
+    return True, ""
+
+
 def import_cabinet(data_dir: str, payload) -> tuple[bool, str, int | None]:
     """Restaure un cabinet sur une instance vierge : nouveau cabinet, utilisateurs,
     clients, métadonnées publiques (certs/rights/exercices) et blobs recopiés à l'aveugle."""
-    if not isinstance(payload, dict) or payload.get("format") != BACKUP_FORMAT:
-        return False, f"Format inconnu (attendu : {BACKUP_FORMAT})", None
-    if payload.get("version") != BACKUP_VERSION:
-        return False, "Version de sauvegarde non supportée", None
+    ok, err = _validate_payload(payload)
+    if not ok:
+        return False, err, None
     _init_users_db(data_dir)
     pki._init_pki(data_dir)
     conn = _users_conn(data_dir)
@@ -116,9 +123,57 @@ def import_cabinet(data_dir: str, payload) -> tuple[bool, str, int | None]:
             return False, f"L'utilisateur {u.get('username')} existe déjà sur cette instance", None
     cur = conn.execute("INSERT INTO cabinets (name) VALUES (?)", (payload.get("cabinet", {}).get("name") or "",))
     new_cabinet_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+    ok, err = _restore_into(data_dir, new_cabinet_id, payload)
+    if not ok:
+        return False, err, None
+    return True, "", new_cabinet_id
+
+
+def cabinet_is_empty(data_dir: str, cabinet_id: int, payload=None) -> bool:
+    """Un cabinet pré-créé (onboarding) est remplissable s'il n'a aucune donnée :
+    ni clients, ni blobs, ni vaults ; ses certificats doivent être ceux de la
+    sauvegarde (ex. clé publique de l'admin enregistrée manuellement)."""
+    _init_users_db(data_dir)
+    pki._init_pki(data_dir)
+    conn = _users_conn(data_dir)
+    n_clients = conn.execute("SELECT COUNT(*) FROM clients WHERE cabinet_id = ?", (cabinet_id,)).fetchone()[0]
+    n_blobs = conn.execute("SELECT COUNT(*) FROM user_blob WHERE cabinet_id = ?", (cabinet_id,)).fetchone()[0]
+    certs = conn.execute(
+        "SELECT username, serial FROM certs WHERE cabinet_id = ?", (cabinet_id,)).fetchall()
+    conn.close()
+    cab_dir = os.path.join(data_dir, "cabinets", str(cabinet_id))
+    has_vault = os.path.isdir(cab_dir) and any(os.scandir(cab_dir))
+    if n_clients or n_blobs or has_vault:
+        return False
+    if payload is not None and certs:
+        payload_certs = {(c.get("username", ""), str(c.get("serial", ""))) for c in (payload.get("meta") or {}).get("certs", [])}
+        if any((u, s) not in payload_certs for u, s in certs):
+            return False
+    elif certs:
+        return False
+    return True
+
+
+def fill_cabinet(data_dir: str, cabinet_id: int, payload) -> tuple[bool, str]:
+    """Remplit un cabinet PRÉ-CRÉÉ (onboarding manuel par le super-admin) et VIERGE
+    avec le contenu d'une sauvegarde. Refuse d'écraser un cabinet non vide."""
+    ok, err = _validate_payload(payload)
+    if not ok:
+        return False, err
+    if not cabinet_is_empty(data_dir, cabinet_id, payload):
+        return False, "Cabinet non vierge : restauration refusée (aucun écrasement)"
+    return _restore_into(data_dir, cabinet_id, payload)
+
+
+def _restore_into(data_dir: str, new_cabinet_id: int, payload) -> tuple[bool, str]:
+    _init_users_db(data_dir)
+    pki._init_pki(data_dir)
+    conn = _users_conn(data_dir)
     for u in payload.get("users", []):
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt, role, societe, siren, type_societe, cabinet_id, client_id, created_at) "
+            "INSERT OR IGNORE INTO users (username, password_hash, salt, role, societe, siren, type_societe, cabinet_id, client_id, created_at) "
             "VALUES (?, '', '', ?, ?, ?, ?, ?, ?, ?)",
             (u.get("username", ""), u.get("role", "comptable"), u.get("societe", ""), u.get("siren", ""),
              u.get("type_societe", ""), new_cabinet_id, u.get("client_id"), u.get("created_at") or _now()),
@@ -185,4 +240,4 @@ def import_cabinet(data_dir: str, payload) -> tuple[bool, str, int | None]:
             )
     vconn.commit()
     vconn.close()
-    return True, "", new_cabinet_id
+    return True, ""
