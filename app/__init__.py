@@ -92,6 +92,18 @@ def create_app(data_dir: str | None = None):
 
         if "user" not in session:
             return redirect(url_for("auth.login"))
+        if session.get("role") == "super-admin":
+            return redirect("/superadmin")
         return render_template("index.html", user=session["user"], testing=app.config.get("TESTING", False))
+
+    @app.route("/superadmin")
+    def superadmin_page():
+        from flask import session, redirect, url_for, render_template
+
+        if session.get("role") != "super-admin":
+            if "user" not in session:
+                return redirect(url_for("auth.login"))
+            return redirect("/")
+        return render_template("superadmin.html", user=session["user"])
 
     return app

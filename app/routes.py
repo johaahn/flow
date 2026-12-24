@@ -859,6 +859,37 @@ def admin_backup_import():
     return jsonify({"ok": True, "cabinet_id": new_cabinet_id})
 
 
+@api_bp.route("/sync/backup-push", methods=["POST"])
+def sync_backup_push():
+    """Push d'une sauvegarde vers le cabinet de la session, PRÉ-CRÉÉ et VIERGE
+    (onboarding manuel : le super-admin du serveur a enregistré la clé publique
+    de l'admin). Modèle `git push` sur un remote vide. Réservé aux rôles
+    administrateur / expert-comptable du cabinet. Aucun écrasement : cabinet
+    non vierge -> 409."""
+    user, cabinet_id, err = _require_cabinet()
+    if err:
+        return err
+    if session.get("role") not in ("administrateur", "expert-comptable"):
+        return jsonify({"ok": False, "error": "Push réservé aux rôles administrateur/expert-comptable du cabinet"}), 403
+    upload = request.files.get("file")
+    if upload is not None and upload.filename:
+        try:
+            payload = _json.loads(upload.read().decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return jsonify({"ok": False, "error": "Fichier de sauvegarde JSON invalide"}), 400
+    else:
+        payload = request.get_json(silent=True)
+        if payload is None:
+            return jsonify({"ok": False, "error": "Aucun fichier 'file' ni corps JSON fourni"}), 400
+
+    data_dir = current_app.config["DATA_DIR"]
+    ok, error = backup.fill_cabinet(data_dir, cabinet_id, payload)
+    if not ok:
+        status = 409 if "non vierge" in error else 400
+        return jsonify({"ok": False, "error": error}), status
+    return jsonify({"ok": True, "cabinet_id": cabinet_id})
+
+
 # --- Métadonnées publiques CERFA ---
 
 

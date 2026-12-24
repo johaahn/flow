@@ -141,3 +141,39 @@ def test_superadmin_ne_voit_pas_les_routes_compta(client, app):
     assert r.status_code == 404
     r = client.get("/api/sync/pull")
     assert r.status_code == 404
+
+
+def test_superadmin_page_et_restore_si_vierge(app, client, tmp_path, monkeypatch):
+    """Page /superadmin réservée au rôle super-admin ; restore autorisé seulement
+    si le cabinet est vierge (409 sinon)."""
+    import json
+    from app import create_app
+    # utilisateur normal : /superadmin redirige vers /
+    client.post("/register", json={"username": "user@cabinet.fr", "password": "password123"})
+    r = client.get("/superadmin")
+    assert r.status_code in (301, 302)
+
+    # super-admin d'installation
+    assert client.post("/login", json={"username": "root@flow.local", "password": "install-password-1"}).get_json()["ok"]
+    assert client.get("/superadmin").status_code == 200
+
+    # onboard d'un cabinet
+    r = client.post("/api/superadmin/cabinets/onboard", json={
+        "name": "Sté A", "admin_username": "admin@ste-a.fr",
+        "serial": "01", "spki_b64": "c3BraQ==", "cert_der_b64": "Yw==",
+    })
+    assert r.get_json()["ok"] is True
+    cid = r.get_json()["cabinet_id"]
+    assert client.get(f"/api/superadmin/cabinets/{cid}/empty").get_json()["empty"] is True
+
+    # restauration d'une sauvegarde dans le cabinet vierge
+    payload = {
+        "format": "flow-cabinet-backup-cert", "version": 1,
+        "cabinet": {"name": "Sté A"}, "users": [], "clients": [{"id": "c1", "societe": "Sté A", "siren": "123456789", "type_societe": "SAS_IS"}], "meta": {"format": "flow-cabinet-meta", "certs": [], "rights": [], "exercices": []},
+        "user_blobs": [], "vaults": [], "transmissions": [],
+    }
+    r = client.post(f"/api/superadmin/cabinets/{cid}/restore", json=payload)
+    assert r.status_code == 200 and r.get_json()["ok"] is True
+    # le cabinet n'est plus vierge : deuxième restore -> 409
+    assert client.get(f"/api/superadmin/cabinets/{cid}/empty").get_json()["empty"] is False
+    assert client.post(f"/api/superadmin/cabinets/{cid}/restore", json=payload).status_code == 409

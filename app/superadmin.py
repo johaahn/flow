@@ -207,3 +207,81 @@ def download_backup(filename: str):
     if not os.path.isfile(p):
         return jsonify({"ok": False, "error": "Backup introuvable"}), 404
     return send_file(p, as_attachment=True, download_name=filename)
+
+
+
+# --- Onboarding manuel d'un cabinet : le super-admin enregistre la clé publique ---
+# L'admin du cabinet envoie sa clé PUBLIQUE (SPKI + cert DER) au super-admin du
+# serveur, qui crée le cabinet + le compte admin + enregistre le certificat.
+# Ensuite l'admin se connecte avec son PKCS#12 (clé privée côté client).
+
+
+@superadmin_bp.route("/cabinets/onboard", methods=["POST"])
+def onboard_cabinet():
+    err = _require_superadmin()
+    if err:
+        return err
+    from app import pki
+    from app.auth import register_user
+    data_dir = current_app.config["DATA_DIR"]
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    admin_username = (data.get("admin_username") or "").strip()
+    serial = str(data.get("serial") or "")
+    spki_b64 = str(data.get("spki_b64") or "")
+    cert_der_b64 = str(data.get("cert_der_b64") or "")
+    if not name or not admin_username or not serial or not spki_b64 or not cert_der_b64:
+        return jsonify({"ok": False, "error": "name, admin_username, serial, spki_b64, cert_der_b64 requis"}), 400
+    cid = create_cabinet(data_dir, name)
+    # compte admin SANS mot de passe : authentification par certificat uniquement
+    ok, uerr = register_user(data_dir, admin_username, "cert-only-" + os.urandom(8).hex(), role="administrateur", cabinet_id=cid)
+    if not ok:
+        return jsonify({"ok": False, "error": uerr}), 400
+    ok, cerr = pki.register_cert(data_dir, cid, admin_username, serial, spki_b64, cert_der_b64)
+    if not ok:
+        return jsonify({"ok": False, "error": cerr}), 400
+    log_event(data_dir, "cabinet_onboarded", user=session.get("user", ""), cabinet_id=cid, detail=name)
+    return jsonify({"ok": True, "cabinet_id": cid, "admin": admin_username})
+
+
+@superadmin_bp.route("/cabinets/<int:cabinet_id>/empty")
+def cabinet_empty(cabinet_id: int):
+    """Sonde multi-serveurs : ce serveur indique si le cabinet est vierge ici.
+    En mode multi-serveurs, la restauration n'est autorisée que si TOUS les
+    serveurs répondent empty=true pour ce cabinet."""
+    err = _require_superadmin()
+    if err:
+        return err
+    from app import backup
+    data_dir = current_app.config["DATA_DIR"]
+    return jsonify({"ok": True, "cabinet_id": cabinet_id,
+                    "empty": backup.cabinet_is_empty(data_dir, cabinet_id, ignore_certs=True)})
+
+
+@superadmin_bp.route("/cabinets/<int:cabinet_id>/restore", methods=["POST"])
+def restore_cabinet(cabinet_id: int):
+    """Restaure une sauvegarde dans un cabinet — décision du super-admin.
+    Autorisé UNIQUEMENT si le cabinet est vierge sur ce serveur (et, en
+    multi-serveurs, si tous les peers ont répondu empty=true via /empty)."""
+    err = _require_superadmin()
+    if err:
+        return err
+    import json as _json
+    from app import backup
+    data_dir = current_app.config["DATA_DIR"]
+    upload = request.files.get("file")
+    if upload is not None and upload.filename:
+        try:
+            payload = _json.loads(upload.read().decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return jsonify({"ok": False, "error": "Fichier de sauvegarde JSON invalide"}), 400
+    else:
+        payload = request.get_json(silent=True)
+    if payload is None:
+        return jsonify({"ok": False, "error": "Aucun fichier 'file' ni corps JSON fourni"}), 400
+    ok, error = backup.fill_cabinet(data_dir, cabinet_id, payload)
+    if not ok:
+        status = 409 if "non vierge" in error else 400
+        return jsonify({"ok": False, "error": error}), status
+    log_event(data_dir, "cabinet_restored", user=session.get("user", ""), cabinet_id=cabinet_id)
+    return jsonify({"ok": True, "cabinet_id": cabinet_id})

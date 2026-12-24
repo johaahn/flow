@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flow — Super-admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>Flow — Super-admin</h1>
+    <div>{{ user }} — <a href="/logout">Déconnexion</a></div>
+  </header>
+
+  <main>
+    <section id="panel-cabinets">
+      <h2>Cabinets du serveur</h2>
+      <table id="cabinets-table">
+        <thead><tr><th>ID</th><th>Nom</th><th>Utilisateurs</th><th>Clients</th><th>Taille</th><th>Vierge</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="panel-onboard">
+      <h2>Créer un cabinet</h2>
+      <form id="onboard-form">
+        <label>Nom du cabinet <input id="ob-name" required /></label>
+        <label>Email de l'admin <input id="ob-admin" type="email" required /></label>
+        <label>Serial du certificat <input id="ob-serial" required /></label>
+        <label>Clé publique SPKI (base64) <textarea id="ob-spki" required></textarea></label>
+        <label>Certificat DER (base64) <textarea id="ob-cert" required></textarea></label>
+        <label><input type="checkbox" id="ob-restore" /> Restaurer une sauvegarde (uniquement si le serveur est vierge pour ce cabinet)</label>
+        <input type="file" id="ob-backup" accept=".json,application/json" disabled />
+        <button type="submit">Créer le cabinet</button>
+        <p id="onboard-msg"></p>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/superadmin-ui.js') }}"></script>
+</body>
+</html>
