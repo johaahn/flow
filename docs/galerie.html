@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flow — Galerie des vues</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --fg: #1a1a2e;
+      --accent: #3b5bdb;
+      --accent-soft: #e7f0ff;
+      --card: #ffffff;
+      --border: #dee2e6;
+      --muted: #6b7280;
+      --shadow: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.10);
+      --radius: 12px;
+    }
+    [data-theme='sombre'] {
+      --bg: #14161c;
+      --fg: #e8eaf0;
+      --accent: #7aa2ff;
+      --accent-soft: #2a3350;
+      --card: #1e2230;
+      --border: #333a4d;
+      --muted: #aab2c5;
+      --shadow: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 1.5rem 2.5rem;
+      background: linear-gradient(160deg, var(--bg) 0%, var(--accent-soft) 100%);
+    }
+    .hero img { width: 64px; height: 64px; margin-bottom: 0.75rem; }
+    .hero h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); max-width: 560px; margin: 0.5rem auto 0; font-size: 1.05rem; }
+    .hero .actions { margin-top: 1.25rem; display: flex; gap: 0.6rem; justify-content: center; }
+    .hero .actions button {
+      padding: 0.5rem 1.1rem; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card); color: var(--fg); font-size: 0.9rem; cursor: pointer;
+      transition: box-shadow 0.15s;
+    }
+    .hero .actions button:hover { box-shadow: var(--shadow); }
+
+    /* ===== Layout ===== */
+    .gallery { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .category { margin-bottom: 3rem; }
+    .category h2 {
+      font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .category h2 .count {
+      font-size: 0.8rem; font-weight: 600; color: var(--muted);
+      background: var(--accent-soft); padding: 0.1rem 0.5rem; border-radius: 999px;
+    }
+    .category > p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.2rem; max-width: 700px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* ===== Card ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .card .mockup {
+      height: 180px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      padding: 0.6rem;
+    }
+    .card .info { padding: 0.85rem 1rem 1rem; }
+    .card .info h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .card .info p { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+    .card .tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 600;
+      padding: 0.1rem 0.45rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      margin-top: 0.4rem;
+    }
+
+    /* ===== Mini mockups (CSS-drawn) ===== */
+    .mk { position: absolute; inset: 0.6rem; display: flex; flex-direction: column; gap: 4px; }
+    .mk-bar { height: 14px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 6px; gap: 4px; flex-shrink: 0; }
+    .mk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .mk-line { height: 5px; border-radius: 3px; background: var(--border); flex-shrink: 0; }
+    .mk-line.acc { background: var(--accent-soft); }
+    .mk-body { flex: 1; border-radius: 6px; background: var(--card); border: 1px solid var(--border); padding: 5px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+    .mk-row { display: flex; gap: 3px; height: 8px; flex-shrink: 0; }
+    .mk-cell { flex: 1; border-radius: 2px; background: var(--border); opacity: 0.6; }
+    .mk-cell.hl { background: var(--accent-soft); opacity: 1; }
+    .mk-cell.err { background: #fdecea; }
+    [data-theme='sombre'] .mk-cell.err { background: rgba(248,113,113,0.2); }
+    .mk-form { display: flex; flex-direction: column; gap: 4px; }
+    .mk-field { height: 12px; border-radius: 3px; background: var(--bg); border: 1px solid var(--border); }
+    .mk-btn { height: 14px; border-radius: 4px; background: var(--accent); width: 60px; flex-shrink: 0; }
+    .mk-btn.gray { background: var(--border); }
+    .mk-split { display: flex; gap: 4px; flex: 1; }
+    .mk-side { width: 50px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); padding: 4px; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .mk-side-item { height: 8px; border-radius: 2px; background: var(--border); opacity: 0.5; }
+    .mk-side-item.on { background: var(--accent); opacity: 1; }
+    .mk-main { flex: 1; border-radius: 5px; background: var(--card); border: 1px solid var(--border); padding: 4px; display: flex; flex-direction: column; gap: 3px; }
+    .mk-login { max-width: 140px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 5px; padding-top: 8px; }
+    .mk-logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); margin: 0 auto; }
+    .mk-badge { height: 10px; border-radius: 999px; width: 50px; background: var(--accent-soft); }
+    .mk-progress { height: 6px; border-radius: 3px; background: var(--accent-soft); position: relative; overflow: hidden; }
+    .mk-progress::after { content:''; position: absolute; left: 0; top: 0; bottom: 0; width: 60%; background: var(--accent); border-radius: 3px; }
+
+    /* ===== Footer ===== */
+    footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="../app/static/img/icon.svg" alt="Flow" />
+  <h1>Flow — Galerie des vues</h1>
+  <p>Logiciel de comptabilité intelligent zero-knowledge pour les entreprises françaises. Toutes les vues de l'application, du login à la liasse fiscale.</p>
+  <div class="actions">
+    <button id="btn-theme" type="button">🌙 Thème sombre</button>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Haut de page</button>
+  </div>
+</header>
+
+<main class="gallery">
+
+  <!-- ===== Authentification ===== -->
+  <section class="category">
+    <h2>🔐 Authentification <span class="count">1 vue</span></h2>
+    <p>Page de connexion zero-knowledge : la clé AES est dérivée du mot de passe côté client, le serveur ne voit jamais les données en clair.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-login">
+              <div class="mk-logo"></div>
+              <div class="mk-field"></div>
+              <div class="mk-field"></div>
+              <div class="mk-btn" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Page de connexion</h3>
+          <p>Formulaire email + mot de passe. La clé de chiffrement AES-256-GCM est dérivée via PBKDF2 (100k itérations) depuis le mot de passe.</p>
+          <span class="tag">login.html</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Écritures & Comptabilité ===== -->
+  <section class="category">
+    <h2>📒 Écritures & Comptabilité <span class="count">4 vues</span></h2>
+    <p>Saisie, édition en grille, filtrage, tri et pagination des écritures comptables. Édition par cellule, raccourcis clavier, undo.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-bar"><div class="mk-dot"></div><div class="mk-line" style="width:60px"></div></div>
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div></div>
+              <div class="mk-row"><div class="mk-cell err"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Écritures — liste & grille éditable</h3>
+          <p>Tableau des écritures avec édition par cellule (clic), tri par en-tête, pagination, filtres journal/compte/montant/état, export CSV.</p>
+          <span class="tag">panel-ecritures</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="gap:5px">
+              <div class="mk-form">
+                <div class="mk-field"></div>
+                <div class="mk-field"></div>
+                <div style="display:flex;gap:4px"><div class="mk-field" style="flex:1"></div><div class="mk-field" style="flex:1"></div></div>
+                <div class="mk-btn"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Écritures — formulaire de saisie</h3>
+          <p>Formulaire en grille compacte : date, exercice, journal, compte, libellé, débit/crédit, état. Raccourcis Ctrl+Entrée, Ctrl+D, Échap.</p>
+          <span class="tag">#ecriture-form</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Comptes (PCG)</h3>
+          <p>Gestion du plan comptable : ajout, édition inline des numéros et libellés de comptes. Undo par Ctrl+Z.</p>
+          <span class="tag">panel-comptes</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Exercices</h3>
+          <p>Définition des exercices comptables par dates de début/fin. Les écritures sont contraintes par les bornes de l'exercice.</p>
+          <span class="tag">panel-exercices</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Traitements fiscaux ===== -->
+  <section class="category">
+    <h2>📊 Traitements fiscaux <span class="count">7 vues</span></h2>
+    <p>Bilan, compte de résultat, IS, TVA, CFE/CVAE, paie/DSN, recouvrement et liasse fiscale — tous calculés côté client.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-split">
+              <div class="mk-side">
+                <div class="mk-side-item on"></div><div class="mk-side-item"></div><div class="mk-side-item"></div><div class="mk-side-item"></div>
+              </div>
+              <div class="mk-main">
+                <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+                <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+                <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Bilan & Grand livre</h3>
+          <p>Soldes par compte et par tiers, grand livre, compte de résultat, plaquette et annexe — export XML/PDF.</p>
+          <span class="tag">sous-panel bilan</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-line acc" style="width:70%"></div>
+              <div class="mk-line" style="width:50%"></div>
+              <div class="mk-line acc" style="width:60%"></div>
+              <div class="mk-line" style="width:40%"></div>
+              <div class="mk-progress"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Impôt sur les sociétés (IS)</h3>
+          <p>Calcul de l'IS à partir des écritures. Skeletons de chargement pendant le calcul.</p>
+          <span class="tag">sous-panel is</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-form">
+                <div style="display:flex;gap:4px"><div class="mk-field" style="flex:1"></div><div class="mk-field" style="flex:1"></div></div>
+                <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+                <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+                <div class="mk-btn"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>TVA & CA3</h3>
+          <p>Déclaration CA3 (3310-CA3) mensuelle ou trimestrielle, calcul automatique ou saisie manuelle, transmission EDI.</p>
+          <span class="tag">sous-panel tva</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-form">
+                <div style="display:flex;gap:4px"><div class="mk-field" style="flex:1"></div><div class="mk-field" style="width:50px"></div></div>
+                <div class="mk-btn"></div>
+                <div class="mk-line acc" style="width:80%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>CFE (1447) & CVAE (1335)</h3>
+          <p>Calcul de la CFE et CVAE par exercice avec taux personnalisable. Export XML et transmission EDI.</p>
+          <span class="tag">sous-panel cfe</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-form">
+                <div style="display:flex;gap:4px"><div class="mk-field" style="flex:1"></div><div class="mk-field" style="flex:1"></div><div class="mk-field" style="flex:1"></div></div>
+                <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+                <div class="mk-btn"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Paie simplifiée & DSN</h3>
+          <p>Calcul de bulletin de paie simplifié (brut → net), génération des écritures comptables et XML DSN.</p>
+          <span class="tag">sous-panel paie</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell err"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Recouvrement clients (411*)</h3>
+          <p>Échéancier de recouvrement avec délai de paiement, lettres de relance PDF, statut par facture.</p>
+          <span class="tag">sous-panel recouvrement</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl" style="flex:0.4"></div><div class="mk-cell"></div><div class="mk-cell" style="flex:0.6"></div></div>
+              <div class="mk-row"><div class="mk-cell" style="flex:0.4"></div><div class="mk-cell hl"></div><div class="mk-cell" style="flex:0.6"></div></div>
+              <div class="mk-row"><div class="mk-cell" style="flex:0.4"></div><div class="mk-cell"></div><div class="mk-cell hl" style="flex:0.6"></div></div>
+              <div class="mk-row"><div class="mk-cell" style="flex:0.4"></div><div class="mk-cell hl"></div><div class="mk-cell" style="flex:0.6"></div></div>
+              <div class="mk-btn" style="width:80px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Liasse fiscale éditable</h3>
+          <p>Tableau des cases de la liasse fiscale avec montants éditables, sauvegarde, génération XML et transmission EDI Teledec. Gestion des exercices et clôture.</p>
+          <span class="tag">sous-panel liasse</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Banque & Documents ===== -->
+  <section class="category">
+    <h2>🏦 Banque & Documents <span class="count">5 vues</span></h2>
+    <p>OCR de relevés bancaires et factures, lettrage, rapprochement, récupération Open Banking (Powens) et factures électroniques (SuperPDP/Facture-X).</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
+              <div class="mk-line acc" style="width:60%"></div>
+              <div class="mk-line" style="width:40%"></div>
+              <div class="mk-btn" style="width:70px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Banque — OCR relevé</h3>
+          <p>Dropzone PDF/image → OCR/LLM serveur (zéro rétention) → lignes proposées à valider → lettrage → rapprochement bancaire.</p>
+          <span class="tag">sous-panel banque</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Documents — pipeline OCR→LLM</h3>
+          <p>Multi-upload de PDF/XML/images, classification par type, extraction LLM des lignes comptables proposées en brouillon.</p>
+          <span class="tag">sous-panel documents</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-form">
+                <div style="display:flex;gap:4px"><div class="mk-btn gray" style="width:50px"></div><div class="mk-btn" style="width:50px"></div></div>
+                <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+                <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>SuperPDP — factures électroniques</h3>
+          <p>Récupération des factures achat/vente via API SuperPDP (compte perso ou via Flow), statuts PDP, lignes à valider.</p>
+          <span class="tag">sous-panel superpdp</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
+              <div class="mk-line acc" style="width:55%"></div>
+              <div class="mk-line" style="width:35%"></div>
+            </div>
+            <div class="mk-body" style="margin-top:4px">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell err"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Facture-X (XML/PDF)</h3>
+          <p>Insertion de factures XML Factur-X/UBL/CII (parse local) ou PDF (OCR serveur). Lignes non validées surlignées en rouge.</p>
+          <span class="tag">sous-panel facturex</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Notes de frais</h3>
+          <p>PDF de notes de frais (salarié/gérant/associé) → OCR/LLM → débit charge 6xx + TVA 4456, crédit 421/455.</p>
+          <span class="tag">sous-panel notefrais</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Télédéclarations ===== -->
+  <section class="category">
+    <h2>📡 Télédéclarations <span class="count">2 vues</span></h2>
+    <p>Cerfa & transmission EDI Teledec, import FEC, avec accusés de réception.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-line acc" style="width:50%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Cerfa & EDI Teledec</h3>
+          <p>Tableau des cerfa disponibles, téléchargement XML, transmission EDI, conversion PDF→XML, accusés de réception.</p>
+          <span class="tag">panel-cerfa</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center">
+              <div class="mk-btn gray" style="width:90px"></div>
+              <div class="mk-progress" style="width:80%"></div>
+              <div class="mk-line acc" style="width:50%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Import FEC</h3>
+          <p>Import de fichiers FEC (texte 18 champs ou XML XSD) avec barre de progression, dédoublonnage et historique des imports.</p>
+          <span class="tag">panel-fec</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Gestion & Administration ===== -->
+  <section class="category">
+    <h2>⚙️ Gestion & Administration <span class="count">10 vues</span></h2>
+    <p>Propositions, conflits, synchro multi-serveurs, clients, utilisateurs, immobilisations, inventaire, analytique, documents commerciaux, tiers, catalogue.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div style="display:flex;gap:4px;margin-bottom:2px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Propositions d'actions</h3>
+          <p>Liste des écritures proposées par les traitements (banque, factures, notes de frais, FEC). Validation par l'expert-comptable.</p>
+          <span class="tag">panel-propositions</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell err"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell err"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn" style="width:70px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Conflits de merge</h3>
+          <p>Détection des conflits multi-postes (compte 471), choix de la version à conserver. État « Conflit ».</p>
+          <span class="tag">panel-conflits</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Blocs de changement (offline)</h3>
+          <p>File d'attente des modifications locales avec clés d'idempotence, envoyées au serveur à la reconnexion.</p>
+          <span class="tag">panel-changes</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-form">
+                <div class="mk-field"></div>
+                <div class="mk-field"></div>
+                <div class="mk-field"></div>
+                <div class="mk-btn"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Serveurs de synchro</h3>
+          <p>Configuration multi-serveurs zero-knowledge (Electron), vérification de version API, synchro en relais.</p>
+          <span class="tag">panel-serveurs</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Clients du cabinet</h3>
+          <p>Liste des clients avec SIREN, type de société, taille de la base chiffrée, version de schéma, snapshots.</p>
+          <span class="tag">panel-clients</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn gray"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Utilisateurs & rôles</h3>
+          <p>Gestion des comptes : comptable, expert-comptable, administrateur, client, salarié. Rôles et droits.</p>
+          <span class="tag">panel-users</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-progress"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Immobilisations</h3>
+          <p>Registre des biens amortissables (linéaire/dégressif), tableau d'amortissement, VNC, cessions.</p>
+          <span class="tag">panel-immobilisations</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div><div class="mk-badge" style="background:var(--border)"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Inventaire (clôture)</h3>
+          <p>Génération des écritures de clôture : dotations amortissements, dépréciations créances/stocks, provisions.</p>
+          <span class="tag">panel-inventaire</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Comptabilité analytique</h3>
+          <p>Sections analytiques (projets, départements), répartition des écritures, balance et CR analytiques, barème kilométrique.</p>
+          <span class="tag">panel-analytique</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div><div class="mk-badge" style="background:var(--border)"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Documents commerciaux</h3>
+          <p>Factures émises/reçues, devis, statuts (brouillon, envoyée, payée...), personnalisation PDF (couleurs, police, logo).</p>
+          <span class="tag">panel-documents</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Espace client / salarié ===== -->
+  <section class="category">
+    <h2>👤 Espace client & salarié <span class="count">4 vues</span></h2>
+    <p>Vues dédiées au dirigeant (dashboard, documents, tiers, catalogue, banque) et au salarié (notes de frais, analytique, messagerie).</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl" style="flex:2"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl" style="flex:2"></div></div>
+              <div class="mk-row"><div class="mk-cell hl" style="flex:1"></div><div class="mk-cell hl" style="flex:1"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Dashboard dirigeant</h3>
+          <p>Vue synthétique pour le client dirigeant : indicateurs clés, résumé de l'activité.</p>
+          <span class="tag">panel-dashboard</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Tiers (clients & fournisseurs)</h3>
+          <p>Carnet d'adresses clients/fournisseurs avec SIREN, email, IBAN, délai de paiement et compte comptable associé.</p>
+          <span class="tag">panel-tiers</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Catalogue produits & services</h3>
+          <p>Référentiel des prestations et marchandises : prix HT, TVA, unité, stock et seuil d'alerte.</p>
+          <span class="tag">panel-catalogue</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center">
+              <div class="mk-btn" style="width:80px"></div>
+              <div class="mk-row" style="width:80%"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row" style="width:80%"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Notes de frais salarié</h3>
+          <p>Soumission photo justificatif depuis mobile, liste des notes, approbation par l'expert-comptable.</p>
+          <span class="tag">panel-notefrais-client</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Historique & Messagerie ===== -->
+  <section class="category">
+    <h2>📜 Historique & Divers <span class="count">2 vues</span></h2>
+    <p>Historique des snapshots chiffrés et journal des actions hash-chaîné (style git), messagerie interne.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-line acc" style="width:90%"></div>
+              <div class="mk-line" style="width:75%"></div>
+              <div class="mk-line acc" style="width:85%"></div>
+              <div class="mk-line" style="width:60%"></div>
+              <div class="mk-line acc" style="width:70%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Historique & Journal hash-chaîné</h3>
+          <p>Snapshots chiffrés du vault (restore à l'aveugle côté serveur) et journal local des actions : hash = SHA1(prev|op|data|ts).</p>
+          <span class="tag">panel-history</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+                <div class="mk-line acc" style="width:70%"></div>
+                <div class="mk-line" style="width:50%;margin-left:20px"></div>
+                <div class="mk-line acc" style="width:60%"></div>
+                <div class="mk-line" style="width:40%;margin-left:20px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Messagerie interne</h3>
+          <p>Échanges entre utilisateurs du cabinet et clients (vue bulles de conversation).</p>
+          <span class="tag">panel-messages</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Flow — Comptabilité zero-knowledge pour les entreprises françaises · <span id="year"></span></p>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const btnTheme = document.getElementById('btn-theme');
+  btnTheme.addEventListener('click', () => {
+    const html = document.documentElement;
+    const next = html.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+    html.dataset.theme = next;
+    btnTheme.textContent = next === 'sombre' ? '☀️ Thème clair' : '🌙 Thème sombre';
+  });
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+      card.style.transform = 'scale(0.97)';
+      setTimeout(() => card.style.transform = '', 150);
+    });
+  });
+</script>
+</body>
+</html>
