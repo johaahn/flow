@@ -131,7 +131,7 @@ def import_cabinet(data_dir: str, payload) -> tuple[bool, str, int | None]:
     return True, "", new_cabinet_id
 
 
-def cabinet_is_empty(data_dir: str, cabinet_id: int, payload=None) -> bool:
+def cabinet_is_empty(data_dir: str, cabinet_id: int, payload=None, ignore_certs: bool = False) -> bool:
     """Un cabinet pré-créé (onboarding) est remplissable s'il n'a aucune donnée :
     ni clients, ni blobs, ni vaults ; ses certificats doivent être ceux de la
     sauvegarde (ex. clé publique de l'admin enregistrée manuellement)."""
@@ -147,6 +147,8 @@ def cabinet_is_empty(data_dir: str, cabinet_id: int, payload=None) -> bool:
     has_vault = os.path.isdir(cab_dir) and any(os.scandir(cab_dir))
     if n_clients or n_blobs or has_vault:
         return False
+    if ignore_certs:
+        return True
     if payload is not None and certs:
         payload_certs = {(c.get("username", ""), str(c.get("serial", ""))) for c in (payload.get("meta") or {}).get("certs", [])}
         if any((u, s) not in payload_certs for u, s in certs):
@@ -162,7 +164,7 @@ def fill_cabinet(data_dir: str, cabinet_id: int, payload) -> tuple[bool, str]:
     ok, err = _validate_payload(payload)
     if not ok:
         return False, err
-    if not cabinet_is_empty(data_dir, cabinet_id, payload):
+    if not cabinet_is_empty(data_dir, cabinet_id, payload, ignore_certs=True):
         return False, "Cabinet non vierge : restauration refusée (aucun écrasement)"
     return _restore_into(data_dir, cabinet_id, payload)
 

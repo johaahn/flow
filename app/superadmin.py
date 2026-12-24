@@ -242,3 +242,46 @@ def onboard_cabinet():
         return jsonify({"ok": False, "error": cerr}), 400
     log_event(data_dir, "cabinet_onboarded", user=session.get("user", ""), cabinet_id=cid, detail=name)
     return jsonify({"ok": True, "cabinet_id": cid, "admin": admin_username})
+
+
+@superadmin_bp.route("/cabinets/<int:cabinet_id>/empty")
+def cabinet_empty(cabinet_id: int):
+    """Sonde multi-serveurs : ce serveur indique si le cabinet est vierge ici.
+    En mode multi-serveurs, la restauration n'est autorisée que si TOUS les
+    serveurs répondent empty=true pour ce cabinet."""
+    err = _require_superadmin()
+    if err:
+        return err
+    from app import backup
+    data_dir = current_app.config["DATA_DIR"]
+    return jsonify({"ok": True, "cabinet_id": cabinet_id,
+                    "empty": backup.cabinet_is_empty(data_dir, cabinet_id, ignore_certs=True)})
+
+
+@superadmin_bp.route("/cabinets/<int:cabinet_id>/restore", methods=["POST"])
+def restore_cabinet(cabinet_id: int):
+    """Restaure une sauvegarde dans un cabinet — décision du super-admin.
+    Autorisé UNIQUEMENT si le cabinet est vierge sur ce serveur (et, en
+    multi-serveurs, si tous les peers ont répondu empty=true via /empty)."""
+    err = _require_superadmin()
+    if err:
+        return err
+    import json as _json
+    from app import backup
+    data_dir = current_app.config["DATA_DIR"]
+    upload = request.files.get("file")
+    if upload is not None and upload.filename:
+        try:
+            payload = _json.loads(upload.read().decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return jsonify({"ok": False, "error": "Fichier de sauvegarde JSON invalide"}), 400
+    else:
+        payload = request.get_json(silent=True)
+    if payload is None:
+        return jsonify({"ok": False, "error": "Aucun fichier 'file' ni corps JSON fourni"}), 400
+    ok, error = backup.fill_cabinet(data_dir, cabinet_id, payload)
+    if not ok:
+        status = 409 if "non vierge" in error else 400
+        return jsonify({"ok": False, "error": error}), status
+    log_event(data_dir, "cabinet_restored", user=session.get("user", ""), cabinet_id=cabinet_id)
+    return jsonify({"ok": True, "cabinet_id": cabinet_id})
