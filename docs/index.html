@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flow — Comptabilité zero-knowledge pour les entreprises françaises</title>
+  <meta name="description" content="Flow est un logiciel de comptabilité intelligent et zero-knowledge pour les entreprises françaises : toute la comptabilité se fait localement dans le navigateur, le serveur ne stocke que des blobs chiffrés AES-256-GCM." />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --fg: #1a1a2e;
+      --accent: #3b5bdb;
+      --accent-soft: #e7f0ff;
+      --card: #ffffff;
+      --border: #dee2e6;
+      --muted: #6b7280;
+      --shadow: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.10);
+      --radius: 12px;
+    }
+    [data-theme='sombre'] {
+      --bg: #14161c;
+      --fg: #e8eaf0;
+      --accent: #7aa2ff;
+      --accent-soft: #2a3350;
+      --card: #1e2230;
+      --border: #333a4d;
+      --muted: #aab2c5;
+      --shadow: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 1.5rem 2.5rem;
+      background: linear-gradient(160deg, var(--bg) 0%, var(--accent-soft) 100%);
+    }
+    .hero svg { width: 72px; height: 72px; margin-bottom: 0.75rem; }
+    .hero h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); max-width: 620px; margin: 0.6rem auto 0; font-size: 1.05rem; }
+    .hero .actions { margin-top: 1.4rem; display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+    .hero .actions a, .hero .actions button {
+      padding: 0.55rem 1.2rem; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card); color: var(--fg); font-size: 0.9rem; cursor: pointer;
+      text-decoration: none; display: inline-block; transition: box-shadow 0.15s;
+    }
+    .hero .actions a.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .hero .actions a:hover, .hero .actions button:hover { box-shadow: var(--shadow); }
+
+    /* ===== Sections ===== */
+    .section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem; }
+    .section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .section > p { color: var(--muted); max-width: 720px; margin-bottom: 1.4rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+    .card a.card-link { display: block; background: none; border: none; box-shadow: none; color: inherit; text-decoration: none; }
+
+    .principle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 720px) { .principle { grid-template-columns: 1fr; } }
+    .principle .card h3 { display: flex; align-items: center; gap: 0.5rem; }
+
+    /* ===== Footer ===== */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 2.5rem 1.5rem 3rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <svg viewBox="0 0 512 512" role="img" aria-label="Icône Flow">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4c6ef5"/>
+        <stop offset="1" stop-color="#3b5bdb"/>
+      </linearGradient>
+    </defs>
+    <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#bg)"/>
+    <path d="M256 80 L392 130 V256 C392 342 334 404 256 432 C178 404 120 342 120 256 V130 Z"
+          fill="none" stroke="#ffffff" stroke-width="26" stroke-linejoin="round"/>
+    <circle cx="256" cy="164" r="16" fill="#3b5bdb" stroke="#ffffff" stroke-width="10"/>
+    <rect x="249" y="170" width="14" height="28" rx="7" fill="#ffffff"/>
+    <path d="M160 244 C 220 222, 292 266, 352 244" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.95"/>
+    <path d="M160 284 C 220 262, 292 306, 352 284" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.75"/>
+    <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
+  </svg>
+  <h1>Flow</h1>
+  <p>Logiciel de comptabilité intelligent <strong>zero-knowledge</strong> pour les entreprises françaises. Toute la comptabilité se fait localement, dans votre navigateur — le serveur ne peut jamais lire vos données.</p>
+  <div class="actions">
+    <a class="primary" href="galerie.html">🖼️ Voir la galerie des vues</a>
+    <a href="https://github.com/johaahn/flow">📦 Dépôt GitHub</a>
+    <button id="btn-theme" type="button">🌙 Thème sombre</button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <h2>🔒 Le principe zero-knowledge</h2>
+    <p>La clé de chiffrement AES-256-GCM est dérivée de votre mot de passe côté client (PBKDF2) et ne quitte jamais votre navigateur. Le serveur joue uniquement le rôle de coffre-fort aveugle.</p>
+    <div class="principle">
+      <div class="card">
+        <h3>🖥️ Côté client (navigateur, hors-ligne)</h3>
+        <p>Saisie, import FEC, grand livre, compte de résultat, bilan, IS, TVA et génération de la liasse fiscale — tout s'exécute en local sur IndexedDB, chiffré. Le client fonctionne même hors-ligne grâce à son Service Worker.</p>
+      </div>
+      <div class="card">
+        <h3>🗄️ Côté serveur (coffre-fort aveugle)</h3>
+        <p>Authentification, stockage et synchronisation de blobs chiffrés, historique chiffré, restauration aveugle, plus des relais « zéro rétention » : OCR/LLM et passerelle EDI Teledec. Aucune donnée comptable en clair ne transite jamais.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧮 Fonctionnalités</h2>
+    <p>Tout ce qu'il faut pour tenir la comptabilité d'une entreprise française, sans jamais exposer vos écritures.</p>
+    <div class="grid">
+      <div class="card"><h3>📒 Grand livre &amp; écritures</h3><p>Consultation et édition des écritures, lettrage, recherche dans le grand livre.</p></div>
+      <div class="card"><h3>📊 Compte de résultat &amp; bilan</h3><p>États financiers générés localement à partir de vos données chiffrées.</p></div>
+      <div class="card"><h3>🧾 TVA &amp; liasse fiscale</h3><p>Déclarations de TVA, liasse fiscale et liasse éditable, bilan en plaquette.</p></div>
+      <div class="card"><h3>🏛️ Impôt sur les sociétés</h3><p>Calcul et édition des liasses IS (2050 à 2059) conformes aux cerfas.</p></div>
+      <div class="card"><h3>📥 Import FEC</h3><p>Import client des fichiers comptables aux deux formats de l'article A.47 A-1 du LPF (texte plat ou XML XSD), avec dédoublonnage.</p></div>
+      <div class="card"><h3>🏦 Banque &amp; OCR</h3><p>Import de relevés bancaires et reconnaissance de documents via un proxy OCR/LLM zéro rétention : rien n'est stocké côté serveur.</p></div>
+      <div class="card"><h3>📤 EDI Teledec</h3><p>Transmission des déclarations fiscales en XML généré côté client via la passerelle Teledec ; seul l'accusé de réception est conservé.</p></div>
+      <div class="card"><h3>💾 Sauvegarde &amp; restauration</h3><p>Historique chiffré, restauration aveugle et sauvegardes git-like export/import, sans aucun serveur requis.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🔗 Explorer</h2>
+    <div class="grid">
+      <a class="card card-link" href="galerie.html"><h3>🖼️ Galerie des vues</h3><p>Découvrez toutes les vues de l'application, de la connexion à la liasse fiscale.</p></a>
+      <a class="card card-link" href="https://github.com/johaahn/flow">📦 Code source</a>
+      <a class="card card-link" href="https://github.com/johaahn/flow#run">🚀 Installation &amp; lancement</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Flow — logiciel de comptabilité zero-knowledge · <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> · <span id="year"></span></p>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const btnTheme = document.getElementById('btn-theme');
+  btnTheme.addEventListener('click', () => {
+    const html = document.documentElement;
+    const next = html.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+    html.dataset.theme = next;
+    btnTheme.textContent = next === 'sombre' ? '☀️ Thème clair' : '🌙 Thème sombre';
+  });
+</script>
+
+</body>
+</html>
