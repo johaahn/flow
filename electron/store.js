@@ -26,6 +26,37 @@ const EMPTY = () => ({
   // {id, name, url, username, password} — le mot de passe n'est jamais stocké
   // en clair hors du store chiffré au repos (chiffrement AES-GCM si mot de passe).
   vaultHashes: {}, // hash du vault connu PAR serveur de synchro {serverId: hash}
+  // Tables métier client (rôles client / expert-comptable / comptable) :
+  // le blob du vault embarque tout l'état, ces tables y sont donc synchronisées.
+  tiers: [],
+  documents: [],
+  produits: [],
+  messages: [],
+  notes_frais: [],
+  sessions_import: [],
+  releves_mensuels: [],
+  releve_lignes: [],
+  connecteurs: [],
+  actions_proposees: [],
+  cycles: [],
+  feuilles_revision: [],
+  fiches_lcb: [],
+  declarations_lcb: [],
+  immobilisations: [],
+  sessions_inventaire: [],
+  ecritures_inventaire: [],
+  sections_analytiques: [],
+  repartitions_analytiques: [],
+  liasses: [],
+  liasse_saisies: [],
+  ca3_declarations: [],
+  fec_imports: [],
+  change_blocks: [],
+  conflits: [],
+  users: [],
+  clients: [],
+  modeles: [],
+  theme_doc: [],
 });
 
 export function createStore(filePath, { password = null } = {}) {
@@ -114,6 +145,27 @@ export function createStore(filePath, { password = null } = {}) {
           if (!state.journaux.some((j) => j.code === data.code)) {
             state.journaux.push({ id: data.id ?? state.journaux.length + 1, ...data });
           }
+        } else if (op === 'put') {
+          // Upsert générique dans une table nommée (MCP CRUD) : id auto si absent.
+          const t = block.store;
+          if (!Array.isArray(state[t])) state[t] = [];
+          const arr = state[t];
+          if (data.id != null) {
+            const i = arr.findIndex((x) => x.id === data.id);
+            if (i >= 0) arr[i] = { ...arr[i], ...data, ts };
+            else arr.push({ ...data, ts });
+          } else {
+            const id = arr.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+            arr.push({ ...data, id, ts });
+          }
+          logAction(op, data.id ?? null, { store: t, data }, ts);
+        } else if (op === 'remove') {
+          // Suppression générique dans une table nommée (MCP CRUD).
+          const t = block.store;
+          if (Array.isArray(state[t])) {
+            state[t] = state[t].filter((x) => x.id !== data.id);
+          }
+          logAction(op, data.id ?? null, { store: t, id: data.id }, ts);
         } else {
           errors.push(`op inconnu: ${op}`);
           continue;
@@ -178,7 +230,7 @@ export function createStore(filePath, { password = null } = {}) {
     removeSyncServer,
     vaultHash: null,
     get state() { return state; },
-    list: (table) => [...state[table]],
+    list: (table) => [...(state[table] || [])],
     dump: () => JSON.parse(JSON.stringify(state)),
   };
 }
