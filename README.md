@@ -38,7 +38,9 @@ l'éditeur. Flow inverse ce modèle :
   unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance
   locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle :
   la synchronisation entre sites ne fait transiter que des blobs chiffrés, et
-  aucun site ne peut lire les données d'un autre.
+  aucun site ne peut lire les données d'un autre. **Vous avez une infrastructure
+  ? Vous pouvez héberger un serveur local. Sinon, pas de souci : Flow vous en
+  propose un, dédié pour vous ou partagé.**
 - **Une prestation client hors d'atteinte aujourd'hui.** Parce que vous pouvez
   déployer Flow en propre, vous pouvez offrir à votre client ce qu'aucun SaaS
   hébergé ne permet : un **accès direct, temps réel et confidentiel à sa propre
