@@ -34,6 +34,13 @@ l'éditeur. Flow inverse ce modèle :
   naturellement vers ce que la machine ne sait pas faire — le jugement, le
   contrôle et le conseil. Flow accompagne ce mouvement : la machine prend la
   saisie, l'expert-comptable concentre sa prestation sur l'expertise.
+- **Un pilotage de la comptabilité par l'IA, strictement local et borné.**
+  L'application embarque un **serveur MCP** (HTTP JSON-RPC sur `127.0.0.1`
+  uniquement) qui expose des outils à un LLM externe : recherche d'écritures,
+  lecture de documents, proposition de comptes, correction de propositions.
+  Les mêmes contrôles d'accès que l'IHM s'appliquent selon le rôle, et le MCP
+  **ne peut pas valider une écriture** : la validation reste un acte humain.
+  L'automatisation est donc traçable, réversible et jamais autonome.
 - **Résilience : le travail comptable continue même sans serveur.** En cas de
   problème réseau ou d'attaque cyber contre les serveurs de Flow, vous continuez
   à travailler localement sur votre comptabilité : aucune donnée n'est perdue,
