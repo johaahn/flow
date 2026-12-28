@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Flow — La comptabilité de vos clients, strictement confidentielle</title>
-  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française — écritures, banque, TVA, liasse fiscale — sans jamais exposer les données de vos clients : chiffrées de bout en bout, même l'hébergeur ne peut les lire." />
+  <title>Flow — Comptabilité hors ligne, déployée comme vous voulez</title>
+  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française en local, hors ligne. Déployez-le comme vous voulez : serveur local auto-hébergé, serveurs Flow ou application Electron — vos données restent chiffrées de bout en bout." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -56,9 +56,26 @@
     .hero .actions a.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
     .hero .actions a:hover, .hero .actions button:hover { box-shadow: var(--shadow); }
 
+    /* ===== Schéma de déploiement ===== */
+    .schema { max-width: 880px; margin: 2rem auto 0; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+    .schema .rangee { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+    .schema .noeud {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 0.65rem 1rem; max-width: 270px; text-align: center;
+    }
+    .schema .noeud strong { display: block; font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .schema .noeud span { color: var(--muted); font-size: 0.8rem; line-height: 1.35; display: block; }
+    .schema .lien { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.3; }
+    .schema .lien .fleche { display: block; font-size: 1.15rem; color: var(--accent); }
+    .badge-hors-ligne {
+      display: inline-block; margin-top: 1.1rem; padding: 0.3rem 0.9rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.85rem; font-weight: 700;
+    }
+
     /* ===== Sections ===== */
     .section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem; }
     .section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .section h3 { font-size: 1.05rem; font-weight: 700; margin: 1.6rem 0 0.6rem; }
     .section > p { color: var(--muted); max-width: 720px; margin-bottom: 1.4rem; }
 
     .grid {
@@ -128,7 +145,22 @@
     <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
   </svg>
   <h1>Flow</h1>
-  <p>Tenez la comptabilité complète de vos clients — écritures, banque, TVA, liasse fiscale — <strong>sans jamais exposer leurs données</strong>. Même l'hébergeur ne peut les lire : tout reste chiffré de bout en bout (<strong>zero-knowledge</strong>).</p>
+  <p>Un logiciel de comptabilité pour les entreprises françaises, pensé d'abord pour le <strong>hors-ligne</strong> : toute la comptabilité s'exécute dans votre navigateur, sur des données chiffrées localement. Exposez-le ensuite comme vous voulez — <strong>serveur local</strong>, <strong>serveurs Flow</strong> ou <strong>application Electron</strong> — sans jamais exposer les écritures : le serveur n'est qu'un espace de stockage, et <strong>il ne peut lire que des données illisibles</strong> (<strong>zero-knowledge</strong>).</p>
+
+  <div class="schema" role="img" aria-label="Schéma : le client Flow fonctionne hors ligne dans le navigateur ou en application Electron, et se synchronise en option avec un serveur local ou les serveurs Flow, coffre-fort aveugle.">
+    <div class="rangee">
+      <div class="noeud"><strong>🌐 Navigateur</strong><span>page web, 100 % hors ligne — données chiffrées en local (IndexedDB)</span></div>
+      <div class="noeud"><strong>📦 Application Electron</strong><span>le même client, embarqué en application desktop</span></div>
+    </div>
+    <div class="lien"><span class="fleche">↓</span>synchronisation optionnelle — uniquement des blobs chiffrés AES-256-GCM</div>
+    <div class="rangee">
+      <div class="noeud"><strong>🖥️ Serveur local</strong><span>installé chez vous, dans votre cabinet ou chez votre client</span></div>
+      <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>un espace de stockage en ligne chez Flow — comme un coffre-fort dont même le gardien n'a pas la clé</span></div>
+    </div>
+    <div class="lien">🧠 En option, un <strong>LLM local</strong> peut tourner sur le serveur (ex. modèle OCR, Qwen, via une interface API compatible OpenAI) s'il a assez de ressources de calcul — vos pièces ne quittent alors jamais votre infrastructure.</div>
+  </div>
+  <p class="badge-hors-ligne">✈️ Hors connexion, tout continue de fonctionner — sauf télédéclaration et les services qui dépendent de tiers</p>
+
   <div class="actions">
     <a class="primary" href="galerie.html">🖼️ Voir la galerie des vues</a>
     <a href="https://github.com/johaahn/flow">📦 Dépôt GitHub</a>
@@ -137,6 +169,63 @@
 </header>
 
 <main>
+  <section class="section">
+    <h2>🗺️ Cas d'usage : quatre façons de déployer Flow</h2>
+    <p>Le même logiciel, déployé selon votre situation. Dans tous les cas, seules des données chiffrées transitent vers un serveur — et chaque poste fonctionne hors ligne.</p>
+
+    <h3>1️⃣ Poste unique, 100 % hors ligne</h3>
+    <div class="schema" role="img" aria-label="Schéma : un poste unique avec Electron ou le navigateur, aucune donnée ne sort de la machine.">
+      <div class="rangee">
+        <div class="noeud"><strong>📦 Electron ou 🌐 navigateur</strong><span>toute la comptabilité en local, chiffrée — aucune donnée ne sort de la machine</span></div>
+      </div>
+    </div>
+
+    <h3>2️⃣ Cabinet sans infrastructure : les serveurs Flow</h3>
+    <div class="schema" role="img" aria-label="Schéma : les postes du cabinet se synchronisent avec les serveurs Flow, coffre-fort aveugle.">
+      <div class="rangee">
+        <div class="noeud"><strong>👨‍💼 Poste expert-comptable</strong><span>navigateur ou Electron</span></div>
+        <div class="noeud"><strong>🧑‍💻 Poste collaborateur</strong><span>navigateur ou Electron</span></div>
+      </div>
+      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de blobs chiffrés</div>
+      <div class="rangee">
+        <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>coffre-fort aveugle : illisible même par Flow</span></div>
+      </div>
+    </div>
+
+    <h3>3️⃣ Cabinet avec son propre serveur local</h3>
+    <div class="schema" role="img" aria-label="Schéma : les postes du cabinet se synchronisent avec un serveur local installé chez eux.">
+      <div class="rangee">
+        <div class="noeud"><strong>👨‍💼 Poste expert-comptable</strong><span>navigateur ou Electron</span></div>
+        <div class="noeud"><strong>🧑‍💻 Poste collaborateur</strong><span>navigateur ou Electron</span></div>
+        <div class="noeud"><strong>👤 Client du cabinet</strong><span>accès direct, temps réel et confidentiel à sa comptabilité</span></div>
+      </div>
+      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de blobs chiffrés</div>
+      <div class="rangee">
+        <div class="noeud"><strong>🖥️ Serveur local du cabinet</strong><span>installé chez vous — coffre-fort aveugle, vous gardez la main</span></div>
+      </div>
+      <div class="lien"><span class="fleche">↓</span>backup chiffré optionnel</div>
+      <div class="rangee">
+        <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>copie de sauvegarde chiffrée hors site — illisible même par Flow</span></div>
+      </div>
+    </div>
+
+    <h3>4️⃣ Multi-sites : plusieurs cabinets ou plusieurs sites d'un même groupe</h3>
+    <div class="schema" role="img" aria-label="Schéma : les sites se synchronisent entre eux via un coffre-fort central, uniquement des blobs chiffrés transitent.">
+      <div class="rangee">
+        <div class="noeud"><strong>🏢 Site A</strong><span>postes + éventuellement serveur local</span></div>
+        <div class="noeud"><strong>🏢 Site B</strong><span>postes + éventuellement serveur local</span></div>
+      </div>
+      <div class="lien"><span class="fleche">⇄</span>synchro entre sites — uniquement des blobs chiffrés</div>
+      <div class="rangee">
+        <div class="noeud"><strong>🖥️ Serveur local du groupe</strong><span>coffre-fort central illisible pour l'exploitant (ou ☁️ serveurs Flow directement)</span></div>
+      </div>
+      <div class="lien"><span class="fleche">↓</span>backup chiffré optionnel</div>
+      <div class="rangee">
+        <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>copie de sauvegarde chiffrée hors site — illisible même par Flow</span></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <h2>🔒 La confidentialité de vos clients, garantie</h2>
     <p>Chez un éditeur SaaS classique, vos écritures sont lisibles sur ses serveurs. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
@@ -176,7 +265,7 @@
       <div class="card"><h3>✈️ Fonctionnement hors-ligne</h3><p>Toute la comptabilité s'exécute dans le navigateur, même sans connexion. La synchronisation n'est qu'un confort, jamais une dépendance.</p></div>
       <div class="card"><h3>👁️ Code ouvert et auditable</h3><p>Pas de boîte noire : chaque traitement est lisible et testable — un atout pour la piste d'audit et la responsabilité de l'expert-comptable.</p></div>
       <div class="card"><h3>🔓 Pas de verrouillage propriétaire</h3><p>Formats ouverts et normalisés (FEC article A.47 A-1 du LPF, XML XSD officiels) : vos données restent exportables et portables à tout moment.</p></div>
-      <div class="card"><h3>🤖 Une IA qui respecte votre confidentialité</h3><p>Proxys OCR/LLM « zéro rétention » (rien n'est stocké côté serveur) et mode LLM local possible : vos pièces ne quittent jamais votre poste si vous le décidez.</p></div>
+      <div class="card"><h3>🤖 Une IA qui respecte votre confidentialité</h3><p>Proxys OCR/LLM « zéro rétention » (rien n'est stocké côté serveur) et mode LLM local possible : vos pièces ne quittent jamais votre poste si vous le décidez. Si votre serveur a assez de ressources de calcul, un LLM local (ex. modèle OCR, Qwen, via une interface API compatible OpenAI) peut aussi y tourner : rien ne quitte alors votre infrastructure.</p></div>
       <div class="card"><h3>🧑‍💼 L'expert-comptable reste le décideur</h3><p>L'IA propose, jamais n'écrit : chaque ligne issue de l'OCR/LLM est soumise à validation humaine avant d'entrer en comptabilité.</p></div>
       <div class="card"><h3>⚖️ Un équilibre de prix retrouvé entre saisie et jugement</h3><p>La saisie a de la valeur — c'est longtemps ce qui fondait la prestation comptable. Mais une fois automatisée, elle tend à devenir quasi gratuite : la valeur se déplace vers ce que la machine ne sait pas faire, le jugement, le contrôle et le conseil. Flow accompagne ce mouvement : la machine fait la saisie, l'expert-comptable concentre sa prestation sur l'expertise.</p></div>
       <div class="card"><h3>🖧 Multiposte &amp; multi-serveur natifs</h3><p>Flow se déploie où vous voulez : poste unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle — la synchro entre sites ne fait transiter que des blobs chiffrés.</p><p style="margin-top: 0.6rem;"><strong>Vous avez une infrastructure ?</strong> Vous pouvez héberger un serveur local. <strong>Sinon, pas de souci :</strong> Flow vous en propose un, dédié pour vous ou partagé.</p></div>
