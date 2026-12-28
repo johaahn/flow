@@ -85,6 +85,19 @@
     @media (max-width: 720px) { .principle { grid-template-columns: 1fr; } }
     .principle .card h3 { display: flex; align-items: center; gap: 0.5rem; }
 
+    /* ===== Maturity table ===== */
+    table.maturite { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 0.92rem; }
+    table.maturite th, table.maturite td { text-align: left; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); }
+    table.maturite th { background: var(--accent-soft); font-weight: 700; }
+    table.maturite tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+    .badge-draft { background: #fff3cd; color: #8a6d00; }
+    .badge-validation { background: #d3f0ff; color: #0b5c8a; }
+    .badge-stable { background: #d8f5dc; color: #1e7a34; }
+    [data-theme='sombre'] .badge-draft { background: #4a3d12; color: #ffd966; }
+    [data-theme='sombre'] .badge-validation { background: #123a52; color: #7ec8f0; }
+    [data-theme='sombre'] .badge-stable { background: #14401f; color: #7fe09a; }
+
     /* ===== Footer ===== */
     footer {
       text-align: center;
@@ -152,6 +165,48 @@
       <div class="card"><h3>📤 EDI Teledec</h3><p>Transmission des déclarations fiscales en XML généré côté client via la passerelle Teledec ; seul l'accusé de réception est conservé.</p></div>
       <div class="card"><h3>💾 Sauvegarde &amp; restauration</h3><p>Historique chiffré, restauration aveugle et sauvegardes git-like export/import, sans aucun serveur requis.</p></div>
     </div>
+  </section>
+
+  <section class="section">
+    <h2>⚖️ Pourquoi Flow face aux solutions du commerce</h2>
+    <p>Sans les nommer, les logiciels de comptabilité SaaS du marché stockent vos écritures en clair sur les serveurs de l'éditeur. Flow inverse le modèle, sans renoncer à rien côté fonctionnel :</p>
+    <div class="grid">
+      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Chiffrement AES-256-GCM dont la clé est dérivée de votre mot de passe côté client : le serveur ne stocke que des blobs illisibles, même pour l'éditeur de l'instance.</p></div>
+      <div class="card"><h3>✈️ Fonctionnement hors-ligne</h3><p>Toute la comptabilité s'exécute dans le navigateur, même sans connexion. La synchronisation n'est qu'un confort, jamais une dépendance.</p></div>
+      <div class="card"><h3>👁️ Code ouvert et auditable</h3><p>Pas de boîte noire : chaque traitement est lisible et testable — un atout pour la piste d'audit et la responsabilité de l'expert-comptable.</p></div>
+      <div class="card"><h3>🔓 Pas de verrouillage propriétaire</h3><p>Formats ouverts et normalisés (FEC article A.47 A-1 du LPF, XML XSD officiels) : vos données restent exportables et portables à tout moment.</p></div>
+      <div class="card"><h3>🤖 Une IA qui respecte votre confidentialité</h3><p>Proxys OCR/LLM « zéro rétention » (rien n'est stocké côté serveur) et mode LLM local possible : vos pièces ne quittent jamais votre poste si vous le décidez.</p></div>
+      <div class="card"><h3>🧑‍💼 L'expert-comptable reste le décideur</h3><p>L'IA propose, jamais n'écrit : chaque ligne issue de l'OCR/LLM est soumise à validation humaine avant d'entrer en comptabilité.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🧠 Le métier d'expert-comptable à l'ère de l'IA</h2>
+    <p>L'IA ne remplace pas l'expert-comptable : elle déplace son métier de la <strong>saisie</strong> vers le <strong>jugement</strong>. Flow est conçu dans cette optique — l'OCR et le LLM proposent des écritures, l'opérateur valide une à une, et chaque validation alimente un apprentissage qui affine les propositions suivantes. La capture est automatisée ; le contrôle, le lettrage, la liasse fiscale et le conseil restent humains et traçables.</p>
+  </section>
+
+  <section class="section">
+    <h2>📋 Maturité par fonction</h2>
+    <p>Aucune fonction n'est déclarée stable à ce stade : <strong>tout est draft</strong> et la validation se fait par l'exploitation réelle en cabinet. Ce tableau est un état des lieux honnête, pas une promesse de production.</p>
+    <table class="maturite">
+      <thead><tr><th>Fonction</th><th>Maturité</th></tr></thead>
+      <tbody>
+        <tr><td>Saisie et édition des écritures (brouillon → validé)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Grand livre, lettrage, recherche</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Import FEC (texte plat &amp; XML XSD)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Banque : OCR de relevés → écritures proposées à valider</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Documents : pipeline OCR → LLM → brouillons</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Compte de résultat, bilan, plaquette</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>TVA (CA3)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Impôt sur les sociétés (liasses 2050-2059)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Transmission EDI Teledec</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Gestion des devises</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Synchronisation, sauvegarde et restauration chiffrées</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Espace expert-comptable</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Application desktop (Electron) &amp; MCP local</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+      </tbody>
+    </table>
+    <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.8rem;">Légende : 🟡 draft (validation par l'exploitation) · 🔵 en cours de validation · 🟢 stable. Aucun statut « en cours de validation » ou « stable » n'est revendiqué aujourd'hui.</p>
   </section>
 
   <section class="section">
