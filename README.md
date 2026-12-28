@@ -86,6 +86,18 @@ indiqué ci-dessous.
 Légende : 🔴 idée / non started · 🟡 draft (validation par l'exploitation) ·
 🟢 en cours de validation · ✅ stable.
 
+## Business model
+
+La société qui sera créée pour porter Flow se rémunérera sur la **capacité de
+sauvegarde** — le service à valeur sûre et juridiquement solide (coffre-fort
+chiffré, restauration, historique) — ainsi que sur les **dons** de ses
+utilisateurs, et non sur la saisie ou les traitements comptables, qui sont
+gratuits et locaux. Côté évolutions, la tendance est la
+même que pour la saisie comptable : le développement logiciel devient accessible
+à tous, et Flow l'assume — **le code est ouvert et customisable à souhait**.
+Chaque cabinet peut adapter, étendre ou spécialiser l'outil pour ses clients,
+sans dépendre d'un éditeur pour chaque évolution.
+
 ## Architecture
 
 ```
