@@ -43,7 +43,7 @@
       padding: 3.5rem 1.5rem 2.5rem;
       background: linear-gradient(160deg, var(--bg) 0%, var(--accent-soft) 100%);
     }
-    .hero img { width: 64px; height: 64px; margin-bottom: 0.75rem; }
+    
     .hero h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
     .hero p { color: var(--muted); max-width: 560px; margin: 0.5rem auto 0; font-size: 1.05rem; }
     .hero .actions { margin-top: 1.25rem; display: flex; gap: 0.6rem; justify-content: center; }
@@ -129,6 +129,429 @@
     .mk-progress { height: 6px; border-radius: 3px; background: var(--accent-soft); position: relative; overflow: hidden; }
     .mk-progress::after { content:''; position: absolute; left: 0; top: 0; bottom: 0; width: 60%; background: var(--accent); border-radius: 3px; }
 
+
+    /* ===== Visionneuse (la vue complète de l'app s'affiche ici) ===== */
+    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card .info { position: relative; }
+    .card .info h3 { padding-right: 4.6rem; }
+    .card .go {
+      position: absolute; top: 0.85rem; right: 1rem;
+      font-size: 0.7rem; font-weight: 700; color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 999px; padding: 0.1rem 0.5rem;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .card:hover .go, .card:focus-visible .go { opacity: 1; }
+    .viewer {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+    .viewer.open { display: flex; }
+    .browser {
+      background: var(--card); color: var(--fg);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: min(1100px, 100%); max-height: 94vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: lb-in 0.18s ease;
+    }
+    @keyframes lb-in { from { transform: scale(0.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .browser-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 0.5rem 0.8rem; background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .browser-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .browser-bar .dot:nth-child(1) { background: #f87171; }
+    .browser-bar .dot:nth-child(2) { background: #fbbf24; }
+    .browser-bar .dot:nth-child(3) { background: #34d399; }
+    .browser-url {
+      flex: 1; margin: 0 0.5rem; padding: 0.2rem 0.6rem;
+      font-size: 0.75rem; color: var(--muted);
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .browser-close {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 0.85rem; line-height: 1; cursor: pointer;
+    }
+    .browser-close:hover { box-shadow: var(--shadow); }
+    .browser-body { overflow: auto; padding: 1.2rem 1.4rem 1.6rem; background: var(--bg); }
+
+    /* ===== Feuille de style RÉELLE de l'application (app/static/css/style.css),
+           scopée sous .browser-body pour un rendu identique dans la visionneuse ===== */
+.browser-body {
+  --bg: #f6f7f9;
+  --fg: #1a1a2e;
+  --accent: #3b5bdb;
+  --ok: #2b8a3e;
+  --err: #c92a2a;
+  --card: #ffffff;
+  --border: #dee2e6;
+}
+.browser-body * { box-sizing: border-box; }
+.browser-body .skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 100;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 6px 6px;
+  transition: top 0.15s ease;
+}
+.browser-body .skip-link:focus { top: 0; }
+.browser-body .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.browser-body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+.browser-body:has(.login-main) {
+  background: linear-gradient(160deg, var(--bg) 0%, #e8ecf5 100%);
+}
+[data-theme='sombre'] .browser-body:has(.login-main) {
+  background: linear-gradient(160deg, #14161c 0%, #1a1f2e 100%);
+}
+.browser-body .login-main {
+  max-width: 380px;
+  margin: 8vh auto;
+  background: var(--card);
+  padding: 2rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.browser-body form { display: flex; flex-direction: column; gap: 0.6rem; }
+.browser-body label { font-weight: 600; font-size: 0.9rem; }
+.browser-body input, .browser-body select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.browser-body button {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.browser-body button:hover { filter: brightness(1.1); }
+.browser-body .login-actions { display: flex; gap: 0.5rem; }
+.browser-body .login-actions button[type="button"] { background: #868e96; }
+.browser-body #message { min-height: 1.2em; }
+.browser-body #message[data-state="ok"] { color: var(--ok); }
+.browser-body #message[data-state="error"] { color: var(--err); }
+.browser-body #fec-result { margin-top: 1rem; }
+.browser-body #fec-result[data-state="ok"] { color: var(--ok); }
+.browser-body #fec-result[data-state="error"] { color: var(--err); }
+.browser-body #fec-result ul { margin-top: 0.5rem; }
+.browser-body .app-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.browser-body .app-header h1 { font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+.browser-body .app-header .brand-icon { display: block; border-radius: 6px; }
+.browser-body .header-status { display: flex; align-items: center; gap: 0.4rem; }
+.browser-body .user-label { margin-left: auto; font-size: 0.9rem; color: #555; }
+.browser-body .badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.browser-body .badge-online { background: #d3f9d8; color: var(--ok); }
+.browser-body .badge-offline { background: #ffe3e3; color: var(--err); }
+.browser-body .badge-conflict { background: #ffe3e3; color: var(--err); }
+.browser-body .conflict-banner {
+  margin: 0.75rem 1.5rem 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--err);
+  border-radius: 6px;
+  background: #ffe3e3;
+  color: var(--err);
+  font-weight: 600;
+}
+.browser-body .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0 1.5rem; background: var(--card); border-bottom: 1px solid var(--border); }
+.browser-body .tab {
+  background: none;
+  color: var(--fg);
+  border-radius: 6px 6px 0 0;
+  padding: 0.6rem 1rem;
+}
+.browser-body .tab.active { background: var(--bg); font-weight: 700; }
+.browser-body .tab-dropdown { position: relative; }
+.browser-body .tab-more { white-space: nowrap; }
+.browser-body .tab-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 0.3rem;
+  gap: 0.15rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.browser-body .tab-dropdown-menu.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.browser-body .tab-dropdown-menu .tab {
+  border-radius: 6px;
+  text-align: left;
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+}
+.browser-body .tab-dropdown-menu .tab.active { background: var(--accent); color: #fff; }
+[data-theme='sombre'] .browser-body .tab-dropdown-menu { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.browser-body main { padding: 1.5rem; max-width: 960px; margin: 0 auto; }
+.browser-body section h2 { margin-top: 1.5rem; }
+.browser-body .form-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.browser-body .form-row label { min-width: 80px; }
+.browser-body .form-row input, .browser-body .form-row select { flex: 1; }
+.browser-body table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--card); }
+.browser-body th, .browser-body td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); }
+.browser-body th { background: #f1f3f5; }
+.browser-body .table-scroll { max-height: 70vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 1rem; }
+.browser-body .table-scroll table { margin-top: 0; }
+.browser-body .table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: 0 1px 0 var(--border);
+}
+.browser-body tr.empty-row td { text-align: center; font-style: italic; color: #555; padding: 1rem; }
+[data-theme='sombre'] .browser-body tr.empty-row td { color: #aab2c5; }
+.browser-body /* EF-31 : pagination de la liste des écritures */
+.pagination { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+.browser-body .pagination button:disabled { opacity: 0.5; cursor: default; }
+.browser-body #ecritures-table thead th[data-sort] { cursor: pointer; user-select: none; }
+.browser-body #ecritures-table thead th[data-sort]:hover { background: #e7f0ff; }
+[data-theme='sombre'] .browser-body #ecritures-table thead th[data-sort]:hover { background: #2a3350; }
+.browser-body /* EF-31 : formulaire de saisie en grille compacte */
+#ecriture-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); column-gap: 1rem; }
+.browser-body #ecriture-form .form-error, .browser-body #ecriture-form button[type="submit"] { grid-column: 1 / -1; justify-self: start; }
+.browser-body ul { list-style: none; padding: 0; }
+.browser-body ul li {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.browser-body ul li button { font-size: 0.85rem; padding: 0.3rem 0.7rem; }
+.browser-body /* EF-4 : barre de filtres */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.7rem;
+}
+.browser-body .filter-bar label { min-width: 0; }
+.browser-body .filter-bar input, .browser-body .filter-bar select { flex: 0 1 160px; }
+.browser-body /* EF-5 : autocomplétion */
+.autocomplete-list {
+  position: absolute;
+  z-index: 20;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  max-height: 8 * 2rem;
+  overflow-y: auto;
+  min-width: 220px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.browser-body .autocomplete-list li { padding: 0.4rem 0.6rem; cursor: pointer; display: block; }
+.browser-body .autocomplete-list li.active, .browser-body .autocomplete-list li:hover { background: #e7f0ff; }
+.browser-body /* EF-9 : grille éditable */
+table:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.browser-body td.editable { cursor: cell; }
+.browser-body td.editable:hover { background: #eef3ff; }
+.browser-body td.editing { padding: 0.1rem; }
+.browser-body td.editing input, .browser-body td.editing select { width: 100%; padding: 0.3rem 0.4rem; }
+.browser-body td.cell-focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.browser-body input.cell-error, .browser-body select.cell-error { border-color: var(--err); outline: 2px solid var(--err); }
+.browser-body /* EF-15 : thème sombre (contraste conforme WCAG 2.2 SC 1.4.3) */
+[data-theme='sombre'] {
+  --bg: #14161c;
+  --fg: #e8eaf0;
+  --accent: #7aa2ff;
+  --ok: #4ade80;
+  --err: #f87171;
+  --card: #1e2230;
+  --border: #333a4d;
+}
+[data-theme='sombre'] .browser-body input, [data-theme='sombre'] .browser-body select {
+  background: #262b3a;
+  color: var(--fg);
+  border-color: var(--border);
+}
+[data-theme='sombre'] .browser-body th { background: #262b3a; }
+[data-theme='sombre'] .browser-body .user-label, [data-theme='sombre'] .browser-body .hint { color: #aab2c5; }
+[data-theme='sombre'] .browser-body .badge-online { background: #14532d; color: #4ade80; }
+[data-theme='sombre'] .browser-body .badge-offline { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .browser-body .badge-conflict { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .browser-body .conflict-banner { background: #5b1f1f; color: #f87171; }
+[data-theme='sombre'] .browser-body .login-actions button[type="button"] { background: #4b5568; }
+[data-theme='sombre'] .browser-body button { color: #14161c; }
+[data-theme='sombre'] .browser-body td.editable:hover { background: #2a3350; }
+[data-theme='sombre'] .browser-body .autocomplete-list li.active, [data-theme='sombre'] .browser-body .autocomplete-list li:hover { background: #2a3350; }
+.browser-body .form-error { color: var(--err); min-height: 1.2em; margin: 0.2rem 0; font-size: 0.9rem; }
+.browser-body .hint { color: #555; font-size: 0.85rem; }
+.browser-body kbd {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--card);
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.75;
+  margin-left: 0.3rem;
+}
+[data-theme='sombre'] .browser-body kbd { background: #262b3a; }
+.browser-body /* EF-13/EF-14 : sous-sections Traitement et liste des documents */
+.sub-tabs { margin-bottom: 1rem; }
+.browser-body .sub-panel h3 { margin-top: 0.5rem; }
+.browser-body .doc-list li a { margin-right: 0.5rem; color: var(--accent); }
+.browser-body .cerfa-msg { font-size: 0.85rem; color: var(--ok); }
+.browser-body /* EF-17 : zone de dépôt de PDF */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 1.2rem;
+  text-align: center;
+  color: #555;
+  margin: 0.8rem 0;
+  background: var(--card);
+}
+[data-theme='sombre'] .browser-body .dropzone { color: #aab2c5; }
+.browser-body .dropzone.dragover { border-color: var(--accent); background: #e7f0ff; }
+[data-theme='sombre'] .browser-body .dropzone.dragover { background: #2a3350; }
+.browser-body /* Liasse fiscale éditable + exercices */
+#liasse-edit-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+.browser-body #liasse-edit-table th, .browser-body #liasse-edit-table td { border: 1px solid var(--border); padding: 0.3rem 0.5rem; text-align: left; }
+.browser-body #liasse-edit-table th { background: var(--card); font-weight: 600; }
+.browser-body #liasse-edit-table .case-code { font-family: monospace; font-weight: 700; white-space: nowrap; }
+.browser-body #liasse-edit-table .montant-input { width: 9rem; text-align: right; font-variant-numeric: tabular-nums; }
+.browser-body #exercice-bandeau { font-weight: 600; margin-bottom: 0.5rem; }
+.browser-body #exercices-list li { margin: 0.2rem 0; }
+.browser-body /* EF-32/IMP-7 : groupe de lignes (facture) non équilibré -> surligné */
+tr.groupe-desequilibre td { background: var(--err-bg, #fdecea); outline: 1px solid var(--err); }
+[data-theme='sombre'] .browser-body tr.groupe-desequilibre td { background: rgba(255, 90, 90, 0.18); }
+.browser-body /* EF-35 : facture/ligne non validée -> surlignée en rouge */
+tr.ligne-non-validee td { background: #fff4f4; color: var(--err); }
+[data-theme='sombre'] .browser-body tr.ligne-non-validee td { background: rgba(255, 90, 90, 0.10); }
+.browser-body /* Lien facture -> vue Écritures : lignes liées à la facture surlignées */
+tr.ecriture-liee td { outline: 2px solid var(--accent, #2563eb); background: rgba(37, 99, 235, 0.08); }
+.browser-body /* EF-46 : spinner animé sur les boutons en cours de tâche longue */
+button.busy::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.45em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: flow-spin 0.8s linear infinite;
+}
+.browser-body to { transform: rotate(360deg); }
+.browser-body /* EF-47 : badge « serveur en avance » et fusion en cours */
+.badge-warn { background: #b45309; color: #fff; }
+.browser-body .badge-sync { background: #1d4ed8; color: #fff; }
+.browser-body /* EF-49 v2.93 — mode avancé : cases surchargées et cases auto non éditables */
+tr.liasse-surchargée td { background: #fff3cd; }
+.browser-body td.liasse-auto { color: #666; font-style: italic; }
+.browser-body td.col-n1 { color: #555; font-size: 0.9em; }
+.browser-body td.liasse-delta { color: #b45309; font-weight: 600; }
+.browser-body /* UI-1 : sticky header sombre */
+[data-theme='sombre'] .table-scroll thead th { box-shadow: 0 1px 0 var(--border); }
+.browser-body /* UI-2 : skeletons de chargement */
+.skeleton {
+  display: block;
+  height: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--border) 25%, var(--card) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  margin-bottom: 0.5rem;
+}
+.browser-body .skeleton.w-40 { width: 40%; }
+.browser-body .skeleton.w-60 { width: 60%; }
+.browser-body .skeleton.w-80 { width: 80%; }
+.browser-body .skeleton.h-2 { height: 2rem; }
+[data-theme='sombre'] .browser-body .skeleton {
+  background: linear-gradient(90deg, #262b3a 25%, #333a4d 50%, #262b3a 75%);
+  background-size: 200% 100%;
+}
+.browser-body 0% { background-position: 200% 0; }
+.browser-body 100% { background-position: -200% 0; }
+.browser-body /* UI-3 : header réorganisé */
+.app-header { flex-wrap: wrap; row-gap: 0.4rem; }
+.browser-body .header-status { order: 3; flex-basis: 100%; padding-top: 0.3rem; border-top: 1px solid var(--border); }
+.browser-body .header-actions { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.browser-body /* UI-4 : page de connexion améliorée */
+.login-main {
+  max-width: 400px;
+  margin: 10vh auto;
+  background: var(--card);
+  padding: 2.5rem 2rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+[data-theme='sombre'] .browser-body .login-main { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
+.browser-body .login-main h1 { font-size: 1.5rem; margin-top: 0; margin-bottom: 1.5rem; text-align: center; }
+.browser-body .login-logo { display: block; margin: 0 auto 1rem; }
+.browser-body .login-hero { display: block; width: 100%; height: auto; margin: 0 auto 1.25rem; }
+.browser-body .login-main input { font-size: 1rem; padding: 0.65rem 0.75rem; }
+.browser-body .login-main button { padding: 0.65rem 1.2rem; font-weight: 600; }
+.browser-body .login-main .login-actions { margin-top: 0.3rem; }
+.browser-body .login-main #message { text-align: center; }
+.browser-body #powens-webview-overlay:not([hidden]) { display: flex; }
+
     /* ===== Footer ===== */
     footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
   </style>
@@ -136,9 +559,15 @@
 <body>
 
 <header class="hero">
-  <img src="../app/static/img/icon.svg" alt="Flow" />
+  <svg viewBox="0 0 512 512" role="img" aria-label="Icône Flow" style="width:64px;height:64px;margin-bottom:0.75rem">
+    <rect x="16" y="16" width="480" height="480" rx="110" fill="#3b5bdb"/>
+    <path d="M256 80 L392 130 V256 C392 342 334 404 256 432 C178 404 120 342 120 256 V130 Z"
+          fill="none" stroke="#ffffff" stroke-width="26" stroke-linejoin="round"/>
+    <circle cx="256" cy="164" r="16" fill="#3b5bdb" stroke="#ffffff" stroke-width="10"/>
+    <rect x="249" y="170" width="14" height="28" rx="7" fill="#ffffff"/>
+  </svg>
   <h1>Flow — Galerie des vues</h1>
-  <p>Logiciel de comptabilité intelligent zero-knowledge pour les entreprises françaises. Toutes les vues de l'application, du login à la liasse fiscale.</p>
+  <p>Logiciel de comptabilité intelligent zero-knowledge pour les entreprises françaises. Cliquez sur une carte : la <strong>vue complète</strong> s'affiche ici, avec le même rendu que l'application et des données de démonstration éditables.</p>
   <div class="actions">
     <button id="btn-theme" type="button">🌙 Thème sombre</button>
     <button onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Haut de page</button>
@@ -150,9 +579,9 @@
   <!-- ===== Authentification ===== -->
   <section class="category">
     <h2>🔐 Authentification <span class="count">1 vue</span></h2>
-    <p>Page de connexion zero-knowledge : la clé AES est dérivée du mot de passe côté client, le serveur ne voit jamais les données en clair.</p>
+    <p>Page de connexion zero-knowledge : mot de passe ou certificat client — la clé AES est dérivée côté client, le serveur ne voit jamais les données en clair.</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="page:login" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-login">
@@ -165,8 +594,8 @@
         </div>
         <div class="info">
           <h3>Page de connexion</h3>
-          <p>Formulaire email + mot de passe. La clé de chiffrement AES-256-GCM est dérivée via PBKDF2 (100k itérations) depuis le mot de passe.</p>
-          <span class="tag">login.html</span>
+          <p>Deux méthodes : email + mot de passe, ou certificat client (.p12 / PKI du poste). La clé AES-256-GCM est dérivée du mot de passe via PBKDF2-SHA256 (100 000 itérations), côté client.</p>
+          
         </div>
       </div>
     </div>
@@ -177,7 +606,7 @@
     <h2>📒 Écritures & Comptabilité <span class="count">4 vues</span></h2>
     <p>Saisie, édition en grille, filtrage, tri et pagination des écritures comptables. Édition par cellule, raccourcis clavier, undo.</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="panel-ecritures" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-bar"><div class="mk-dot"></div><div class="mk-line" style="width:60px"></div></div>
@@ -193,11 +622,11 @@
         <div class="info">
           <h3>Écritures — liste & grille éditable</h3>
           <p>Tableau des écritures avec édition par cellule (clic), tri par en-tête, pagination, filtres journal/compte/montant/état, export CSV.</p>
-          <span class="tag">panel-ecritures</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-ecritures-form" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="gap:5px">
@@ -213,11 +642,11 @@
         <div class="info">
           <h3>Écritures — formulaire de saisie</h3>
           <p>Formulaire en grille compacte : date, exercice, journal, compte, libellé, débit/crédit, état. Raccourcis Ctrl+Entrée, Ctrl+D, Échap.</p>
-          <span class="tag">#ecriture-form</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-comptes" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -231,11 +660,11 @@
         <div class="info">
           <h3>Comptes (PCG)</h3>
           <p>Gestion du plan comptable : ajout, édition inline des numéros et libellés de comptes. Undo par Ctrl+Z.</p>
-          <span class="tag">panel-comptes</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-exercices" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -248,7 +677,7 @@
         <div class="info">
           <h3>Exercices</h3>
           <p>Définition des exercices comptables par dates de début/fin. Les écritures sont contraintes par les bornes de l'exercice.</p>
-          <span class="tag">panel-exercices</span>
+          
         </div>
       </div>
     </div>
@@ -259,7 +688,7 @@
     <h2>📊 Traitements fiscaux <span class="count">7 vues</span></h2>
     <p>Bilan, compte de résultat, IS, TVA, CFE/CVAE, paie/DSN, recouvrement et liasse fiscale — tous calculés côté client.</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="sub-bilan" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-split">
@@ -277,11 +706,11 @@
         <div class="info">
           <h3>Bilan & Grand livre</h3>
           <p>Soldes par compte et par tiers, grand livre, compte de résultat, plaquette et annexe — export XML/PDF.</p>
-          <span class="tag">sous-panel bilan</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-is" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -296,11 +725,11 @@
         <div class="info">
           <h3>Impôt sur les sociétés (IS)</h3>
           <p>Calcul de l'IS à partir des écritures. Skeletons de chargement pendant le calcul.</p>
-          <span class="tag">sous-panel is</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-tva" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -316,11 +745,11 @@
         <div class="info">
           <h3>TVA & CA3</h3>
           <p>Déclaration CA3 (3310-CA3) mensuelle ou trimestrielle, calcul automatique ou saisie manuelle, transmission EDI.</p>
-          <span class="tag">sous-panel tva</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-cfe" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -335,11 +764,11 @@
         <div class="info">
           <h3>CFE (1447) & CVAE (1335)</h3>
           <p>Calcul de la CFE et CVAE par exercice avec taux personnalisable. Export XML et transmission EDI.</p>
-          <span class="tag">sous-panel cfe</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-paie" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -354,11 +783,11 @@
         <div class="info">
           <h3>Paie simplifiée & DSN</h3>
           <p>Calcul de bulletin de paie simplifié (brut → net), génération des écritures comptables et XML DSN.</p>
-          <span class="tag">sous-panel paie</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-recouvrement" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -371,11 +800,11 @@
         <div class="info">
           <h3>Recouvrement clients (411*)</h3>
           <p>Échéancier de recouvrement avec délai de paiement, lettres de relance PDF, statut par facture.</p>
-          <span class="tag">sous-panel recouvrement</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-liasse" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -390,7 +819,7 @@
         <div class="info">
           <h3>Liasse fiscale éditable</h3>
           <p>Tableau des cases de la liasse fiscale avec montants éditables, sauvegarde, génération XML et transmission EDI Teledec. Gestion des exercices et clôture.</p>
-          <span class="tag">sous-panel liasse</span>
+          
         </div>
       </div>
     </div>
@@ -398,10 +827,10 @@
 
   <!-- ===== Banque & Documents ===== -->
   <section class="category">
-    <h2>🏦 Banque & Documents <span class="count">5 vues</span></h2>
-    <p>OCR de relevés bancaires et factures, lettrage, rapprochement, récupération Open Banking (Powens) et factures électroniques (SuperPDP/Facture-X).</p>
+    <h2>🏦 Banque & Documents <span class="count">6 vues</span></h2>
+    <p>OCR de relevés bancaires et factures, lettrage, rapprochement, récupération Open Banking (Powens), factures électroniques (SuperPDP/Facture-X) et imports.</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="sub-banque" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
@@ -414,11 +843,11 @@
         <div class="info">
           <h3>Banque — OCR relevé</h3>
           <p>Dropzone PDF/image → OCR/LLM serveur (zéro rétention) → lignes proposées à valider → lettrage → rapprochement bancaire.</p>
-          <span class="tag">sous-panel banque</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-documents" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -431,11 +860,11 @@
         <div class="info">
           <h3>Documents — pipeline OCR→LLM</h3>
           <p>Multi-upload de PDF/XML/images, classification par type, extraction LLM des lignes comptables proposées en brouillon.</p>
-          <span class="tag">sous-panel documents</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-superpdp" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -450,11 +879,11 @@
         <div class="info">
           <h3>SuperPDP — factures électroniques</h3>
           <p>Récupération des factures achat/vente via API SuperPDP (compte perso ou via Flow), statuts PDP, lignes à valider.</p>
-          <span class="tag">sous-panel superpdp</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-facturex" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
@@ -469,11 +898,11 @@
         <div class="info">
           <h3>Facture-X (XML/PDF)</h3>
           <p>Insertion de factures XML Factur-X/UBL/CII (parse local) ou PDF (OCR serveur). Lignes non validées surlignées en rouge.</p>
-          <span class="tag">sous-panel facturex</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="sub-notefrais" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -486,7 +915,25 @@
         <div class="info">
           <h3>Notes de frais</h3>
           <p>PDF de notes de frais (salarié/gérant/associé) → OCR/LLM → débit charge 6xx + TVA 4456, crédit 421/455.</p>
-          <span class="tag">sous-panel notefrais</span>
+          
+        </div>
+      </div>
+
+      <div class="card" data-vue="sub-imports" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center">
+              <div class="mk-btn gray" style="width:90px"></div>
+              <div class="mk-progress" style="width:80%"></div>
+              <div class="mk-line acc" style="width:50%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Imports (relevés & documents)</h3>
+          <p>Historique des imports de relevés bancaires et de documents traités, avec sessions et relevés mensuels.</p>
+          <span class="tag">#sub-imports</span>
+          <span class="go">Voir la vue</span>
         </div>
       </div>
     </div>
@@ -497,7 +944,7 @@
     <h2>📡 Télédéclarations <span class="count">2 vues</span></h2>
     <p>Cerfa & transmission EDI Teledec, import FEC, avec accusés de réception.</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="panel-cerfa" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -511,11 +958,11 @@
         <div class="info">
           <h3>Cerfa & EDI Teledec</h3>
           <p>Tableau des cerfa disponibles, téléchargement XML, transmission EDI, conversion PDF→XML, accusés de réception.</p>
-          <span class="tag">panel-cerfa</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-fec" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center">
@@ -528,7 +975,7 @@
         <div class="info">
           <h3>Import FEC</h3>
           <p>Import de fichiers FEC (texte 18 champs ou XML XSD) avec barre de progression, dédoublonnage et historique des imports.</p>
-          <span class="tag">panel-fec</span>
+          
         </div>
       </div>
     </div>
@@ -536,10 +983,10 @@
 
   <!-- ===== Gestion & Administration ===== -->
   <section class="category">
-    <h2>⚙️ Gestion & Administration <span class="count">10 vues</span></h2>
-    <p>Propositions, conflits, synchro multi-serveurs, clients, utilisateurs, immobilisations, inventaire, analytique, documents commerciaux, tiers, catalogue.</p>
+    <h2>⚙️ Gestion & Administration <span class="count">11 vues</span></h2>
+    <p>Propositions, conflits, synchro multi-serveurs, clients, utilisateurs, modèles, immobilisations, inventaire, analytique et espace super-admin.</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="panel-propositions" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -552,11 +999,11 @@
         <div class="info">
           <h3>Propositions d'actions</h3>
           <p>Liste des écritures proposées par les traitements (banque, factures, notes de frais, FEC). Validation par l'expert-comptable.</p>
-          <span class="tag">panel-propositions</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-conflits" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -569,11 +1016,11 @@
         <div class="info">
           <h3>Conflits de merge</h3>
           <p>Détection des conflits multi-postes (compte 471), choix de la version à conserver. État « Conflit ».</p>
-          <span class="tag">panel-conflits</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-changes" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -586,11 +1033,11 @@
         <div class="info">
           <h3>Blocs de changement (offline)</h3>
           <p>File d'attente des modifications locales avec clés d'idempotence, envoyées au serveur à la reconnexion.</p>
-          <span class="tag">panel-changes</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-serveurs" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -606,11 +1053,11 @@
         <div class="info">
           <h3>Serveurs de synchro</h3>
           <p>Configuration multi-serveurs zero-knowledge (Electron), vérification de version API, synchro en relais.</p>
-          <span class="tag">panel-serveurs</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-clients" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -622,11 +1069,11 @@
         <div class="info">
           <h3>Clients du cabinet</h3>
           <p>Liste des clients avec SIREN, type de société, taille de la base chiffrée, version de schéma, snapshots.</p>
-          <span class="tag">panel-clients</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-users" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -639,11 +1086,11 @@
         <div class="info">
           <h3>Utilisateurs & rôles</h3>
           <p>Gestion des comptes : comptable, expert-comptable, administrateur, client, salarié. Rôles et droits.</p>
-          <span class="tag">panel-users</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-immobilisations" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -656,11 +1103,11 @@
         <div class="info">
           <h3>Immobilisations</h3>
           <p>Registre des biens amortissables (linéaire/dégressif), tableau d'amortissement, VNC, cessions.</p>
-          <span class="tag">panel-immobilisations</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-inventaire" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -673,11 +1120,11 @@
         <div class="info">
           <h3>Inventaire (clôture)</h3>
           <p>Génération des écritures de clôture : dotations amortissements, dépréciations créances/stocks, provisions.</p>
-          <span class="tag">panel-inventaire</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-analytique" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -690,24 +1137,47 @@
         <div class="info">
           <h3>Comptabilité analytique</h3>
           <p>Sections analytiques (projets, départements), répartition des écritures, balance et CR analytiques, barème kilométrique.</p>
-          <span class="tag">panel-analytique</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      
+
+      <div class="card" data-vue="panel-modeles" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
-              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div><div class="mk-badge" style="background:var(--border)"></div></div>
-              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-form">
+                <div class="mk-field"></div>
+                <div class="mk-field"></div>
+                <div class="mk-btn"></div>
+              </div>
             </div>
           </div>
         </div>
         <div class="info">
-          <h3>Documents commerciaux</h3>
-          <p>Factures émises/reçues, devis, statuts (brouillon, envoyée, payée...), personnalisation PDF (couleurs, police, logo).</p>
-          <span class="tag">panel-documents</span>
+          <h3>Modèles de documents</h3>
+          <p>Modèles personnalisables (factures, devis, lettres de relance) avec variables et mise en page.</p>
+          <span class="tag">#panel-modeles</span>
+          <span class="go">Voir la vue</span>
+        </div>
+      </div>
+      <div class="card" data-vue="page:superadmin" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-bar"><div class="mk-dot"></div><div class="mk-line" style="width:60px"></div></div>
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn gray"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Espace super-admin</h3>
+          <p>Administration globale du serveur : clients, certificats PKI, journal de sécurité, sauvegardes.</p>
+          <span class="tag">/superadmin</span>
+          <span class="go">Voir la vue</span>
         </div>
       </div>
     </div>
@@ -715,10 +1185,10 @@
 
   <!-- ===== Espace client / salarié ===== -->
   <section class="category">
-    <h2>👤 Espace client & salarié <span class="count">4 vues</span></h2>
-    <p>Vues dédiées au dirigeant (dashboard, documents, tiers, catalogue, banque) et au salarié (notes de frais, analytique, messagerie).</p>
+    <h2>👤 Espace client & salarié <span class="count">9 vues</span></h2>
+    <p>Vues dédiées au dirigeant (dashboard, documents, tiers, catalogue, banque, analytique, messagerie) et au salarié (notes de frais).</p>
     <div class="grid">
-      <div class="card">
+      <div class="card" data-vue="panel-dashboard" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -731,11 +1201,11 @@
         <div class="info">
           <h3>Dashboard dirigeant</h3>
           <p>Vue synthétique pour le client dirigeant : indicateurs clés, résumé de l'activité.</p>
-          <span class="tag">panel-dashboard</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-tiers" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -747,11 +1217,11 @@
         <div class="info">
           <h3>Tiers (clients & fournisseurs)</h3>
           <p>Carnet d'adresses clients/fournisseurs avec SIREN, email, IBAN, délai de paiement et compte comptable associé.</p>
-          <span class="tag">panel-tiers</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-catalogue" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -763,11 +1233,11 @@
         <div class="info">
           <h3>Catalogue produits & services</h3>
           <p>Référentiel des prestations et marchandises : prix HT, TVA, unité, stock et seuil d'alerte.</p>
-          <span class="tag">panel-catalogue</span>
+          
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-vue="panel-notefrais-client" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center">
@@ -780,37 +1250,60 @@
         <div class="info">
           <h3>Notes de frais salarié</h3>
           <p>Soumission photo justificatif depuis mobile, liste des notes, approbation par l'expert-comptable.</p>
-          <span class="tag">panel-notefrais-client</span>
+          
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ===== Historique & Messagerie ===== -->
-  <section class="category">
-    <h2>📜 Historique & Divers <span class="count">2 vues</span></h2>
-    <p>Historique des snapshots chiffrés et journal des actions hash-chaîné (style git), messagerie interne.</p>
-    <div class="grid">
-      <div class="card">
+<div class="card" data-vue="panel-documents" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
-              <div class="mk-line acc" style="width:90%"></div>
-              <div class="mk-line" style="width:75%"></div>
-              <div class="mk-line acc" style="width:85%"></div>
-              <div class="mk-line" style="width:60%"></div>
-              <div class="mk-line acc" style="width:70%"></div>
+              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div><div class="mk-badge" style="background:var(--border)"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
             </div>
           </div>
         </div>
         <div class="info">
-          <h3>Historique & Journal hash-chaîné</h3>
-          <p>Snapshots chiffrés du vault (restore à l'aveugle côté serveur) et journal local des actions : hash = SHA1(prev|op|data|ts).</p>
-          <span class="tag">panel-history</span>
+          <h3>Documents commerciaux</h3>
+          <p>Factures émises/reçues, devis, statuts (brouillon, envoyée, payée...), personnalisation PDF (couleurs, police, logo).</p>
+          
         </div>
       </div>
-
-      <div class="card">
+      <div class="card" data-vue="panel-banque" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Banque (espace client)</h3>
+          <p>Consultation des relevés importés et rapprochement bancaire côté client.</p>
+          <span class="tag">#panel-banque</span>
+          <span class="go">Voir la vue</span>
+        </div>
+      </div>
+      <div class="card" data-vue="panel-analytique-client" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Analytique (espace client)</h3>
+          <p>Répartition des écritures par section analytique, vue réservée au dirigeant.</p>
+          <span class="tag">#panel-analytique-client</span>
+          <span class="go">Voir la vue</span>
+        </div>
+      </div>
+      <div class="card" data-vue="panel-messages" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -825,14 +1318,72 @@
         </div>
         <div class="info">
           <h3>Messagerie interne</h3>
-          <p>Échanges entre utilisateurs du cabinet et clients (vue bulles de conversation).</p>
-          <span class="tag">panel-messages</span>
+          <p>Échanges entre utilisateurs du cabinet et clients.</p>
+          <span class="tag">#panel-messages</span>
+          <span class="go">Voir la vue</span>
+        </div>
+      </div>
+      <div class="card" data-vue="panel-notefrais-salarie" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
+              <div class="mk-line acc" style="width:55%"></div>
+              <div class="mk-line" style="width:35%"></div>
+              <div class="mk-btn" style="width:70px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Mes notes de frais (salarié)</h3>
+          <p>Vue unique du rôle salarié : soumission des notes de frais avec justificatifs et suivi des remboursements.</p>
+          <span class="tag">#panel-notefrais-salarie</span>
+          <span class="go">Voir la vue</span>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ===== Historique & Messagerie ===== -->
+  <section class="category">
+    <h2>📜 Historique <span class="count">1 vue</span></h2>
+    <p>Historique des snapshots chiffrés et journal des actions hash-chaîné (style git).</p>
+    <div class="grid">
+      <div class="card" data-vue="panel-history" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-line acc" style="width:90%"></div>
+              <div class="mk-line" style="width:75%"></div>
+              <div class="mk-line acc" style="width:85%"></div>
+              <div class="mk-line" style="width:60%"></div>
+              <div class="mk-line acc" style="width:70%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Historique & Journal hash-chaîné</h3>
+          <p>Snapshots chiffrés du vault (restore à l'aveugle côté serveur) et journal local des actions : hash = SHA1(prev|op|data|ts).</p>
+          
+        </div>
+      </div>
+
+      
+    </div>
+  </section>
+
 </main>
+
+<!-- Visionneuse : la vue complète de l'app s'affiche ici, avec données bidon -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="browser-url" id="viewer-url">flow.local</span>
+      <button class="browser-close" id="viewer-close" type="button" aria-label="Fermer">✕</button>
+    </div>
+    <div class="browser-body" id="viewer-body"></div>
+  </div>
+</div>
 
 <footer>
   <p>Flow — Comptabilité zero-knowledge pour les entreprises françaises · <span id="year"></span></p>
@@ -847,12 +1398,791 @@
     html.dataset.theme = next;
     btnTheme.textContent = next === 'sombre' ? '☀️ Thème clair' : '🌙 Thème sombre';
   });
-  document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('click', () => {
-      card.style.transform = 'scale(0.97)';
-      setTimeout(() => card.style.transform = '', 150);
+
+  /* ============================================================
+     Données de démonstration (bidon) — mêmes formes que les
+     stores IndexedDB de l'application.
+     ============================================================ */
+  const eur = (n) => n === null || n === undefined || n === '' ? '' : Number(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+  const DEMO = {
+    ecritures: [
+      { date: '2026-01-15', journal: 'ACH', compte: '601', libelle: 'Achat marchandises — Fournisseur Démo', commentaire: '', debit: 1200, credit: 0, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-01-15', journal: 'ACH', compte: '401', libelle: 'Achat marchandises — Fournisseur Démo', commentaire: '', debit: 0, credit: 1200, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-02-03', journal: 'VTE', compte: '706', libelle: 'Prestation conseil — Client Démo', commentaire: 'facture F-2026-001', debit: 2400, credit: 0, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-02-03', journal: 'VTE', compte: '445', libelle: 'TVA collectée — Client Démo', commentaire: '', debit: 0, credit: 480, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-02-03', journal: 'VTE', compte: '411', libelle: 'Prestation conseil — Client Démo', commentaire: '', debit: 0, credit: 2880, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-02-10', journal: 'ACH', compte: '623', libelle: 'Campagne publicitaire janvier', commentaire: '', debit: 350, credit: 0, devise: 'EUR', etat: 'brouillon', exercice: '2026' },
+      { date: '2026-02-10', journal: 'ACH', compte: '401', libelle: 'Campagne publicitaire janvier', commentaire: '', debit: 0, credit: 350, devise: 'EUR', etat: 'brouillon', exercice: '2026' },
+      { date: '2026-02-28', journal: 'BQ', compte: '512', libelle: 'Virement Client Démo — F-2026-001', commentaire: '', debit: 2880, credit: 0, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-02-28', journal: 'BQ', compte: '411', libelle: 'Virement Client Démo — F-2026-001', commentaire: '', debit: 0, credit: 2880, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-03-05', journal: 'BQ', compte: '512', libelle: 'Prélèvement charges sociales', commentaire: 'URSSAF', debit: 0, credit: 1450, devise: 'EUR', etat: 'valide', exercice: '2026' },
+      { date: '2026-03-05', journal: 'ACH', compte: '601', libelle: 'Prélèvement charges sociales', commentaire: '', debit: 1450, credit: 0, devise: 'EUR', etat: 'valide', exercice: '2026' },
+    ],
+    comptes: [
+      { numero: '401', libelle: 'Fournisseurs' }, { numero: '411', libelle: 'Clients' },
+      { numero: '445', libelle: 'TVA' }, { numero: '512', libelle: 'Banque' },
+      { numero: '601', libelle: 'Achats de marchandises' }, { numero: '623', libelle: 'Publicité' },
+      { numero: '706', libelle: 'Prestations de services' }, { numero: '707', libelle: 'Ventes de marchandises' },
+    ],
+    exercices: [
+      { date_debut: '2025-01-01', date_fin: '2025-12-31' }, { date_debut: '2026-01-01', date_fin: '2026-12-31' },
+    ],
+    tiers: [
+      { nom: 'Client Démo SARL', type: 'client', siret: '12345678900012', compte_aux: '41100001', email: 'contact@client-demo.fr', delai_paiement_jours: 30 },
+      { nom: 'Fournisseur Démo SAS', type: 'fournisseur', siret: '98765432100021', compte_aux: '40100001', email: 'compta@fournisseur-demo.fr', delai_paiement_jours: 45 },
+    ],
+    catalogue: [
+      { nom: 'Prestation de conseil', type: 'service', prix_ht: 800, tva_taux: 20, unite: 'jour', stock_qty: null },
+      { nom: 'Licence logicielle', type: 'marchandise', prix_ht: 150, tva_taux: 20, unite: 'mois', stock_qty: 25 },
+    ],
+    liasse: [
+      { case: '2050', libelle: 'Résultat comptable (bénéfice)', montant: 730 },
+      { case: '2052', libelle: 'Résultat fiscal', montant: 730 },
+      { case: '2058', libelle: 'Impôt sur les sociétés (15 %)', montant: 110 },
+      { case: '2042', libelle: 'Charges déductibles', montant: 3800 },
+      { case: '2036', libelle: 'Produits imposables', montant: 4530 },
+    ],
+    ca3: [
+      { ligne: '01 — TVA brute', montant: 480 }, { ligne: '08 — TVA déductible', montant: 240 }, { ligne: '15 — TVA nette à payer', montant: 240 },
+    ],
+    factures: [
+      { num: 'F-2026-001', type: 'Facture émise', tiers: 'Client Démo SARL', montant_ttc: 2880, statut: 'payée' },
+      { num: 'F-2026-002', type: 'Facture émise', tiers: 'Client Démo SARL', montant_ttc: 960, statut: 'envoyée' },
+      { num: 'D-2026-003', type: 'Devis', tiers: 'Prospect Exemple', montant_ttc: 4800, statut: 'brouillon' },
+      { num: 'FA-2026-014', type: 'Facture reçue', tiers: 'Fournisseur Démo SAS', montant_ttc: 1200, statut: 'à payer' },
+    ],
+    releves: [
+      { date: '2026-02-28', libelle: 'Virement Client Démo — F-2026-001', debit: 2880, credit: 0, rapproche: 'Oui' },
+      { date: '2026-03-05', libelle: 'Prélèvement URSSAF', debit: 0, credit: 1450, rapproche: 'Oui' },
+      { date: '2026-03-07', libelle: 'CB_AMAZON.FR', debit: 0, credit: 89.90, rapproche: 'Non' },
+    ],
+    documents: [
+      { fichier: 'facture_fournisseur.pdf', type: 'Facture', lignes: 3, statut: 'proposé' },
+      { fichier: 'releve_fevrier.pdf', type: 'Relevé bancaire', lignes: 12, statut: 'validé' },
+      { fichier: 'notefrais_mars.pdf', type: 'Note de frais', lignes: 2, statut: 'brouillon' },
+    ],
+    superpdp: [
+      { ref: 'PDP-8841', sens: 'Achat', tiers: 'Fournisseur Démo SAS', montant: 350, statut: 'reçue' },
+      { ref: 'PDP-8842', sens: 'Vente', tiers: 'Client Démo SARL', montant: 2880, statut: 'émise' },
+    ],
+    notefrais: [
+      { salarie: 'J. Martin', date: '2026-03-04', motif: 'Déjeuner client', montant_ttc: 42.50, statut: 'approuvée' },
+      { salarie: 'J. Martin', date: '2026-03-11', motif: 'Taxi aéroport', montant_ttc: 38.00, statut: 'en attente' },
+    ],
+    imports: [
+      { date: '2026-03-07', fichier: 'releve_fevrier.pdf', type: 'Relevé bancaire', lignes: 12, statut: 'terminé' },
+      { date: '2026-03-02', fichier: 'factures_achat.xml', type: 'Factur-X', lignes: 5, statut: 'terminé' },
+    ],
+    cerfa: [
+      { cerfa: '2050-2059', nom: 'Liasse fiscale (IS)', periode: '2025', statut: 'transmis', ar: 'Oui' },
+      { cerfa: '3310-CA3', nom: 'TVA mensuelle', periode: '02/2026', statut: 'brouillon', ar: '—' },
+      { cerfa: '1447', nom: 'CFE', periode: '2026', statut: 'à préparer', ar: '—' },
+    ],
+    propositions: [
+      { source: 'Relevé bancaire', action: '2 écritures proposées', detail: 'Virement Client Démo + prélèvement URSSAF', statut: 'à valider' },
+      { source: 'Facture fournisseur', action: '1 écriture proposée', detail: 'Achat marchandises 601 / 401', statut: 'validée' },
+    ],
+    conflits: [
+      { id: '#12', champ: 'libellé', version_a: 'Facture F-2026-001 (poste 1)', version_b: 'Facture F-2026-001 (poste 2)', statut: 'conflit' },
+    ],
+    changes: [
+      { cle: 'ins:ecriture:42', op: 'insert_ecriture', detail: 'Campagne publicitaire janvier', etat: 'en attente' },
+      { cle: 'upd:compte:7', op: 'update_compte', detail: 'Libellé compte 623', etat: 'en attente' },
+    ],
+    serveurs: [
+      { url: 'https://flow1.exemple.fr', version: '1.4.2', statut: 'OK' },
+      { url: 'https://flow2.exemple.fr', version: '1.4.2', statut: 'OK' },
+    ],
+    clientsCabinet: [
+      { societe: 'Client Démo SARL', siren: '123456789', taille: '42 Ko', schema: 'v13', snapshots: 12 },
+      { societe: 'Exemple & Fils SAS', siren: '555666777', taille: '128 Ko', schema: 'v13', snapshots: 30 },
+    ],
+    users: [
+      { username: 'expert@flow.fr', role: 'expert-comptable', statut: 'actif' },
+      { username: 'comptable@flow.fr', role: 'comptable', statut: 'actif' },
+      { username: 'client@client-demo.fr', role: 'client', statut: 'actif' },
+      { username: 'salarie@client-demo.fr', role: 'salarié', statut: 'invité' },
+    ],
+    modeles: [
+      { nom: 'Facture standard', usage: 'Factures émises', modifie_le: '2026-01-12' },
+      { nom: 'Devis prestation', usage: 'Devis', modifie_le: '2026-01-28' },
+      { nom: 'Lettre de relance', usage: 'Recouvrement', modifie_le: '2026-02-03' },
+    ],
+    immos: [
+      { designation: 'Ordinateur portable', date_acquisition: '2026-01-10', valeur_origine: 1500, duree_annees: 3, mode: 'linéaire', vnc: 1375 },
+    ],
+    inventaire: [
+      { etape: 'Dotations aux amortissements', montant: 125, statut: 'générée' },
+      { etape: 'Dépréciation créances clients', montant: 0, statut: 'aucune' },
+      { etape: 'Provisions pour risques', montant: 500, statut: 'proposée' },
+    ],
+    sections: [
+      { section: 'PROJET-A', libelle: 'Mission conseil Client Démo', montant: 2400 },
+      { section: 'DEPT-COM', libelle: 'Communication', montant: 350 },
+    ],
+    recouvrement: [
+      { facture: 'F-2026-002', client: 'Client Démo SARL', echeance: '2026-04-05', montant: 960, statut: 'en cours' },
+      { facture: 'F-2025-098', client: 'Client Démo SARL', echeance: '2026-02-12', montant: 1440, statut: 'relancée' },
+    ],
+    paie: [
+      { ligne: 'Salaire brut', montant: 3200 }, { ligne: 'Cotisations salariales', montant: -704 }, { ligne: 'Net à payer', montant: 2496 },
+    ],
+    bilan: [
+      { compte: '2183', libelle: 'Ordinateur portable', debit: 1500, credit: 0 },
+      { compte: '28183', libelle: 'Amortissements', debit: 0, credit: 125 },
+      { compte: '411', libelle: 'Clients', debit: 0, credit: 960 },
+      { compte: '512', libelle: 'Banque', debit: 1430, credit: 0 },
+    ],
+    is: [
+      { ligne: 'Résultat avant impôt', montant: 730 }, { ligne: 'IS à 15 %', montant: 110 }, { ligne: 'Résultat net', montant: 620 },
+    ],
+    cfe: [
+      { ligne: 'CFE (1447) — base × taux 5,2 %', montant: 312 }, { ligne: 'CVAE (1335) — valeur ajoutée', montant: 1240 },
+    ],
+    history: [
+      { hash: 'a3f9c1…', op: 'insert_ecriture', detail: 'Écriture #42 — campagne publicitaire', ts: '2026-03-07 14:22' },
+      { hash: '9b21de…', op: 'snapshot', detail: 'Snapshot chiffré du vault (12 Ko)', ts: '2026-03-01 08:00' },
+      { hash: '77aa04…', op: 'update_compte', detail: 'Compte 623 — libellé', ts: '2026-02-28 17:45' },
+    ],
+    messages: [
+      { from_role: 'expert', body: 'Bonjour, vos écritures de janvier et février sont validées — pensez à la déclaration de TVA de mars.', ts: '2026-03-06 09:12', lu: true },
+      { from_role: 'client', body: 'Merci ! La facture F-2026-001 est réglée par virement.', ts: '2026-03-06 09:20', lu: false },
+      { from_role: 'expert', body: 'Parfait, je la marque comme payée.', ts: '2026-03-06 09:21', lu: true },
+    ],
+  };
+
+  /* ============================================================
+     Grille éditable — même comportement que app/static/js/grid.js
+     (clic cellule -> édition, Entrée valide et descend, Tab décale,
+     Échap annule, flèches déplacent la cellule active).
+     ============================================================ */
+  function renderEditableGrid(tbody, columns, rows, opts = {}) {
+    const focus = { row: 0, col: 0 };
+    let editing = null;
+    const cellText = (col, row) => col.format ? col.format(row[col.key], row) : (row[col.key] ?? '');
+
+    function makeEditor(col, row) {
+      if (col.type === 'select') {
+        const sel = document.createElement('select');
+        for (const o of col.options) {
+          const opt = document.createElement('option');
+          opt.value = o.value; opt.textContent = o.label;
+          if (String(o.value) === String(row[col.key])) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        return sel;
+      }
+      const input = document.createElement('input');
+      input.type = col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text';
+      if (col.type === 'number') { input.step = '0.01'; input.min = '0'; }
+      input.value = (col.type === 'number' || col.type === 'date') ? (row[col.key] ?? '') : (col.format ? col.format(row[col.key], row) : (row[col.key] ?? ''));
+      return input;
+    }
+    function readEditor(col, editor) {
+      const raw = editor.value;
+      if (col.type === 'number') {
+        if (raw !== '' && Number.isNaN(Number(raw))) throw new Error('nombre invalide');
+        return Number(raw);
+      }
+      return raw;
+    }
+    function commit() {
+      if (!editing) return true;
+      const { col, editor, row } = editing;
+      try {
+        const value = readEditor(col, editor);
+        if (col.validate) { const err = col.validate(value, row); if (err) throw new Error(err); }
+        editing = null;
+        row[col.key] = value;
+        opts.onCommit && opts.onCommit(row, col.key, value);
+        render();
+        return true;
+      } catch (e) {
+        editor.classList.add('cell-error');
+        editor.title = e.message;
+        return false;
+      }
+    }
+    function cancel() { editing = null; render(); }
+    function startEdit(r, c) {
+      if (editing && !commit()) return;
+      const tr = tbody.children[r];
+      if (!tr) return;
+      const td = tr.children[c];
+      const col = columns[c];
+      const row = rows[r];
+      if (!col.editable) return;
+      const editor = makeEditor(col, row);
+      td.innerHTML = '';
+      td.appendChild(editor);
+      td.classList.add('editing');
+      editing = { tr, col, editor, row };
+      focus.row = r; focus.col = c;
+      editor.focus();
+      if (editor.select) editor.select();
+    }
+    function move(dr, dc) {
+      if (editing && !commit()) return;
+      focus.row = Math.max(0, Math.min(rows.length - 1, focus.row + dr));
+      focus.col = Math.max(0, Math.min(columns.length - 1, focus.col + dc));
+      highlight();
+    }
+    function highlight() {
+      [...tbody.children].forEach((tr, r) => {
+        [...tr.children].forEach((td, c) => {
+          td.classList.toggle('cell-focus', r === focus.row && c === focus.col && !editing);
+        });
+      });
+    }
+    function render() {
+      tbody.innerHTML = '';
+      if (rows.length === 0) {
+        const tr = document.createElement('tr');
+        tr.className = 'empty-row';
+        const td = document.createElement('td');
+        td.colSpan = columns.length;
+        td.textContent = opts.emptyLabel || 'Aucun élément à afficher.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      rows.forEach((row, r) => {
+        const tr = document.createElement('tr');
+        columns.forEach((col, c) => {
+          const td = document.createElement('td');
+          if (col.type === 'delete') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Supprimer';
+            btn.addEventListener('click', () => { rows.splice(r, 1); opts.onDelete && opts.onDelete(row); render(); });
+            td.appendChild(btn);
+          } else {
+            td.textContent = cellText(col, row);
+            if (col.editable) td.classList.add('editable');
+            td.addEventListener('click', () => startEdit(r, c));
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      highlight();
+    }
+    tbody.closest('table').addEventListener('keydown', (ev) => {
+      if (editing) {
+        if (ev.key === 'Enter') { ev.preventDefault(); if (commit()) move(1, 0); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); cancel(); }
+        else if (ev.key === 'Tab') { ev.preventDefault(); if (commit()) move(0, ev.shiftKey ? -1 : 1); }
+        return;
+      }
+      if (ev.key === 'Enter') { ev.preventDefault(); startEdit(focus.row, focus.col); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); move(1, 0); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); move(-1, 0); }
+      else if (ev.key === 'ArrowRight' || ev.key === 'Tab') { ev.preventDefault(); move(0, 1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); move(0, -1); }
+    });
+    render();
+  }
+
+  /* ============================================================
+     Vues complètes — markup identique à app/templates/index.html
+     (mêmes sections, mêmes classes, mêmes id) + données bidon.
+     ============================================================ */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ETATS = [
+    { value: 'brouillon', label: 'Brouillon' }, { value: 'valide', label: 'Validé' },
+    { value: 'erreur', label: 'Erreur' }, { value: 'conflit', label: 'Conflit' },
+  ];
+  const SUB_TABS = ['bilan', 'is', 'tva', 'cfe', 'paie', 'recouvrement', 'liasse', 'banque', 'documents', 'superpdp', 'facturex', 'notefrais', 'imports'];
+  const SUB_LABELS = { bilan: 'Bilan', is: 'IS', tva: 'TVA', cfe: 'CFE/CVAE', paie: 'Paie/DSN', recouvrement: 'Recouvrement', liasse: 'Liasse fiscale', banque: 'Banque', documents: 'Documents', superpdp: 'SuperPDP', facturex: 'Facture-X', notefrais: 'Notes de frais', imports: 'Imports' };
+  const subTabsNav = (active) => `<nav class="tabs sub-tabs" role="tablist">${SUB_TABS.map((s) => `<button type="button" class="tab sub-tab ${s === active ? 'active' : ''}" data-sub="${s}">${SUB_LABELS[s]}</button>`).join('')}</nav>`;
+  const tableShell = (id, headCells, gridKey) => `<div class="table-scroll"><table id="${id}" tabindex="0"><thead><tr>${headCells.map((h) => `<th${h.sort ? ' data-sort="1"' : ''}>${esc(h.label)}</th>`).join('')}</tr></thead><tbody data-grid="${gridKey}"></tbody></table></div>`;
+  const filterBarEcritures = `<div class="filter-bar">
+      <label for="flt-journal">Journal</label><input id="flt-journal" type="text" placeholder="Tous" />
+      <label for="flt-compte">Compte</label><input id="flt-compte" type="text" placeholder="Tous" />
+      <label for="flt-montant-min">Montant min</label><input id="flt-montant-min" type="number" step="0.01" min="0" />
+      <label for="flt-montant-max">Montant max</label><input id="flt-montant-max" type="number" step="0.01" min="0" />
+      <label for="flt-etat">État</label><select id="flt-etat"><option value="">Tous</option>${ETATS.map((e) => `<option value="${e.value}">${e.label}</option>`).join('')}</select>
+      <button id="btn-flt-reset" type="button">Réinitialiser</button>
+      <button id="btn-export-csv" type="button">Exporter CSV</button>
+    </div>`;
+  const ecritureForm = `<h2>Nouvelle écriture</h2>
+    <form id="ecriture-form">
+      <div class="form-row"><label for="f-date">Date</label><input id="f-date" type="date" value="2026-03-12" required />
+        <label for="f-exercice">Exercice</label><select id="f-exercice"><option>2026</option><option>2025</option></select></div>
+      <div class="form-row"><label for="f-journal">Journal</label><input id="f-journal" type="text" value="VTE" required placeholder="Code ou libellé du journal" /></div>
+      <div class="form-row"><label for="f-compte">Compte</label><input id="f-compte" type="text" value="706" required placeholder="Numéro ou libellé du compte" /></div>
+      <div class="form-row"><label for="f-libelle">Libellé</label><input id="f-libelle" type="text" value="Prestation conseil — acompte mars" required maxlength="200" />
+        <label for="f-commentaire">Commentaire</label><input id="f-commentaire" type="text" maxlength="500" placeholder="Note interne (hors FEC)" /></div>
+      <div class="form-row"><label for="f-debit">Débit</label><input id="f-debit" type="number" step="0.01" min="0" value="1600" />
+        <label for="f-credit">Crédit</label><input id="f-credit" type="number" step="0.01" min="0" value="0" />
+        <label for="f-etat">État</label><select id="f-etat"><option value="brouillon">Brouillon</option><option value="valide">Validé</option><option value="erreur">Erreur</option></select></div>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <button type="submit" id="btn-submit-ecriture" title="Ctrl+Entrée pour valider · Échap pour vider">Ajouter l'écriture <kbd>Ctrl+Entrée</kbd></button>
+    </form>`;
+  const pagination = `<div id="ecritures-pagination" class="pagination"><button id="btn-page-prev" type="button">← Précédent</button><span id="ecritures-page" class="hint" role="status">page 1 / 1</span><button id="btn-page-next" type="button">Suivant →</button></div>`;
+
+  const R = {
+    'page:login': () => `
+      <main class="login-main">
+        <h1>Flow — Comptabilité hors ligne</h1>
+        <p class="hint">Le navigateur travaille hors ligne et ne synchronise que des données chiffrées avec le serveur.</p>
+        <form id="login-form" aria-label="Formulaire de connexion">
+          <label for="username">Email</label>
+          <input id="username" name="username" type="email" value="client@client-demo.fr" autocomplete="username" required />
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" value="demo-demo-demo" autocomplete="current-password" required />
+          <div class="login-actions"><button type="submit" id="btn-login">Se connecter</button></div>
+        </form>
+        <h2>Connexion par certificat</h2>
+        <p class="hint">Sélectionnez un certificat chargé sur ce poste, ou importez un fichier .p12 (passphrase requise).</p>
+        <form id="cert-form">
+          <label for="cert-select">Certificat</label>
+          <select id="cert-select"><option>CN=expert@flow.fr — PKI Flow</option><option>CN=client@client-demo.fr — PKI Flow</option></select>
+          <button type="button" id="btn-cert-login">Se connecter avec le certificat</button>
+          <label for="cert-file">Importer un .p12</label>
+          <input id="cert-file" type="file" accept=".p12,.pfx" />
+          <label for="cert-pass">Passphrase</label>
+          <input id="cert-pass" type="password" autocomplete="off" />
+          <button type="button" id="btn-cert-import">Charger</button>
+        </form>
+        <p class="hint">Clé AES-256-GCM dérivée du mot de passe côté client (PBKDF2-SHA256, 100 000 itérations) — le serveur ne la reçoit jamais.</p>
+      </main>`,
+    'panel-ecritures': () => `
+      <section id="panel-ecritures" role="tabpanel">
+        <h2>Filtrer les écritures</h2>
+        ${filterBarEcritures}
+        <p id="ecritures-count" class="hint" role="status">11 écritures — exercice 2026</p>
+        ${ecritureForm}
+        <h2>Écritures enregistrées</h2>
+        <p class="hint">Cliquez sur une cellule pour l'éditer. <kbd>Entrée</kbd> valide et descend, <kbd>Tab</kbd> change de cellule, <kbd>Échap</kbd> annule, <kbd>Ctrl+Z</kbd> annule la dernière opération. Cliquez sur un en-tête pour trier.</p>
+        ${tableShell('ecritures-table', [
+          { label: 'Date', sort: 1 }, { label: 'Journal', sort: 1 }, { label: 'Compte', sort: 1 }, { label: 'Libellé', sort: 1 },
+          { label: 'Commentaire', sort: 1 }, { label: 'Débit', sort: 1 }, { label: 'Crédit', sort: 1 }, { label: 'Devise', sort: 1 },
+          { label: 'État', sort: 1 }, { label: 'Exercice', sort: 1 }, { label: '' },
+        ], 'ecritures')}
+        ${pagination}
+      </section>`,
+    'panel-ecritures-form': () => `
+      <section id="panel-ecritures" role="tabpanel">
+        <h2>Nouvelle écriture</h2>
+        ${ecritureForm}
+        <p class="hint">Raccourcis : <kbd>Ctrl+Entrée</kbd> valide, <kbd>Échap</kbd> vide, <kbd>Ctrl+D</kbd> duplique la dernière écriture.</p>
+      </section>`,
+    'panel-comptes': () => `
+      <section id="panel-comptes" role="tabpanel">
+        <h2>Comptes (PCG)</h2>
+        <p class="hint">Ajout et édition inline des numéros et libellés — <kbd>Ctrl+Z</kbd> annule.</p>
+        <div class="filter-bar"><button id="btn-add-compte" type="button">+ Ajouter un compte</button></div>
+        ${tableShell('comptes-table', [{ label: 'Numéro', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: '' }], 'comptes')}
+      </section>`,
+    'panel-exercices': () => `
+      <section id="panel-exercices" role="tabpanel">
+        <h2>Exercices</h2>
+        <p class="hint">Les écritures sont contraintes par les bornes de l'exercice.</p>
+        <div class="filter-bar"><button id="btn-add-exercice" type="button">+ Nouvel exercice</button></div>
+        ${tableShell('exercices-table', [{ label: 'Début', sort: 1 }, { label: 'Fin', sort: 1 }, { label: '' }], 'exercices')}
+      </section>`,
+    'sub-bilan': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('bilan')}
+        <div class="sub-panel">
+          <div class="filter-bar"><button type="button">Grand livre</button><button type="button">Compte de résultat</button><button type="button">Plaquette</button><button type="button">Export XML</button><button type="button">Export PDF</button></div>
+          ${tableShell('bilan-table', [{ label: 'Compte', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Débit', sort: 1 }, { label: 'Crédit', sort: 1 }], 'bilan')}
+        </div>
+      </section>`,
+    'sub-is': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('is')}
+        <div class="sub-panel">
+          <p class="hint">Calcul de l'IS à partir des écritures — liasse 2050-2059, exercice 2025.</p>
+          ${tableShell('is-table', [{ label: 'Ligne', sort: 1 }, { label: 'Montant', sort: 1 }], 'is')}
+        </div>
+      </section>`,
+    'sub-tva': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('tva')}
+        <div class="sub-panel">
+          <div class="filter-bar"><label for="ca3-periode">Période</label><input id="ca3-periode" type="text" value="02/2026" /><label for="ca3-regime">Régime</label><select id="ca3-regime"><option>mensuel</option><option>trimestriel</option></select><button type="button">Calculer</button><button type="button">Transmettre (EDI)</button></div>
+          ${tableShell('ca3-table', [{ label: 'Ligne CA3', sort: 1 }, { label: 'Montant', sort: 1 }], 'ca3')}
+        </div>
+      </section>`,
+    'sub-cfe': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('cfe')}
+        <div class="sub-panel">
+          <form id="cfe-form"><div class="form-row"><label for="cfe-exercice">Exercice</label><input id="cfe-exercice" type="text" value="2026" /><label for="cfe-taux">Taux CFE</label><input id="cfe-taux" type="text" value="5,20 %" /></div></form>
+          <div class="filter-bar"><button type="button">Calculer</button><button type="button">XML</button></div>
+          ${tableShell('cfe-table', [{ label: 'Ligne', sort: 1 }, { label: 'Montant', sort: 1 }], 'cfe')}
+        </div>
+      </section>`,
+    'sub-paie': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('paie')}
+        <div class="sub-panel">
+          <form id="paie-form"><div class="form-row"><label for="paie-salarie">Salarié</label><input id="paie-salarie" type="text" value="J. Martin" /><label for="paie-periode">Période</label><input id="paie-periode" type="text" value="03/2026" /><label for="paie-brut">Salaire brut</label><input id="paie-brut" type="number" value="3200" /></div></form>
+          <div class="filter-bar"><button type="button">Générer le bulletin</button><button type="button">DSN XML</button></div>
+          ${tableShell('paie-table', [{ label: 'Ligne du bulletin', sort: 1 }, { label: 'Montant', sort: 1 }], 'paie')}
+        </div>
+      </section>`,
+    'sub-recouvrement': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('recouvrement')}
+        <div class="sub-panel">
+          <div class="filter-bar"><button type="button">Générer les relances</button></div>
+          ${tableShell('recouvrement-table', [{ label: 'Facture', sort: 1 }, { label: 'Client', sort: 1 }, { label: 'Échéance', sort: 1 }, { label: 'Montant', sort: 1 }, { label: 'Statut', sort: 1 }], 'recouvrement')}
+        </div>
+      </section>`,
+    'sub-liasse': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('liasse')}
+        <div class="sub-panel">
+          <div class="filter-bar"><button type="button">Enregistrer</button><button type="button">Générer XML</button><button type="button">Transmettre</button><button type="button">Clôturer l'exercice</button></div>
+          ${tableShell('liasse-table', [{ label: 'Case', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Montant', sort: 1 }], 'liasse')}
+        </div>
+      </section>`,
+    'sub-banque': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('banque')}
+        <div class="sub-panel">
+          <div id="banque-dropzone" class="dropzone" tabindex="0">Glissez-déposez votre relevé bancaire (PDF ou image) ici</div>
+          <div class="filter-bar"><button type="button">Analyser</button><button id="btn-rapprocher" type="button" title="Ctrl+L">Rapprocher</button></div>
+          ${tableShell('banque-table', [{ label: 'Date', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Débit', sort: 1 }, { label: 'Crédit', sort: 1 }, { label: 'Rapproché', sort: 1 }], 'releves')}
+        </div>
+      </section>`,
+    'sub-documents': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('documents')}
+        <div class="sub-panel">
+          <div id="doc-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos documents ici (PDF · XML Factur-X/UBL/CII · images)</div>
+          <div class="filter-bar"><button type="button">Importer</button></div>
+          ${tableShell('documents-table', [{ label: 'Fichier', sort: 1 }, { label: 'Type', sort: 1 }, { label: 'Lignes', sort: 1 }, { label: 'Statut', sort: 1 }], 'documents')}
+        </div>
+      </section>`,
+    'sub-superpdp': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('superpdp')}
+        <div class="sub-panel">
+          <div class="filter-bar"><button type="button">Récupérer les factures</button><button type="button">Rafraîchir les statuts</button></div>
+          ${tableShell('superpdp-table', [{ label: 'Référence', sort: 1 }, { label: 'Sens', sort: 1 }, { label: 'Tiers', sort: 1 }, { label: 'Montant', sort: 1 }, { label: 'Statut', sort: 1 }], 'superpdp')}
+        </div>
+      </section>`,
+    'sub-facturex': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('facturex')}
+        <div class="sub-panel">
+          <div id="facturex-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos factures XML/PDF ici</div>
+          ${tableShell('facturex-table', [{ label: 'Ligne extraite', sort: 1 }, { label: 'Montant HT', sort: 1 }, { label: 'Validation', sort: 1 }], 'facturex')}
+        </div>
+      </section>`,
+    'sub-notefrais': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('notefrais')}
+        <div class="sub-panel">
+          <div id="notefrais-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos PDF de notes de frais ici</div>
+          <div class="filter-bar"><button type="button">Extraire</button></div>
+          ${tableShell('notefrais-table', [{ label: 'Salarié', sort: 1 }, { label: 'Date', sort: 1 }, { label: 'Motif', sort: 1 }, { label: 'Montant', sort: 1 }, { label: 'Statut', sort: 1 }], 'notefrais')}
+        </div>
+      </section>`,
+    'sub-imports': () => `
+      <section id="panel-traitement" role="tabpanel">
+        <h2>Traitements fiscaux</h2>
+        ${subTabsNav('imports')}
+        <div class="sub-panel">
+          <div id="import-dropzone" class="dropzone" tabindex="0">Glissez-déposez vos PDF ici</div>
+          ${tableShell('imports-table', [{ label: 'Date', sort: 1 }, { label: 'Fichier', sort: 1 }, { label: 'Type', sort: 1 }, { label: 'Lignes', sort: 1 }, { label: 'Statut', sort: 1 }], 'imports')}
+        </div>
+      </section>`,
+    'panel-cerfa': () => `
+      <section id="panel-cerfa" role="tabpanel">
+        <h2>Cerfa & EDI Teledec</h2>
+        <div class="filter-bar"><button type="button">Transmettre la sélection</button><button type="button">PDF → XML</button></div>
+        ${tableShell('cerfa-table', [{ label: 'Cerfa', sort: 1 }, { label: 'Nom', sort: 1 }, { label: 'Exercice/Période', sort: 1 }, { label: 'Statut', sort: 1 }, { label: 'AR reçu', sort: 1 }], 'cerfa')}
+      </section>`,
+    'panel-fec': () => `
+      <section id="panel-fec" role="tabpanel">
+        <h2>Import FEC</h2>
+        <p class="hint">Fichier FEC texte (18 champs) ou XML XSD (art. A.47 A-1 du LPF) — dédoublonnage et historique.</p>
+        <div id="fec-dropzone" class="dropzone" tabindex="0">Glissez-déposez le fichier FEC ici</div>
+        <div class="filter-bar"><button type="button">Importer</button></div>
+        ${tableShell('fec-imports-table', [{ label: 'Date', sort: 1 }, { label: 'Fichier', sort: 1 }, { label: 'Écritures', sort: 1 }, { label: 'Statut', sort: 1 }], 'imports')}
+      </section>`,
+    'panel-propositions': () => `
+      <section id="panel-propositions" role="tabpanel">
+        <h2>Propositions d'actions</h2>
+        <div class="filter-bar"><button type="button">Tout valider</button><button type="button">Tout rejeter</button></div>
+        ${tableShell('propositions-table', [{ label: 'Source', sort: 1 }, { label: 'Action', sort: 1 }, { label: 'Détail', sort: 1 }, { label: 'Statut', sort: 1 }, { label: '' }], 'propositions')}
+      </section>`,
+    'panel-conflits': () => `
+      <section id="panel-conflits" role="tabpanel">
+        <h2>Conflits de merge</h2>
+        <p class="hint">Conflits multi-postes (compte 471) : choisissez la version à conserver.</p>
+        ${tableShell('conflits-table', [{ label: 'Conflit', sort: 1 }, { label: 'Champ', sort: 1 }, { label: 'Version A', sort: 1 }, { label: 'Version B', sort: 1 }, { label: 'Statut', sort: 1 }], 'conflits')}
+      </section>`,
+    'panel-changes': () => `
+      <section id="panel-changes" role="tabpanel">
+        <h2>Blocs de changement (offline)</h2>
+        <p class="hint">File d'attente des modifications locales (clés d'idempotence), envoyées à la reconnexion.</p>
+        ${tableShell('changes-table', [{ label: 'Clé', sort: 1 }, { label: 'Opération', sort: 1 }, { label: 'Détail', sort: 1 }, { label: 'État', sort: 1 }], 'changes')}
+      </section>`,
+    'panel-serveurs': () => `
+      <section id="panel-serveurs" role="tabpanel">
+        <h2>Serveurs de synchro</h2>
+        <form id="serveur-form"><div class="form-row"><label for="serveur-url">Nouveau serveur</label><input id="serveur-url" type="text" value="https://flow3.exemple.fr" /><button type="submit">Ajouter</button></div></form>
+        <div class="filter-bar"><button type="button">Vérifier les versions</button></div>
+        ${tableShell('serveurs-table', [{ label: 'URL', sort: 1 }, { label: 'Version API', sort: 1 }, { label: 'Statut', sort: 1 }], 'serveurs')}
+      </section>`,
+    'panel-clients': () => `
+      <section id="panel-clients" role="tabpanel">
+        <h2>Clients du cabinet</h2>
+        <div class="filter-bar"><button type="button">+ Nouveau client</button></div>
+        ${tableShell('clients-table', [{ label: 'Société', sort: 1 }, { label: 'SIREN', sort: 1 }, { label: 'Base chiffrée', sort: 1 }, { label: 'Schéma', sort: 1 }, { label: 'Snapshots', sort: 1 }], 'clients')}
+      </section>`,
+    'panel-users': () => `
+      <section id="panel-users" role="tabpanel">
+        <h2>Utilisateurs & rôles</h2>
+        <div class="filter-bar"><button type="button">+ Nouvel utilisateur</button></div>
+        ${tableShell('users-table', [{ label: 'Identifiant', sort: 1 }, { label: 'Rôle', sort: 1 }, { label: 'Statut', sort: 1 }, { label: '' }], 'users')}
+      </section>`,
+    'panel-modeles': () => `
+      <section id="panel-modeles" role="tabpanel">
+        <h2>Modèles de documents</h2>
+        <div class="filter-bar"><button type="button">+ Nouveau modèle</button></div>
+        ${tableShell('modeles-table', [{ label: 'Modèle', sort: 1 }, { label: 'Utilisé pour', sort: 1 }, { label: 'Modifié le', sort: 1 }], 'modeles')}
+      </section>`,
+    'panel-immobilisations': () => `
+      <section id="panel-immobilisations" role="tabpanel">
+        <h2>Immobilisations</h2>
+        <div class="filter-bar"><button type="button">+ Nouveau bien</button><button type="button">Tableau d'amortissement</button></div>
+        ${tableShell('immos-table', [{ label: 'Désignation', sort: 1 }, { label: 'Acquisition', sort: 1 }, { label: 'Valeur origine', sort: 1 }, { label: 'Durée', sort: 1 }, { label: 'Mode', sort: 1 }, { label: 'VNC', sort: 1 }], 'immos')}
+      </section>`,
+    'panel-inventaire': () => `
+      <section id="panel-inventaire" role="tabpanel">
+        <h2>Inventaire (clôture)</h2>
+        <div class="filter-bar"><button type="button">Générer les écritures de clôture</button></div>
+        ${tableShell('inventaire-table', [{ label: 'Étape', sort: 1 }, { label: 'Montant', sort: 1 }, { label: 'Statut', sort: 1 }], 'inventaire')}
+      </section>`,
+    'panel-analytique': () => `
+      <section id="panel-analytique" role="tabpanel">
+        <h2>Comptabilité analytique</h2>
+        <div class="filter-bar"><button type="button">+ Nouvelle section</button><button type="button">Barème kilométrique</button></div>
+        ${tableShell('sections-table', [{ label: 'Section', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Montant', sort: 1 }], 'sections')}
+      </section>`,
+    'page:superadmin': () => `
+      <section id="panel-superadmin">
+        <h2>Espace super-admin</h2>
+        <p class="hint">Administration du serveur : clients, certificats PKI, journal de sécurité, sauvegardes.</p>
+        ${tableShell('superadmin-table', [{ label: 'Société', sort: 1 }, { label: 'SIREN', sort: 1 }, { label: 'Base chiffrée', sort: 1 }, { label: 'Snapshots', sort: 1 }], 'clients')}
+      </section>`,
+    'panel-dashboard': () => `
+      <section id="panel-dashboard" role="tabpanel">
+        <h2>Tableau de bord</h2>
+        <div id="dashboard-resume">
+          <p class="hint">Bonjour — synthèse au 12/03/2026, exercice 2026.</p>
+          ${tableShell('dashboard-table', [{ label: 'Date', sort: 1 }, { label: 'Journal', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Débit', sort: 1 }, { label: 'Crédit', sort: 1 }], 'ecritures-recent')}
+        </div>
+      </section>`,
+    'panel-documents': () => `
+      <section id="panel-documents" role="tabpanel">
+        <h2>Documents commerciaux</h2>
+        <nav class="tabs sub-tabs" role="tablist"><button type="button" class="tab sub-tab active" data-sub="out">Factures émises</button><button type="button" class="tab sub-tab" data-sub="in">Factures reçues</button><button type="button" class="tab sub-tab" data-sub="devis">Devis</button></nav>
+        <div class="filter-bar"><button type="button">+ Nouveau document</button></div>
+        ${tableShell('docs-table', [{ label: 'N°', sort: 1 }, { label: 'Type', sort: 1 }, { label: 'Tiers', sort: 1 }, { label: 'Montant TTC', sort: 1 }, { label: 'Statut', sort: 1 }], 'factures')}
+      </section>`,
+    'panel-tiers': () => `
+      <section id="panel-tiers" role="tabpanel">
+        <h2>Tiers — clients & fournisseurs</h2>
+        <div class="filter-bar"><button type="button">+ Nouveau tiers</button></div>
+        ${tableShell('tiers-table', [{ label: 'Nom', sort: 1 }, { label: 'Type', sort: 1 }, { label: 'SIRET', sort: 1 }, { label: 'Compte aux.', sort: 1 }, { label: 'Email', sort: 1 }, { label: 'Délai', sort: 1 }], 'tiers')}
+      </section>`,
+    'panel-catalogue': () => `
+      <section id="panel-catalogue" role="tabpanel">
+        <h2>Catalogue produits & services</h2>
+        <div class="filter-bar"><button type="button">+ Ajouter</button></div>
+        ${tableShell('catalogue-table', [{ label: 'Nom', sort: 1 }, { label: 'Type', sort: 1 }, { label: 'Prix HT', sort: 1 }, { label: 'TVA', sort: 1 }, { label: 'Unité', sort: 1 }, { label: 'Stock', sort: 1 }], 'catalogue')}
+      </section>`,
+    'panel-banque': () => `
+      <section id="panel-banque" role="tabpanel">
+        <h2>Banque</h2>
+        <p class="hint">Vos relevés importés et leur rapprochement.</p>
+        ${tableShell('banque-client-table', [{ label: 'Date', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Débit', sort: 1 }, { label: 'Crédit', sort: 1 }, { label: 'Rapproché', sort: 1 }], 'releves')}
+      </section>`,
+    'panel-analytique-client': () => `
+      <section id="panel-analytique-client" role="tabpanel">
+        <h2>Analytique</h2>
+        <p class="hint">Répartition de votre activité par section analytique.</p>
+        ${tableShell('analytique-client-table', [{ label: 'Section', sort: 1 }, { label: 'Libellé', sort: 1 }, { label: 'Montant', sort: 1 }], 'sections')}
+      </section>`,
+    'panel-messages': () => `
+      <section id="panel-messages" role="tabpanel">
+        <h2>Messagerie avec votre expert-comptable</h2>
+        <ul id="messages-list">${DEMO.messages.map((m) => `<li class="${m.from_role} ${m.lu ? '' : 'non-lu'}"><strong>${m.from_role === 'client' ? 'Vous' : 'Expert-comptable'}</strong> — ${m.ts}<br>${esc(m.body)}</li>`).join('')}</ul>
+        <form id="messages-form"><div class="form-row"><label for="msg-body">Message</label><input id="msg-body" type="text" placeholder="Votre message…" required /><button type="submit" id="btn-msg-envoyer">Envoyer</button></div></form>
+      </section>`,
+    'panel-notefrais-client': () => `
+      <section id="panel-notefrais-client" role="tabpanel">
+        <h2>Notes de frais</h2>
+        <div id="nf-dropzone" class="dropzone" tabindex="0">Photo du justificatif (depuis mobile) ou PDF</div>
+        ${tableShell('nf-client-table', [{ label: 'Salarié', sort: 1 }, { label: 'Date', sort: 1 }, { label: 'Motif', sort: 1 }, { label: 'Montant', sort: 1 }, { label: 'Statut', sort: 1 }], 'notefrais')}
+      </section>`,
+    'panel-notefrais-salarie': () => `
+      <section id="panel-notefrais-salarie" role="tabpanel">
+        <h2>Mes notes de frais</h2>
+        <div id="nf-salarie-dropzone" class="dropzone" tabindex="0">Glissez-déposez la photo du justificatif ici</div>
+        <div class="filter-bar"><button type="button">Envoyer</button></div>
+        ${tableShell('nf-salarie-table', [{ label: 'Date', sort: 1 }, { label: 'Motif', sort: 1 }, { label: 'Montant', sort: 1 }, { label: 'Remboursement', sort: 1 }], 'notefrais')}
+      </section>`,
+    'panel-history': () => `
+      <section id="panel-history" role="tabpanel">
+        <h2>Historique des opérations</h2>
+        <p class="hint">Snapshots chiffrés du vault (restaurables à l'aveugle) et journal local des actions : <code>hash = SHA1(hash_précédent | op | data | ts)</code>.</p>
+        <ul id="history-list">${DEMO.history.map((h) => `<li><code>${esc(h.hash)}</code> — ${esc(h.op)} : ${esc(h.detail)} <em>(${esc(h.ts)})</em></li>`).join('')}</ul>
+        <div class="filter-bar"><button type="button">Nouveau snapshot</button><button type="button">Restaurer</button></div>
+      </section>`,
+  };
+
+  /* Définitions des grilles éditables (colonnes = rendu app) */
+  const GRIDS = {
+    ecritures: { rows: () => DEMO.ecritures, cols: [
+      { key: 'date', type: 'date', editable: true }, { key: 'journal', editable: true }, { key: 'compte', editable: true },
+      { key: 'libelle', editable: true }, { key: 'commentaire', editable: true },
+      { key: 'debit', type: 'number', editable: true, format: eur }, { key: 'credit', type: 'number', editable: true, format: eur },
+      { key: 'devise', editable: true }, { key: 'etat', type: 'select', editable: true, options: ETATS }, { key: 'exercice', editable: true },
+      { type: 'delete' },
+    ] },
+    'ecritures-recent': { rows: () => DEMO.ecritures.slice(-5), cols: [
+      { key: 'date', type: 'date' }, { key: 'journal' }, { key: 'libelle' },
+      { key: 'debit', type: 'number', format: eur }, { key: 'credit', type: 'number', format: eur },
+    ] },
+    comptes: { rows: () => DEMO.comptes, cols: [ { key: 'numero', editable: true }, { key: 'libelle', editable: true }, { type: 'delete' } ] },
+    exercices: { rows: () => DEMO.exercices, cols: [ { key: 'date_debut', type: 'date', editable: true }, { key: 'date_fin', type: 'date', editable: true }, { type: 'delete' } ] },
+    bilan: { rows: () => DEMO.bilan, cols: [ { key: 'compte' }, { key: 'libelle' }, { key: 'debit', type: 'number', format: eur }, { key: 'credit', type: 'number', format: eur } ] },
+    is: { rows: () => DEMO.is, cols: [ { key: 'ligne' }, { key: 'montant', type: 'number', editable: true, format: eur } ] },
+    ca3: { rows: () => DEMO.ca3, cols: [ { key: 'ligne' }, { key: 'montant', type: 'number', editable: true, format: eur } ] },
+    cfe: { rows: () => DEMO.cfe, cols: [ { key: 'ligne' }, { key: 'montant', type: 'number', format: eur } ] },
+    paie: { rows: () => DEMO.paie, cols: [ { key: 'ligne' }, { key: 'montant', type: 'number', format: eur } ] },
+    recouvrement: { rows: () => DEMO.recouvrement, cols: [ { key: 'facture' }, { key: 'client' }, { key: 'echeance', type: 'date' }, { key: 'montant', type: 'number', format: eur }, { key: 'statut', type: 'select', editable: true, options: [{ value: 'en cours', label: 'En cours' }, { value: 'relancée', label: 'Relancée' }, { value: 'payée', label: 'Payée' }] } ] },
+    liasse: { rows: () => DEMO.liasse, cols: [ { key: 'case' }, { key: 'libelle' }, { key: 'montant', type: 'number', editable: true, format: eur } ] },
+    releves: { rows: () => DEMO.releves, cols: [ { key: 'date', type: 'date' }, { key: 'libelle', editable: true }, { key: 'debit', type: 'number', editable: true, format: eur }, { key: 'credit', type: 'number', editable: true, format: eur }, { key: 'rapproche' } ] },
+    documents: { rows: () => DEMO.documents, cols: [ { key: 'fichier', editable: true }, { key: 'type' }, { key: 'lignes', type: 'number' }, { key: 'statut', type: 'select', editable: true, options: [{ value: 'brouillon', label: 'Brouillon' }, { value: 'proposé', label: 'Proposé' }, { value: 'validé', label: 'Validé' }] } ] },
+    superpdp: { rows: () => DEMO.superpdp, cols: [ { key: 'ref' }, { key: 'sens' }, { key: 'tiers' }, { key: 'montant', type: 'number', format: eur }, { key: 'statut' } ] },
+    facturex: { rows: () => [
+      { libelle: 'Prestation conseil — février', montant: 1600, ok: 'Validée' },
+      { libelle: 'Frais de déplacement', montant: 89.90, ok: 'À vérifier' },
+    ], cols: [ { key: 'libelle' }, { key: 'montant', type: 'number', format: eur }, { key: 'ok' } ] },
+    notefrais: { rows: () => DEMO.notefrais, cols: [ { key: 'salarie' }, { key: 'date', type: 'date' }, { key: 'motif', editable: true }, { key: 'montant_ttc', type: 'number', editable: true, format: eur }, { key: 'statut', type: 'select', editable: true, options: [{ value: 'en attente', label: 'En attente' }, { value: 'approuvée', label: 'Approuvée' }, { value: 'remboursée', label: 'Remboursée' }] } ] },
+    imports: { rows: () => DEMO.imports, cols: [ { key: 'date', type: 'date' }, { key: 'fichier' }, { key: 'type' }, { key: 'lignes', type: 'number' }, { key: 'statut' } ] },
+    cerfa: { rows: () => DEMO.cerfa, cols: [ { key: 'cerfa' }, { key: 'nom' }, { key: 'periode' }, { key: 'statut' }, { key: 'ar' } ] },
+    propositions: { rows: () => DEMO.propositions, cols: [ { key: 'source' }, { key: 'action' }, { key: 'detail' }, { key: 'statut', type: 'select', editable: true, options: [{ value: 'à valider', label: 'À valider' }, { value: 'validée', label: 'Validée' }, { value: 'rejetée', label: 'Rejetée' }] }, { type: 'delete' } ] },
+    conflits: { rows: () => DEMO.conflits, cols: [ { key: 'id' }, { key: 'champ' }, { key: 'version_a' }, { key: 'version_b' }, { key: 'statut' } ] },
+    changes: { rows: () => DEMO.changes, cols: [ { key: 'cle' }, { key: 'op' }, { key: 'detail' }, { key: 'etat' } ] },
+    serveurs: { rows: () => DEMO.serveurs, cols: [ { key: 'url', editable: true }, { key: 'version' }, { key: 'statut' } ] },
+    clients: { rows: () => DEMO.clientsCabinet, cols: [ { key: 'societe', editable: true }, { key: 'siren' }, { key: 'taille' }, { key: 'schema' }, { key: 'snapshots', type: 'number' } ] },
+    users: { rows: () => DEMO.users, cols: [ { key: 'username' }, { key: 'role', type: 'select', editable: true, options: [{ value: 'comptable', label: 'Comptable' }, { value: 'expert-comptable', label: 'Expert-comptable' }, { value: 'administrateur', label: 'Administrateur' }, { value: 'client', label: 'Client' }, { value: 'salarié', label: 'Salarié' }] }, { key: 'statut' }, { type: 'delete' } ] },
+    modeles: { rows: () => DEMO.modeles, cols: [ { key: 'nom', editable: true }, { key: 'usage' }, { key: 'modifie_le', type: 'date' } ] },
+    immos: { rows: () => DEMO.immos, cols: [ { key: 'designation', editable: true }, { key: 'date_acquisition', type: 'date' }, { key: 'valeur_origine', type: 'number', format: eur }, { key: 'duree_annees', type: 'number' }, { key: 'mode' }, { key: 'vnc', type: 'number', format: eur } ] },
+    inventaire: { rows: () => DEMO.inventaire, cols: [ { key: 'etape' }, { key: 'montant', type: 'number', format: eur }, { key: 'statut' } ] },
+    sections: { rows: () => DEMO.sections, cols: [ { key: 'section', editable: true }, { key: 'libelle', editable: true }, { key: 'montant', type: 'number', format: eur } ] },
+    factures: { rows: () => DEMO.factures, cols: [ { key: 'num' }, { key: 'type' }, { key: 'tiers' }, { key: 'montant_ttc', type: 'number', format: eur }, { key: 'statut', type: 'select', editable: true, options: [{ value: 'brouillon', label: 'Brouillon' }, { value: 'envoyée', label: 'Envoyée' }, { value: 'payée', label: 'Payée' }, { value: 'à payer', label: 'À payer' }] } ] },
+    tiers: { rows: () => DEMO.tiers, cols: [ { key: 'nom', editable: true }, { key: 'type', type: 'select', editable: true, options: [{ value: 'client', label: 'Client' }, { value: 'fournisseur', label: 'Fournisseur' }] }, { key: 'siret' }, { key: 'compte_aux' }, { key: 'email', editable: true }, { key: 'delai_paiement_jours', type: 'number', editable: true } ] },
+    catalogue: { rows: () => DEMO.catalogue, cols: [ { key: 'nom', editable: true }, { key: 'type', type: 'select', editable: true, options: [{ value: 'service', label: 'Service' }, { value: 'marchandise', label: 'Marchandise' }] }, { key: 'prix_ht', type: 'number', editable: true, format: eur }, { key: 'tva_taux', type: 'number', editable: true }, { key: 'unite', editable: true }, { key: 'stock_qty', type: 'number', editable: true } ] },
+  };
+
+  /* Registre vue -> rendu complet (clés = data-vue des cartes) */
+  const VIEWS = {};
+  const TITLES = {
+    'page:login': ['flow.local/login', 'Page de connexion'],
+    'panel-ecritures': ['flow.local/#panel-ecritures', 'Écritures — liste & grille éditable'],
+    'panel-ecritures-form': ['flow.local/#panel-ecritures', 'Écritures — formulaire de saisie'],
+    'panel-comptes': ['flow.local/#panel-comptes', 'Comptes (PCG)'],
+    'panel-exercices': ['flow.local/#panel-exercices', 'Exercices'],
+    'sub-bilan': ['flow.local/#sub-bilan', 'Bilan & grand livre'],
+    'sub-is': ['flow.local/#sub-is', 'Impôt sur les sociétés (IS)'],
+    'sub-tva': ['flow.local/#sub-tva', 'TVA & CA3'],
+    'sub-cfe': ['flow.local/#sub-cfe', 'CFE (1447) & CVAE (1335)'],
+    'sub-paie': ['flow.local/#sub-paie', 'Paie simplifiée & DSN'],
+    'sub-recouvrement': ['flow.local/#sub-recouvrement', 'Recouvrement clients (411*)'],
+    'sub-liasse': ['flow.local/#sub-liasse', 'Liasse fiscale éditable'],
+    'sub-banque': ['flow.local/#sub-banque', 'Banque — OCR relevé'],
+    'sub-documents': ['flow.local/#sub-documents', 'Documents — pipeline OCR→LLM'],
+    'sub-superpdp': ['flow.local/#sub-superpdp', 'SuperPDP — factures électroniques'],
+    'sub-facturex': ['flow.local/#sub-facturex', 'Facture-X (XML/PDF)'],
+    'sub-notefrais': ['flow.local/#sub-notefrais', 'Notes de frais'],
+    'sub-imports': ['flow.local/#sub-imports', 'Imports (relevés & documents)'],
+    'panel-cerfa': ['flow.local/#panel-cerfa', 'Cerfa & EDI Teledec'],
+    'panel-fec': ['flow.local/#panel-fec', 'Import FEC'],
+    'panel-propositions': ['flow.local/#panel-propositions', 'Propositions d\'actions'],
+    'panel-conflits': ['flow.local/#panel-conflits', 'Conflits de merge'],
+    'panel-changes': ['flow.local/#panel-changes', 'Blocs de changement (offline)'],
+    'panel-serveurs': ['flow.local/#panel-serveurs', 'Serveurs de synchro'],
+    'panel-clients': ['flow.local/#panel-clients', 'Clients du cabinet'],
+    'panel-users': ['flow.local/#panel-users', 'Utilisateurs & rôles'],
+    'panel-modeles': ['flow.local/#panel-modeles', 'Modèles de documents'],
+    'panel-immobilisations': ['flow.local/#panel-immobilisations', 'Immobilisations'],
+    'panel-inventaire': ['flow.local/#panel-inventaire', 'Inventaire (clôture)'],
+    'panel-analytique': ['flow.local/#panel-analytique', 'Comptabilité analytique'],
+    'page:superadmin': ['flow.local/superadmin', 'Espace super-admin'],
+    'panel-dashboard': ['flow.local/#panel-dashboard', 'Dashboard dirigeant'],
+    'panel-documents': ['flow.local/#panel-documents', 'Documents commerciaux'],
+    'panel-tiers': ['flow.local/#panel-tiers', 'Tiers (clients & fournisseurs)'],
+    'panel-catalogue': ['flow.local/#panel-catalogue', 'Catalogue produits & services'],
+    'panel-banque': ['flow.local/#panel-banque', 'Banque (espace client)'],
+    'panel-analytique-client': ['flow.local/#panel-analytique-client', 'Analytique (espace client)'],
+    'panel-messages': ['flow.local/#panel-messages', 'Messagerie interne'],
+    'panel-notefrais-client': ['flow.local/#panel-notefrais-client', 'Notes de frais salarié'],
+    'panel-notefrais-salarie': ['flow.local/#panel-notefrais-salarie', 'Mes notes de frais (salarié)'],
+    'panel-history': ['flow.local/#panel-history', 'Historique & journal hash-chaîné'],
+  };
+  for (const key of Object.keys(R)) VIEWS[key] = { url: TITLES[key][0], title: TITLES[key][1], render: R[key] };
+
+  /* ===== Visionneuse : la vue complète s'affiche dans la page ===== */
+  const viewer = document.getElementById('viewer');
+  const viewerBody = document.getElementById('viewer-body');
+  const viewerUrl = document.getElementById('viewer-url');
+  const viewerClose = document.getElementById('viewer-close');
+
+  function openViewer(key) {
+    const v = VIEWS[key];
+    if (!v) return;
+    viewerUrl.textContent = v.url;
+    viewerBody.innerHTML = v.render();
+    viewerBody.scrollTop = 0;
+    // branche les grilles éditables (même moteur que l'app)
+    viewerBody.querySelectorAll('tbody[data-grid]').forEach((tbody) => {
+      const g = GRIDS[tbody.dataset.grid];
+      if (g) renderEditableGrid(tbody, g.cols, g.rows());
+    });
+    viewer.classList.add('open');
+    viewer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    viewerClose.focus();
+  }
+  function closeViewer() {
+    viewer.classList.remove('open');
+    viewer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.card[data-vue]').forEach((card) => {
+    card.addEventListener('click', () => openViewer(card.dataset.vue));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(card.dataset.vue); }
     });
   });
+  viewerClose.addEventListener('click', closeViewer);
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) closeViewer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewer.classList.contains('open')) closeViewer(); });
+
 </script>
 </body>
 </html>
