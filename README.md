@@ -34,6 +34,13 @@ l'éditeur. Flow inverse ce modèle :
   naturellement vers ce que la machine ne sait pas faire — le jugement, le
   contrôle et le conseil. Flow accompagne ce mouvement : la machine prend la
   saisie, l'expert-comptable concentre sa prestation sur l'expertise.
+- **Résilience : le travail comptable continue même sans serveur.** En cas de
+  problème réseau ou d'attaque cyber contre les serveurs de Flow, vous continuez
+  à travailler localement sur votre comptabilité : aucune donnée n'est perdue,
+  la synchro reprendra ensuite. Seuls les services qui dépendent de tiers restent
+  indisponibles dans ce cas : télédéclaration (EDI Teledec), facturation
+  électronique, relevés bancaires en ligne, analyse d'image (OCR/LLM) et mise à
+  disposition de services au client.
 - **Multiposte et multi-serveur natifs.** Flow se déploie où vous voulez : poste
   unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance
   locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle :
