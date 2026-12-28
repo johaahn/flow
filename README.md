@@ -34,6 +34,11 @@ l'éditeur. Flow inverse ce modèle :
   naturellement vers ce que la machine ne sait pas faire — le jugement, le
   contrôle et le conseil. Flow accompagne ce mouvement : la machine prend la
   saisie, l'expert-comptable concentre sa prestation sur l'expertise.
+- **Multiposte et multi-serveur natifs.** Flow se déploie où vous voulez : poste
+  unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance
+  locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle :
+  la synchronisation entre sites ne fait transiter que des blobs chiffrés, et
+  aucun site ne peut lire les données d'un autre.
 - **Une prestation client hors d'atteinte aujourd'hui.** Parce que vous pouvez
   déployer Flow en propre, vous pouvez offrir à votre client ce qu'aucun SaaS
   hébergé ne permet : un **accès direct, temps réel et confidentiel à sa propre
