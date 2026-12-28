@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Flow — Comptabilité hors ligne, déployée comme vous voulez</title>
-  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française en local, hors ligne. Déployez-le comme vous voulez : serveur local auto-hébergé, serveurs Flow ou application Electron — vos données restent chiffrées de bout en bout." />
+  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française en local, hors ligne. Déployez-le comme vous voulez : serveur local installé chez vous, serveurs Flow ou application Electron — vos données restent chiffrées de bout en bout." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -145,19 +145,19 @@
     <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
   </svg>
   <h1>Flow</h1>
-  <p>Un logiciel de comptabilité pour les entreprises françaises, pensé d'abord pour le <strong>hors-ligne</strong> : toute la comptabilité s'exécute dans votre navigateur, sur des données chiffrées localement. Exposez-le ensuite comme vous voulez — <strong>serveur local</strong>, <strong>serveurs Flow</strong> ou <strong>application Electron</strong> — sans jamais exposer les écritures : le serveur n'est qu'un espace de stockage, et <strong>il ne peut lire que des données illisibles</strong> (<strong>zero-knowledge</strong>).</p>
+  <p>Un logiciel de comptabilité pour les entreprises françaises, pensé d'abord pour le <strong>hors-ligne</strong> : toute la comptabilité s'exécute dans votre navigateur, sur des données chiffrées localement. Exposez-le ensuite comme vous voulez — <strong>serveur local</strong>, <strong>serveurs Flow</strong> ou <strong>application Electron</strong> — sans jamais exposer les écritures : le serveur n'est qu'un espace de stockage, et <strong>il ne peut rien lire de ce qu'il contient</strong>.</p>
 
   <div class="schema" role="img" aria-label="Schéma : le client Flow fonctionne hors ligne dans le navigateur ou en application Electron, et se synchronise en option avec un serveur local ou les serveurs Flow, coffre-fort aveugle.">
     <div class="rangee">
-      <div class="noeud"><strong>🌐 Navigateur</strong><span>page web, 100 % hors ligne — données chiffrées en local (IndexedDB)</span></div>
-      <div class="noeud"><strong>📦 Application Electron</strong><span>le même client, embarqué en application desktop</span></div>
+      <div class="noeud"><strong>🌐 Navigateur</strong><span>page web, fonctionne même sans connexion — données chiffrées, stockées en local</span></div>
+      <div class="noeud"><strong>📦 Application Electron</strong><span>la même application, installée sur le poste</span></div>
     </div>
-    <div class="lien"><span class="fleche">↓</span>synchronisation optionnelle — uniquement des blobs chiffrés AES-256-GCM</div>
+    <div class="lien"><span class="fleche">↓</span>synchronisation optionnelle — uniquement des données chiffrées</div>
     <div class="rangee">
       <div class="noeud"><strong>🖥️ Serveur local</strong><span>installé chez vous, dans votre cabinet ou chez votre client</span></div>
       <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>un espace de stockage en ligne chez Flow — comme un coffre-fort dont même le gardien n'a pas la clé</span></div>
     </div>
-    <div class="lien">🧠 En option, un <strong>LLM local</strong> peut tourner sur le serveur (ex. modèle OCR, Qwen, via une interface API compatible OpenAI) s'il a assez de ressources de calcul — vos pièces ne quittent alors jamais votre infrastructure.</div>
+    <div class="lien">🧠 En option, une <strong>IA locale</strong> peut tourner sur le serveur (ex. Qwen ou un modèle de reconnaissance de documents, via une interface compatible OpenAI) s'il a assez de puissance de calcul — vos pièces ne quittent alors jamais vos machines.</div>
   </div>
   <p class="badge-hors-ligne">✈️ Hors connexion, tout continue de fonctionner — sauf télédéclaration et les services qui dépendent de tiers</p>
 
@@ -176,7 +176,7 @@
     <h3>1️⃣ Poste unique, 100 % hors ligne : l'application Electron</h3>
     <div class="schema" role="img" aria-label="Schéma : un poste unique avec l'application Electron, qui embarque le serveur en local, aucune donnée ne sort de la machine.">
       <div class="rangee">
-        <div class="noeud"><strong>📦 Application Electron</strong><span>embarque le serveur complet en local (écoute 127.0.0.1 uniquement) : toute la comptabilité tourne sur la machine, chiffrée — aucune connexion requise, aucune donnée ne sort</span></div>
+        <div class="noeud"><strong>📦 Application Electron</strong><span>embarque le serveur complet sur la machine elle-même : toute la comptabilité y tourne, chiffrée — aucune connexion requise, aucune donnée ne sort</span></div>
       </div>
     </div>
 
@@ -186,7 +186,7 @@
         <div class="noeud"><strong>👨‍💼 Poste expert-comptable</strong><span>navigateur ou Electron</span></div>
         <div class="noeud"><strong>🧑‍💻 Poste collaborateur</strong><span>navigateur ou Electron</span></div>
       </div>
-      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de blobs chiffrés</div>
+      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de données chiffrées</div>
       <div class="rangee">
         <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>coffre-fort aveugle : illisible même par Flow</span></div>
       </div>
@@ -199,7 +199,7 @@
         <div class="noeud"><strong>🧑‍💻 Poste collaborateur</strong><span>navigateur ou Electron</span></div>
         <div class="noeud"><strong>👤 Client du cabinet</strong><span>accès direct, temps réel et confidentiel à sa comptabilité</span></div>
       </div>
-      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de blobs chiffrés</div>
+      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de données chiffrées</div>
       <div class="rangee">
         <div class="noeud"><strong>🖥️ Serveur local du cabinet</strong><span>installé chez vous — coffre-fort aveugle, vous gardez la main</span></div>
       </div>
@@ -210,12 +210,12 @@
     </div>
 
     <h3>4️⃣ Multi-sites : plusieurs cabinets ou plusieurs sites d'un même groupe</h3>
-    <div class="schema" role="img" aria-label="Schéma : les sites se synchronisent entre eux via un coffre-fort central, uniquement des blobs chiffrés transitent.">
+    <div class="schema" role="img" aria-label="Schéma : les sites se synchronisent entre eux via un coffre-fort central, uniquement des données chiffrées transitent.">
       <div class="rangee">
         <div class="noeud"><strong>🏢 Site A</strong><span>postes + éventuellement serveur local</span></div>
         <div class="noeud"><strong>🏢 Site B</strong><span>postes + éventuellement serveur local</span></div>
       </div>
-      <div class="lien"><span class="fleche">⇄</span>synchro entre sites — uniquement des blobs chiffrés</div>
+      <div class="lien"><span class="fleche">⇄</span>synchro entre sites — uniquement des données chiffrées</div>
       <div class="rangee">
         <div class="noeud"><strong>🖥️ Serveur local du groupe</strong><span>coffre-fort central illisible pour l'exploitant (ou ☁️ serveurs Flow directement)</span></div>
       </div>
@@ -228,16 +228,16 @@
 
   <section class="section">
     <h2>🔒 La confidentialité de vos clients, garantie</h2>
-    <p>Chez un éditeur SaaS classique, vos écritures sont lisibles sur ses serveurs. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
-    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Détail technique : chiffrement AES-256-GCM, clé dérivée de votre mot de passe côté client (PBKDF2) — elle ne quitte jamais votre navigateur.</p>
+    <p>Avec un logiciel de comptabilité en ligne classique, vos écritures sont lisibles sur les serveurs de l'éditeur. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
+    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Concrètement : vos données sont verrouillées par une clé créée à partir de votre mot de passe, dans votre navigateur — cette clé ne quitte jamais votre machine, donc personne d'autre ne peut déverrouiller.</p>
     <div class="principle">
       <div class="card">
-        <h3>🖥️ Dans le navigateur de votre cabinet</h3>
-        <p>Saisie, import FEC, grand livre, compte de résultat, bilan, IS, TVA et génération de la liasse fiscale — tout s'exécute en local sur IndexedDB, chiffré. Le client fonctionne même hors-ligne grâce à son Service Worker.</p>
+        <h3>🖥️ Chez vous, sur vos postes</h3>
+        <p>Saisie, import FEC, grand livre, compte de résultat, bilan, IS, TVA et génération de la liasse fiscale — tout se fait en local, chiffré, et continue de fonctionner même sans connexion internet.</p>
       </div>
       <div class="card">
         <h3>🗄️ Sur le serveur : illisible</h3>
-        <p>Authentification, stockage et synchronisation de blobs chiffrés, historique chiffré, restauration aveugle, plus des relais « zéro rétention » : OCR/LLM et passerelle EDI Teledec. Aucune donnée comptable en clair ne transite jamais.</p>
+        <p>Connexion des utilisateurs, stockage et synchronisation de données chiffrées, historique chiffré, restauration, plus des relais qui ne conservent rien : reconnaissance de documents, IA et télédéclaration Teledec. Aucune donnée comptable en clair ne transite jamais.</p>
       </div>
     </div>
   </section>
@@ -250,34 +250,34 @@
       <div class="card"><h3>📊 Compte de résultat &amp; bilan</h3><p>États financiers générés localement à partir de vos données chiffrées.</p></div>
       <div class="card"><h3>🧾 TVA &amp; liasse fiscale</h3><p>Déclarations de TVA, liasse fiscale et liasse éditable, bilan en plaquette.</p></div>
       <div class="card"><h3>🏛️ Impôt sur les sociétés</h3><p>Calcul et édition des liasses IS (2050 à 2059) conformes aux cerfas.</p></div>
-      <div class="card"><h3>📥 Import FEC</h3><p>Import client des fichiers comptables aux deux formats de l'article A.47 A-1 du LPF (texte plat ou XML XSD), avec dédoublonnage.</p></div>
-      <div class="card"><h3>🏦 Banque &amp; OCR</h3><p>Import de relevés bancaires et reconnaissance de documents via un proxy OCR/LLM zéro rétention : rien n'est stocké côté serveur.</p></div>
-      <div class="card"><h3>📤 EDI Teledec</h3><p>Transmission des déclarations fiscales en XML généré côté client via la passerelle Teledec ; seul l'accusé de réception est conservé.</p></div>
-      <div class="card"><h3>💾 Sauvegarde &amp; restauration</h3><p>Historique chiffré, restauration aveugle et sauvegardes git-like export/import, sans aucun serveur requis.</p></div>
+      <div class="card"><h3>📥 Import FEC</h3><p>Import des fichiers comptables aux deux formats prévus par la réglementation (article A.47 A-1 du LPF), avec dédoublonnage.</p></div>
+      <div class="card"><h3>🏦 Banque &amp; reconnaissance de documents</h3><p>Import de relevés bancaires et lecture automatique de vos pièces via un relais qui ne conserve rien : rien n'est stocké côté serveur.</p></div>
+      <div class="card"><h3>📤 Télédéclaration (Teledec)</h3><p>Les déclarations fiscales sont préparées dans votre navigateur puis transmises via Teledec ; seul l'accusé de réception est conservé.</p></div>
+      <div class="card"><h3>💾 Sauvegarde &amp; restauration</h3><p>Historique chiffré, restauration et sauvegardes par export/import de fichiers, sans aucun serveur requis.</p></div>
     </div>
   </section>
 
   <section class="section">
     <h2>⚖️ Pourquoi Flow face aux solutions du commerce</h2>
-    <p>Sans les nommer, les logiciels de comptabilité SaaS du marché stockent vos écritures en clair sur les serveurs de l'éditeur. Flow inverse le modèle, sans renoncer à rien côté fonctionnel :</p>
+    <p>Sans les nommer, les logiciels de comptabilité en ligne du marché stockent vos écritures en clair sur les serveurs de l'éditeur. Flow inverse le modèle, sans renoncer à rien côté fonctionnel :</p>
     <div class="grid">
-      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Chiffrement AES-256-GCM dont la clé est dérivée de votre mot de passe côté client : le serveur ne stocke que des blobs illisibles, même pour l'éditeur de l'instance.</p></div>
+      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Vos données sont verrouillées par une clé créée à partir de votre mot de passe sur votre poste : le serveur ne stocke que des données illisibles, même pour l'éditeur de l'instance.</p></div>
       <div class="card"><h3>✈️ Fonctionnement hors-ligne</h3><p>Toute la comptabilité s'exécute dans le navigateur, même sans connexion. La synchronisation n'est qu'un confort, jamais une dépendance.</p></div>
       <div class="card"><h3>👁️ Code ouvert et auditable</h3><p>Pas de boîte noire : chaque traitement est lisible et testable — un atout pour la piste d'audit et la responsabilité de l'expert-comptable.</p></div>
       <div class="card"><h3>🔓 Pas de verrouillage propriétaire</h3><p>Formats ouverts et normalisés (FEC article A.47 A-1 du LPF, XML XSD officiels) : vos données restent exportables et portables à tout moment.</p></div>
-      <div class="card"><h3>🤖 Une IA qui respecte votre confidentialité</h3><p>Proxys OCR/LLM « zéro rétention » (rien n'est stocké côté serveur) et mode LLM local possible : vos pièces ne quittent jamais votre poste si vous le décidez. Si votre serveur a assez de ressources de calcul, un LLM local (ex. modèle OCR, Qwen, via une interface API compatible OpenAI) peut aussi y tourner : rien ne quitte alors votre infrastructure.</p></div>
-      <div class="card"><h3>🧑‍💼 L'expert-comptable reste le décideur</h3><p>L'IA propose, jamais n'écrit : chaque ligne issue de l'OCR/LLM est soumise à validation humaine avant d'entrer en comptabilité.</p></div>
+      <div class="card"><h3>🤖 Une IA qui respecte votre confidentialité</h3><p>Reconnaissance de documents et IA via des relais qui ne conservent rien, et mode IA local possible : vos pièces ne quittent jamais votre poste si vous le décidez. Si votre serveur a assez de puissance de calcul, une IA locale (ex. Qwen ou un modèle de reconnaissance de documents, via une interface compatible OpenAI) peut aussi y tourner : rien ne quitte alors vos machines.</p></div>
+      <div class="card"><h3>🧑‍💼 L'expert-comptable reste le décideur</h3><p>L'IA propose, jamais n'écrit : chaque ligne proposée par la reconnaissance de documents ou l'IA est soumise à validation humaine avant d'entrer en comptabilité.</p></div>
       <div class="card"><h3>⚖️ Un équilibre de prix retrouvé entre saisie et jugement</h3><p>La saisie a de la valeur — c'est longtemps ce qui fondait la prestation comptable. Mais une fois automatisée, elle tend à devenir quasi gratuite : la valeur se déplace vers ce que la machine ne sait pas faire, le jugement, le contrôle et le conseil. Flow accompagne ce mouvement : la machine fait la saisie, l'expert-comptable concentre sa prestation sur l'expertise.</p></div>
-      <div class="card"><h3>🖧 Multiposte &amp; multi-serveur natifs</h3><p>Flow se déploie où vous voulez : poste unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle — la synchro entre sites ne fait transiter que des blobs chiffrés.</p><p style="margin-top: 0.6rem;"><strong>Vous avez une infrastructure ?</strong> Vous pouvez héberger un serveur local. <strong>Sinon, pas de souci :</strong> Flow vous en propose un, dédié pour vous ou partagé.</p></div>
-      <div class="card"><h3>🤖 Pilotage par l'IA via MCP, en local et borné</h3><p>L'app embarque un <strong>serveur MCP strictement local</strong> (HTTP sur 127.0.0.1) : un LLM pilote la comptabilité via des outils (recherche d'écritures, lecture de documents, propositions de comptes) avec les mêmes droits que l'IHM selon le rôle — et <strong>ne peut jamais valider une écriture</strong>, acte réservé à l'humain. Automatisation traçable, réversible, jamais autonome.</p></div>
-      <div class="card"><h3>🛡️ Résilience : la compta continue même sans serveur</h3><p>Problème réseau ou attaque cyber contre les serveurs de Flow : vous continuez à travailler localement, aucune donnée n'est perdue, la synchro reprend ensuite. Restent indisponibles seuls les services dépendants de tiers : télédéclaration, facturation électronique, relevés bancaires en ligne, analyse d'image (OCR/LLM) et services au client.</p></div>
+      <div class="card"><h3>🖧 Multiposte &amp; multi-serveur natifs</h3><p>Flow se déploie où vous voulez : poste unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou serveur installé dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle — la synchro entre sites ne fait transiter que des données chiffrées.</p><p style="margin-top: 0.6rem;"><strong>Vous avez une infrastructure ?</strong> Vous pouvez installer un serveur local. <strong>Sinon, pas de souci :</strong> Flow vous en propose un, dédié pour vous ou partagé.</p></div>
+      <div class="card"><h3>🤖 Pilotage par une IA, en local et strictement encadré</h3><p>L'application embarque un <strong>agent IA strictement local</strong> : une IA externe peut piloter la comptabilité (recherche d'écritures, lecture de documents, propositions de comptes) avec les mêmes droits que l'interface selon le rôle — et <strong>ne peut jamais valider une écriture</strong>, acte réservé à l'humain. Automatisation traçable, réversible, jamais autonome.</p></div>
+      <div class="card"><h3>🛡️ Résilience : la compta continue même sans serveur</h3><p>Problème réseau ou attaque contre les serveurs de Flow : vous continuez à travailler localement, aucune donnée n'est perdue, la synchro reprend ensuite. Restent indisponibles seuls les services dépendants de tiers : télédéclaration, facturation électronique, relevés bancaires en ligne, analyse d'image et services au client.</p></div>
       <div class="card"><h3>💼 Une prestation client hors d'atteinte aujourd'hui</h3><p>En déployant Flow en propre, vous pouvez offrir à votre client un <strong>accès direct, temps réel et strictement confidentiel à sa comptabilité</strong> — hébergée chez vous, pas chez un éditeur tiers. Un service différenciant à vendre à vos clients, que les solutions du commerce ne peuvent répliquer sans exposer leurs données à un tiers.</p></div>
     </div>
   </section>
 
   <section class="section">
     <h2>🧠 Le métier d'expert-comptable à l'ère de l'IA</h2>
-    <p>L'IA ne remplace pas l'expert-comptable : elle déplace son métier de la <strong>saisie</strong> vers le <strong>jugement</strong>. Flow est conçu dans cette optique — l'OCR et le LLM proposent des écritures, l'opérateur valide une à une, et chaque validation alimente un apprentissage qui affine les propositions suivantes. La capture est automatisée ; le contrôle, le lettrage, la liasse fiscale et le conseil restent humains et traçables.</p>
+    <p>L'IA ne remplace pas l'expert-comptable : elle déplace son métier de la <strong>saisie</strong> vers le <strong>jugement</strong>. Flow est conçu dans cette optique — la reconnaissance de documents et l'IA proposent des écritures, l'opérateur valide une à une, et chaque validation affine les propositions suivantes. La saisie est automatisée ; le contrôle, le lettrage, la liasse fiscale et le conseil restent humains et traçables.</p>
     <p style="margin-top: 0.8rem;">Cette architecture rend aussi possible une <strong>prestation client inédite</strong> : un accès direct, temps réel et confidentiel du client à sa propre comptabilité, hébergée en propre chez son expert-comptable — et non chez un éditeur tiers.</p>
   </section>
 
@@ -289,32 +289,32 @@
       <tbody>
         <tr><td>Saisie et édition des écritures (brouillon → validé)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>Grand livre, lettrage, recherche</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
-        <tr><td>Import FEC (texte plat &amp; XML XSD)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
-        <tr><td>Banque : OCR de relevés → écritures proposées à valider</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
-        <tr><td>Documents : pipeline OCR → LLM → brouillons</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Import FEC (deux formats réglementaires)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Banque : lecture des relevés → écritures proposées à valider</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Documents : lecture automatique puis IA → brouillons</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>Compte de résultat, bilan, plaquette</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>TVA (CA3)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>Impôt sur les sociétés (liasses 2050-2059)</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
-        <tr><td>Transmission EDI Teledec</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Télédéclaration Teledec</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>Gestion des devises</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>Synchronisation, sauvegarde et restauration chiffrées</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
         <tr><td>Espace expert-comptable</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
-        <tr><td>Application desktop (Electron) &amp; MCP local</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
+        <tr><td>Application desktop (Electron) et agent IA local</td><td><span class="badge badge-draft">🟡 draft — validation par l'exploitation</span></td></tr>
       </tbody>
     </table>
     <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.8rem;">Légende : 🟡 draft (validation par l'exploitation) · 🔵 en cours de validation · 🟢 stable. Aucun statut « en cours de validation » ou « stable » n'est revendiqué aujourd'hui.</p>
   </section>
 
   <section class="section">
-    <h2>🎯 Cas d'usage du MCP</h2>
-    <p>Le serveur MCP local (HTTP 127.0.0.1, app Electron) expose ses outils à un LLM externe, avec les mêmes droits que l'IHM selon le rôle — et sans jamais pouvoir valider une écriture :</p>
+    <h2>🎯 Ce qu'une IA peut faire, sous votre contrôle</h2>
+    <p>L'agent IA local (application Electron) peut être piloté par une IA externe, avec les mêmes droits que l'interface selon le rôle — et sans jamais pouvoir valider une écriture :</p>
     <div class="grid">
-      <div class="card"><h3>🔍 Audit automatisé du grand livre</h3><p>L'agent interroge <code>list_ecritures</code> (filtres date, journal, compte, montant, état) pour détecter anomalies et lettrages manquants, et produit un rapport.</p></div>
-      <div class="card"><h3>✅ Revue des propositions en masse</h3><p><code>list_propositions</code> puis <code>corriger_proposition</code> (rôle expert) pour corriger en une passe les lignes proposées par l'OCR/LLM, avec idempotence.</p></div>
-      <div class="card"><h3>💡 Proposition de compte à la demande</h3><p>Tool-calling du LLM (EF-44) : le compte suggéré s'appuie sur l'apprentissage des validations passées.</p></div>
-      <div class="card"><h3>📄 Lecture de documents pour analyse</h3><p><code>lire_document</code> alimente l'agent en pièces justificatives sans les sortir de la machine.</p></div>
-      <div class="card"><h3>📊 Benchmark et évaluation</h3><p>Rejouer des scénarios LLM contre l'app (<code>tools/benchmark_mcp.py</code>) pour mesurer la qualité des propositions avant production.</p></div>
-      <div class="card"><h3>🧑‍⚖️ Automatisation supervisée</h3><p>L'agent prépare et propose, l'expert-comptable valide : le MCP refuse de passer une écriture à « validé ».</p></div>
+      <div class="card"><h3>🔍 Audit automatisé du grand livre</h3><p>L'agent parcourt le grand livre (filtres date, journal, compte, montant, état) pour détecter anomalies et lettrages manquants, et produit un rapport.</p></div>
+      <div class="card"><h3>✅ Revue des propositions en masse</h3><p>L'agent liste les propositions puis les corrige en une passe (rôle expert), sans doublon, à partir des lignes proposées par la lecture automatique.</p></div>
+      <div class="card"><h3>💡 Proposition de compte à la demande</h3><p>Le compte suggéré s'appuie sur l'apprentissage des validations passées.</p></div>
+      <div class="card"><h3>📄 Lecture de documents pour analyse</h3><p>L'agent analyse les pièces justificatives sans les sortir de la machine.</p></div>
+      <div class="card"><h3>📊 Évaluation de la qualité des propositions</h3><p>Rejouer des scénarios d'IA contre l'app (<code>tools/benchmark_mcp.py</code>) pour mesurer la qualité des propositions avant production.</p></div>
+      <div class="card"><h3>🧑‍⚖️ Automatisation supervisée</h3><p>L'agent prépare et propose, l'expert-comptable valide : l'agent refuse de passer une écriture à « validé ».</p></div>
     </div>
   </section>
 
