@@ -43,9 +43,9 @@
       padding: 3.5rem 1.5rem 2.5rem;
       background: linear-gradient(160deg, var(--bg) 0%, var(--accent-soft) 100%);
     }
-    .hero img { width: 64px; height: 64px; margin-bottom: 0.75rem; }
+    
     .hero h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
-    .hero p { color: var(--muted); max-width: 640px; margin: 0.5rem auto 0; font-size: 1.05rem; }
+    .hero p { color: var(--muted); max-width: 560px; margin: 0.5rem auto 0; font-size: 1.05rem; }
     .hero .actions { margin-top: 1.25rem; display: flex; gap: 0.6rem; justify-content: center; }
     .hero .actions button {
       padding: 0.5rem 1.1rem; border: 1px solid var(--border); border-radius: 8px;
@@ -75,7 +75,6 @@
 
     /* ===== Card ===== */
     .card {
-      display: block;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -83,11 +82,8 @@
       box-shadow: var(--shadow);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       cursor: pointer;
-      color: inherit;
-      text-decoration: none;
     }
     .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .card .mockup {
       height: 180px;
       background: var(--bg);
@@ -96,8 +92,8 @@
       overflow: hidden;
       padding: 0.6rem;
     }
-    .card .info { padding: 0.85rem 1rem 1rem; position: relative; }
-    .card .info h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem; padding-right: 4.2rem; }
+    .card .info { padding: 0.85rem 1rem 1rem; }
+    .card .info h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem; }
     .card .info p { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
     .card .tag {
       display: inline-block; font-size: 0.7rem; font-weight: 600;
@@ -105,13 +101,6 @@
       background: var(--accent-soft); color: var(--accent);
       margin-top: 0.4rem;
     }
-    .card .go {
-      position: absolute; top: 0.85rem; right: 1rem;
-      font-size: 0.7rem; font-weight: 700; color: var(--accent);
-      border: 1px solid var(--accent); border-radius: 999px; padding: 0.1rem 0.5rem;
-      opacity: 0; transition: opacity 0.15s;
-    }
-    .card:hover .go, .card:focus-visible .go { opacity: 1; }
 
     /* ===== Mini mockups (CSS-drawn) ===== */
     .mk { position: absolute; inset: 0.6rem; display: flex; flex-direction: column; gap: 4px; }
@@ -140,6 +129,109 @@
     .mk-progress { height: 6px; border-radius: 3px; background: var(--accent-soft); position: relative; overflow: hidden; }
     .mk-progress::after { content:''; position: absolute; left: 0; top: 0; bottom: 0; width: 60%; background: var(--accent); border-radius: 3px; }
 
+
+    /* ===== Visionneuse de vue complète (dans la page, autonome) ===== */
+    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card .info h3 { padding-right: 4.6rem; }
+    .card .go {
+      position: absolute; top: 0.85rem; right: 1rem;
+      font-size: 0.7rem; font-weight: 700; color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 999px; padding: 0.1rem 0.5rem;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .card:hover .go, .card:focus-visible .go { opacity: 1; }
+    .card .info { position: relative; }
+    .viewer {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+    .viewer.open { display: flex; }
+    .browser {
+      background: var(--card); color: var(--fg);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: min(980px, 100%); max-height: 92vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: lb-in 0.18s ease;
+    }
+    @keyframes lb-in { from { transform: scale(0.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .browser-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 0.5rem 0.8rem; background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .browser-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .browser-bar .dot:nth-child(1) { background: #f87171; }
+    .browser-bar .dot:nth-child(2) { background: #fbbf24; }
+    .browser-bar .dot:nth-child(3) { background: #34d399; }
+    .browser-url {
+      flex: 1; margin: 0 0.5rem; padding: 0.2rem 0.6rem;
+      font-size: 0.75rem; color: var(--muted);
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .browser-close {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 0.85rem; line-height: 1; cursor: pointer;
+    }
+    .browser-close:hover { box-shadow: var(--shadow); }
+    .browser-body { overflow: auto; padding: 1.1rem 1.25rem 1.5rem; }
+    .browser-body h2 { font-size: 1.05rem; margin-bottom: 0.15rem; }
+    .browser-body > p.sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 1rem; }
+
+    /* ===== Composants de démo rendus dans la visionneuse ===== */
+    .vt { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .vt th, .vt td { text-align: left; padding: 0.38rem 0.55rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .vt th { color: var(--muted); font-weight: 600; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .vt .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .vt tr.total td { font-weight: 700; border-top: 2px solid var(--border); }
+    .pill {
+      display: inline-block; font-size: 0.68rem; font-weight: 600;
+      padding: 0.08rem 0.45rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .pill.warn { background: #fdecea; color: #c92a2a; }
+    [data-theme='sombre'] .pill.warn { background: rgba(248,113,113,0.2); color: #ffa8a8; }
+    .pill.ok { background: #d3f9d8; color: #2b8a3e; }
+    [data-theme='sombre'] .pill.ok { background: rgba(64,192,87,0.2); color: #8ce99a; }
+    .toolbar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.8rem; flex-wrap: wrap; }
+    .btn {
+      font-size: 0.75rem; padding: 0.32rem 0.7rem; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .input {
+      font-size: 0.78rem; padding: 0.32rem 0.55rem; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    }
+    .vf { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.6rem; max-width: 640px; margin-bottom: 1rem; }
+    .vf label { display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); margin-bottom: 0.2rem; }
+    .vf .in {
+      font-size: 0.8rem; padding: 0.4rem 0.55rem; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    }
+    .drop {
+      border: 1.5px dashed var(--border); border-radius: 10px;
+      padding: 1.6rem; text-align: center; color: var(--muted); font-size: 0.82rem;
+      max-width: 640px; margin-bottom: 1rem;
+    }
+    .drop b { color: var(--accent); }
+    .prog { height: 7px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; max-width: 420px; margin: 0.4rem 0 1rem; }
+    .prog > i { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 4px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+    .stat { border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg); }
+    .stat span { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .stat small { color: var(--muted); font-size: 0.7rem; }
+    .chat { display: flex; flex-direction: column; gap: 0.5rem; max-width: 540px; }
+    .bubble { max-width: 78%; padding: 0.45rem 0.75rem; border-radius: 12px; font-size: 0.82rem; background: var(--accent-soft); color: var(--fg); }
+    .bubble.me { align-self: flex-end; background: var(--accent); color: #fff; }
+    .bubble em { display: block; font-size: 0.65rem; opacity: 0.7; font-style: normal; margin-top: 0.15rem; }
+    .login-demo { max-width: 300px; margin: 1.5rem auto 0; display: flex; flex-direction: column; gap: 0.7rem; }
+    .login-demo .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); margin: 0 auto; }
+
     /* ===== Footer ===== */
     footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
   </style>
@@ -147,9 +239,24 @@
 <body>
 
 <header class="hero">
-  <img src="../app/static/img/icon.svg" alt="Flow" />
+  <svg viewBox="0 0 512 512" role="img" aria-label="Icône Flow" style="width:64px;height:64px;margin-bottom:0.75rem">
+    <defs>
+      <linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4c6ef5"/>
+        <stop offset="1" stop-color="#3b5bdb"/>
+      </linearGradient>
+    </defs>
+    <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#bgg)"/>
+    <path d="M256 80 L392 130 V256 C392 342 334 404 256 432 C178 404 120 342 120 256 V130 Z"
+          fill="none" stroke="#ffffff" stroke-width="26" stroke-linejoin="round"/>
+    <circle cx="256" cy="164" r="16" fill="#3b5bdb" stroke="#ffffff" stroke-width="10"/>
+    <rect x="249" y="170" width="14" height="28" rx="7" fill="#ffffff"/>
+    <path d="M160 244 C 220 222, 292 266, 352 244" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.95"/>
+    <path d="M160 284 C 220 262, 292 306, 352 284" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.75"/>
+    <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
+  </svg>
   <h1>Flow — Galerie des vues</h1>
-  <p>Logiciel de comptabilité intelligent zero-knowledge pour les entreprises françaises. Cliquez sur une carte pour ouvrir la <strong>vraie vue</strong> dans l'application (avec données de démonstration).</p>
+  <p>Logiciel de comptabilité intelligent zero-knowledge pour les entreprises françaises. Cliquez sur une carte pour voir la <strong>vue complète</strong>, illustrée avec des données de démonstration.</p>
   <div class="actions">
     <button id="btn-theme" type="button">🌙 Thème sombre</button>
     <button onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Haut de page</button>
@@ -161,9 +268,9 @@
   <!-- ===== Authentification ===== -->
   <section class="category">
     <h2>🔐 Authentification <span class="count">1 vue</span></h2>
-    <p>Page de connexion zero-knowledge : la clé AES est dérivée du mot de passe côté client, le serveur ne voit jamais les données en clair.</p>
+    <p>Page de connexion zero-knowledge : mot de passe ou certificat client — la clé AES est dérivée côté client, le serveur ne voit jamais les données en clair.</p>
     <div class="grid">
-      <a class="card" data-vue="page:login" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="page:login" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-login">
@@ -176,11 +283,10 @@
         </div>
         <div class="info">
           <h3>Page de connexion</h3>
-          <p>Formulaire email + mot de passe. La clé de chiffrement AES-256-GCM est dérivée via PBKDF2 (100k itérations) depuis le mot de passe.</p>
-          <span class="tag">/login</span>
-          <span class="go">Ouvrir ↗</span>
+          <p>Deux méthodes : email + mot de passe, ou certificat client (.p12 / PKI du poste). La clé AES-256-GCM est dérivée du mot de passe via PBKDF2-SHA256 (100 000 itérations), côté client.</p>
+          
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -189,7 +295,7 @@
     <h2>📒 Écritures & Comptabilité <span class="count">4 vues</span></h2>
     <p>Saisie, édition en grille, filtrage, tri et pagination des écritures comptables. Édition par cellule, raccourcis clavier, undo.</p>
     <div class="grid">
-      <a class="card" data-vue="panel-ecritures" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-ecritures" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-bar"><div class="mk-dot"></div><div class="mk-line" style="width:60px"></div></div>
@@ -205,12 +311,11 @@
         <div class="info">
           <h3>Écritures — liste & grille éditable</h3>
           <p>Tableau des écritures avec édition par cellule (clic), tri par en-tête, pagination, filtres journal/compte/montant/état, export CSV.</p>
-          <span class="tag">#panel-ecritures</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-ecritures" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-ecritures-form" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="gap:5px">
@@ -226,12 +331,11 @@
         <div class="info">
           <h3>Écritures — formulaire de saisie</h3>
           <p>Formulaire en grille compacte : date, exercice, journal, compte, libellé, débit/crédit, état. Raccourcis Ctrl+Entrée, Ctrl+D, Échap.</p>
-          <span class="tag">#panel-ecritures</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-comptes" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-comptes" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -245,12 +349,11 @@
         <div class="info">
           <h3>Comptes (PCG)</h3>
           <p>Gestion du plan comptable : ajout, édition inline des numéros et libellés de comptes. Undo par Ctrl+Z.</p>
-          <span class="tag">#panel-comptes</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-exercices" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-exercices" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -263,10 +366,9 @@
         <div class="info">
           <h3>Exercices</h3>
           <p>Définition des exercices comptables par dates de début/fin. Les écritures sont contraintes par les bornes de l'exercice.</p>
-          <span class="tag">#panel-exercices</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -275,7 +377,7 @@
     <h2>📊 Traitements fiscaux <span class="count">7 vues</span></h2>
     <p>Bilan, compte de résultat, IS, TVA, CFE/CVAE, paie/DSN, recouvrement et liasse fiscale — tous calculés côté client.</p>
     <div class="grid">
-      <a class="card" data-vue="sub-bilan" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-bilan" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-split">
@@ -293,12 +395,11 @@
         <div class="info">
           <h3>Bilan & Grand livre</h3>
           <p>Soldes par compte et par tiers, grand livre, compte de résultat, plaquette et annexe — export XML/PDF.</p>
-          <span class="tag">#sub-bilan</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-is" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-is" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -313,12 +414,11 @@
         <div class="info">
           <h3>Impôt sur les sociétés (IS)</h3>
           <p>Calcul de l'IS à partir des écritures. Skeletons de chargement pendant le calcul.</p>
-          <span class="tag">#sub-is</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-tva" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-tva" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -334,12 +434,11 @@
         <div class="info">
           <h3>TVA & CA3</h3>
           <p>Déclaration CA3 (3310-CA3) mensuelle ou trimestrielle, calcul automatique ou saisie manuelle, transmission EDI.</p>
-          <span class="tag">#sub-tva</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-cfe" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-cfe" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -354,12 +453,11 @@
         <div class="info">
           <h3>CFE (1447) & CVAE (1335)</h3>
           <p>Calcul de la CFE et CVAE par exercice avec taux personnalisable. Export XML et transmission EDI.</p>
-          <span class="tag">#sub-cfe</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-paie" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-paie" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -374,12 +472,11 @@
         <div class="info">
           <h3>Paie simplifiée & DSN</h3>
           <p>Calcul de bulletin de paie simplifié (brut → net), génération des écritures comptables et XML DSN.</p>
-          <span class="tag">#sub-paie</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-recouvrement" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-recouvrement" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -392,12 +489,11 @@
         <div class="info">
           <h3>Recouvrement clients (411*)</h3>
           <p>Échéancier de recouvrement avec délai de paiement, lettres de relance PDF, statut par facture.</p>
-          <span class="tag">#sub-recouvrement</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-liasse" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-liasse" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -412,10 +508,9 @@
         <div class="info">
           <h3>Liasse fiscale éditable</h3>
           <p>Tableau des cases de la liasse fiscale avec montants éditables, sauvegarde, génération XML et transmission EDI Teledec. Gestion des exercices et clôture.</p>
-          <span class="tag">#sub-liasse</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -424,7 +519,7 @@
     <h2>🏦 Banque & Documents <span class="count">6 vues</span></h2>
     <p>OCR de relevés bancaires et factures, lettrage, rapprochement, récupération Open Banking (Powens), factures électroniques (SuperPDP/Facture-X) et imports.</p>
     <div class="grid">
-      <a class="card" data-vue="sub-banque" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-banque" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
@@ -437,12 +532,11 @@
         <div class="info">
           <h3>Banque — OCR relevé</h3>
           <p>Dropzone PDF/image → OCR/LLM serveur (zéro rétention) → lignes proposées à valider → lettrage → rapprochement bancaire.</p>
-          <span class="tag">#sub-banque</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-documents" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-documents" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -455,12 +549,11 @@
         <div class="info">
           <h3>Documents — pipeline OCR→LLM</h3>
           <p>Multi-upload de PDF/XML/images, classification par type, extraction LLM des lignes comptables proposées en brouillon.</p>
-          <span class="tag">#sub-documents</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-superpdp" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-superpdp" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -475,12 +568,11 @@
         <div class="info">
           <h3>SuperPDP — factures électroniques</h3>
           <p>Récupération des factures achat/vente via API SuperPDP (compte perso ou via Flow), statuts PDP, lignes à valider.</p>
-          <span class="tag">#sub-superpdp</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-facturex" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-facturex" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
@@ -495,12 +587,11 @@
         <div class="info">
           <h3>Facture-X (XML/PDF)</h3>
           <p>Insertion de factures XML Factur-X/UBL/CII (parse local) ou PDF (OCR serveur). Lignes non validées surlignées en rouge.</p>
-          <span class="tag">#sub-facturex</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-notefrais" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-notefrais" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -513,12 +604,11 @@
         <div class="info">
           <h3>Notes de frais</h3>
           <p>PDF de notes de frais (salarié/gérant/associé) → OCR/LLM → débit charge 6xx + TVA 4456, crédit 421/455.</p>
-          <span class="tag">#sub-notefrais</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="sub-imports" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="sub-imports" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center">
@@ -532,9 +622,9 @@
           <h3>Imports (relevés & documents)</h3>
           <p>Historique des imports de relevés bancaires et de documents traités, avec sessions et relevés mensuels.</p>
           <span class="tag">#sub-imports</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -543,7 +633,7 @@
     <h2>📡 Télédéclarations <span class="count">2 vues</span></h2>
     <p>Cerfa & transmission EDI Teledec, import FEC, avec accusés de réception.</p>
     <div class="grid">
-      <a class="card" data-vue="panel-cerfa" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-cerfa" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -557,12 +647,11 @@
         <div class="info">
           <h3>Cerfa & EDI Teledec</h3>
           <p>Tableau des cerfa disponibles, téléchargement XML, transmission EDI, conversion PDF→XML, accusés de réception.</p>
-          <span class="tag">#panel-cerfa</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-fec" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-fec" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center">
@@ -575,10 +664,9 @@
         <div class="info">
           <h3>Import FEC</h3>
           <p>Import de fichiers FEC (texte 18 champs ou XML XSD) avec barre de progression, dédoublonnage et historique des imports.</p>
-          <span class="tag">#panel-fec</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -587,7 +675,7 @@
     <h2>⚙️ Gestion & Administration <span class="count">11 vues</span></h2>
     <p>Propositions, conflits, synchro multi-serveurs, clients, utilisateurs, modèles, immobilisations, inventaire, analytique et espace super-admin.</p>
     <div class="grid">
-      <a class="card" data-vue="panel-propositions" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-propositions" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -600,12 +688,11 @@
         <div class="info">
           <h3>Propositions d'actions</h3>
           <p>Liste des écritures proposées par les traitements (banque, factures, notes de frais, FEC). Validation par l'expert-comptable.</p>
-          <span class="tag">#panel-propositions</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-conflits" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-conflits" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -618,12 +705,11 @@
         <div class="info">
           <h3>Conflits de merge</h3>
           <p>Détection des conflits multi-postes (compte 471), choix de la version à conserver. État « Conflit ».</p>
-          <span class="tag">#panel-conflits</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-changes" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-changes" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -636,12 +722,11 @@
         <div class="info">
           <h3>Blocs de changement (offline)</h3>
           <p>File d'attente des modifications locales avec clés d'idempotence, envoyées au serveur à la reconnexion.</p>
-          <span class="tag">#panel-changes</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-serveurs" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-serveurs" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -657,12 +742,11 @@
         <div class="info">
           <h3>Serveurs de synchro</h3>
           <p>Configuration multi-serveurs zero-knowledge (Electron), vérification de version API, synchro en relais.</p>
-          <span class="tag">#panel-serveurs</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-clients" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-clients" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -674,12 +758,11 @@
         <div class="info">
           <h3>Clients du cabinet</h3>
           <p>Liste des clients avec SIREN, type de société, taille de la base chiffrée, version de schéma, snapshots.</p>
-          <span class="tag">#panel-clients</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-users" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-users" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -692,12 +775,64 @@
         <div class="info">
           <h3>Utilisateurs & rôles</h3>
           <p>Gestion des comptes : comptable, expert-comptable, administrateur, client, salarié. Rôles et droits.</p>
-          <span class="tag">#panel-users</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-modeles" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-immobilisations" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-progress"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Immobilisations</h3>
+          <p>Registre des biens amortissables (linéaire/dégressif), tableau d'amortissement, VNC, cessions.</p>
+          
+        </div>
+      </div>
+
+      <div class="card" data-vue="panel-inventaire" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div><div class="mk-badge" style="background:var(--border)"></div></div>
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-btn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Inventaire (clôture)</h3>
+          <p>Génération des écritures de clôture : dotations amortissements, dépréciations créances/stocks, provisions.</p>
+          
+        </div>
+      </div>
+
+      <div class="card" data-vue="panel-analytique" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Comptabilité analytique</h3>
+          <p>Sections analytiques (projets, départements), répartition des écritures, balance et CR analytiques, barème kilométrique.</p>
+          
+        </div>
+      </div>
+
+      
+
+      <div class="card" data-vue="panel-modeles" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -713,65 +848,10 @@
           <h3>Modèles de documents</h3>
           <p>Modèles personnalisables (factures, devis, lettres de relance) avec variables et mise en page.</p>
           <span class="tag">#panel-modeles</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
-
-      <a class="card" data-vue="panel-immobilisations" href="#" target="_blank" rel="noopener">
-        <div class="mockup">
-          <div class="mk">
-            <div class="mk-body">
-              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-progress"></div>
-            </div>
-          </div>
-        </div>
-        <div class="info">
-          <h3>Immobilisations</h3>
-          <p>Registre des biens amortissables (linéaire/dégressif), tableau d'amortissement, VNC, cessions.</p>
-          <span class="tag">#panel-immobilisations</span>
-          <span class="go">Ouvrir ↗</span>
-        </div>
-      </a>
-
-      <a class="card" data-vue="panel-inventaire" href="#" target="_blank" rel="noopener">
-        <div class="mockup">
-          <div class="mk">
-            <div class="mk-body">
-              <div style="display:flex;gap:4px"><div class="mk-badge"></div><div class="mk-badge" style="background:var(--border)"></div><div class="mk-badge" style="background:var(--border)"></div></div>
-              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-btn"></div>
-            </div>
-          </div>
-        </div>
-        <div class="info">
-          <h3>Inventaire (clôture)</h3>
-          <p>Génération des écritures de clôture : dotations amortissements, dépréciations créances/stocks, provisions.</p>
-          <span class="tag">#panel-inventaire</span>
-          <span class="go">Ouvrir ↗</span>
-        </div>
-      </a>
-
-      <a class="card" data-vue="panel-analytique" href="#" target="_blank" rel="noopener">
-        <div class="mockup">
-          <div class="mk">
-            <div class="mk-body">
-              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="info">
-          <h3>Comptabilité analytique</h3>
-          <p>Sections analytiques (projets, départements), répartition des écritures, balance et CR analytiques, barème kilométrique.</p>
-          <span class="tag">#panel-analytique</span>
-          <span class="go">Ouvrir ↗</span>
-        </div>
-      </a>
-
-      <a class="card" data-vue="page:superadmin" href="#" target="_blank" rel="noopener">
+      </div>
+      <div class="card" data-vue="page:superadmin" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-bar"><div class="mk-dot"></div><div class="mk-line" style="width:60px"></div></div>
@@ -784,11 +864,11 @@
         </div>
         <div class="info">
           <h3>Espace super-admin</h3>
-          <p>Administration globale du serveur : clients, certificats PKI, journaux de sécurité, sauvegardes.</p>
+          <p>Administration globale du serveur : clients, certificats PKI, journal de sécurité, sauvegardes.</p>
           <span class="tag">/superadmin</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
@@ -797,7 +877,7 @@
     <h2>👤 Espace client & salarié <span class="count">9 vues</span></h2>
     <p>Vues dédiées au dirigeant (dashboard, documents, tiers, catalogue, banque, analytique, messagerie) et au salarié (notes de frais).</p>
     <div class="grid">
-      <a class="card" data-vue="panel-dashboard" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-dashboard" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -810,12 +890,59 @@
         <div class="info">
           <h3>Dashboard dirigeant</h3>
           <p>Vue synthétique pour le client dirigeant : indicateurs clés, résumé de l'activité.</p>
-          <span class="tag">#panel-dashboard</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
 
-      <a class="card" data-vue="panel-documents" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-tiers" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Tiers (clients & fournisseurs)</h3>
+          <p>Carnet d'adresses clients/fournisseurs avec SIREN, email, IBAN, délai de paiement et compte comptable associé.</p>
+          
+        </div>
+      </div>
+
+      <div class="card" data-vue="panel-catalogue" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body">
+              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Catalogue produits & services</h3>
+          <p>Référentiel des prestations et marchandises : prix HT, TVA, unité, stock et seuil d'alerte.</p>
+          
+        </div>
+      </div>
+
+      <div class="card" data-vue="panel-notefrais-client" role="button" tabindex="0">
+        <div class="mockup">
+          <div class="mk">
+            <div class="mk-body" style="align-items:center;justify-content:center">
+              <div class="mk-btn" style="width:80px"></div>
+              <div class="mk-row" style="width:80%"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
+              <div class="mk-row" style="width:80%"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Notes de frais salarié</h3>
+          <p>Soumission photo justificatif depuis mobile, liste des notes, approbation par l'expert-comptable.</p>
+          
+        </div>
+      </div>
+<div class="card" data-vue="panel-documents" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -828,46 +955,10 @@
         <div class="info">
           <h3>Documents commerciaux</h3>
           <p>Factures émises/reçues, devis, statuts (brouillon, envoyée, payée...), personnalisation PDF (couleurs, police, logo).</p>
-          <span class="tag">#panel-documents</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
-
-      <a class="card" data-vue="panel-tiers" href="#" target="_blank" rel="noopener">
-        <div class="mockup">
-          <div class="mk">
-            <div class="mk-body">
-              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="info">
-          <h3>Tiers (clients & fournisseurs)</h3>
-          <p>Carnet d'adresses clients/fournisseurs avec SIREN, email, IBAN, délai de paiement et compte comptable associé.</p>
-          <span class="tag">#panel-tiers</span>
-          <span class="go">Ouvrir ↗</span>
-        </div>
-      </a>
-
-      <a class="card" data-vue="panel-catalogue" href="#" target="_blank" rel="noopener">
-        <div class="mockup">
-          <div class="mk">
-            <div class="mk-body">
-              <div class="mk-row"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="info">
-          <h3>Catalogue produits & services</h3>
-          <p>Référentiel des prestations et marchandises : prix HT, TVA, unité, stock et seuil d'alerte.</p>
-          <span class="tag">#panel-catalogue</span>
-          <span class="go">Ouvrir ↗</span>
-        </div>
-      </a>
-
-      <a class="card" data-vue="panel-banque" href="#" target="_blank" rel="noopener">
+      </div>
+      <div class="card" data-vue="panel-banque" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -881,11 +972,10 @@
           <h3>Banque (espace client)</h3>
           <p>Consultation des relevés importés et rapprochement bancaire côté client.</p>
           <span class="tag">#panel-banque</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
-
-      <a class="card" data-vue="panel-analytique-client" href="#" target="_blank" rel="noopener">
+      </div>
+      <div class="card" data-vue="panel-analytique-client" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -899,11 +989,10 @@
           <h3>Analytique (espace client)</h3>
           <p>Répartition des écritures par section analytique, vue réservée au dirigeant.</p>
           <span class="tag">#panel-analytique-client</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
-
-      <a class="card" data-vue="panel-messages" href="#" target="_blank" rel="noopener">
+      </div>
+      <div class="card" data-vue="panel-messages" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -920,29 +1009,10 @@
           <h3>Messagerie interne</h3>
           <p>Échanges entre utilisateurs du cabinet et clients (vue bulles de conversation).</p>
           <span class="tag">#panel-messages</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
-
-      <a class="card" data-vue="panel-notefrais-client" href="#" target="_blank" rel="noopener">
-        <div class="mockup">
-          <div class="mk">
-            <div class="mk-body" style="align-items:center;justify-content:center">
-              <div class="mk-btn" style="width:80px"></div>
-              <div class="mk-row" style="width:80%"><div class="mk-cell hl"></div><div class="mk-cell"></div><div class="mk-cell"></div></div>
-              <div class="mk-row" style="width:80%"><div class="mk-cell"></div><div class="mk-cell hl"></div><div class="mk-cell"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="info">
-          <h3>Notes de frais salarié</h3>
-          <p>Soumission photo justificatif depuis mobile, liste des notes, approbation par l'expert-comptable.</p>
-          <span class="tag">#panel-notefrais-client</span>
-          <span class="go">Ouvrir ↗</span>
-        </div>
-      </a>
-
-      <a class="card" data-vue="panel-notefrais-salarie" href="#" target="_blank" rel="noopener">
+      </div>
+      <div class="card" data-vue="panel-notefrais-salarie" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body" style="align-items:center;justify-content:center;border-style:dashed">
@@ -956,18 +1026,18 @@
           <h3>Mes notes de frais (salarié)</h3>
           <p>Vue unique du rôle salarié : soumission des notes de frais avec justificatifs et suivi des remboursements.</p>
           <span class="tag">#panel-notefrais-salarie</span>
-          <span class="go">Ouvrir ↗</span>
+          <span class="go">Voir la vue</span>
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
-  <!-- ===== Historique ===== -->
+  <!-- ===== Historique & Messagerie ===== -->
   <section class="category">
     <h2>📜 Historique <span class="count">1 vue</span></h2>
     <p>Historique des snapshots chiffrés et journal des actions hash-chaîné (style git).</p>
     <div class="grid">
-      <a class="card" data-vue="panel-history" href="#" target="_blank" rel="noopener">
+      <div class="card" data-vue="panel-history" role="button" tabindex="0">
         <div class="mockup">
           <div class="mk">
             <div class="mk-body">
@@ -982,14 +1052,27 @@
         <div class="info">
           <h3>Historique & Journal hash-chaîné</h3>
           <p>Snapshots chiffrés du vault (restore à l'aveugle côté serveur) et journal local des actions : hash = SHA1(prev|op|data|ts).</p>
-          <span class="tag">#panel-history</span>
-          <span class="go">Ouvrir ↗</span>
+          
         </div>
-      </a>
+      </div>
+
+      
     </div>
   </section>
 
 </main>
+
+<!-- Visionneuse : la vue complète s'affiche dans la page, avec données bidon -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="browser-url" id="viewer-url">flow.local</span>
+      <button class="browser-close" id="viewer-close" type="button" aria-label="Fermer">✕</button>
+    </div>
+    <div class="browser-body" id="viewer-body"></div>
+  </div>
+</div>
 
 <footer>
   <p>Flow — Comptabilité zero-knowledge pour les entreprises françaises · <span id="year"></span></p>
@@ -1005,18 +1088,628 @@
     btnTheme.textContent = next === 'sombre' ? '☀️ Thème clair' : '🌙 Thème sombre';
   });
 
-  // Chaque carte ouvre la vraie vue de l'application dans un nouvel onglet.
-  // Base par défaut : l'app locale (run.py / docker, port 5000) ; surchargeable
-  // via ?app=https://hote/ . Le paramètre demo=1 demande à l'app de charger
-  // des données bidon pour illustrer les écrans.
-  const params = new URLSearchParams(location.search);
-  const APP_BASE = (params.get('app') || 'http://localhost:5000/').replace(/\/?$/, '/');
+  /* ============================================================
+     Données de démonstration (bidon) utilisées pour illustrer
+     chaque vue complète ouverte dans la visionneuse.
+     ============================================================ */
+  const eur = (n) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+  const DEMO = {
+    ecritures: [
+      { date: '15/01/2026', journal: 'ACH', compte: '601', libelle: 'Achat marchandises — Fournisseur Démo', debit: 1200, credit: null, etat: 'Validé' },
+      { date: '15/01/2026', journal: 'ACH', compte: '401', libelle: 'Achat marchandises — Fournisseur Démo', debit: null, credit: 1200, etat: 'Validé' },
+      { date: '03/02/2026', journal: 'VTE', compte: '706', libelle: 'Prestation conseil — Client Démo', debit: 2400, credit: null, etat: 'Validé' },
+      { date: '03/02/2026', journal: 'VTE', compte: '445', libelle: 'TVA collectée — Client Démo', debit: null, credit: 480, etat: 'Validé' },
+      { date: '03/02/2026', journal: 'VTE', compte: '411', libelle: 'Prestation conseil — Client Démo', debit: null, credit: 2880, etat: 'Validé' },
+      { date: '10/02/2026', journal: 'ACH', compte: '623', libelle: 'Campagne publicitaire janvier', debit: 350, credit: null, etat: 'Brouillon' },
+      { date: '10/02/2026', journal: 'ACH', compte: '401', libelle: 'Campagne publicitaire janvier', debit: null, credit: 350, etat: 'Brouillon' },
+      { date: '28/02/2026', journal: 'BQ', compte: '512', libelle: 'Virement Client Démo — F-2026-001', debit: 2880, credit: null, etat: 'Validé' },
+      { date: '28/02/2026', journal: 'BQ', compte: '411', libelle: 'Virement Client Démo — F-2026-001', debit: null, credit: 2880, etat: 'Letté' },
+      { date: '05/03/2026', journal: 'BQ', compte: '512', libelle: 'Prélèvement charges sociales', debit: null, credit: 1450, etat: 'Validé' },
+      { date: '05/03/2026', journal: 'ACH', compte: '601', libelle: 'Prélèvement charges sociales', debit: 1450, credit: null, etat: 'Validé' },
+    ],
+    comptes: [
+      { numero: '401', libelle: 'Fournisseurs' }, { numero: '411', libelle: 'Clients' },
+      { numero: '445', libelle: 'TVA' }, { numero: '512', libelle: 'Banque' },
+      { numero: '601', libelle: 'Achats de marchandises' }, { numero: '623', libelle: 'Publicité' },
+      { numero: '706', libelle: 'Prestations de services' }, { numero: '707', libelle: 'Ventes de marchandises' },
+    ],
+    exercices: [
+      { debut: '01/01/2025', fin: '31/12/2025', statut: 'Clôturé' },
+      { debut: '01/01/2026', fin: '31/12/2026', statut: 'En cours' },
+    ],
+    journaux: [
+      { code: 'ACH', libelle: 'Achats' }, { code: 'VTE', libelle: 'Ventes' },
+      { code: 'BQ', libelle: 'Banque' }, { code: 'OD', libelle: 'Opérations diverses' },
+    ],
+    tiers: [
+      { nom: 'Client Démo SARL', type: 'Client', siret: '123 456 789 00012', compte: '41100001', email: 'contact@client-demo.fr', delai: '30 j' },
+      { nom: 'Fournisseur Démo SAS', type: 'Fournisseur', siret: '987 654 321 00021', compte: '40100001', email: 'compta@fournisseur-demo.fr', delai: '45 j' },
+    ],
+    catalogue: [
+      { nom: 'Prestation de conseil', type: 'Service', prix: 800, tva: '20 %', unite: 'jour', stock: '—' },
+      { nom: 'Licence logicielle', type: 'Marchandise', prix: 150, tva: '20 %', unite: 'mois', stock: '25' },
+    ],
+    liasse: [
+      { c: '2050', libelle: 'Résultat comptable (bénéfice)', montant: 730 },
+      { c: '2052', libelle: 'Résultat fiscal', montant: 730 },
+      { c: '2058', libelle: 'Impôt sur les sociétés (15 %)', montant: 110 },
+      { c: '2042', libelle: 'Charges déductibles', montant: 3800 },
+      { c: '2036', libelle: 'Produits imposables', montant: 4530 },
+    ],
+    ca3: [
+      { ligne: '01 — TVA brute', montant: 480 },
+      { ligne: '08 — TVA déductible', montant: 240 },
+      { ligne: '15 — TVA nette à payer', montant: 240 },
+    ],
+    factures: [
+      { num: 'F-2026-001', type: 'Facture émise', tiers: 'Client Démo SARL', montant: 2880, statut: 'Payée' },
+      { num: 'F-2026-002', type: 'Facture émise', tiers: 'Client Démo SARL', montant: 960, statut: 'Envoyée' },
+      { num: 'D-2026-003', type: 'Devis', tiers: 'Prospect Exemple', montant: 4800, statut: 'Brouillon' },
+      { num: 'FA-2026-014', type: 'Facture reçue', tiers: 'Fournisseur Démo SAS', montant: 1200, statut: 'À payer' },
+    ],
+    releves: [
+      { date: '28/02/2026', libelle: 'Virement Client Démo — F-2026-001', montant: 2880, rapproche: true },
+      { date: '05/03/2026', libelle: 'Prélèvement URSSAF', montant: -1450, rapproche: true },
+      { date: '07/03/2026', libelle: 'CB_AMAZON.FR', montant: -89.90, rapproche: false },
+    ],
+    documents: [
+      { fichier: 'facture_fournisseur.pdf', type: 'Facture', lignes: 3, statut: 'Proposé' },
+      { fichier: 'releve_fevrier.pdf', type: 'Relevé bancaire', lignes: 12, statut: 'Validé' },
+      { fichier: 'notefrais_mars.pdf', type: 'Note de frais', lignes: 2, statut: 'Brouillon' },
+    ],
+    superpdp: [
+      { ref: 'PDP-8841', sens: 'Achat', tiers: 'Fournisseur Démo SAS', montant: 350, statut: 'Reçue' },
+      { ref: 'PDP-8842', sens: 'Vente', tiers: 'Client Démo SARL', montant: 2880, statut: 'Émise' },
+    ],
+    notefrais: [
+      { salarie: 'J. Martin', date: '04/03/2026', motif: 'Déjeuner client', montant: 42.50, statut: 'Approuvée' },
+      { salarie: 'J. Martin', date: '11/03/2026', motif: 'Taxi aéroport', montant: 38.00, statut: 'En attente' },
+    ],
+    imports: [
+      { date: '07/03/2026', fichier: 'releve_fevrier.pdf', type: 'Relevé bancaire', lignes: 12, statut: 'Terminé' },
+      { date: '02/03/2026', fichier: 'factures_achat.xml', type: 'Factur-X', lignes: 5, statut: 'Terminé' },
+    ],
+    cerfa: [
+      { cerfa: '2050-2059', nom: 'Liasse fiscale (IS)', exercice: '2025', statut: 'Transmis', ar: 'Oui' },
+      { cerfa: '3310-CA3', nom: 'TVA mensuelle', periode: '02/2026', statut: 'Brouillon', ar: '—' },
+      { cerfa: '1447', nom: 'CFE', exercice: '2026', statut: 'À préparer', ar: '—' },
+    ],
+    propositions: [
+      { source: 'Relevé bancaire', action: '2 écritures proposées', detail: 'Virement Client Démo + prélèvement URSSAF', statut: 'À valider' },
+      { source: 'Facture fournisseur', action: '1 écriture proposée', detail: 'Achat marchandises 601 / 401', statut: 'Validée' },
+    ],
+    conflits: [
+      { id: '#12', champ: 'libellé', versionA: 'Facture F-2026-001 (poste 1)', versionB: 'Facture F-2026-001 (poste 2)', statut: 'Conflit' },
+    ],
+    changes: [
+      { id: 'ins:ecriture:42', op: 'insert_ecriture', detail: 'Campagne publicitaire janvier', etat: 'En attente' },
+      { id: 'upd:compte:7', op: 'update_compte', detail: 'Libellé compte 623', etat: 'En attente' },
+    ],
+    serveurs: [
+      { url: 'https://flow1.exemple.fr', version: '1.4.2', statut: 'OK' },
+      { url: 'https://flow2.exemple.fr', version: '1.4.2', statut: 'OK' },
+    ],
+    clientsCabinet: [
+      { societe: 'Client Démo SARL', siren: '123456789', taille: '42 Ko', schema: 'v13', snapshots: 12 },
+      { societe: 'Exemple & Fils SAS', siren: '555666777', taille: '128 Ko', schema: 'v13', snapshots: 30 },
+    ],
+    users: [
+      { nom: 'expert@flow.fr', role: 'Expert-comptable', statut: 'Actif' },
+      { nom: 'comptable@flow.fr', role: 'Comptable', statut: 'Actif' },
+      { nom: 'client@client-demo.fr', role: 'Client', statut: 'Actif' },
+      { nom: 'salarie@client-demo.fr', role: 'Salarié', statut: 'Invité' },
+    ],
+    modeles: [
+      { nom: 'Facture standard', usage: 'Factures émises', modifie: '12/01/2026' },
+      { nom: 'Devis prestation', usage: 'Devis', modifie: '28/01/2026' },
+      { nom: 'Lettre de relance', usage: 'Recouvrement', modifie: '03/02/2026' },
+    ],
+    immos: [
+      { designation: 'Ordinateur portable', acquisition: '10/01/2026', valeur: 1500, duree: '3 ans', mode: 'Linéaire', vnc: 1375 },
+    ],
+    inventaire: [
+      { etape: 'Dotations aux amortissements', montant: 125, statut: 'Générée' },
+      { etape: 'Dépréciation créances clients', montant: 0, statut: 'Aucune' },
+      { etape: 'Provisions pour risques', montant: 500, statut: 'Proposée' },
+    ],
+    sections: [
+      { section: 'PROJET-A', libelle: 'Mission conseil Client Démo', montant: 2400 },
+      { section: 'DEPT-COM', libelle: 'Communication', montant: 350 },
+    ],
+    recouvrement: [
+      { facture: 'F-2026-002', client: 'Client Démo SARL', echeance: '05/04/2026', montant: 960, statut: 'En cours' },
+      { facture: 'F-2025-098', client: 'Client Démo SARL', echeance: '12/02/2026', montant: 1440, statut: 'Relancée' },
+    ],
+    paie: [
+      { ligne: 'Salaire brut', montant: 3200 }, { ligne: 'Cotisations salariales', montant: -704 },
+      { ligne: 'Net à payer', montant: 2496 },
+    ],
+    bilan: [
+      { compte: '2183', libelle: 'Ordinateur portable', debit: 1500, credit: null },
+      { compte: '28183', libelle: 'Amortissements', debit: null, credit: 125 },
+      { compte: '411', libelle: 'Clients', debit: null, credit: 960 },
+      { compte: '512', libelle: 'Banque', debit: 1430, credit: null },
+    ],
+    is: [
+      { ligne: 'Résultat avant impôt', montant: 730 }, { ligne: 'IS à 15 %', montant: 110 },
+      { ligne: 'Résultat net', montant: 620 },
+    ],
+    cfe: [
+      { ligne: 'CFE (1447) — base × taux 5,2 %', montant: 312 },
+      { ligne: 'CVAE (1335) — valeur ajoutée', montant: 1240 },
+    ],
+    history: [
+      { hash: 'a3f9c1…', op: 'insert_ecriture', detail: 'Écriture #42 — campagne publicitaire', ts: '07/03/2026 14:22' },
+      { hash: '9b21de…', op: 'snapshot', detail: 'Snapshot chiffré du vault (12 Ko)', ts: '01/03/2026 08:00' },
+      { hash: '77aa04…', op: 'update_compte', detail: 'Compte 623 — libellé', ts: '28/02/2026 17:45' },
+    ],
+    messages: [
+      { body: 'Bonjour, vos écritures de janvier et février sont validées — pensez à la déclaration de TVA de mars.', ts: '06/03/2026 09:12', me: false },
+      { body: 'Merci ! La facture F-2026-001 est réglée par virement.', ts: '06/03/2026 09:20', me: true },
+      { body: 'Parfait, je la marque comme payée.', ts: '06/03/2026 09:21', me: false },
+    ],
+  };
+
+  /* ============================================================
+     Rendus des vues complètes (HTML généré, 100 % local)
+     ============================================================ */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pill = (txt, cls = '') => `<span class="pill ${cls}">${esc(txt)}</span>`;
+
+  function table(cols, rows, totalRow = null) {
+    const head = cols.map((c) => `<th class="${c.num ? 'num' : ''}">${esc(c.label)}</th>`).join('');
+    const body = rows.map((r) => '<tr>' + cols.map((c) => {
+      const v = c.render ? c.render(r) : r[c.k];
+      return `<td class="${c.num ? 'num' : ''}">${v}</td>`;
+    }).join('') + '</tr>').join('');
+    const foot = totalRow ? `<tr class="total">${cols.map((c) => `<td class="${c.num ? 'num' : ''}">${totalRow[c.k] !== undefined && totalRow[c.k] !== null && c.k === 'debit' || c.k === 'credit' ? eur(totalRow[c.k]) : (totalRow[c.k] ?? '')}</td>`).join('')}</tr>` : '';
+    return `<table class="vt"><thead><tr>${head}</tr></thead><tbody>${body}${foot}</tbody></table>`;
+  }
+  const money = (n) => (n === null || n === undefined ? '' : eur(n));
+  const etatPill = (e) => ['Validé', 'Payée', 'Letté', 'OK', 'Terminé', 'Actif'].includes(e) ? pill(e, 'ok') : pill(e, 'warn');
+
+  const R = {
+    login: () => `
+      <h2>Connexion à Flow</h2>
+      <p class="sub">La clé AES-256-GCM est dérivée de votre mot de passe côté client (PBKDF2, 100 000 itérations). Le serveur ne la reçoit jamais.</p>
+      <div class="login-demo">
+        <div class="logo"></div>
+        <div class="vf" style="grid-template-columns:1fr">
+          <div><label>Email</label><div class="in">client@client-demo.fr</div></div>
+          <div><label>Mot de passe</label><div class="in">••••••••••</div></div>
+        </div>
+        <span class="btn primary" style="text-align:center">Se connecter</span>
+        <p class="sub" style="text-align:center">— ou —</p>
+        <div class="vf" style="grid-template-columns:1fr">
+          <div><label>Certificat du poste</label><div class="in">CN=expert@flow.fr ▾</div></div>
+          <div><label>Importer un .p12</label><div class="in">expert.p12 + passphrase</div></div>
+        </div>
+        <span class="btn" style="text-align:center">Se connecter avec le certificat</span>
+      </div>`,
+    ecritures: () => `
+      <h2>Écritures — exercice 2026</h2>
+      <p class="sub">Grille éditable par cellule · tri par en-tête · filtres journal / compte / montant / état · export CSV.</p>
+      <div class="toolbar">
+        <span class="input">🔍 Rechercher…</span>
+        <span class="input">Journal : tous ▾</span>
+        <span class="input">État : tous ▾</span>
+        <span class="btn">+ Nouvelle écriture</span>
+        <span class="btn">Exporter CSV</span>
+      </div>
+      ${table(
+        [
+          { k: 'date', label: 'Date' }, { k: 'journal', label: 'Journal' }, { k: 'compte', label: 'Compte' },
+          { k: 'libelle', label: 'Libellé' }, { k: 'debit', label: 'Débit', num: true, render: (r) => money(r.debit) },
+          { k: 'credit', label: 'Crédit', num: true, render: (r) => money(r.credit) },
+          { k: 'etat', label: 'État', render: (r) => etatPill(r.etat) },
+        ],
+        DEMO.ecritures,
+        { libelle: 'Total', debit: 7450, credit: 7450 }
+      )}`,
+    ecritureForm: () => `
+      <h2>Nouvelle écriture</h2>
+      <p class="sub">Saisie en grille compacte — raccourcis : Ctrl+Entrée (valider), Ctrl+D (dupliquer), Échap (effacer).</p>
+      <div class="vf">
+        <div><label>Date</label><div class="in">12/03/2026</div></div>
+        <div><label>Exercice</label><div class="in">2026</div></div>
+        <div><label>Journal</label><div class="in">VTE</div></div>
+        <div><label>Compte</label><div class="in">706 — Prestations de services</div></div>
+        <div style="grid-column:1/-1"><label>Libellé</label><div class="in">Prestation conseil — acompte mars</div></div>
+        <div><label>Débit</label><div class="in">1 600,00 €</div></div>
+        <div><label>Crédit</label><div class="in">0,00 €</div></div>
+        <div><label>État</label><div class="in">Brouillon</div></div>
+      </div>
+      <div class="toolbar"><span class="btn primary">Enregistrer</span><span class="btn">Annuler</span></div>`,
+    comptes: () => `
+      <h2>Plan comptable (PCG)</h2>
+      <p class="sub">Ajout et édition inline des numéros et libellés — undo par Ctrl+Z.</p>
+      <div class="toolbar"><span class="btn primary">+ Ajouter un compte</span></div>
+      ${table([{ k: 'numero', label: 'Numéro' }, { k: 'libelle', label: 'Libellé' }], DEMO.comptes)}`,
+    exercices: () => `
+      <h2>Exercices comptables</h2>
+      <p class="sub">Les écritures sont contraintes par les bornes de l'exercice sélectionné.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouvel exercice</span></div>
+      ${table(
+        [{ k: 'debut', label: 'Début' }, { k: 'fin', label: 'Fin' }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut, r.statut === 'En cours' ? 'ok' : '') }],
+        DEMO.exercices
+      )}`,
+    bilan: () => `
+      <h2>Bilan & grand livre — exercice 2026</h2>
+      <p class="sub">Soldes par compte, calculés localement à partir des écritures chiffrées.</p>
+      <div class="toolbar"><span class="btn">Grand livre</span><span class="btn">Compte de résultat</span><span class="btn">Plaquette</span><span class="btn">Export XML</span><span class="btn">Export PDF</span></div>
+      ${table(
+        [{ k: 'compte', label: 'Compte' }, { k: 'libelle', label: 'Libellé' }, { k: 'debit', label: 'Débit', num: true, render: (r) => money(r.debit) }, { k: 'credit', label: 'Crédit', num: true, render: (r) => money(r.credit) }],
+        DEMO.bilan
+      )}`,
+    is: () => `
+      <h2>Impôt sur les sociétés — exercice 2025</h2>
+      <p class="sub">Calcul automatique à partir des écritures (liasse 2050-2059).</p>
+      <div class="prog"><i style="width:100%"></i></div>
+      ${table([{ k: 'ligne', label: 'Ligne' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }], DEMO.is)}`,
+    tva: () => `
+      <h2>TVA — déclaration CA3 de février 2026</h2>
+      <p class="sub">3310-CA3 mensuelle, calcul automatique ou saisie manuelle, puis transmission EDI.</p>
+      <div class="toolbar"><span class="input">Période : 02/2026</span><span class="input">Régime : mensuel ▾</span><span class="btn primary">Calculer</span><span class="btn">Transmettre (EDI)</span></div>
+      ${table([{ k: 'ligne', label: 'Ligne CA3' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }], DEMO.ca3)}`,
+    cfe: () => `
+      <h2>CFE (1447) & CVAE (1335) — exercice 2026</h2>
+      <p class="sub">Calcul par exercice avec taux personnalisable, export XML et transmission EDI.</p>
+      <div class="vf">
+        <div><label>Exercice</label><div class="in">2026</div></div>
+        <div><label>Taux CFE</label><div class="in">5,20 %</div></div>
+      </div>
+      <div class="toolbar"><span class="btn primary">Calculer</span><span class="btn">XML</span></div>
+      ${table([{ k: 'ligne', label: 'Ligne' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }], DEMO.cfe)}`,
+    paie: () => `
+      <h2>Paie simplifiée — mars 2026</h2>
+      <p class="sub">Bulletin simplifié (brut → net), écritures comptables et XML DSN.</p>
+      <div class="vf">
+        <div><label>Salarié</label><div class="in">J. Martin</div></div>
+        <div><label>Période</label><div class="in">03/2026</div></div>
+        <div><label>Salaire brut</label><div class="in">3 200,00 €</div></div>
+      </div>
+      <div class="toolbar"><span class="btn primary">Générer le bulletin</span><span class="btn">DSN XML</span></div>
+      ${table([{ k: 'ligne', label: 'Ligne du bulletin' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }], DEMO.paie)}`,
+    recouvrement: () => `
+      <h2>Recouvrement clients (411*)</h2>
+      <p class="sub">Échéancier avec délais de paiement, lettres de relance PDF et statut par facture.</p>
+      <div class="toolbar"><span class="btn primary">Générer les relances</span></div>
+      ${table(
+        [{ k: 'facture', label: 'Facture' }, { k: 'client', label: 'Client' }, { k: 'echeance', label: 'Échéance' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Statut', render: (r) => etatPill(r.statut) }],
+        DEMO.recouvrement
+      )}`,
+    liasse: () => `
+      <h2>Liasse fiscale 2025 — éditable</h2>
+      <p class="sub">Cases de la liasse avec montants éditables, sauvegarde, génération XML et transmission Teledec.</p>
+      <div class="toolbar"><span class="btn primary">Enregistrer</span><span class="btn">Générer XML</span><span class="btn">Transmettre</span><span class="btn">Clôturer l'exercice</span></div>
+      ${table(
+        [{ k: 'c', label: 'Case' }, { k: 'libelle', label: 'Libellé' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }],
+        DEMO.liasse
+      )}`,
+    banque: () => `
+      <h2>Banque — OCR du relevé</h2>
+      <p class="sub">Dépôt PDF/image → OCR/LLM (zéro rétention) → lignes proposées → lettrage → rapprochement.</p>
+      <div class="drop">Déposez un relevé bancaire <b>PDF</b> ou une <b>image</b> ici<br><small>ou cliquez pour choisir un fichier</small></div>
+      <div class="toolbar"><span class="btn primary">Analyser</span><span class="btn">Rapprocher (Ctrl+L)</span></div>
+      ${table(
+        [{ k: 'date', label: 'Date' }, { k: 'libelle', label: 'Libellé' }, { k: 'montant', label: 'Montant', num: true, render: (r) => (r.montant > 0 ? '+' : '') + eur(Math.abs(r.montant)) }, { k: 'rapproche', label: 'Rapproché', render: (r) => r.rapproche ? pill('Oui', 'ok') : pill('Non', 'warn') }],
+        DEMO.releves
+      )}`,
+    documents: () => `
+      <h2>Documents — pipeline OCR → LLM</h2>
+      <p class="sub">Multi-upload PDF/XML/images, classification, extraction des lignes proposées en brouillon.</p>
+      <div class="drop">Glissez vos documents ici<br><small>PDF · XML Factur-X/UBL/CII · images</small></div>
+      <div class="toolbar"><span class="btn primary">Importer</span></div>
+      ${table(
+        [{ k: 'fichier', label: 'Fichier' }, { k: 'type', label: 'Type' }, { k: 'lignes', label: 'Lignes', num: true }, { k: 'statut', label: 'Statut', render: (r) => etatPill(r.statut) }],
+        DEMO.documents
+      )}`,
+    superpdp: () => `
+      <h2>SuperPDP — factures électroniques</h2>
+      <p class="sub">Récupération des factures achat/vente via l'API SuperPDP, statuts PDP, lignes à valider.</p>
+      <div class="toolbar"><span class="btn primary">Récupérer les factures</span><span class="btn">Rafraîchir les statuts</span></div>
+      ${table(
+        [{ k: 'ref', label: 'Référence' }, { k: 'sens', label: 'Sens' }, { k: 'tiers', label: 'Tiers' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut) }],
+        DEMO.superpdp
+      )}`,
+    facturex: () => `
+      <h2>Facture-X (XML/PDF)</h2>
+      <p class="sub">Insertion de factures XML Factur-X/UBL/CII (parse local) ou PDF (OCR serveur). Lignes non validées en rouge.</p>
+      <div class="drop">Déposez une facture <b>XML</b> ou <b>PDF</b> ici</div>
+      ${table(
+        [{ k: 'libelle', label: 'Ligne extraite' }, { k: 'montant', label: 'Montant HT', num: true, render: (r) => money(r.montant) }, { k: 'ok', label: 'Validation', render: (r) => r.ok ? pill('Validée', 'ok') : pill('À vérifier', 'warn') }],
+        [
+          { libelle: 'Prestation conseil — février', montant: 1600, ok: true },
+          { libelle: 'Frais de déplacement', montant: 89.90, ok: false },
+        ]
+      )}`,
+    notefrais: () => `
+      <h2>Notes de frais</h2>
+      <p class="sub">PDF de note de frais → OCR/LLM → débit 6xx + TVA 4456, crédit 421/455.</p>
+      <div class="drop">Déposez la note de frais <b>PDF</b> ou la <b>photo</b> du justificatif</div>
+      <div class="toolbar"><span class="btn primary">Extraire</span></div>
+      ${table(
+        [{ k: 'salarie', label: 'Salarié' }, { k: 'date', label: 'Date' }, { k: 'motif', label: 'Motif' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Statut', render: (r) => etatPill(r.statut) }],
+        DEMO.notefrais
+      )}`,
+    imports: () => `
+      <h2>Imports</h2>
+      <p class="sub">Historique des relevés bancaires et documents importés, avec relevés mensuels.</p>
+      <div class="prog"><i style="width:100%"></i></div>
+      ${table(
+        [{ k: 'date', label: 'Date' }, { k: 'fichier', label: 'Fichier' }, { k: 'type', label: 'Type' }, { k: 'lignes', label: 'Lignes', num: true }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut, 'ok') }],
+        DEMO.imports
+      )}`,
+    cerfa: () => `
+      <h2>Cerfa & EDI Teledec</h2>
+      <p class="sub">Cerfa disponibles, téléchargement XML, transmission EDI, accusés de réception.</p>
+      <div class="toolbar"><span class="btn primary">Transmettre la sélection</span><span class="btn">PDF → XML</span></div>
+      ${table(
+        [{ k: 'cerfa', label: 'Cerfa' }, { k: 'nom', label: 'Nom' }, { k: 'exercice', label: 'Exercice/Période', render: (r) => r.exercice || r.periode }, { k: 'statut', label: 'Statut', render: (r) => r.statut === 'Transmis' ? pill('Transmis', 'ok') : pill(r.statut, 'warn') }, { k: 'ar', label: 'AR reçu' }],
+        DEMO.cerfa
+      )}`,
+    fec: () => `
+      <h2>Import FEC</h2>
+      <p class="sub">Fichier FEC texte (18 champs) ou XML XSD — barre de progression, dédoublonnage, historique.</p>
+      <div class="drop">Déposez le fichier <b>FEC</b> ici<br><small>texte 18 champs ou XML XSD (art. A.47 A-1 du LPF)</small></div>
+      <div class="prog"><i style="width:62%"></i></div>
+      <div class="toolbar"><span class="btn primary">Importer</span></div>
+      ${table(
+        [{ k: 'date', label: 'Date' }, { k: 'fichier', label: 'Fichier' }, { k: 'lignes', label: 'Écritures', num: true }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut, 'ok') }],
+        DEMO.imports
+      )}`,
+    propositions: () => `
+      <h2>Propositions d'actions</h2>
+      <p class="sub">Écritures proposées par les traitements (banque, factures, notes de frais, FEC) — validation expert-comptable.</p>
+      <div class="toolbar"><span class="btn primary">Tout valider</span><span class="btn">Tout rejeter</span></div>
+      ${table(
+        [{ k: 'source', label: 'Source' }, { k: 'action', label: 'Action' }, { k: 'detail', label: 'Détail' }, { k: 'statut', label: 'Statut', render: (r) => etatPill(r.statut) }],
+        DEMO.propositions
+      )}`,
+    conflits: () => `
+      <h2>Conflits de merge</h2>
+      <p class="sub">Conflits multi-postes (compte 471) : choisissez la version à conserver.</p>
+      ${table(
+        [{ k: 'id', label: 'Conflit' }, { k: 'champ', label: 'Champ' }, { k: 'versionA', label: 'Version A' }, { k: 'versionB', label: 'Version B' }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut, 'warn') }],
+        DEMO.conflits
+      )}`,
+    changes: () => `
+      <h2>Blocs de changement (offline)</h2>
+      <p class="sub">File d'attente des modifications locales (clés d'idempotence), envoyées à la reconnexion.</p>
+      ${table(
+        [{ k: 'id', label: 'Clé' }, { k: 'op', label: 'Opération' }, { k: 'detail', label: 'Détail' }, { k: 'etat', label: 'État', render: (r) => pill(r.etat, 'warn') }],
+        DEMO.changes
+      )}`,
+    serveurs: () => `
+      <h2>Serveurs de synchro</h2>
+      <p class="sub">Configuration multi-serveurs zero-knowledge, vérification de version API, synchro en relais.</p>
+      <div class="vf">
+        <div><label>Nouveau serveur</label><div class="in">https://flow3.exemple.fr</div></div>
+      </div>
+      <div class="toolbar"><span class="btn primary">Ajouter</span><span class="btn">Vérifier les versions</span></div>
+      ${table(
+        [{ k: 'url', label: 'URL' }, { k: 'version', label: 'Version API' }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut, 'ok') }],
+        DEMO.serveurs
+      )}`,
+    clientsCabinet: () => `
+      <h2>Clients du cabinet</h2>
+      <p class="sub">SIREN, type de société, taille de la base chiffrée, version de schéma, snapshots.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouveau client</span></div>
+      ${table(
+        [{ k: 'societe', label: 'Société' }, { k: 'siren', label: 'SIREN' }, { k: 'taille', label: 'Base chiffrée' }, { k: 'schema', label: 'Schéma' }, { k: 'snapshots', label: 'Snapshots', num: true }],
+        DEMO.clientsCabinet
+      )}`,
+    users: () => `
+      <h2>Utilisateurs & rôles</h2>
+      <p class="sub">Comptable, expert-comptable, administrateur, client, salarié — rôles et droits.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouvel utilisateur</span></div>
+      ${table(
+        [{ k: 'nom', label: 'Identifiant' }, { k: 'role', label: 'Rôle' }, { k: 'statut', label: 'Statut', render: (r) => pill(r.statut, r.statut === 'Actif' ? 'ok' : 'warn') }],
+        DEMO.users
+      )}`,
+    modeles: () => `
+      <h2>Modèles de documents</h2>
+      <p class="sub">Modèles personnalisables (factures, devis, relances) avec variables et mise en page.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouveau modèle</span></div>
+      ${table([{ k: 'nom', label: 'Modèle' }, { k: 'usage', label: 'Utilisé pour' }, { k: 'modifie', label: 'Modifié le' }], DEMO.modeles)}`,
+    immos: () => `
+      <h2>Immobilisations</h2>
+      <p class="sub">Registre des biens amortissables (linéaire/dégressif), tableau d'amortissement, VNC, cessions.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouveau bien</span><span class="btn">Tableau d'amortissement</span></div>
+      ${table(
+        [{ k: 'designation', label: 'Désignation' }, { k: 'acquisition', label: 'Acquisition' }, { k: 'valeur', label: 'Valeur origine', num: true, render: (r) => money(r.valeur) }, { k: 'duree', label: 'Durée' }, { k: 'mode', label: 'Mode' }, { k: 'vnc', label: 'VNC', num: true, render: (r) => money(r.vnc) }],
+        DEMO.immos
+      )}`,
+    inventaire: () => `
+      <h2>Inventaire — clôture 2026</h2>
+      <p class="sub">Écritures de clôture : dotations, dépréciations, provisions.</p>
+      <div class="toolbar"><span class="btn primary">Générer les écritures de clôture</span></div>
+      ${table(
+        [{ k: 'etape', label: 'Étape' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Statut', render: (r) => r.statut === 'Générée' ? pill('Générée', 'ok') : pill(r.statut, 'warn') }],
+        DEMO.inventaire
+      )}`,
+    analytique: () => `
+      <h2>Comptabilité analytique</h2>
+      <p class="sub">Sections analytiques, répartition des écritures, balance et CR analytiques, barème kilométrique.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouvelle section</span><span class="btn">Barème kilométrique</span></div>
+      ${table(
+        [{ k: 'section', label: 'Section' }, { k: 'libelle', label: 'Libellé' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }],
+        DEMO.sections
+      )}`,
+    superadmin: () => `
+      <h2>Espace super-admin</h2>
+      <p class="sub">Administration du serveur : clients, certificats PKI, journal de sécurité, sauvegardes.</p>
+      <div class="stats">
+        <div class="stat"><span>Clients</span><b>2</b></div>
+        <div class="stat"><span>Certificats actifs</span><b>5</b></div>
+        <div class="stat"><span>Blobs chiffrés</span><b>1 284</b></div>
+        <div class="stat"><span>Dernier backup</span><b>07/03/2026</b></div>
+      </div>
+      ${table(
+        [{ k: 'societe', label: 'Société' }, { k: 'siren', label: 'SIREN' }, { k: 'taille', label: 'Base chiffrée' }, { k: 'snapshots', label: 'Snapshots', num: true }],
+        DEMO.clientsCabinet
+      )}`,
+    dashboard: () => `
+      <h2>Bonjour — tableau de bord 2026</h2>
+      <p class="sub">Vue synthétique pour le dirigeant : indicateurs clés de l'activité.</p>
+      <div class="stats">
+        <div class="stat"><span>Chiffre d'affaires</span><b>4 800 €</b><small>+12 % vs N-1</small></div>
+        <div class="stat"><span>Trésorerie</span><b>1 430 €</b><small>au 07/03/2026</small></div>
+        <div class="stat"><span>Factures à payer</span><b>1 550 €</b><small>2 fournisseurs</small></div>
+        <div class="stat"><span>TVA à payer</span><b>240 €</b><small>échéance 20/03</small></div>
+      </div>
+      ${table(
+        [{ k: 'date', label: 'Date' }, { k: 'journal', label: 'Journal' }, { k: 'libelle', label: 'Dernières écritures' }, { k: 'debit', label: 'Débit', num: true, render: (r) => money(r.debit) }, { k: 'credit', label: 'Crédit', num: true, render: (r) => money(r.credit) }],
+        DEMO.ecritures.slice(-4)
+      )}`,
+    docCommerciaux: () => `
+      <h2>Documents commerciaux</h2>
+      <p class="sub">Factures émises/reçues, devis — statuts et personnalisation PDF (couleurs, police, logo).</p>
+      <div class="toolbar"><span class="btn">Factures émises</span><span class="btn">Factures reçues</span><span class="btn primary">+ Nouveau document</span></div>
+      ${table(
+        [{ k: 'num', label: 'N°' }, { k: 'type', label: 'Type' }, { k: 'tiers', label: 'Tiers' }, { k: 'montant', label: 'Montant TTC', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Statut', render: (r) => etatPill(r.statut) }],
+        DEMO.factures
+      )}`,
+    tiers: () => `
+      <h2>Tiers — clients & fournisseurs</h2>
+      <p class="sub">Carnet d'adresses avec SIREN, email, IBAN, délai de paiement et compte auxiliaire.</p>
+      <div class="toolbar"><span class="btn primary">+ Nouveau tiers</span></div>
+      ${table(
+        [{ k: 'nom', label: 'Nom' }, { k: 'type', label: 'Type' }, { k: 'siret', label: 'SIRET' }, { k: 'compte', label: 'Compte aux.' }, { k: 'email', label: 'Email' }, { k: 'delai', label: 'Délai' }],
+        DEMO.tiers
+      )}`,
+    catalogue: () => `
+      <h2>Catalogue produits & services</h2>
+      <p class="sub">Prestations et marchandises : prix HT, TVA, unité, stock et seuil d'alerte.</p>
+      <div class="toolbar"><span class="btn primary">+ Ajouter</span></div>
+      ${table(
+        [{ k: 'nom', label: 'Nom' }, { k: 'type', label: 'Type' }, { k: 'prix', label: 'Prix HT', num: true, render: (r) => money(r.prix) }, { k: 'tva', label: 'TVA' }, { k: 'unite', label: 'Unité' }, { k: 'stock', label: 'Stock', num: true }],
+        DEMO.catalogue
+      )}`,
+    banqueClient: () => `
+      <h2>Banque</h2>
+      <p class="sub">Vos relevés importés et leur rapprochement.</p>
+      ${table(
+        [{ k: 'date', label: 'Date' }, { k: 'libelle', label: 'Libellé' }, { k: 'montant', label: 'Montant', num: true, render: (r) => (r.montant > 0 ? '+' : '') + eur(Math.abs(r.montant)) }, { k: 'rapproche', label: 'Rapproché', render: (r) => r.rapproche ? pill('Oui', 'ok') : pill('Non', 'warn') }],
+        DEMO.releves
+      )}`,
+    analytiqueClient: () => `
+      <h2>Analytique</h2>
+      <p class="sub">Répartition de votre activité par section analytique.</p>
+      ${table(
+        [{ k: 'section', label: 'Section' }, { k: 'libelle', label: 'Libellé' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }],
+        DEMO.sections
+      )}`,
+    chat: () => `
+      <h2>Messagerie avec votre expert-comptable</h2>
+      <p class="sub">Échanges chiffrés entre le cabinet et vous.</p>
+      <div class="chat">
+        ${DEMO.messages.map((m) => `<div class="bubble ${m.me ? 'me' : ''}">${esc(m.body)}<em>${m.me ? 'Vous' : 'Expert-comptable'} · ${m.ts}</em></div>`).join('')}
+      </div>`,
+    notefraisClient: () => `
+      <h2>Notes de frais</h2>
+      <p class="sub">Soumettez une photo du justificatif depuis votre mobile ; l'expert-comptable approuve.</p>
+      <div class="drop">📷 Prendre une photo du justificatif</div>
+      ${table(
+        [{ k: 'salarie', label: 'Salarié' }, { k: 'date', label: 'Date' }, { k: 'motif', label: 'Motif' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Statut', render: (r) => etatPill(r.statut) }],
+        DEMO.notefrais
+      )}`,
+    notefraisSalarie: () => `
+      <h2>Mes notes de frais</h2>
+      <p class="sub">Votre vue unique : soumission des justificatifs et suivi des remboursements.</p>
+      <div class="drop">Déposez ici la <b>photo</b> de votre justificatif<br><small>ou un PDF de note de frais</small></div>
+      <div class="toolbar"><span class="btn primary">Envoyer</span></div>
+      ${table(
+        [{ k: 'date', label: 'Date' }, { k: 'motif', label: 'Motif' }, { k: 'montant', label: 'Montant', num: true, render: (r) => money(r.montant) }, { k: 'statut', label: 'Remboursement', render: (r) => etatPill(r.statut) }],
+        DEMO.notefrais
+      )}`,
+    history: () => `
+      <h2>Historique & journal hash-chaîné</h2>
+      <p class="sub">Snapshots chiffrés du vault et journal local des actions : hash = SHA1(prev|op|data|ts).</p>
+      <div class="toolbar"><span class="btn primary">Nouveau snapshot</span><span class="btn">Restaurer</span></div>
+      ${table(
+        [{ k: 'hash', label: 'Hash' }, { k: 'op', label: 'Opération' }, { k: 'detail', label: 'Détail' }, { k: 'ts', label: 'Date' }],
+        DEMO.history
+      )}`,
+  };
+
+  /* Registre vue -> rendu complet (les clés sont les data-vue des cartes) */
+  const VIEWS = {
+    'page:login': { url: 'flow.local/login', title: 'Page de connexion', render: R.login },
+    'panel-ecritures': { url: 'flow.local/#panel-ecritures', title: 'Écritures — liste & grille éditable', render: R.ecritures },
+    'panel-ecritures-form': { url: 'flow.local/#panel-ecritures', title: 'Écritures — formulaire de saisie', render: R.ecritureForm },
+    'panel-comptes': { url: 'flow.local/#panel-comptes', title: 'Comptes (PCG)', render: R.comptes },
+    'panel-exercices': { url: 'flow.local/#panel-exercices', title: 'Exercices', render: R.exercices },
+    'sub-bilan': { url: 'flow.local/#sub-bilan', title: 'Bilan & grand livre', render: R.bilan },
+    'sub-is': { url: 'flow.local/#sub-is', title: 'Impôt sur les sociétés (IS)', render: R.is },
+    'sub-tva': { url: 'flow.local/#sub-tva', title: 'TVA & CA3', render: R.tva },
+    'sub-cfe': { url: 'flow.local/#sub-cfe', title: 'CFE (1447) & CVAE (1335)', render: R.cfe },
+    'sub-paie': { url: 'flow.local/#sub-paie', title: 'Paie simplifiée & DSN', render: R.paie },
+    'sub-recouvrement': { url: 'flow.local/#sub-recouvrement', title: 'Recouvrement clients (411*)', render: R.recouvrement },
+    'sub-liasse': { url: 'flow.local/#sub-liasse', title: 'Liasse fiscale éditable', render: R.liasse },
+    'sub-banque': { url: 'flow.local/#sub-banque', title: 'Banque — OCR relevé', render: R.banque },
+    'sub-documents': { url: 'flow.local/#sub-documents', title: 'Documents — pipeline OCR→LLM', render: R.documents },
+    'sub-superpdp': { url: 'flow.local/#sub-superpdp', title: 'SuperPDP — factures électroniques', render: R.superpdp },
+    'sub-facturex': { url: 'flow.local/#sub-facturex', title: 'Facture-X (XML/PDF)', render: R.facturex },
+    'sub-notefrais': { url: 'flow.local/#sub-notefrais', title: 'Notes de frais', render: R.notefrais },
+    'sub-imports': { url: 'flow.local/#sub-imports', title: 'Imports (relevés & documents)', render: R.imports },
+    'panel-cerfa': { url: 'flow.local/#panel-cerfa', title: 'Cerfa & EDI Teledec', render: R.cerfa },
+    'panel-fec': { url: 'flow.local/#panel-fec', title: 'Import FEC', render: R.fec },
+    'panel-propositions': { url: 'flow.local/#panel-propositions', title: 'Propositions d\'actions', render: R.propositions },
+    'panel-conflits': { url: 'flow.local/#panel-conflits', title: 'Conflits de merge', render: R.conflits },
+    'panel-changes': { url: 'flow.local/#panel-changes', title: 'Blocs de changement (offline)', render: R.changes },
+    'panel-serveurs': { url: 'flow.local/#panel-serveurs', title: 'Serveurs de synchro', render: R.serveurs },
+    'panel-clients': { url: 'flow.local/#panel-clients', title: 'Clients du cabinet', render: R.clientsCabinet },
+    'panel-users': { url: 'flow.local/#panel-users', title: 'Utilisateurs & rôles', render: R.users },
+    'panel-modeles': { url: 'flow.local/#panel-modeles', title: 'Modèles de documents', render: R.modeles },
+    'panel-immobilisations': { url: 'flow.local/#panel-immobilisations', title: 'Immobilisations', render: R.immos },
+    'panel-inventaire': { url: 'flow.local/#panel-inventaire', title: 'Inventaire (clôture)', render: R.inventaire },
+    'panel-analytique': { url: 'flow.local/#panel-analytique', title: 'Comptabilité analytique', render: R.analytique },
+    'page:superadmin': { url: 'flow.local/superadmin', title: 'Espace super-admin', render: R.superadmin },
+    'panel-dashboard': { url: 'flow.local/#panel-dashboard', title: 'Dashboard dirigeant', render: R.dashboard },
+    'panel-documents': { url: 'flow.local/#panel-documents', title: 'Documents commerciaux', render: R.docCommerciaux },
+    'panel-tiers': { url: 'flow.local/#panel-tiers', title: 'Tiers (clients & fournisseurs)', render: R.tiers },
+    'panel-catalogue': { url: 'flow.local/#panel-catalogue', title: 'Catalogue produits & services', render: R.catalogue },
+    'panel-banque': { url: 'flow.local/#panel-banque', title: 'Banque (espace client)', render: R.banqueClient },
+    'panel-analytique-client': { url: 'flow.local/#panel-analytique-client', title: 'Analytique (espace client)', render: R.analytiqueClient },
+    'panel-messages': { url: 'flow.local/#panel-messages', title: 'Messagerie interne', render: R.chat },
+    'panel-notefrais-client': { url: 'flow.local/#panel-notefrais-client', title: 'Notes de frais salarié', render: R.notefraisClient },
+    'panel-notefrais-salarie': { url: 'flow.local/#panel-notefrais-salarie', title: 'Mes notes de frais (salarié)', render: R.notefraisSalarie },
+    'panel-history': { url: 'flow.local/#panel-history', title: 'Historique & journal hash-chaîné', render: R.history },
+  };
+
+  /* ===== Visionneuse : la vue complète s'affiche dans la page ===== */
+  const viewer = document.getElementById('viewer');
+  const viewerBody = document.getElementById('viewer-body');
+  const viewerUrl = document.getElementById('viewer-url');
+  const viewerClose = document.getElementById('viewer-close');
+
+  function openViewer(key) {
+    const v = VIEWS[key];
+    if (!v) return;
+    viewerUrl.textContent = v.url;
+    viewerBody.innerHTML = v.render();
+    viewerBody.scrollTop = 0;
+    viewer.classList.add('open');
+    viewer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    viewerClose.focus();
+  }
+  function closeViewer() {
+    viewer.classList.remove('open');
+    viewer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
   document.querySelectorAll('.card[data-vue]').forEach((card) => {
-    const vue = card.dataset.vue;
-    card.href = vue.startsWith('page:')
-      ? APP_BASE + vue.slice('page:'.length)
-      : `${APP_BASE}?demo=1#${vue}`;
+    card.addEventListener('click', () => openViewer(card.dataset.vue));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(card.dataset.vue); }
+    });
   });
+  viewerClose.addEventListener('click', closeViewer);
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) closeViewer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewer.classList.contains('open')) closeViewer(); });
+
 </script>
 </body>
 </html>
