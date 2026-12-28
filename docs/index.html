@@ -178,6 +178,9 @@
       <div class="card"><h3>🤖 Une IA qui respecte votre confidentialité</h3><p>Proxys OCR/LLM « zéro rétention » (rien n'est stocké côté serveur) et mode LLM local possible : vos pièces ne quittent jamais votre poste si vous le décidez.</p></div>
       <div class="card"><h3>🧑‍💼 L'expert-comptable reste le décideur</h3><p>L'IA propose, jamais n'écrit : chaque ligne issue de l'OCR/LLM est soumise à validation humaine avant d'entrer en comptabilité.</p></div>
       <div class="card"><h3>⚖️ Un équilibre de prix retrouvé entre saisie et jugement</h3><p>La saisie a de la valeur — c'est longtemps ce qui fondait la prestation comptable. Mais une fois automatisée, elle tend à devenir quasi gratuite : la valeur se déplace vers ce que la machine ne sait pas faire, le jugement, le contrôle et le conseil. Flow accompagne ce mouvement : la machine fait la saisie, l'expert-comptable concentre sa prestation sur l'expertise.</p></div>
+      <div class="card"><h3>🖧 Multiposte &amp; multi-serveur natifs</h3><p>Flow se déploie où vous voulez : poste unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle — la synchro entre sites ne fait transiter que des blobs chiffrés.</p><p style="margin-top: 0.6rem;"><strong>Vous avez une infrastructure ?</strong> Vous pouvez héberger un serveur local. <strong>Sinon, pas de souci :</strong> Flow vous en propose un, dédié pour vous ou partagé.</p></div>
+      <div class="card"><h3>🤖 Pilotage par l'IA via MCP, en local et borné</h3><p>L'app embarque un <strong>serveur MCP strictement local</strong> (HTTP sur 127.0.0.1) : un LLM pilote la comptabilité via des outils (recherche d'écritures, lecture de documents, propositions de comptes) avec les mêmes droits que l'IHM selon le rôle — et <strong>ne peut jamais valider une écriture</strong>, acte réservé à l'humain. Automatisation traçable, réversible, jamais autonome.</p></div>
+      <div class="card"><h3>🛡️ Résilience : la compta continue même sans serveur</h3><p>Problème réseau ou attaque cyber contre les serveurs de Flow : vous continuez à travailler localement, aucune donnée n'est perdue, la synchro reprend ensuite. Restent indisponibles seuls les services dépendants de tiers : télédéclaration, facturation électronique, relevés bancaires en ligne, analyse d'image (OCR/LLM) et services au client.</p></div>
       <div class="card"><h3>💼 Une prestation client hors d'atteinte aujourd'hui</h3><p>En déployant Flow en propre, vous pouvez offrir à votre client un <strong>accès direct, temps réel et strictement confidentiel à sa comptabilité</strong> — hébergée chez vous, pas chez un éditeur tiers. Un service différenciant à vendre à vos clients, que les solutions du commerce ne peuvent répliquer sans exposer leurs données à un tiers.</p></div>
     </div>
   </section>
@@ -210,6 +213,24 @@
       </tbody>
     </table>
     <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.8rem;">Légende : 🟡 draft (validation par l'exploitation) · 🔵 en cours de validation · 🟢 stable. Aucun statut « en cours de validation » ou « stable » n'est revendiqué aujourd'hui.</p>
+  </section>
+
+  <section class="section">
+    <h2>🎯 Cas d'usage du MCP</h2>
+    <p>Le serveur MCP local (HTTP 127.0.0.1, app Electron) expose ses outils à un LLM externe, avec les mêmes droits que l'IHM selon le rôle — et sans jamais pouvoir valider une écriture :</p>
+    <div class="grid">
+      <div class="card"><h3>🔍 Audit automatisé du grand livre</h3><p>L'agent interroge <code>list_ecritures</code> (filtres date, journal, compte, montant, état) pour détecter anomalies et lettrages manquants, et produit un rapport.</p></div>
+      <div class="card"><h3>✅ Revue des propositions en masse</h3><p><code>list_propositions</code> puis <code>corriger_proposition</code> (rôle expert) pour corriger en une passe les lignes proposées par l'OCR/LLM, avec idempotence.</p></div>
+      <div class="card"><h3>💡 Proposition de compte à la demande</h3><p>Tool-calling du LLM (EF-44) : le compte suggéré s'appuie sur l'apprentissage des validations passées.</p></div>
+      <div class="card"><h3>📄 Lecture de documents pour analyse</h3><p><code>lire_document</code> alimente l'agent en pièces justificatives sans les sortir de la machine.</p></div>
+      <div class="card"><h3>📊 Benchmark et évaluation</h3><p>Rejouer des scénarios LLM contre l'app (<code>tools/benchmark_mcp.py</code>) pour mesurer la qualité des propositions avant production.</p></div>
+      <div class="card"><h3>🧑‍⚖️ Automatisation supervisée</h3><p>L'agent prépare et propose, l'expert-comptable valide : le MCP refuse de passer une écriture à « validé ».</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>💶 Business model</h2>
+    <p>La société qui sera créée pour porter Flow se rémunérera sur la <strong>capacité de sauvegarde</strong> — coffre-fort chiffré, restauration, historique : le service à valeur sûre — ainsi que sur les <strong>dons</strong> de ses utilisateurs, et non sur la saisie ou les traitements comptables, gratuits et locaux. Côté évolutions, la tendance est la même que pour la saisie comptable : le développement logiciel devient accessible à tous. Flow l'assume — <strong>le code est ouvert et customisable à souhait</strong> : chaque cabinet peut adapter l'outil à ses clients sans attendre un éditeur.</p>
   </section>
 
   <section class="section">

@@ -34,6 +34,27 @@ l'éditeur. Flow inverse ce modèle :
   naturellement vers ce que la machine ne sait pas faire — le jugement, le
   contrôle et le conseil. Flow accompagne ce mouvement : la machine prend la
   saisie, l'expert-comptable concentre sa prestation sur l'expertise.
+- **Un pilotage de la comptabilité par l'IA, strictement local et borné.**
+  L'application embarque un **serveur MCP** (HTTP JSON-RPC sur `127.0.0.1`
+  uniquement) qui expose des outils à un LLM externe : recherche d'écritures,
+  lecture de documents, proposition de comptes, correction de propositions.
+  Les mêmes contrôles d'accès que l'IHM s'appliquent selon le rôle, et le MCP
+  **ne peut pas valider une écriture** : la validation reste un acte humain.
+  L'automatisation est donc traçable, réversible et jamais autonome.
+- **Résilience : le travail comptable continue même sans serveur.** En cas de
+  problème réseau ou d'attaque cyber contre les serveurs de Flow, vous continuez
+  à travailler localement sur votre comptabilité : aucune donnée n'est perdue,
+  la synchro reprendra ensuite. Seuls les services qui dépendent de tiers restent
+  indisponibles dans ce cas : télédéclaration (EDI Teledec), facturation
+  électronique, relevés bancaires en ligne, analyse d'image (OCR/LLM) et mise à
+  disposition de services au client.
+- **Multiposte et multi-serveur natifs.** Flow se déploie où vous voulez : poste
+  unique, plusieurs postes synchronisés via le coffre-fort chiffré, ou instance
+  locale dans un gros cabinet. Chaque serveur reste un coffre-fort aveugle :
+  la synchronisation entre sites ne fait transiter que des blobs chiffrés, et
+  aucun site ne peut lire les données d'un autre. **Vous avez une infrastructure
+  ? Vous pouvez héberger un serveur local. Sinon, pas de souci : Flow vous en
+  propose un, dédié pour vous ou partagé.**
 - **Une prestation client hors d'atteinte aujourd'hui.** Parce que vous pouvez
   déployer Flow en propre, vous pouvez offrir à votre client ce qu'aucun SaaS
   hébergé ne permet : un **accès direct, temps réel et confidentiel à sa propre
@@ -85,6 +106,42 @@ indiqué ci-dessous.
 
 Légende : 🔴 idée / non started · 🟡 draft (validation par l'exploitation) ·
 🟢 en cours de validation · ✅ stable.
+
+## Cas d'usage du MCP
+
+Le serveur MCP local (HTTP `127.0.0.1`, app Electron) expose ses outils à un LLM
+externe, avec les mêmes contrôles d'accès que l'IHM selon le rôle — et sans
+jamais pouvoir valider une écriture. Cas d'usage concrets :
+
+- **Audit automatisé du grand livre** : l'agent interroge `list_ecritures`
+  (filtres date, journal, compte, tiers, montant, état) pour détecter anomalies,
+  lettrages manquants ou écritures incohérentes, et produit un rapport.
+- **Revue des propositions en masse** : `list_propositions` puis
+  `corriger_proposition` (rôle expert-comptable) pour corriger des dizaines de
+  lignes proposées par l'OCR/LLM en une passe, avec idempotence (clés métier).
+- **Proposition de compte à la demande** : via l'outil de tool-calling du LLM
+  (EF-44), le compte suggéré s'appuie sur l'apprentissage des validations
+  passées.
+- **Lecture de documents pour analyse** : `lire_document` alimente l'agent en
+  pièces justificatives sans les sortir de la machine.
+- **Benchmark et évaluation** : rejouer des scénarios LLM contre l'application
+  (`tools/benchmark_mcp.py`) pour mesurer la qualité des propositions avant
+  mise en production.
+- **Automatisation supervisée** : dans tous les cas, l'agent prépare et propose,
+  l'expert-comptable valide — le MCP refuse de passer une écriture à l'état
+  « validé ».
+
+## Business model
+
+La société qui sera créée pour porter Flow se rémunérera sur la **capacité de
+sauvegarde** — le service à valeur sûre et juridiquement solide (coffre-fort
+chiffré, restauration, historique) — ainsi que sur les **dons** de ses
+utilisateurs, et non sur la saisie ou les traitements comptables, qui sont
+gratuits et locaux. Côté évolutions, la tendance est la
+même que pour la saisie comptable : le développement logiciel devient accessible
+à tous, et Flow l'assume — **le code est ouvert et customisable à souhait**.
+Chaque cabinet peut adapter, étendre ou spécialiser l'outil pour ses clients,
+sans dépendre d'un éditeur pour chaque évolution.
 
 ## Architecture
 
