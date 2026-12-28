@@ -2,7 +2,7 @@
 // filtres, recherche progressive, synchro multi-fenêtres, blocs de changement, historique.
 
 import {
-  getAll, put, del, replaceAll, enqueueChange, getChanges,
+  getAll, put, putMany, del, replaceAll, enqueueChange, getChanges,
   getSchemaVersion, applySchemaMigrations, getSyncLog,
 } from './db-local.js';
 import { syncNow, setupAutoSync, pullAndMerge, currentClient, setCurrentClient, setVaultHash } from './sync.js';
@@ -3902,6 +3902,77 @@ function seedDefaults() {
   ]);
 }
 
+// Données de démonstration (?demo=1 depuis la galerie des vues) : un échantillon
+// d'écritures équilibrées, des tiers, du catalogue et une immobilisation pour
+// illustrer toutes les vues sans saisir quoi que ce soit.
+async function seedDemoData() {
+  const year = new Date().getFullYear();
+  await putMany('comptes', [
+    { numero: '411', libelle: 'Clients' },
+    { numero: '401', libelle: 'Fournisseurs' },
+    { numero: '445', libelle: 'TVA' },
+    { numero: '623', libelle: 'Publicité' },
+    { numero: '706', libelle: 'Prestations de services' },
+  ]);
+  const journaux = await getAll('journaux');
+  const comptes = await getAll('comptes');
+  const exercices = await getAll('exercices');
+  const j = (code) => journaux.find((x) => x.code === code)?.id;
+  const c = (num) => comptes.find((x) => x.numero === num)?.id;
+  const ex = exercices[0]?.id ?? null;
+  const ecritures = [
+    { date: `${year}-01-15`, journal_id: j('ACH'), compte_id: c('601'), libelle: 'Achat marchandises — Fournisseur Démo', debit: 1200, credit: 0, etat: 'valide', exercice_id: ex, groupe_id: 'demo-ach-1' },
+    { date: `${year}-01-15`, journal_id: j('ACH'), compte_id: c('401'), libelle: 'Achat marchandises — Fournisseur Démo', debit: 0, credit: 1200, etat: 'valide', exercice_id: ex, groupe_id: 'demo-ach-1' },
+    { date: `${year}-02-03`, journal_id: j('VTE'), compte_id: c('706'), libelle: 'Prestation conseil — Client Démo', debit: 2400, credit: 0, etat: 'valide', exercice_id: ex, groupe_id: 'demo-vte-1' },
+    { date: `${year}-02-03`, journal_id: j('VTE'), compte_id: c('445'), libelle: 'TVA collectée — Client Démo', debit: 0, credit: 480, etat: 'valide', exercice_id: ex, groupe_id: 'demo-vte-1' },
+    { date: `${year}-02-03`, journal_id: j('VTE'), compte_id: c('411'), libelle: 'Prestation conseil — Client Démo', debit: 0, credit: 2880, etat: 'valide', exercice_id: ex, groupe_id: 'demo-vte-1' },
+    { date: `${year}-02-10`, journal_id: j('ACH'), compte_id: c('623'), libelle: 'Campagne publicitaire janvier', debit: 350, credit: 0, etat: 'brouillon', exercice_id: ex, groupe_id: 'demo-ach-2' },
+    { date: `${year}-02-10`, journal_id: j('ACH'), compte_id: c('401'), libelle: 'Campagne publicitaire janvier', debit: 0, credit: 350, etat: 'brouillon', exercice_id: ex, groupe_id: 'demo-ach-2' },
+    { date: `${year}-02-28`, journal_id: j('BQ'), compte_id: c('512'), libelle: 'Virement Client Démo — facture F-2026-001', debit: 2880, credit: 0, etat: 'valide', exercice_id: ex, groupe_id: 'demo-bq-1' },
+    { date: `${year}-02-28`, journal_id: j('BQ'), compte_id: c('411'), libelle: 'Virement Client Démo — facture F-2026-001', debit: 0, credit: 2880, etat: 'valide', exercice_id: ex, groupe_id: 'demo-bq-1' },
+    { date: `${year}-03-05`, journal_id: j('BQ'), compte_id: c('512'), libelle: 'Prélèvement charges sociales', debit: 0, credit: 1450, etat: 'valide', exercice_id: ex, groupe_id: 'demo-bq-2' },
+    { date: `${year}-03-05`, journal_id: j('ACH'), compte_id: c('601'), libelle: 'Prélèvement charges sociales', debit: 1450, credit: 0, etat: 'valide', exercice_id: ex, groupe_id: 'demo-bq-2' },
+  ];
+  await putMany('ecritures', ecritures);
+  await putMany('tiers', [
+    { id: crypto.randomUUID(), type: 'client', nom: 'Client Démo SARL', nom_norm: 'client demo sarl', siret: '12345678900012', compte_aux: '41100001', archive: false, created_at: new Date().toISOString(), email: 'contact@client-demo.fr', adresse: '12 rue des Lilas', cp: '75011', ville: 'Paris', pays: 'France', iban: 'FR7630006000011234567890189', delai_paiement_jours: 30 },
+    { id: crypto.randomUUID(), type: 'fournisseur', nom: 'Fournisseur Démo SAS', nom_norm: 'fournisseur demo sas', siret: '98765432100021', compte_aux: '40100001', archive: false, created_at: new Date().toISOString(), email: 'compta@fournisseur-demo.fr', adresse: '3 avenue de la Gare', cp: '69003', ville: 'Lyon', pays: 'France', delai_paiement_jours: 45 },
+  ]);
+  await putMany('catalogue', [
+    { nom: 'Prestation de conseil', description: 'Journée de conseil comptable', type: 'service', prix_ht: 800, prix_achat: null, tva_taux: 20, unite: 'jour', devise: 'EUR', compte_id: c('706'), stock_qty: null, stock_alerte: null, archive: false, created_at: new Date().toISOString() },
+    { nom: 'Licence logicielle', description: 'Abonnement mensuel', type: 'marchandise', prix_ht: 150, prix_achat: 90, tva_taux: 20, unite: 'mois', devise: 'EUR', compte_id: c('601'), stock_qty: 25, stock_alerte: 5, archive: false, created_at: new Date().toISOString() },
+  ]);
+  await putMany('messages', [
+    { id: crypto.randomUUID(), client_id: 'default', from_role: 'expert', from_user_id: null, body: 'Bonjour, vos écritures de janvier et février sont validées — pensez à la déclaration de TVA de mars.', doc_id: null, ts: new Date().toISOString(), lu: false },
+    { id: crypto.randomUUID(), client_id: 'default', from_role: 'client', from_user_id: null, body: 'Merci ! La facture F-2026-001 est réglée par virement.', doc_id: null, ts: new Date().toISOString(), lu: true },
+  ]);
+  await putMany('immobilisations', [
+    { id: crypto.randomUUID(), designation: 'Ordinateur portable', categorie: 'corporelle', date_acquisition: `${year}-01-10`, valeur_origine: 1500, duree_annees: 3, mode: 'lineaire', taux_degressif: null, compte_immo: '2183', compte_amort: '28183', compte_dotation: '68183', exercice_id: ex, statut: 'active', date_cession: null, prix_cession: null, created_at: new Date().toISOString() },
+  ]);
+}
+
+// Deep-linking : #panel-<id> ouvre l'onglet correspondant, #sub-<id> ouvre le
+// sous-onglet du panneau Traitement (liens de la galerie des vues).
+function applyLocationHash() {
+  const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (!hash) return;
+  if (hash.startsWith('sub-')) {
+    const sub = CSS.escape(hash.slice(4));
+    const tab = $('tab-traitement');
+    if (tab && !tab.hidden) {
+      tab.click();
+      const btn = document.querySelector(`.sub-tab[data-sub="${sub}"]`);
+      if (btn) btn.click();
+    }
+    return;
+  }
+  if (hash.startsWith('panel-')) {
+    const name = CSS.escape(hash.slice(6));
+    const tab = document.querySelector(`.tab[aria-controls="panel-${name}"]`);
+    if (tab && !tab.hidden) tab.click();
+  }
+}
+
 function setupTheme() {
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const theme = resolveTheme(getSavedTheme(), systemDark);
@@ -3930,7 +4001,11 @@ async function init() {
   const loaded = await loadWhenUnlocked();
   if (!loaded && isUnlocked()) {
     const existing = await getAll('journaux');
-    if (existing.length === 0) await seedDefaults();
+    if (existing.length === 0) {
+      await seedDefaults();
+      // ?demo=1 (galerie des vues) : données bidon pour illustrer les écrans.
+      if (new URLSearchParams(location.search).get('demo') === '1') await seedDemoData();
+    }
     await loadLocal();
   }
   autoSelectExercice($('f-date').value);
@@ -3945,6 +4020,8 @@ async function init() {
   // le rôle « salarié » atterrit sur ses notes de frais.
   if (state.role === 'salarie' && $('tab-notefrais-salarie')) $('tab-notefrais-salarie').click();
   setupTraitementSubTabs();
+  applyLocationHash();
+  window.addEventListener('hashchange', applyLocationHash);
   setupImportsUI();
   setupSelectsAutocomplete();
   await handleConnecteurCallback();
