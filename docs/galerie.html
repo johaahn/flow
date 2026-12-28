@@ -567,7 +567,7 @@ tr.liasse-surchargée td { background: #fff3cd; }
     <rect x="249" y="170" width="14" height="28" rx="7" fill="#ffffff"/>
   </svg>
   <h1>Flow — Galerie des vues</h1>
-  <p>Logiciel de comptabilité intelligent zero-knowledge pour les entreprises françaises. Cliquez sur une carte : la <strong>vue complète</strong> s'affiche ici, avec le même rendu que l'application et des données de démonstration éditables.</p>
+  <p>Tenez la comptabilité de vos clients sans jamais exposer leurs données — écritures, banque, TVA, liasse fiscale. Cliquez sur une carte : la <strong>vue complète</strong> s'affiche ici, avec le même rendu que l'application et des données de démonstration éditables.</p>
   <div class="actions">
     <button id="btn-theme" type="button">🌙 Thème sombre</button>
     <button onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Haut de page</button>
@@ -579,7 +579,7 @@ tr.liasse-surchargée td { background: #fff3cd; }
   <!-- ===== Authentification ===== -->
   <section class="category">
     <h2>🔐 Authentification <span class="count">1 vue</span></h2>
-    <p>Page de connexion zero-knowledge : mot de passe ou certificat client — la clé AES est dérivée côté client, le serveur ne voit jamais les données en clair.</p>
+    <p>Connexion par mot de passe ou certificat client (.p12) : vos données restent chiffrées de bout en bout, le serveur ne voit jamais rien en clair.</p>
     <div class="grid">
       <div class="card" data-vue="page:login" role="button" tabindex="0">
         <div class="mockup">
@@ -594,7 +594,7 @@ tr.liasse-surchargée td { background: #fff3cd; }
         </div>
         <div class="info">
           <h3>Page de connexion</h3>
-          <p>Deux méthodes : email + mot de passe, ou certificat client (.p12 / PKI du poste). La clé AES-256-GCM est dérivée du mot de passe via PBKDF2-SHA256 (100 000 itérations), côté client.</p>
+          <p>Deux méthodes : email + mot de passe, ou certificat client (.p12). Vos données restent chiffrées de bout en bout — aucun réglage technique requis.</p>
           
         </div>
       </div>
@@ -1052,7 +1052,7 @@ tr.liasse-surchargée td { background: #fff3cd; }
         </div>
         <div class="info">
           <h3>Serveurs de synchro</h3>
-          <p>Configuration multi-serveurs zero-knowledge (Electron), vérification de version API, synchro en relais.</p>
+          <p>Synchronisation entre plusieurs serveurs de votre cabinet (Electron) : vérification de version API, synchro en relais.</p>
           
         </div>
       </div>
@@ -1386,7 +1386,7 @@ tr.liasse-surchargée td { background: #fff3cd; }
 </div>
 
 <footer>
-  <p>Flow — Comptabilité zero-knowledge pour les entreprises françaises · <span id="year"></span></p>
+  <p>Flow — la comptabilité de vos clients, strictement confidentielle · <span id="year"></span></p>
 </footer>
 
 <script>
@@ -1745,7 +1745,7 @@ tr.liasse-surchargée td { background: #fff3cd; }
           <input id="cert-pass" type="password" autocomplete="off" />
           <button type="button" id="btn-cert-import">Charger</button>
         </form>
-        <p class="hint">Clé AES-256-GCM dérivée du mot de passe côté client (PBKDF2-SHA256, 100 000 itérations) — le serveur ne la reçoit jamais.</p>
+        <p class="hint">Vos données sont chiffrées de bout en bout avant de quitter votre navigateur — le serveur ne reçoit jamais la clé.</p>
       </main>`,
     'panel-ecritures': () => `
       <section id="panel-ecritures" role="tabpanel">
