@@ -28,12 +28,12 @@ l'éditeur. Flow inverse ce modèle :
   OCR/LLM sont « zéro rétention » (rien n'est stocké côté serveur), et un mode
   LLM local (poids Hugging Face en cache) permet même de ne rien envoyer du
   tout à l'extérieur.
-- **Un équilibre de prix retrouvé entre saisie et jugement.** Quand la capture
-  est automatisée, la saisie ne vaut bientôt plus rien — et c'est normal : elle
-  n'a jamais créé de valeur en soi. Flow restitue à chaque acteur le juste prix
-  de ce qu'il apporte : la machine prend la saisie, l'expert-comptable concentre
-  sa facture sur ce que personne d'autre ne peut faire — le jugement, le
-  contrôle et le conseil.
+- **Un équilibre de prix retrouvé entre saisie et jugement.** La saisie a de la
+  valeur — c'est longtemps ce qui fondait la prestation comptable. Mais une
+  fois automatisée, elle tend à devenir quasi gratuite : la valeur se déplace
+  naturellement vers ce que la machine ne sait pas faire — le jugement, le
+  contrôle et le conseil. Flow accompagne ce mouvement : la machine prend la
+  saisie, l'expert-comptable concentre sa prestation sur l'expertise.
 - **Une prestation client hors d'atteinte aujourd'hui.** Parce que vous pouvez
   déployer Flow en propre, vous pouvez offrir à votre client ce qu'aucun SaaS
   hébergé ne permet : un **accès direct, temps réel et confidentiel à sa propre
