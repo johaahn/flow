@@ -28,6 +28,13 @@ l'éditeur. Flow inverse ce modèle :
   OCR/LLM sont « zéro rétention » (rien n'est stocké côté serveur), et un mode
   LLM local (poids Hugging Face en cache) permet même de ne rien envoyer du
   tout à l'extérieur.
+- **Une prestation client hors d'atteinte aujourd'hui.** Parce que vous pouvez
+  déployer Flow en propre, vous pouvez offrir à votre client ce qu'aucun SaaS
+  hébergé ne permet : un **accès direct, temps réel et confidentiel à sa propre
+  comptabilité**, sans que ses données transitent ni ne résident chez un éditeur
+  tiers. Un service différenciant que l'expert-comptable peut vendre à son
+  client, et qu'aucune solution du commerce ne peut répliquer sans renoncer
+  à son modèle.
 
 ## L'expert-comptable à l'ère de l'IA
 
@@ -40,6 +47,12 @@ qui entre en comptabilité, conserve la maîtrise du lettrage, des contrôles et
 de la liasse fiscale transmise. L'automatisation prend en charge la capture et
 la proposition ; la responsabilité, le conseil et la certification restent
 humains.
+
+Cette architecture ouvre aussi une **prestation client inédite** : un accès
+direct, en temps réel et strictement confidentiel du client à sa propre
+comptabilité, hébergée chez vous et non chez un éditeur. C'est un service que
+vous pouvez vendre à vos clients et qu'aucune solution du commerce ne peut
+offrir sans exposer leurs données à un tiers.
 
 ## Maturité par fonction
 
