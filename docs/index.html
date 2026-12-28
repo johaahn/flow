@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Flow — La comptabilité de vos clients, strictement confidentielle</title>
-  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française — écritures, banque, TVA, liasse fiscale — sans jamais exposer les données de vos clients : chiffrées de bout en bout, même l'hébergeur ne peut les lire." />
+  <title>Flow — Comptabilité hors ligne, déployée comme vous voulez</title>
+  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française en local, hors ligne. Déployez-le comme vous voulez : serveur local auto-hébergé, serveurs Flow ou application Electron — vos données restent chiffrées de bout en bout." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -55,6 +55,22 @@
     }
     .hero .actions a.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
     .hero .actions a:hover, .hero .actions button:hover { box-shadow: var(--shadow); }
+
+    /* ===== Schéma de déploiement ===== */
+    .schema { max-width: 880px; margin: 2rem auto 0; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+    .schema .rangee { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+    .schema .noeud {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 0.65rem 1rem; max-width: 270px; text-align: center;
+    }
+    .schema .noeud strong { display: block; font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .schema .noeud span { color: var(--muted); font-size: 0.8rem; line-height: 1.35; display: block; }
+    .schema .lien { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.3; }
+    .schema .lien .fleche { display: block; font-size: 1.15rem; color: var(--accent); }
+    .badge-hors-ligne {
+      display: inline-block; margin-top: 1.1rem; padding: 0.3rem 0.9rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.85rem; font-weight: 700;
+    }
 
     /* ===== Sections ===== */
     .section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem; }
@@ -128,7 +144,21 @@
     <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
   </svg>
   <h1>Flow</h1>
-  <p>Tenez la comptabilité complète de vos clients — écritures, banque, TVA, liasse fiscale — <strong>sans jamais exposer leurs données</strong>. Même l'hébergeur ne peut les lire : tout reste chiffré de bout en bout (<strong>zero-knowledge</strong>).</p>
+  <p>Un logiciel de comptabilité pour les entreprises françaises, pensé d'abord pour le <strong>hors-ligne</strong> : toute la comptabilité s'exécute dans votre navigateur, sur des données chiffrées localement. Exposez-le ensuite comme vous voulez — <strong>serveur local</strong>, <strong>serveurs Flow</strong> ou <strong>application Electron</strong> — sans jamais exposer les écritures : le serveur n'est qu'un espace de stockage, et <strong>il ne peut lire que des données illisibles</strong> (<strong>zero-knowledge</strong>).</p>
+
+  <div class="schema" role="img" aria-label="Schéma : le client Flow fonctionne hors ligne dans le navigateur ou en application Electron, et se synchronise en option avec un serveur local ou les serveurs Flow, coffre-fort aveugle.">
+    <div class="rangee">
+      <div class="noeud"><strong>🌐 Navigateur</strong><span>page web, 100 % hors ligne — données chiffrées en local (IndexedDB)</span></div>
+      <div class="noeud"><strong>📦 Application Electron</strong><span>le même client, embarqué en application desktop</span></div>
+    </div>
+    <div class="lien"><span class="fleche">↓</span>synchronisation optionnelle — uniquement des blobs chiffrés AES-256-GCM</div>
+    <div class="rangee">
+      <div class="noeud"><strong>🖥️ Serveur local</strong><span>installé chez vous, dans votre cabinet ou chez votre client</span></div>
+      <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>un espace de stockage en ligne chez Flow — comme un coffre-fort dont même le gardien n'a pas la clé</span></div>
+    </div>
+  </div>
+  <p class="badge-hors-ligne">✈️ Sans aucune connexion, tout continue de fonctionner</p>
+
   <div class="actions">
     <a class="primary" href="galerie.html">🖼️ Voir la galerie des vues</a>
     <a href="https://github.com/johaahn/flow">📦 Dépôt GitHub</a>
