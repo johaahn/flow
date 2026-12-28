@@ -107,27 +107,29 @@ indiqué ci-dessous.
 Légende : 🔴 idée / non started · 🟡 draft (validation par l'exploitation) ·
 🟢 en cours de validation · ✅ stable.
 
-## Cas d'usage
+## Cas d'usage du MCP
 
-- **TPE / PME sans réseau fiable** : toute la comptabilité tourne hors-ligne
-  dans le navigateur ; la synchro vers le coffre-fort chiffré n'est qu'un
-  confort. Panne réseau ou attaque contre le serveur : le travail continue,
-  aucune donnée n'est perdue.
-- **Cabinet de taille moyenne** : un serveur local partagé entre plusieurs
-  postes, synchronisés via des blobs chiffrés ; l'espace expert-comptable
-  centralise le contrôle et la validation des propositions.
-- **Gros cabinet multi-sites** : plusieurs serveurs, chacun coffre-fort aveugle ;
-  la synchronisation inter-sites ne fait transiter que des blobs chiffrés,
-  aucun site ne lit les données d'un autre.
-- **Client avec son propre SI** : il héberge un serveur Flow local ; sinon Flow
-  lui en propose un, dédié ou partagé — dans les deux cas illisible côté serveur.
-- **Cabinet augmenté par l'IA** : relevés bancaires et documents déposés →
-  OCR/LLM → écritures proposées, validées une à une par le comptable (chaque
-  validation améliore l'apprentissage) ; un LLM externe peut piloter l'app via
-  le MCP local, sans jamais pouvoir valider seul.
-- **Télédéclaration et prestation client** : liasses et déclarations transmises
-  en EDI Teledec ; le client accède en temps réel à sa comptabilité via
-  l'instance hébergée par son expert-comptable.
+Le serveur MCP local (HTTP `127.0.0.1`, app Electron) expose ses outils à un LLM
+externe, avec les mêmes contrôles d'accès que l'IHM selon le rôle — et sans
+jamais pouvoir valider une écriture. Cas d'usage concrets :
+
+- **Audit automatisé du grand livre** : l'agent interroge `list_ecritures`
+  (filtres date, journal, compte, tiers, montant, état) pour détecter anomalies,
+  lettrages manquants ou écritures incohérentes, et produit un rapport.
+- **Revue des propositions en masse** : `list_propositions` puis
+  `corriger_proposition` (rôle expert-comptable) pour corriger des dizaines de
+  lignes proposées par l'OCR/LLM en une passe, avec idempotence (clés métier).
+- **Proposition de compte à la demande** : via l'outil de tool-calling du LLM
+  (EF-44), le compte suggéré s'appuie sur l'apprentissage des validations
+  passées.
+- **Lecture de documents pour analyse** : `lire_document` alimente l'agent en
+  pièces justificatives sans les sortir de la machine.
+- **Benchmark et évaluation** : rejouer des scénarios LLM contre l'application
+  (`tools/benchmark_mcp.py`) pour mesurer la qualité des propositions avant
+  mise en production.
+- **Automatisation supervisée** : dans tous les cas, l'agent prépare et propose,
+  l'expert-comptable valide — le MCP refuse de passer une écriture à l'état
+  « validé ».
 
 ## Business model
 

@@ -216,14 +216,15 @@
   </section>
 
   <section class="section">
-    <h2>🎯 Cas d'usage</h2>
+    <h2>🎯 Cas d'usage du MCP</h2>
+    <p>Le serveur MCP local (HTTP 127.0.0.1, app Electron) expose ses outils à un LLM externe, avec les mêmes droits que l'IHM selon le rôle — et sans jamais pouvoir valider une écriture :</p>
     <div class="grid">
-      <div class="card"><h3>🏪 TPE / PME sans réseau fiable</h3><p>Comptabilité 100 % hors-ligne dans le navigateur ; en cas de panne ou d'attaque serveur, le travail continue, aucune donnée perdue.</p></div>
-      <div class="card"><h3>🏢 Cabinet de taille moyenne</h3><p>Serveur local partagé entre plusieurs postes synchronisés (blobs chiffrés) ; l'espace expert-comptable centralise contrôle et validation.</p></div>
-      <div class="card"><h3>🏬 Gros cabinet multi-sites</h3><p>Plusieurs serveurs, chacun coffre-fort aveugle : la synchro inter-sites ne fait transiter que des blobs chiffrés.</p></div>
-      <div class="card"><h3>🖥️ Client avec son propre SI</h3><p>Il héberge un serveur Flow local ; sinon Flow lui en propose un, dédié ou partagé — illisible côté serveur dans les deux cas.</p></div>
-      <div class="card"><h3>🤖 Cabinet augmenté par l'IA</h3><p>Relevés et documents → OCR/LLM → écritures proposées, validées une à une par le comptable ; un LLM externe pilote l'app via le MCP local sans jamais valider seul.</p></div>
-      <div class="card"><h3>📤 Télédéclaration &amp; prestation client</h3><p>Liasse et déclarations en EDI Teledec ; le client accède en temps réel à sa comptabilité via l'instance de son expert-comptable.</p></div>
+      <div class="card"><h3>🔍 Audit automatisé du grand livre</h3><p>L'agent interroge <code>list_ecritures</code> (filtres date, journal, compte, montant, état) pour détecter anomalies et lettrages manquants, et produit un rapport.</p></div>
+      <div class="card"><h3>✅ Revue des propositions en masse</h3><p><code>list_propositions</code> puis <code>corriger_proposition</code> (rôle expert) pour corriger en une passe les lignes proposées par l'OCR/LLM, avec idempotence.</p></div>
+      <div class="card"><h3>💡 Proposition de compte à la demande</h3><p>Tool-calling du LLM (EF-44) : le compte suggéré s'appuie sur l'apprentissage des validations passées.</p></div>
+      <div class="card"><h3>📄 Lecture de documents pour analyse</h3><p><code>lire_document</code> alimente l'agent en pièces justificatives sans les sortir de la machine.</p></div>
+      <div class="card"><h3>📊 Benchmark et évaluation</h3><p>Rejouer des scénarios LLM contre l'app (<code>tools/benchmark_mcp.py</code>) pour mesurer la qualité des propositions avant production.</p></div>
+      <div class="card"><h3>🧑‍⚖️ Automatisation supervisée</h3><p>L'agent prépare et propose, l'expert-comptable valide : le MCP refuse de passer une écriture à « validé ».</p></div>
     </div>
   </section>
 
