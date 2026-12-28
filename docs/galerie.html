@@ -131,6 +131,38 @@
 
     /* ===== Footer ===== */
     footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+    /* ===== Lightbox ===== */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-dialog {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      max-width: 720px; width: 100%;
+      max-height: 90vh; overflow: auto;
+      position: relative;
+      animation: lb-in 0.18s ease;
+    }
+    @keyframes lb-in { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .lightbox-close {
+      position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1;
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 1rem; line-height: 1; cursor: pointer;
+    }
+    .lightbox-close:hover { box-shadow: var(--shadow); }
+    .lightbox .mockup { height: 320px; border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+    .lightbox .info { padding: 1.1rem 1.25rem 1.4rem; }
+    .lightbox .info h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .lightbox .info p { font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -834,6 +866,14 @@
 
 </main>
 
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lightbox-dialog">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fermer">✕</button>
+    <div class="mockup" id="lightbox-mockup"></div>
+    <div class="info" id="lightbox-info"></div>
+  </div>
+</div>
+
 <footer>
   <p>Flow — Comptabilité zero-knowledge pour les entreprises françaises · <span id="year"></span></p>
 </footer>
@@ -847,12 +887,32 @@
     html.dataset.theme = next;
     btnTheme.textContent = next === 'sombre' ? '☀️ Thème clair' : '🌙 Thème sombre';
   });
+
+  const lightbox = document.getElementById('lightbox');
+  const lbMockup = document.getElementById('lightbox-mockup');
+  const lbInfo = document.getElementById('lightbox-info');
+  const lbClose = document.getElementById('lightbox-close');
+
+  function openLightbox(card) {
+    lbMockup.innerHTML = '';
+    lbMockup.appendChild(card.querySelector('.mockup .mk').cloneNode(true));
+    lbInfo.innerHTML = card.querySelector('.info').innerHTML;
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
   document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('click', () => {
-      card.style.transform = 'scale(0.97)';
-      setTimeout(() => card.style.transform = '', 150);
-    });
+    card.addEventListener('click', () => openLightbox(card));
   });
+  lbClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox(); });
 </script>
 </body>
 </html>
