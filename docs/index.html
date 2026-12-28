@@ -75,6 +75,7 @@
     /* ===== Sections ===== */
     .section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem; }
     .section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .section h3 { font-size: 1.05rem; font-weight: 700; margin: 1.6rem 0 0.6rem; }
     .section > p { color: var(--muted); max-width: 720px; margin-bottom: 1.4rem; }
 
     .grid {
@@ -168,6 +169,55 @@
 </header>
 
 <main>
+  <section class="section">
+    <h2>🗺️ Cas d'usage : quatre façons de déployer Flow</h2>
+    <p>Le même logiciel, déployé selon votre situation. Dans tous les cas, seules des données chiffrées transitent vers un serveur — et chaque poste fonctionne hors ligne.</p>
+
+    <h3>1️⃣ Poste unique, 100 % hors ligne</h3>
+    <div class="schema" role="img" aria-label="Schéma : un poste unique avec Electron ou le navigateur, aucune donnée ne sort de la machine.">
+      <div class="rangee">
+        <div class="noeud"><strong>📦 Electron ou 🌐 navigateur</strong><span>toute la comptabilité en local, chiffrée — aucune donnée ne sort de la machine</span></div>
+      </div>
+    </div>
+
+    <h3>2️⃣ Cabinet sans infrastructure : les serveurs Flow</h3>
+    <div class="schema" role="img" aria-label="Schéma : les postes du cabinet se synchronisent avec les serveurs Flow, coffre-fort aveugle.">
+      <div class="rangee">
+        <div class="noeud"><strong>👨‍💼 Poste expert-comptable</strong><span>navigateur ou Electron</span></div>
+        <div class="noeud"><strong>🧑‍💻 Poste collaborateur</strong><span>navigateur ou Electron</span></div>
+      </div>
+      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de blobs chiffrés</div>
+      <div class="rangee">
+        <div class="noeud"><strong>☁️ Serveurs Flow</strong><span>coffre-fort aveugle : illisible même par Flow</span></div>
+      </div>
+    </div>
+
+    <h3>3️⃣ Cabinet avec son propre serveur local</h3>
+    <div class="schema" role="img" aria-label="Schéma : les postes du cabinet se synchronisent avec un serveur local installé chez eux.">
+      <div class="rangee">
+        <div class="noeud"><strong>👨‍💼 Poste expert-comptable</strong><span>navigateur ou Electron</span></div>
+        <div class="noeud"><strong>🧑‍💻 Poste collaborateur</strong><span>navigateur ou Electron</span></div>
+        <div class="noeud"><strong>👤 Client du cabinet</strong><span>accès direct, temps réel et confidentiel à sa comptabilité</span></div>
+      </div>
+      <div class="lien"><span class="fleche">↓</span>synchro optionnelle de blobs chiffrés</div>
+      <div class="rangee">
+        <div class="noeud"><strong>🖥️ Serveur local du cabinet</strong><span>installé chez vous — coffre-fort aveugle, vous gardez la main</span></div>
+      </div>
+    </div>
+
+    <h3>4️⃣ Multi-sites : plusieurs cabinets ou plusieurs sites d'un même groupe</h3>
+    <div class="schema" role="img" aria-label="Schéma : les sites se synchronisent entre eux via un coffre-fort central, uniquement des blobs chiffrés transitent.">
+      <div class="rangee">
+        <div class="noeud"><strong>🏢 Site A</strong><span>postes + éventuellement serveur local</span></div>
+        <div class="noeud"><strong>🏢 Site B</strong><span>postes + éventuellement serveur local</span></div>
+      </div>
+      <div class="lien"><span class="fleche">⇄</span>synchro entre sites — uniquement des blobs chiffrés</div>
+      <div class="rangee">
+        <div class="noeud"><strong>☁️ Coffre-fort central</strong><span>serveurs Flow ou serveur local du groupe — illisible pour l'exploitant</span></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <h2>🔒 La confidentialité de vos clients, garantie</h2>
     <p>Chez un éditeur SaaS classique, vos écritures sont lisibles sur ses serveurs. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
