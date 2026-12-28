@@ -4,6 +4,88 @@ Intelligent accounting software for French companies — **zero-knowledge**: a F
 server that only stores AES-256-GCM encrypted blobs, and an offline-first browser
 client where all accounting happens locally.
 
+## Pourquoi Flow (face aux solutions du commerce)
+
+Sans les nommer, les logiciels de comptabilité SaaS du marché partagent un même
+modèle : vos écritures vivent en clair sur les serveurs de l'éditeur, accessibles
+à ses équipes, à ses sous-traitants et à toute réquisition légale adressée à
+l'éditeur. Flow inverse ce modèle :
+
+- **Vos données vous appartiennent, techniquement.** Chiffrement AES-256-GCM dont
+  la clé est dérivée de votre mot de passe côté client : le serveur stocke des
+  blobs qu'il ne peut pas déchiffrer. Même l'éditeur de l'instance ne peut pas
+  lire votre comptabilité.
+- **Fonctionnement hors-ligne.** Toute la comptabilité se fait dans le
+  navigateur, même sans connexion. La synchro n'est qu'un confort, pas une
+  dépendance.
+- **Code ouvert et auditable.** Pas de boîte noire : chaque traitement est
+  lisible, testable, vérifiable — un atout pour la piste d'audit et la
+  responsabilité de l'expert-comptable.
+- **Pas de verrouillage propriétaire.** Les échanges se font sur des formats
+  ouverts et normalisés (FEC article A.47 A-1 du LPF, XML XSD officiels) :
+  vous pouvez repartir avec vos données à tout moment.
+- **L'IA travaille pour vous, pas contre votre confidentialité.** Les proxys
+  OCR/LLM sont « zéro rétention » (rien n'est stocké côté serveur), et un mode
+  LLM local (poids Hugging Face en cache) permet même de ne rien envoyer du
+  tout à l'extérieur.
+- **Un équilibre de prix retrouvé entre saisie et jugement.** La saisie a de la
+  valeur — c'est longtemps ce qui fondait la prestation comptable. Mais une
+  fois automatisée, elle tend à devenir quasi gratuite : la valeur se déplace
+  naturellement vers ce que la machine ne sait pas faire — le jugement, le
+  contrôle et le conseil. Flow accompagne ce mouvement : la machine prend la
+  saisie, l'expert-comptable concentre sa prestation sur l'expertise.
+- **Une prestation client hors d'atteinte aujourd'hui.** Parce que vous pouvez
+  déployer Flow en propre, vous pouvez offrir à votre client ce qu'aucun SaaS
+  hébergé ne permet : un **accès direct, temps réel et confidentiel à sa propre
+  comptabilité**, sans que ses données transitent ni ne résident chez un éditeur
+  tiers. Un service différenciant que l'expert-comptable peut vendre à son
+  client, et qu'aucune solution du commerce ne peut répliquer sans renoncer
+  à son modèle.
+
+## L'expert-comptable à l'ère de l'IA
+
+L'IA ne remplace pas l'expert-comptable : elle déplace son métier de la
+**saisie** vers le **jugement**. Flow est conçu dans cette optique — l'OCR et le
+LLM ne créent jamais d'écriture directement : ils proposent des lignes que
+l'opérateur **valide une à une**, et chaque validation alimente un apprentissage
+qui améliore les propositions suivantes. L'expert reste le seul décideur de ce
+qui entre en comptabilité, conserve la maîtrise du lettrage, des contrôles et
+de la liasse fiscale transmise. L'automatisation prend en charge la capture et
+la proposition ; la responsabilité, le conseil et la certification restent
+humains.
+
+Cette architecture ouvre aussi une **prestation client inédite** : un accès
+direct, en temps réel et strictement confidentiel du client à sa propre
+comptabilité, hébergée chez vous et non chez un éditeur. C'est un service que
+vous pouvez vendre à vos clients et qu'aucune solution du commerce ne peut
+offrir sans exposer leurs données à un tiers.
+
+## Maturité par fonction
+
+État au dernier commit — **aucune fonction n'est encore déclarée stable** ;
+la validation se fait par l'exploitation réelle en cabinet. Ne prenez pas
+ces statuts pour une promesse de production : tout est aujourd'hui au stade
+indiqué ci-dessous.
+
+| Fonction | Maturité |
+|---|---|
+| Saisie et édition des écritures (brouillon → validé) | 🟡 draft — validation par l'exploitation |
+| Grand livre, lettrage, recherche | 🟡 draft — validation par l'exploitation |
+| Import FEC (texte plat & XML XSD) | 🟡 draft — validation par l'exploitation |
+| Banque : OCR de relevés → écritures proposées à valider | 🟡 draft — validation par l'exploitation |
+| Documents : pipeline OCR → LLM → brouillons | 🟡 draft — validation par l'exploitation |
+| Compte de résultat, bilan, plaquette | 🟡 draft — validation par l'exploitation |
+| TVA (CA3) | 🟡 draft — validation par l'exploitation |
+| Impôt sur les sociétés (liasses 2050-2059) | 🟡 draft — validation par l'exploitation |
+| Transmission EDI Teledec | 🟡 draft — validation par l'exploitation |
+| Gestion des devises | 🟡 draft — validation par l'exploitation |
+| Synchronisation, sauvegarde et restauration chiffrées | 🟡 draft — validation par l'exploitation |
+| Espace expert-comptable | 🟡 draft — validation par l'exploitation |
+| Application desktop (Electron) & MCP local | 🟡 draft — validation par l'exploitation |
+
+Légende : 🔴 idée / non started · 🟡 draft (validation par l'exploitation) ·
+🟢 en cours de validation · ✅ stable.
+
 ## Architecture
 
 ```
