@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Flow — Comptabilité zero-knowledge pour les entreprises françaises</title>
-  <meta name="description" content="Flow est un logiciel de comptabilité intelligent et zero-knowledge pour les entreprises françaises : toute la comptabilité se fait localement dans le navigateur, le serveur ne stocke que des blobs chiffrés AES-256-GCM." />
+  <title>Flow — La comptabilité de vos clients, strictement confidentielle</title>
+  <meta name="description" content="Flow tient la comptabilité complète d'une entreprise française — écritures, banque, TVA, liasse fiscale — sans jamais exposer les données de vos clients : chiffrées de bout en bout, même l'hébergeur ne peut les lire." />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -128,7 +128,7 @@
     <path d="M160 324 C 220 302, 292 346, 352 324" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
   </svg>
   <h1>Flow</h1>
-  <p>Logiciel de comptabilité intelligent <strong>zero-knowledge</strong> pour les entreprises françaises. Toute la comptabilité se fait localement, dans votre navigateur — le serveur ne peut jamais lire vos données.</p>
+  <p>Tenez la comptabilité complète de vos clients — écritures, banque, TVA, liasse fiscale — <strong>sans jamais exposer leurs données</strong>. Même l'hébergeur ne peut les lire : tout reste chiffré de bout en bout (<strong>zero-knowledge</strong>).</p>
   <div class="actions">
     <a class="primary" href="galerie.html">🖼️ Voir la galerie des vues</a>
     <a href="https://github.com/johaahn/flow">📦 Dépôt GitHub</a>
@@ -138,15 +138,16 @@
 
 <main>
   <section class="section">
-    <h2>🔒 Le principe zero-knowledge</h2>
-    <p>La clé de chiffrement AES-256-GCM est dérivée de votre mot de passe côté client (PBKDF2) et ne quitte jamais votre navigateur. Le serveur joue uniquement le rôle de coffre-fort aveugle.</p>
+    <h2>🔒 La confidentialité de vos clients, garantie</h2>
+    <p>Chez un éditeur SaaS classique, vos écritures sont lisibles sur ses serveurs. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
+    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Détail technique : chiffrement AES-256-GCM, clé dérivée de votre mot de passe côté client (PBKDF2) — elle ne quitte jamais votre navigateur.</p>
     <div class="principle">
       <div class="card">
-        <h3>🖥️ Côté client (navigateur, hors-ligne)</h3>
+        <h3>🖥️ Dans le navigateur de votre cabinet</h3>
         <p>Saisie, import FEC, grand livre, compte de résultat, bilan, IS, TVA et génération de la liasse fiscale — tout s'exécute en local sur IndexedDB, chiffré. Le client fonctionne même hors-ligne grâce à son Service Worker.</p>
       </div>
       <div class="card">
-        <h3>🗄️ Côté serveur (coffre-fort aveugle)</h3>
+        <h3>🗄️ Sur le serveur : illisible</h3>
         <p>Authentification, stockage et synchronisation de blobs chiffrés, historique chiffré, restauration aveugle, plus des relais « zéro rétention » : OCR/LLM et passerelle EDI Teledec. Aucune donnée comptable en clair ne transite jamais.</p>
       </div>
     </div>
@@ -244,7 +245,7 @@
 </main>
 
 <footer>
-  <p>Flow — logiciel de comptabilité zero-knowledge · <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> · <span id="year"></span></p>
+  <p>Flow — la comptabilité de vos clients, strictement confidentielle · <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> · <span id="year"></span></p>
 </footer>
 
 <script>

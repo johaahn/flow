@@ -107,6 +107,39 @@ indiqué ci-dessous.
 Légende : 🔴 idée / non started · 🟡 draft (validation par l'exploitation) ·
 🟢 en cours de validation · ✅ stable.
 
+## Avancement des validations (après introduction en cabinet)
+
+La section « Maturité par fonction » ci-dessus est l'état au dernier commit.
+Une fois Flow introduit en cabinet, c'est **ce tableau** qui fait foi : il est
+rempli au fil de l'exploitation réelle, fonction par fonction, et le tableau
+« Maturité par fonction » de `docs/index.html` (site public) en est le reflet.
+
+| Fonction | Périmètre validé | Période | Exploitant(s) | Incidents rencontrés | Statut |
+|---|---|---|---|---|---|
+| Saisie et édition des écritures | | | | | 🟡 |
+| Grand livre, lettrage, recherche | | | | | 🟡 |
+| Import FEC (texte & XML) | | | | | 🟡 |
+| Banque : OCR → propositions à valider | | | | | 🟡 |
+| Documents : OCR → LLM → brouillons | | | | | 🟡 |
+| Compte de résultat, bilan, plaquette | | | | | 🟡 |
+| TVA (CA3) + transmission EDI | | | | | 🟡 |
+| IS (liasses 2050-2059) | | | | | 🟡 |
+| Télédéclarations Teledec (accusés de réception) | | | | | 🟡 |
+| Espace client (dashboard, documents, messagerie) | | | | | 🟡 |
+| Application desktop (Electron) & MCP local | | | | | 🟡 |
+
+Règles de mise à jour :
+
+- une fonction passe 🟢 « en cours de validation » quand elle est utilisée
+  en production réelle sur au moins un dossier client pendant une période
+  représentative (ex. une clôture mensuelle complète) ;
+- elle passe ✅ stable quand l'exploitant référent a validé le périmètre et
+  qu'aucun incident bloquant n'est resté ouvert ;
+- tout incident et sa résolution sont consignés dans la colonne dédiée (lien
+  vers le ticket/issue si besoin) — c'est la piste d'audit de la validation ;
+- à chaque changement de statut, mettre à jour **aussi** le tableau
+  « Maturité par fonction » de `docs/index.html`.
+
 ## Cas d'usage du MCP
 
 Le serveur MCP local (HTTP `127.0.0.1`, app Electron) expose ses outils à un LLM
@@ -209,6 +242,53 @@ scripts/docker-compose.sh            # build + up -d (service flow + updater)
 - Commandes usuelles : `scripts/docker-compose.sh logs -f flow`,
   `scripts/docker-compose.sh down` (ajoutez `-v` pour supprimer aussi les
   volumes, donc les données).
+
+## Configuration (variables d'environnement)
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `FLASK_SECRET_KEY` | Clé de session Flask — **obligatoire en production** | — |
+| `FLOW_HOST` / `FLOW_PORT` | Adresse d'écoute (`run.py`) | `127.0.0.1` / `5000` |
+| `FLOW_PRODUCTION=1` (ou `FLASK_ENV=production`) | Mode production (cookies sécurisés, etc.) | off |
+| `FLOW_VERSION` | Version exposée par l'API (`/api/version`) | `1.0.0` |
+| `FLOW_CSP` / `FLOW_CONNECT_SRC` | CSP renforcée ; origines supplémentaires pour `connect-src` | — |
+| `FLOW_OPEN_REGISTRATION` | Autoriser les créations de compte libres | off |
+| `FLOW_SUPERADMIN_EMAIL` / `FLOW_SUPERADMIN_PASSWORD` | Compte super-admin créé au premier démarrage | — |
+| `FLOW_LLM_MODE` / `FLOW_LLM_BACKEND` / `FLOW_LLM_ENDPOINT` / `FLOW_LLM_MODEL` / `FLOW_LLM_MODEL_FILE` | Back-end LLM (API distante ou modèle local Hugging Face en cache) | voir `app/llm.py` |
+| `FLOW_OCR_BACKEND` / `FLOW_MISTRAL_OCR_MODEL` / `FLOW_MISTRAL_VLM_MODEL` / `MISTRAL_API_KEY` | OCR des pièces (Mistral ou local) | voir `app/ocr.py`, `app/vision.py` |
+| `FLOW_PIECE_DPI` | Résolution de rasterisation des PDF pour l'OCR | voir `app/image.py` |
+| `TELEDEC_API_URL` / `TELEDEC_AUTH_URL` / `TELEDEC_API_KEY` / `TELEDEC_CLIENT_ID` / `TELEDEC_CLIENT_SECRET` / `TELEDEC_ENV` | Passerelle EDI Teledec | — |
+| `POWENS_BASE_URL` / `POWENS_CLIENT_ID` / `POWENS_CLIENT_SECRET` / `POWENS_TOKEN_PATH` | Connecteur Open Banking Powens | — |
+| `SUPERPDP_BASE_URL` / `SUPERPDP_CLIENT_ID` / `SUPERPDP_CLIENT_SECRET` / `SUPERPDP_REDIRECT_URI` | PDP SuperPDP (factures électroniques) | — |
+| `FLOW_UPDATE_INTERVAL` | Intervalle de l'updater Docker (s) | `300` |
+| `FLOW_DEMO_RESET` / `FLOW_DEMO_EMAIL` / `FLOW_DEMO_PASSWORD` | Variante démo Docker (voir ci-dessus) | off / `demo@flow.local` / `demo-demo-demo` |
+
+## Première utilisation
+
+1. **Lancer** : `python run.py` puis ouvrir <http://127.0.0.1:5000> (ou le
+   conteneur Docker, port `FLOW_PORT`).
+2. **Créer le premier compte** : si `FLOW_SUPERADMIN_EMAIL` /
+   `FLOW_SUPERADMIN_PASSWORD` sont définis, le super-admin est créé à
+   l'installation. Sinon, le **premier compte inscrit devient
+   administrateur** ; en production (`FLOW_PRODUCTION=1`), l'inscription est
+   fermée dès qu'un utilisateur existe, sauf si `FLOW_OPEN_REGISTRATION=1`.
+   Les comptes suivants se créent depuis l'espace utilisateurs (rôle
+   administrateur requis).
+3. **Se connecter** : email + mot de passe, ou certificat client (.p12 /
+   PKI du poste).
+4. **⚠️ Comprendre la clé du vault** : le mot de passe ne sert pas qu'à ouvrir
+   la session — il **dérive la clé AES du vault**. Le serveur ne la connaît
+   jamais : en cas de perte du mot de passe, personne (ni le serveur, ni
+   l'éditeur) ne peut rouvrir les données. Prévoir une procédure interne de
+   conservation (coffre, partage de secret) et s'appuyer sur les snapshots
+   chiffrés du vault pour la restauration.
+5. **Déverrouiller le vault** : à chaque rechargement de page, ressaisir le
+   mot de passe pour déchiffrer les données locales (IndexedDB).
+6. **Premier paramétrage** : exercice comptable (dates de début/fin), journaux,
+   plan comptable (PCG), puis saisie de la première écriture ou import FEC.
+7. **Synchroniser** : configurer un serveur de synchro (si multi-poste) dans
+   « Serveurs de synchro » ; sinon le navigateur reste la source de vérité
+   locale et les exports manuels (FEC, XML) restent possibles.
 
 ## Backend tests (pytest)
 
