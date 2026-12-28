@@ -107,6 +107,28 @@ indiqué ci-dessous.
 Légende : 🔴 idée / non started · 🟡 draft (validation par l'exploitation) ·
 🟢 en cours de validation · ✅ stable.
 
+## Cas d'usage
+
+- **TPE / PME sans réseau fiable** : toute la comptabilité tourne hors-ligne
+  dans le navigateur ; la synchro vers le coffre-fort chiffré n'est qu'un
+  confort. Panne réseau ou attaque contre le serveur : le travail continue,
+  aucune donnée n'est perdue.
+- **Cabinet de taille moyenne** : un serveur local partagé entre plusieurs
+  postes, synchronisés via des blobs chiffrés ; l'espace expert-comptable
+  centralise le contrôle et la validation des propositions.
+- **Gros cabinet multi-sites** : plusieurs serveurs, chacun coffre-fort aveugle ;
+  la synchronisation inter-sites ne fait transiter que des blobs chiffrés,
+  aucun site ne lit les données d'un autre.
+- **Client avec son propre SI** : il héberge un serveur Flow local ; sinon Flow
+  lui en propose un, dédié ou partagé — dans les deux cas illisible côté serveur.
+- **Cabinet augmenté par l'IA** : relevés bancaires et documents déposés →
+  OCR/LLM → écritures proposées, validées une à une par le comptable (chaque
+  validation améliore l'apprentissage) ; un LLM externe peut piloter l'app via
+  le MCP local, sans jamais pouvoir valider seul.
+- **Télédéclaration et prestation client** : liasses et déclarations transmises
+  en EDI Teledec ; le client accède en temps réel à sa comptabilité via
+  l'instance hébergée par son expert-comptable.
+
 ## Business model
 
 La société qui sera créée pour porter Flow se rémunérera sur la **capacité de
