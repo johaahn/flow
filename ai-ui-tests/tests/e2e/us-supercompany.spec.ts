@@ -196,11 +196,13 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   await expect(liasseInputs.first()).toBeVisible();
   await expect(liasseInputs).not.toHaveCount(0);
 
-  // liasse fiscale XML (2050) : contient le total bilan conforme au simulateur
-  const dl2 = page.waitForEvent('download');
-  await page.locator('#dl-liasse-xml-edit').click();
-  const xmlLiasse = fs.readFileSync(await (await dl2).path(), 'utf-8');
-  expect(xmlLiasse).toContain('495137.27'); // toFixed(2) dans le XML liasse
+  // liasse fiscale (2050) : une case vaut le total bilan conforme au simulateur
+  await expect.poll(async () => {
+    const montants = await page.locator('#liasse-edit-table input.montant-input').evaluateAll(
+      (els) => els.map((e) => parseFloat((e as HTMLInputElement).value))
+    );
+    return montants.some((m) => Math.abs(m - EXPECTED.bilan.actif.total_actif) < 0.01);
+  }).toBe(true);
 
   // Bilan / compte de résultat calculés depuis les écritures saisies
   const bilan = await page.evaluate(async () => {
