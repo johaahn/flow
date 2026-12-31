@@ -7,20 +7,14 @@
 // scripts/serve-e2e.py) : seul un administrateur/expert peut créer des clients.
 
 import { test, expect } from '@playwright/test';
-import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
+import { clickTab, unlockIfNeeded, syncUntilDone, loginAs } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
 const AUTRE_CABINET = `autre-cabinet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
-async function login(page, email: string, password: string) {
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(password);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, password);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500); // init() terminé
+async function login(page, email: string, _password?: string) {
+  await loginAs(page, email);
 }
 
 async function creerClient(page, societe: string, siren: string, fecPath?: string) {
@@ -105,11 +99,7 @@ test.describe('EF-48 — cabinets, clients et bascule', () => {
 
   test('EC-39 : un autre cabinet ne voit pas les clients du premier', async ({ page }) => {
     // un nouvel inscrit fonde son propre cabinet (rôle comptable)
-    await page.goto('/login');
-    await page.locator('#username').fill(AUTRE_CABINET);
-    await page.locator('#password').fill('mot-de-passe-autre-1');
-    await page.locator('#btn-register').click();
-    await unlockIfNeeded(page, 'mot-de-passe-autre-1');
+    await loginAs(page, AUTRE_CABINET);
     await expect(page.locator('#ecritures-table')).toBeVisible();
     await page.waitForTimeout(500);
 

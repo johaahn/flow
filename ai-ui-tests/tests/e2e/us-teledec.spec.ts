@@ -4,7 +4,7 @@
 // tous les types d'erreurs (états TELEDEC, erreurs DGFiP, transport, hors ligne).
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, loginAs } from './helpers';
 
 async function setSelect(page: import('@playwright/test').Page, id: string, value: string) {
   await page.evaluate(([sel, v]) => {
@@ -15,22 +15,8 @@ async function setSelect(page: import('@playwright/test').Page, id: string, valu
 }
 
 
-async function loginOrRegister(page: import('@playwright/test').Page, email: string, password: string) {
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(password);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, password);
-  try {
-    await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 4000 });
-  } catch {
-    await page.goto('/login');
-    await page.locator('#username').fill(email);
-    await page.locator('#password').fill(password);
-    await page.locator('#btn-register').click();
-    await unlockIfNeeded(page, password);
-    await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 8000 });
-  }
+async function loginOrRegister(page: import('@playwright/test').Page, email: string, _password?: string) {
+  await loginAs(page, email);
 }
 
 const EMAIL = 'teledec-e2e@example.com';
@@ -44,11 +30,7 @@ async function mockTeledec(page, { statusBody }) {
 }
 
 test('EC-46 : génération + prévisualisation de chaque CERFA depuis les écritures', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(400);
 
@@ -82,11 +64,7 @@ test('EC-46 : génération + prévisualisation de chaque CERFA depuis les écrit
 
 test('EC-47 : transmission TELEDEC (mock) puis polling statut OK', async ({ page }) => {
   await mockTeledec(page, { statusBody: { statut: 'OK' } });
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(400);
 
@@ -100,11 +78,7 @@ test('EC-47 : transmission TELEDEC (mock) puis polling statut OK', async ({ page
 });
 
 test('EC-48 : tous les types d\'erreurs de déclaration affichés', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(400);
   await page.locator('#tab-traitement').click();

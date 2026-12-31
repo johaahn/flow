@@ -7,7 +7,7 @@
 //    l'écriture réapparaît (déchiffrée localement depuis le blob serveur).
 
 import { test, expect } from '@playwright/test';
-import { acceptDialogs } from './helpers';
+import { acceptDialogs, loginAs } from './helpers';
 import { clickTab, unlockIfNeeded } from './helpers';
 
 const EMAIL = 'zk@example.com';
@@ -17,11 +17,7 @@ const LIBELLE_SECRET = 'ULTRA_SECRET_LIBELLE_987';
 test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déverrouillage', async ({ page }) => {
   acceptDialogs(page);
   // 1. création du compte via l'UI
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 

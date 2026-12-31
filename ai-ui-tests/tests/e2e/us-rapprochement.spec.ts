@@ -4,17 +4,13 @@
 // bancaire importé avec les écritures 512*, et je marque les rapprochements. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, loginAs } from './helpers';
 
 const EMAIL = 'rapprochement@example.com';
 const PASSWORD = 'mot-de-passe-rappro-1';
 
 test('EC-45 : rapprochement bancaire ligne de relevé ↔ écriture 512', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

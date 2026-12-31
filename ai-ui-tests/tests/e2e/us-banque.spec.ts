@@ -5,7 +5,7 @@
 //  vue Banque, et en cliquant sur « Valider » une écriture brouillon est créée. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, loginAs } from './helpers';
 
 const EMAIL = 'banque@example.com';
 const PASSWORD = 'mot-de-passe-bq-123';
@@ -27,11 +27,7 @@ trailer << /Root 1 0 R >>
 }
 
 test('US banque : PDF relevé -> lignes proposées -> validation crée une écriture', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé (handlers d'onglets attachés)
 

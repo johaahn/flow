@@ -7,7 +7,7 @@
 // Testé de bout en bout dans un vrai navigateur contre l'app Flask (projet « flask »).
 
 import { test, expect } from '@playwright/test';
-import { acceptDialogs } from './helpers';
+import { acceptDialogs, loginAs } from './helpers';
 import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 const EMAIL = 'story@example.com';
@@ -18,11 +18,7 @@ const LIBELLE_MODIFIE = 'Libellé modifié en ligne';
 test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', async ({ page }) => {
   acceptDialogs(page);
   // Connexion (création du compte)
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 

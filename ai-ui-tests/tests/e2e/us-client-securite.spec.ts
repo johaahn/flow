@@ -6,7 +6,7 @@
 // (les équivalents pytest sont dans tests/test_ef66_securite_client.py)
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded, logout, acceptDialogs } from './helpers';
+import { unlockIfNeeded, logout, acceptDialogs, loginAs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -17,11 +17,7 @@ async function setupCabinetEtClient(page: Page) {
   seq += 1;
   const email = `sec-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(ADMIN_EMAIL);
-  await page.locator('#password').fill(ADMIN_PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, ADMIN_PASSWORD);
+  await loginAs(page, ADMIN_EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
     const mk = async (societe: string) => {
@@ -35,16 +31,13 @@ async function setupCabinetEtClient(page: Page) {
     const b = await mk(`Dossier B ${u}`);
     const ru = await fetch('/api/users', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: u, password: 'mot-de-passe-sec-123', role: 'client', client_id: a.id }),
+      body: JSON.stringify({ username: u, role: 'client', client_id: a.id }),
     });
     return { a: a.id, b: b.id, user: await ru.json() };
   }, email);
   expect(r.user.ok).toBe(true);
   await logout(page);
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(CLIENT_PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, CLIENT_PASSWORD);
+  await loginAs(page, email);
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   return r;
 }

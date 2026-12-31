@@ -16,7 +16,7 @@ app = create_app(tempfile.mkdtemp(prefix="flow-e2e-"))
 app.config["TESTING"] = True
 
 # Compte administrateur dédié pour les tests e2e (création de clients, rôles).
-register_user(app.config["DATA_DIR"], "admin@example.com", "admin-password-1", role="administrateur")
+register_user(app.config["DATA_DIR"], "admin@example.com", role="administrateur")
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5001, threaded=True)

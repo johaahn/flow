@@ -4,17 +4,13 @@
 // les retards, et je génère les lettres de relance en PDF. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, loginAs } from './helpers';
 
 const EMAIL = 'recouvrement@example.com';
 const PASSWORD = 'mot-de-passe-recov-1';
 
 test('EC-44 : échéancier client en retard + lettre de relance PDF', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

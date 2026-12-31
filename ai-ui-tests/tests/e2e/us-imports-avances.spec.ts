@@ -5,22 +5,13 @@
 // EF couverts : EF-38, EF-41 — matrice : docs/tracabilite-ef-e2e.md
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded, acceptDialogs } from './helpers';
+import { unlockIfNeeded, acceptDialogs, loginAs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-imp-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
-  seq += 1;
-  const email = `imp-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500);
+  await loginAs(page, email);
 }
 
 const INV_ACHAT = {

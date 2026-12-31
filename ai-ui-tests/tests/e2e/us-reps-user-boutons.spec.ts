@@ -6,15 +6,8 @@
 import { test, expect, Page } from '@playwright/test';
 import { clickTab, acceptDialogs } from './helpers';
 
-async function login(page: Page, email: string, password: string) {
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(password);
-  const isNew = !email.startsWith('admin@');
-  await page.locator(isNew ? '#btn-register' : '#btn-login').click();
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(600);
+async function login(page: Page, email: string, _password?: string) {
+  await loginAs(page, email);
 }
 
 test('US boutons : charger puis enregistrer une répartition analytique (btn-charger-reps, btn-save-reps)', async ({ page }) => {

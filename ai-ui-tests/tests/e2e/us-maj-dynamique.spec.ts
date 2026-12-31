@@ -9,7 +9,7 @@
 // interception de /api/version, comme un nouveau déploiement).
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, loginAs } from './helpers';
 
 const ADMIN = 'admin@example.com';
 const PASSWORD = 'admin-password-1';
@@ -32,11 +32,7 @@ async function domClick(page: Page, id: string) {
 }
 
 test('US-MAJ-DYNAMIQUE : notification de nouvelle version pendant l\'import FEC, sans l\'interrompre', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(ADMIN);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, ADMIN);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé (version initiale enregistrée)
 

@@ -4,25 +4,11 @@
 // la déclaration CA3 (cerfa 3310-CA3) de la période et la transmets en EDI. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded } from './helpers';
+import { unlockIfNeeded, loginAs } from './helpers';
 
 
-async function loginOrRegister(page: import('@playwright/test').Page, email: string, password: string) {
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(password);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, password);
-  try {
-    await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 4000 });
-  } catch {
-    await page.goto('/login');
-    await page.locator('#username').fill(email);
-    await page.locator('#password').fill(password);
-    await page.locator('#btn-register').click();
-    await unlockIfNeeded(page, password);
-    await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 8000 });
-  }
+async function loginOrRegister(page: import('@playwright/test').Page, email: string, _password?: string) {
+  await loginAs(page, email);
 }
 
 const EMAIL = 'tva-ca3@example.com';
@@ -39,11 +25,7 @@ async function saisirEcriture(page, journal: string, compte: string, libelle: st
 }
 
 test('EC-40 : calcul CA3 mensuelle et XML 3310-CA3 depuis les écritures TVA', async ({ page }) => {
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

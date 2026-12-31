@@ -12,6 +12,7 @@ Rôles du serveur :
 """
 
 import json as _json
+import os
 import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
@@ -1189,3 +1190,42 @@ def connecteur_powens_user():
     except Exception as exc:
         return jsonify({"ok": False, "error": f"création utilisateur Powens: {exc}"}), 502
     return jsonify({"ok": True, "access_token": tokens.get("access_token", ""), "app_client_id": client_id})
+
+
+# --- Test uniquement (E2E) : délivrance d'un certificat à la volée ---
+
+@api_bp.route("/test/cert-login", methods=["POST"])
+def test_cert_login():
+    """Réservé aux tests (TESTING=1) : crée l'utilisateur si besoin, génère un
+    certificat RSA côté serveur, l'enregistre, et renvoie la clé privée (PKCS#8)
+    pour que le navigateur de test puisse faire le vrai login challenge-response.
+    Aucun mot de passe n'est impliqué."""
+    if not current_app.config.get("TESTING"):
+        return jsonify({"ok": False, "error": "réservé aux tests"}), 403
+    import base64 as _b64
+    from cryptography.hazmat.primitives.asymmetric import rsa as _rsa
+    from cryptography.hazmat.primitives import serialization as _ser
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
+    role = data.get("role") or "comptable"
+    if not username:
+        return jsonify({"ok": False, "error": "username requis"}), 400
+    data_dir = current_app.config["DATA_DIR"]
+    cab = get_user_cabinet(data_dir, username)
+    if not cab:
+        ok, err = register_user(data_dir, username, role=role)
+        if not ok:
+            return jsonify({"ok": False, "error": err}), 400
+        cab = get_user_cabinet(data_dir, username)
+    cab_id = cab["id"] if cab else 0
+    key = _rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    serial = _b64.b16encode(os.urandom(8)).decode()
+    spki = _b64.b64encode(key.public_key().public_bytes(
+        _ser.Encoding.DER, _ser.PublicFormat.SubjectPublicKeyInfo)).decode()
+    pkcs8 = _b64.b64encode(key.private_bytes(
+        _ser.Encoding.DER, _ser.PrivateFormat.PKCS8, _ser.NoEncryption())).decode()
+    ok, err = pki.register_cert(data_dir, cab_id, username, serial, spki, spki, "2030-01-01")
+    if not ok:
+        return jsonify({"ok": False, "error": err}), 400
+    return jsonify({"ok": True, "username": username, "serial": serial,
+                    "spki_b64": spki, "pkcs8_b64": pkcs8})

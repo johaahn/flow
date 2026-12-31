@@ -1,7 +1,7 @@
 // USER STORIES (EF-19 pipeline Documents OCR→LLM→brouillons, EF-20 lien document↔écriture) :
 // « En tant que comptable, j'importe un document (OCR/LLM) : il est stocké, les lignes
 //  sont proposées, un réimport est marqué duplicata, et chaque écriture reste liée
-import { unlockIfNeeded, acceptDialogs } from './helpers';
+import { unlockIfNeeded, acceptDialogs, loginAs } from './helpers';
 //  à sa pièce. »
 // EF couverts : EF-19, EF-20, EF-21 — matrice : docs/tracabilite-ef-e2e.md
 
@@ -11,16 +11,7 @@ const PASSWORD = 'mot-de-passe-doc-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
-  seq += 1;
-  const email = `doc-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500);
+  await loginAs(page, email);
 }
 
 // EF-19 : import d'un document -> lignes proposées ; même hash -> duplicata (EF-21).

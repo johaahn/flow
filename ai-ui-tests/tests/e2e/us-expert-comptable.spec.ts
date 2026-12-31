@@ -8,22 +8,13 @@
 // Chaque test = une action individuelle, utilisateur dédié (isolé).
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs, loginAs } from './helpers';
 
 const PASSWORD = 'mot-de-passe-ec-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
-  seq += 1;
-  const email = `expert-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500); // init() terminé (handlers attachés)
+  await loginAs(page, email);
 }
 
 async function saisirEcriture(page: Page, journal: string, compte: string, libelle: string, debit: string, credit: string) {
@@ -646,11 +637,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   const ctxA = await browser.newContext();
   const pageA = await ctxA.newPage();
   pageA.on('dialog', (d) => d.accept());
-  await pageA.goto('/login');
-  await pageA.locator('#username').fill(email);
-  await pageA.locator('#password').fill(password);
-  await pageA.locator('#btn-register').click();
-  await unlockIfNeeded(pageA, password);
+  await loginAs(pageA, email);
   await expect(pageA.locator('#ecritures-table')).toBeVisible();
   await pageA.waitForTimeout(500);
   await pageA.locator('#f-journal').fill('VTE');
@@ -665,11 +652,7 @@ test('EC-31 SSE : poste B voit « serveur en avance » puis fusion auto « à jo
   // Poste B : login avec le même compte -> badge « à jour » après fusion auto à l'auth
   const ctxB = await browser.newContext();
   const pageB = await ctxB.newPage();
-  await pageB.goto('/login');
-  await pageB.locator('#username').fill(email);
-  await pageB.locator('#password').fill(password);
-  await pageB.locator('#btn-login').click();
-  await unlockIfNeeded(pageB, password);
+  await loginAs(pageB, email);
   // ce test exerce justement la détection auto (poll/SSE) : on la réactive sur B
   await pageB.evaluate(() => { window.FLOW_E2E = false; });
   await expect(pageB.locator('#ecritures-table')).toContainText('Ecriture poste A SSE', { timeout: 15000 });
@@ -724,8 +707,7 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   const ctxA = await browser.newContext(); const A = await ctxA.newPage();
   A.on('dialog', (d) => d.accept());
   await A.goto('/login');
-  await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
-  await unlockIfNeeded(A, password);
+  await loginAs(A, email);
   await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
   // A saisit et pousse
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture A'); await A.fill('#f-credit', '10');
@@ -737,8 +719,7 @@ test('EC-33 conflit 409 : deux postes saisissent en parallèle, puis convergent'
   const ctxB = await browser.newContext(); const B = await ctxB.newPage();
   B.on('dialog', (d) => d.accept());
   await B.goto('/login');
-  await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
-  await unlockIfNeeded(B, password);
+  await loginAs(B, email);
   await B.waitForSelector('#ecritures-table');
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
@@ -767,8 +748,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
   const ctxA = await browser.newContext(); const A = await ctxA.newPage();
   A.on('dialog', (d) => d.accept());
   await A.goto('/login');
-  await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
-  await unlockIfNeeded(A, password);
+  await loginAs(A, email);
   await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
   // A et B saisissent la même écriture (simultanéité : B ne tire pas avant)
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Double saisie'); await A.fill('#f-credit', '99');
@@ -777,8 +757,7 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
   const ctxB = await browser.newContext(); const B = await ctxB.newPage();
   B.on('dialog', (d) => d.accept());
   await B.goto('/login');
-  await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
-  await unlockIfNeeded(B, password);
+  await loginAs(B, email);
   await B.waitForSelector('#ecritures-table');
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
   await B.fill('#f-journal', 'VTE'); await B.fill('#f-compte', '707000'); await B.fill('#f-libelle', 'Double saisie'); await B.fill('#f-credit', '99');
@@ -827,8 +806,7 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   const ctxA = await browser.newContext(); const A = await ctxA.newPage();
   A.on('dialog', (d) => d.accept());
   await A.goto('/login');
-  await A.fill('#username', email); await A.fill('#password', password); await A.click('#btn-register');
-  await unlockIfNeeded(A, password);
+  await loginAs(A, email);
   await A.waitForSelector('#ecritures-table'); await A.waitForTimeout(500);
   await A.fill('#f-journal', 'VTE'); await A.fill('#f-compte', '707000'); await A.fill('#f-libelle', 'Ecriture cible'); await A.fill('#f-credit', '10');
   await A.click('#btn-submit-ecriture');
@@ -838,8 +816,7 @@ test('EC-36 conflit delete (A) vs update (B) : convergence, un seul état final 
   const ctxB = await browser.newContext(); const B = await ctxB.newPage();
   B.on('dialog', (d) => d.accept());
   await B.goto('/login');
-  await B.fill('#username', email); await B.fill('#password', password); await B.click('#btn-login');
-  await unlockIfNeeded(B, password);
+  await loginAs(B, email);
   await B.waitForSelector('#ecritures-table');
   await B.waitForTimeout(500); // init() terminé (handlers attachés)
   await expect(B.locator('#ecritures-table')).toContainText('Ecriture cible', { timeout: 15000 });

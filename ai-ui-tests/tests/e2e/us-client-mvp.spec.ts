@@ -6,7 +6,7 @@
 // Le compte client est créé via l'API admin (rôle « client »), puis connexion directe.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, logout, acceptDialogs } from './helpers';
+import { clickTab, unlockIfNeeded, logout, acceptDialogs, loginAs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -18,28 +18,21 @@ async function loginAsClient(page: Page, tag: string) {
   seq += 1;
   const email = `client-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(ADMIN_EMAIL);
-  await page.locator('#password').fill(ADMIN_PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, ADMIN_PASSWORD);
+  await loginAs(page, ADMIN_EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
     const res = await fetch('/api/users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: u.email, password: u.password, role: 'client' }),
+      body: JSON.stringify({ username: u.email, role: 'client' }),
     });
     return res.json();
-  }, { email, password: CLIENT_PASSWORD });
+  }, { email});
   expect(r.ok).toBe(true);
   // déconnexion déterministe : on coupe la session puis on recharge la page de login
   await logout(page);
   await expect(page.locator('#username')).toBeVisible({ timeout: 15000 });
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(CLIENT_PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, CLIENT_PASSWORD);
+  await loginAs(page, email);
   // EF-51 : le rôle client voit son dashboard, pas les onglets comptables
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   await expect(page.locator('#tab-ecritures')).toBeHidden();
