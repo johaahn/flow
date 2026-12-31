@@ -16731,6 +16731,276 @@
     "credit": 3600.0
   },
   {
+    "journal": "BQ",
+    "date": "2026-12-31",
+    "piece": "TVS-2026",
+    "libelle": "TVS 2026 (2 vehicules de societe) — CERFA 3855-SD",
+    "compte": "6358",
+    "debit": 1890.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-31",
+    "piece": "TVS-2026",
+    "libelle": "TVS 2026",
+    "compte": "512",
+    "debit": 0.0,
+    "credit": 1890.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-05-12",
+    "piece": "IMP-US-2026-001",
+    "libelle": "Achat Outil de mesure laser (immobilisé) — LaserTech Inc. (Etats-Unis) (10000 USD @ 1.2)",
+    "compte": "2154",
+    "debit": 8333.33,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-05-12",
+    "piece": "IMP-US-2026-001",
+    "libelle": "TVA a l'importation (douane), deductible",
+    "compte": "44566",
+    "debit": 1666.67,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-05-12",
+    "piece": "IMP-US-2026-001",
+    "libelle": "Fournisseur d'immo étranger — LaserTech Inc. (Etats-Unis)",
+    "compte": "404",
+    "debit": 0.0,
+    "credit": 10000.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-06-15",
+    "piece": "IMP-US-2026-001",
+    "libelle": "Paiement LaserTech Inc. (Etats-Unis) en USD @ 1.22",
+    "compte": "404",
+    "debit": 9836.07,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-06-15",
+    "piece": "IMP-US-2026-001",
+    "libelle": "Paiement LaserTech Inc. (Etats-Unis) en USD",
+    "compte": "512",
+    "debit": 0.0,
+    "credit": 9836.07
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-06-15",
+    "piece": "IMP-US-2026-001",
+    "libelle": "Perte de change sur reglement en USD",
+    "compte": "666",
+    "debit": 163.93,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-06-15",
+    "piece": "IMP-US-2026-001",
+    "libelle": "Perte de change sur reglement en USD",
+    "compte": "404",
+    "debit": 0.0,
+    "credit": 163.93
+  },
+  {
+    "journal": "OD",
+    "date": "2026-05-28",
+    "piece": "DOT-US-05",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-05-28",
+    "piece": "DOT-US-05",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-28",
+    "piece": "DOT-US-06",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-28",
+    "piece": "DOT-US-06",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-07-28",
+    "piece": "DOT-US-07",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-07-28",
+    "piece": "DOT-US-07",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-08-28",
+    "piece": "DOT-US-08",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-08-28",
+    "piece": "DOT-US-08",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-09-28",
+    "piece": "DOT-US-09",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-09-28",
+    "piece": "DOT-US-09",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-10-28",
+    "piece": "DOT-US-10",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-10-28",
+    "piece": "DOT-US-10",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-11-28",
+    "piece": "DOT-US-11",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 138.89,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-11-28",
+    "piece": "DOT-US-11",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 138.89
+  },
+  {
+    "journal": "OD",
+    "date": "2026-12-28",
+    "piece": "DOT-US-12",
+    "libelle": "Dotation amortissement outil laser USD",
+    "compte": "6811",
+    "debit": 694.44,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-12-28",
+    "piece": "DOT-US-12",
+    "libelle": "Amortissement outil laser USD",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 694.44
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-11-20",
+    "piece": "ACH-2026-5.5",
+    "libelle": "Ouvrages techniques et normes (taux réduit 5,5 %) — Librairie Eyrolles",
+    "compte": "6064",
+    "debit": 800.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-11-20",
+    "piece": "ACH-2026-5.5",
+    "libelle": "TVA taux reduit 5,5 %",
+    "compte": "44566",
+    "debit": 44.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-11-20",
+    "piece": "ACH-2026-5.5",
+    "libelle": "Fournisseur — Librairie Eyrolles",
+    "compte": "401",
+    "debit": 0.0,
+    "credit": 844.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-20",
+    "piece": "ACH-2026-5.5",
+    "libelle": "Paiement Librairie Eyrolles",
+    "compte": "401",
+    "debit": 844.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-20",
+    "piece": "ACH-2026-5.5",
+    "libelle": "Paiement Librairie Eyrolles",
+    "compte": "512",
+    "debit": 0.0,
+    "credit": 844.0
+  },
+  {
     "journal": "TVA",
     "date": "2026-01-20",
     "piece": "CA3-2026-01",
@@ -16872,7 +17142,7 @@
     "libelle": "TVA deductible 2026-05",
     "compte": "44566",
     "debit": 0.0,
-    "credit": 2783.82
+    "credit": 4450.49
   },
   {
     "journal": "TVA",
@@ -16880,7 +17150,7 @@
     "piece": "CA3-2026-05",
     "libelle": "Credit de TVA 2026-05",
     "compte": "44567",
-    "debit": 2388.22,
+    "debit": 4054.89,
     "credit": 0.0
   },
   {
@@ -17079,7 +17349,7 @@
     "libelle": "TVA deductible 2026-11",
     "compte": "44566",
     "debit": 0.0,
-    "credit": 2828.18
+    "credit": 2872.18
   },
   {
     "journal": "TVA",
@@ -17087,7 +17357,7 @@
     "piece": "CA3-2026-11",
     "libelle": "Credit de TVA 2026-11",
     "compte": "44567",
-    "debit": 2828.18,
+    "debit": 2872.18,
     "credit": 0.0
   },
   {
@@ -17121,9 +17391,9 @@
     "journal": "OD",
     "date": "2026-12-31",
     "piece": "IS-2026",
-    "libelle": "Impôt sur les benefices 2026 (25 % de 27631.98)",
+    "libelle": "Impôt sur les benefices 2026 (25 % de 23111.38)",
     "compte": "695",
-    "debit": 6908.0,
+    "debit": 5777.85,
     "credit": 0.0
   },
   {
@@ -17133,6 +17403,6 @@
     "libelle": "Impôt sur les benefices du",
     "compte": "444",
     "debit": 0.0,
-    "credit": 6908.0
+    "credit": 5777.85
   }
 ]

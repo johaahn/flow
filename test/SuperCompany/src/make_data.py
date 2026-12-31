@@ -108,6 +108,7 @@ chart = [
     {"compte": "44552", "libelle": "TVA autoliquidee (importations hors UE)"},
     {"compte": "462", "libelle": "Creances sur cessions d'immobilisations"},
     {"compte": "6354", "libelle": "Cotisation fonciere des entreprises (CFE)"},
+    {"compte": "6358", "libelle": "Taxe sur les vehicules de societe (TVS)"},
     {"compte": "6355", "libelle": "Cotisation sur la valeur ajoutee (CVAE)"},
     {"compte": "641", "libelle": "Salaires et traitements"},
     {"compte": "645", "libelle": "Cotisations sociales (part patronale)"},
@@ -378,7 +379,7 @@ analytical = {
         "641": {"PROD": eur((2200+2200+2100)/11300), "COM": eur(3000/11300), "ADM": eur(1800/11300)},
         "645": {"PROD": eur((2200+2200+2100)/11300), "COM": eur(3000/11300), "ADM": eur(1800/11300)},
         "6478": {"PROD": 0.6, "COM": 0.2, "ADM": 0.2},
-        "6611": {"ADM": 1.0}, "6811": {"PROD": eur(42000/58500), "COM": eur(8250/58500), "ADM": eur(8250/58500)},
+        "6611": {"ADM": 1.0}, "6358": {"ADM": 1.0}, "6811": {"PROD": eur(42000/58500), "COM": eur(8250/58500), "ADM": eur(8250/58500)},
         "666": {"ADM": 1.0}, "671": {"ADM": 1.0}, "675": {"PROD": 1.0}, "777": {"ADM": 1.0},
         "764": {"ADM": 1.0}, "74": {"ADM": 1.0}, "775": {"PROD": 1.0},
         "695": {"ADM": 1.0}, "701": {"PROD": 1.0},
@@ -427,6 +428,16 @@ misc = {
                    "libelle": "Pénalités de retard — TVA janvier 2026", "compte": "671"},
     "produits_financiers": {"id": "FIN-2026-001", "date": "2026-12-28", "montant": 120.00,
                              "libelle": "Intérêts créditeurs Livret A", "compte": "764"},
+    "tvs": {"id": "TVS-2026", "date_paiement": "2026-12-31", "montant": 1890.00, "compte": "6358",
+            "vehicules": [{"immatriculation": "AB-123-CD", "designation": "Peugeot 308", "cv": 6, "co2": 112}, {"immatriculation": "EF-456-GH", "designation": "Renault Clio", "cv": 5, "co2": 98}],
+            "note": "TVS 2026 déclarée sur CERFA 3855-SD."},
+    "achat_usd": {"id": "IMP-US-2026-001", "fournisseur": "LaserTech Inc. (Etats-Unis)", "date": "2026-05-12",
+                  "designation": "Outil de mesure laser (immobilisé)", "devise": "USD", "montant_ht_devise": 10000.00,
+                  "cours_facture": 1.20, "taux_tva": 20.0, "date_paiement": "2026-06-15", "cours_paiement": 1.22,
+                  "compte_immo": "2154", "duree_ans": 5},
+    "achat_taux_reduit": {"id": "ACH-2026-5.5", "fournisseur": "Librairie Eyrolles", "date": "2026-11-20",
+                         "libelle": "Ouvrages techniques et normes (taux réduit 5,5 %)", "ht": 800.00, "taux_tva": 5.5,
+                         "compte": "6064", "date_paiement": "2026-12-20"},
 }
 jwrite("misc_operations.json", misc)
 

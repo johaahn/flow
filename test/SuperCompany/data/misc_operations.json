@@ -75,5 +75,50 @@
     "montant": 120.0,
     "libelle": "Intérêts créditeurs Livret A",
     "compte": "764"
+  },
+  "tvs": {
+    "id": "TVS-2026",
+    "date_paiement": "2026-12-31",
+    "montant": 1890.0,
+    "compte": "6358",
+    "vehicules": [
+      {
+        "immatriculation": "AB-123-CD",
+        "designation": "Peugeot 308",
+        "cv": 6,
+        "co2": 112
+      },
+      {
+        "immatriculation": "EF-456-GH",
+        "designation": "Renault Clio",
+        "cv": 5,
+        "co2": 98
+      }
+    ],
+    "note": "TVS 2026 déclarée sur CERFA 3855-SD."
+  },
+  "achat_usd": {
+    "id": "IMP-US-2026-001",
+    "fournisseur": "LaserTech Inc. (Etats-Unis)",
+    "date": "2026-05-12",
+    "designation": "Outil de mesure laser (immobilisé)",
+    "devise": "USD",
+    "montant_ht_devise": 10000.0,
+    "cours_facture": 1.2,
+    "taux_tva": 20.0,
+    "date_paiement": "2026-06-15",
+    "cours_paiement": 1.22,
+    "compte_immo": "2154",
+    "duree_ans": 5
+  },
+  "achat_taux_reduit": {
+    "id": "ACH-2026-5.5",
+    "fournisseur": "Librairie Eyrolles",
+    "date": "2026-11-20",
+    "libelle": "Ouvrages techniques et normes (taux réduit 5,5 %)",
+    "ht": 800.0,
+    "taux_tva": 5.5,
+    "compte": "6064",
+    "date_paiement": "2026-12-20"
   }
 }

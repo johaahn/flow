@@ -1,6 +1,6 @@
 # SuperCompany SAS — Index des pièces justificatives (exercice 2026)
 
-453 pièces PDF, classées par répertoire. Voir `pieces_index.json` pour le détail machine-readable.
+458 pièces PDF, classées par répertoire. Voir `pieces_index.json` pour le détail machine-readable.
 
 ## 01_Fournisseurs/ — 120 pièces
 - `facture_fournisseur` × 120
@@ -13,8 +13,13 @@
 - `recap_paie` × 12
 - `titres_restaurant` × 12
 
-## 04_Fiscal_Impots/ — 18 pièces
+## 04_Fiscal_Impots/ — 23 pièces
 - `avis_imposition` × 2
+- `cerfa_bilan` × 1
+- `cerfa_cr` × 1
+- `cerfa_is` × 1
+- `cerfa_plaquette` × 1
+- `cerfa_tvs` × 1
 - `declaration_cvae` × 1
 - `declaration_tva` × 12
 - `liasse_fiscale` × 2

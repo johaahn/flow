@@ -5,7 +5,7 @@
     "debut": "2026-01-01",
     "fin": "2026-12-31"
   },
-  "nb_pieces_pdf": 453,
+  "nb_pieces_pdf": 458,
   "pieces": [
     {
       "piece": "EMP-2026-001",
@@ -1635,7 +1635,7 @@
       "partenaire": "DGFiP",
       "compte": "44571/44566/44551",
       "ht": 0.0,
-      "tva": 2388.22,
+      "tva": 4054.89,
       "ttc": 0.0,
       "journal": "TVA"
     },
@@ -2068,7 +2068,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 55785.38,
+      "ttc": 45949.31,
       "journal": "BQ"
     },
     {
@@ -2920,7 +2920,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 160468.68,
+      "ttc": 150632.61,
       "journal": "BQ"
     },
     {
@@ -3172,7 +3172,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 129531.1,
+      "ttc": 119695.03,
       "journal": "BQ"
     },
     {
@@ -3412,7 +3412,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 98117.9,
+      "ttc": 88281.83,
       "journal": "BQ"
     },
     {
@@ -4264,7 +4264,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 164167.72,
+      "ttc": 154331.65,
       "journal": "BQ"
     },
     {
@@ -4299,7 +4299,7 @@
       "partenaire": "DGFiP",
       "compte": "44571/44566/44551",
       "ht": 0.0,
-      "tva": 2828.18,
+      "tva": 2872.18,
       "ttc": 0.0,
       "journal": "TVA"
     },
@@ -4492,7 +4492,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 129868.71,
+      "ttc": 120032.64,
       "journal": "BQ"
     },
     {
@@ -4756,7 +4756,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 93466.16,
+      "ttc": 80896.09,
       "journal": "BQ"
     },
     {
@@ -4770,6 +4770,66 @@
       "tva": 0.0,
       "ttc": 525.0,
       "journal": "ACH"
+    },
+    {
+      "piece": "CERFA-2050-SD-2026",
+      "type": "cerfa_bilan",
+      "date": "2026-12-31",
+      "pdf": "04_Fiscal_Impots/CERFA-2050-SD-2026.pdf",
+      "partenaire": "DGFiP",
+      "compte": "",
+      "ht": 0.0,
+      "tva": 0.0,
+      "ttc": 495137.27,
+      "journal": "OD"
+    },
+    {
+      "piece": "CERFA-2051-SD-2026",
+      "type": "cerfa_plaquette",
+      "date": "2026-12-31",
+      "pdf": "04_Fiscal_Impots/CERFA-2051-SD-2026.pdf",
+      "partenaire": "DGFiP",
+      "compte": "",
+      "ht": 0.0,
+      "tva": 0.0,
+      "ttc": 495137.27,
+      "journal": "OD"
+    },
+    {
+      "piece": "CERFA-2052-SD-2026",
+      "type": "cerfa_cr",
+      "date": "2026-12-31",
+      "pdf": "04_Fiscal_Impots/CERFA-2052-SD-2026.pdf",
+      "partenaire": "DGFiP",
+      "compte": "",
+      "ht": 0.0,
+      "tva": 0.0,
+      "ttc": 17333.53,
+      "journal": "OD"
+    },
+    {
+      "piece": "CERFA-2572-SD-2026",
+      "type": "cerfa_is",
+      "date": "2026-12-31",
+      "pdf": "04_Fiscal_Impots/CERFA-2572-SD-2026.pdf",
+      "partenaire": "DGFiP",
+      "compte": "",
+      "ht": 0.0,
+      "tva": 0.0,
+      "ttc": 5777.85,
+      "journal": "OD"
+    },
+    {
+      "piece": "CERFA-3855-SD-2026",
+      "type": "cerfa_tvs",
+      "date": "2026-12-31",
+      "pdf": "04_Fiscal_Impots/CERFA-3855-SD-2026.pdf",
+      "partenaire": "DGFiP",
+      "compte": "6358",
+      "ht": 1890.0,
+      "tva": 0.0,
+      "ttc": 1890.0,
+      "journal": "BQ"
     },
     {
       "piece": "CVAE-1330-2026",
@@ -5390,9 +5450,9 @@
       "pdf": "04_Fiscal_Impots/IS-2052-2026.pdf",
       "partenaire": "DGFiP",
       "compte": "695/444",
-      "ht": 6908.0,
+      "ht": 5777.85,
       "tva": 0.0,
-      "ttc": 6908.0,
+      "ttc": 5777.85,
       "journal": "OD"
     },
     {
