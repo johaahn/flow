@@ -34,29 +34,29 @@ Comparer avec `expected_results.json` :
 
 | Contrôle | Valeur attendue |
 |---|---|
-| Grand livre équilibré | débits = crédits = **3 181 740,64 €** (1 872 lignes) |
+| Grand livre équilibré | débits = crédits = **3 306 228,14 €** (1 904 lignes) |
 | Chiffre d'affaires HT (701) | **500 000,00 €** |
-| Résultat avant IS | **49 161,98 €** |
-| IS (695) | **12 290,50 €** |
-| Résultat net (12) | **36 871,48 €** |
-| Total actif = total passif | **512 910,01 €** |
+| Résultat avant IS | **27 631,98 €** |
+| IS (695) | **6 908,00 €** |
+| Résultat net (12) | **20 723,98 €** |
+| Total actif = total passif | **499 330,01 €** |
 | dont 411 Clients | 145 496,40 € (factures Q4 non encaissées) |
-| dont 512 Banque | 89 546,16 € |
-| dont 44567 Crédit de TVA | 72 867,45 € |
+| dont 512 Banque | 93 466,16 € |
+| dont 44567 Crédit de TVA | 66 867,45 € |
 | dont 401 Fournisseurs | 36 102,16 € |
-| dont 44551 TVA due | 19 961,87 € |
+| dont 44551 TVA due | 19 911,87 € |
 | dont 431 Organismes sociaux | 7 684,00 € |
 | dont 164 Emprunt | 300 000,00 € |
-| dont 444 IS à payer | 12 290,50 € |
-| Immo nettes (2154+2182−28154−28182) | 205 000,00 € |
+| dont 444 IS à payer | 6 908,00 € |
+| Immo nettes (2154+2182−28154−28182) | 193 500,00 € |
 | Résultat analytique | PROD / COM / ADM = voir `expected_results.json → analytique` |
 
 ## 2bis. Contrôle TVA (alias 4455x/4456x) — à faire avant signature
 
-- [ ] `44571` TVA collectée = **100 000,00 €** (20 % × 500 000 € HT).
-- [ ] `44566` TVA déductible soldé à 0 (toute la TVA déductible est imputée chaque mois).
-- [ ] `44551` TVA due non payée au 31/12 = **19 961,87 €** (TVA de décembre, payée le 20/01/2027).
-- [ ] `44567` crédit de TVA à reporter = **72 867,45 €** (crédit de janvier lié à l'achat des machines).
+- [ ] `44571` soldé à 0 ; TVA collectée = **107 000,00 €** (20 % × 500 000 € HT + cession 3 000 € + autoliquidation import 4 000 €).
+- [ ] `44566` TVA déductible soldé à 0 ; `44552` TVA autoliquidée soldé à 0 (toute la TVA déductible est imputée chaque mois).
+- [ ] `44551` TVA due non payée au 31/12 = **19 911,87 €** (TVA de décembre, payée le 20/01/2027).
+- [ ] `44567` crédit de TVA à reporter = **66 867,45 €** (crédit de janvier lié à l'achat des machines).
 - [ ] Identité : collectée − déductible = due (payée + restant dûe) − crédit de TVA.
 - [ ] Cohérence CA3 mensuelles (`output/04_Fiscal_Impots/CA3-*.pdf`) avec les soldes ci-dessus.
 
@@ -65,10 +65,10 @@ Comparer avec `expected_results.json` :
 - [ ] Grand livre équilibré (débits = crédits).
 - [ ] Bilan équilibré : actif = passif = **512 910,01 €** (capitaux propres + dettes + résultat).
 - [ ] Soldes tiers : `411` = 145 496,40 € (créances Q4), `401` = 36 102,16 €, `431` = 7 684,00 €.
-- [ ] Banque `512` = 89 546,16 € = solde du relevé de décembre (`07_Banque/RELEVE-2026-12.pdf`).
-- [ ] Immobilisations nettes = 205 000,00 € ; dotations `28154` = 40 000 €, `28182` = 15 000 €.
-- [ ] IS `695` = 12 290,50 €, dette `444` = 12 290,50 €.
-- [ ] Résultat analytique : somme des sections PROD/COM/ADM = résultat net (36 871,48 €).
+- [ ] Banque `512` = 93 466,16 € = solde du relevé de décembre (`07_Banque/RELEVE-2026-12.pdf`).
+- [ ] Immobilisations nettes = 205 000,00 € ; dotations `28154` = 36 000 € (machines 40 000 € − reprise cession 6 000 € + perceuse 2 000 €), `28182` = 16 500 € (coût d'acquisition TVA incluse).
+- [ ] IS `695` = 6 908,00 €, dette `444` = 6 908,00 € ; cession `775` = 15 000 €, VNC `675` = 14 000 € ; subvention `139` = 8 000 € ; écart de change `666` = 500 € ; produits financiers `764` = 120 €.
+- [ ] Résultat analytique : somme des sections PROD/COM/ADM = résultat net (20 723,98 €).
 
 ## 3. Écarts fréquents à investiguer
 

@@ -43,12 +43,12 @@ Génère la source de vérité en JSON :
 
 ### 2. `src/simulate.py` → `verification/` + `data/bank_operations.json`
 
-Construit le grand livre complet (1 872 lignes, total débits = total crédits =
-3 181 740,64 €), avec journaux OD/BQ/ACH/VTE/PAY/TVA, puis calcule :
+Construit le grand livre complet (1 904 lignes, total débits = total crédits =
+3 306 228,14 €), avec journaux OD/BQ/ACH/VTE/PAY/TVA, puis calcule :
 
-- soldes par compte, **bilan** (actif = passif = 512 910,01 €),
-- **compte de résultat** (CA 500 000 € HT, résultat avant IS 49 161,98 €,
-  IS 12 290,50 €, **résultat net 36 871,48 €**),
+- soldes par compte, **bilan** (actif = passif = 499 330,01 €),
+- **compte de résultat** (CA 500 000 € HT, résultat avant IS 27 631,98 €,
+  IS 6 908,00 €, **résultat net 20 723,98 €**),
 - TVA mensuelle (CA3), crédit de TVA, TVA due,
 - résultat analytique par section,
 - mouvements bancaires (pour les relevés).

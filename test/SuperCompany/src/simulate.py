@@ -48,6 +48,7 @@ loan = jload("loan.json")
 taxes = jload("taxes.json")
 other = jload("other_expenses.json")
 analytical = jload("analytical.json")
+misc = jload("misc_operations.json")
 
 ENTRIES = []
 
@@ -67,11 +68,61 @@ add("BQ", loan["date"], loan["numero"], "Emprunt aupres etablissement de credit"
 
 # --- achats d'immobilisations (factures fournisseurs d'immo, payées le 31/01)
 for a in assets:
-    add("ACH", "2026-01-10", a["facture"], f"Achat {a['designation']}", a["compte_immo"], debit=a["valeur_ht"])
-    add("ACH", "2026-01-10", a["facture"], f"TVA deductible — {a['designation']}", "44566", debit=a["tva"])
+    add("ACH", "2026-01-10", a["facture"], f"Achat {a['designation']}", a["compte_immo"], debit=a["valeur_comptable"])
+    if a["tva"]:
+        add("ACH", "2026-01-10", a["facture"], f"TVA deductible — {a['designation']}", "44566", debit=a["tva"])
     add("ACH", "2026-01-10", a["facture"], f"Fournisseur d'immo — {a['fournisseur']}", "404", credit=a["ttc"])
     add("BQ", "2026-01-31", a["facture"], f"Paiement {a['fournisseur']}", "404", debit=a["ttc"])
     add("BQ", "2026-01-31", a["facture"], f"Paiement {a['fournisseur']}", "512", credit=a["ttc"])
+
+# --- dotation 2026 de l'ancienne perceuse (cession en juin) + cession d'immobilisation
+ces = misc["cession_immo"]
+add("OD", "2026-06-30", "DOT-PERCEUSE-2026", "Dotation amortissement perceuse (6 mois)", "6811", debit=ces["dotation_2026"])
+add("OD", "2026-06-30", "DOT-PERCEUSE-2026", "Amortissement perceuse", ces["compte_amort"], credit=ces["dotation_2026"])
+vnc = eur(ces["valeur_brute"] - ces["amort_cumule_cession"])
+add("OD", ces["date"], ces["id"], f"Sortie VNC — {ces['designation']}", ces["compte_vnc"], debit=vnc)
+add("OD", ces["date"], ces["id"], f"Reprise amortissements — {ces['designation']}", ces["compte_amort"], debit=ces["amort_cumule_cession"])
+add("OD", ces["date"], ces["id"], f"Sortie valeur brute — {ces['designation']}", ces["compte_immo"], credit=ces["valeur_brute"])
+pv = eur(ces["prix_ht"] - vnc)
+add("VTE", ces["date"], ces["id"], f"Creance sur cession — {ces['designation']}", "462", debit=eur(ces["prix_ht"] * 1.2))
+add("VTE", ces["date"], ces["id"], f"Cession — {ces['designation']} (PV {pv:.2f})", ces["compte_pv"], credit=ces["prix_ht"])
+add("VTE", ces["date"], ces["id"], f"TVA collectee — cession {ces['designation']}", "44571", credit=eur(ces["prix_ht"] * ces["taux_tva"] / 100))
+add("BQ", ces["date_encaissement"], ces["id"], f"Encaissement cession — {ces['designation']}", "512", debit=eur(ces["prix_ht"] * 1.2))
+add("BQ", ces["date_encaissement"], ces["id"], f"Encaissement cession — {ces['designation']}", "462", credit=eur(ces["prix_ht"] * 1.2))
+
+# --- subvention d'investissement (réception + étalement à la clôture)
+sub = misc["subvention"]
+add("BQ", sub["date"], sub["id"], "Subvention d'investissement reçue", "512", debit=sub["montant"])
+add("BQ", sub["date"], sub["id"], "Subvention d'investissement", sub["compte"], credit=sub["montant"])
+reprise = eur(sub["montant"] / sub["duree_ans"])
+add("OD", "2026-12-31", sub["id"], "Etalement subvention — solde du compte 74", sub["compte"], debit=sub["montant"])
+add("OD", "2026-12-31", sub["id"], "Subvention restant à étaler (passif 139)", sub["compte_etalement"], credit=eur(sub["montant"] - reprise))
+add("OD", "2026-12-31", sub["id"], "Reprise subvention au résultat (quote-part 2026, 777)", sub["compte_reprise"], credit=reprise)
+
+# --- import hors UE : TVA autoliquidée + perte de change
+imp = misc["import_etranger"]
+add("ACH", imp["date"], imp["id"], f"Achat acier import — {imp['fournisseur']}", imp["compte_achat"], debit=imp["ht"])
+add("ACH", imp["date"], imp["id"], f"Fournisseur étranger — {imp['fournisseur']}", "401", credit=imp["ht"])
+add("TVA", imp["date"], imp["id"], "TVA autoliquidee deductible (importation hors UE)", "44566", debit=eur(imp["ht"] * imp["taux_tva"] / 100))
+add("TVA", imp["date"], imp["id"], "TVA due autoliquidee (44552)", imp["compte_tva_autoliq"], credit=eur(imp["ht"] * imp["taux_tva"] / 100))
+add("BQ", imp["date_paiement"], imp["id"], f"Paiement {imp['fournisseur']} (devise)", "401", debit=eur(imp["ttc"] + imp["ecart_change"]))
+add("BQ", imp["date_paiement"], imp["id"], f"Paiement {imp['fournisseur']} (devise)", "512", credit=eur(imp["ttc"] + imp["ecart_change"]))
+add("BQ", imp["date_paiement"], imp["id"], "Perte de change sur paiement en devise", "666", debit=imp["ecart_change"])
+add("BQ", imp["date_paiement"], imp["id"], "Perte de change sur paiement en devise", "401", credit=imp["ecart_change"])
+
+# --- note de frais (TVA taux réduit 10 %) + pénalités + produits financiers
+nf = misc["note_frais"]
+add("ACH", nf["date"], nf["id"], f"Note de frais — {nf['libelle']} ({nf['salarie']})", nf["compte"], debit=nf["ht"])
+add("ACH", nf["date"], nf["id"], "TVA déductible taux réduit 10 % — note de frais", "44566", debit=eur(nf["ht"] * nf["taux_tva"] / 100))
+add("ACH", nf["date"], nf["id"], f"Note de frais à payer — {nf['salarie']}", "401", credit=nf["ttc"])
+add("BQ", nf["date_paiement"], nf["id"], "Remboursement note de frais", "401", debit=nf["ttc"])
+add("BQ", nf["date_paiement"], nf["id"], "Remboursement note de frais", "512", credit=nf["ttc"])
+pen = misc["penalites"]
+add("BQ", pen["date"], pen["id"], pen["libelle"], pen["compte"], debit=pen["montant"])
+add("BQ", pen["date"], pen["id"], pen["libelle"], "512", credit=pen["montant"])
+fin = misc["produits_financiers"]
+add("BQ", fin["date"], fin["id"], fin["libelle"], "512", debit=fin["montant"])
+add("BQ", fin["date"], fin["id"], fin["libelle"], fin["compte"], credit=fin["montant"])
 
 # --- ventes clients
 for s in sales:
@@ -147,15 +198,21 @@ for m in range(1, 13):
     deductible = eur(sum(p["tva"] for p in purchases if p["date"].startswith(mois))
                      + (sum(a["tva"] for a in assets) if m == 1 else 0)
                      + eur(cad["total_ht"] * 0.2) * (1 if m == 12 else 0)
-                     + eur(sor["total_ht"] * 0.2) * (1 if m == 12 else 0))
+                     + eur(sor["total_ht"] * 0.2) * (1 if m == 12 else 0)
+                     + eur(nf["ht"] * nf["taux_tva"] / 100) * (1 if m == 12 else 0)
+                     + (eur(imp["ht"] * imp["taux_tva"] / 100) if m == 9 else 0))
+    collectee = eur(collectee + (eur(ces["prix_ht"] * ces["taux_tva"] / 100) if m == 6 else 0))  # TVA de cession (créditée en 44571 par VTE)
+    autoliq = eur(imp["ht"] * imp["taux_tva"] / 100) if m == 9 else 0.0
     add("TVA", f"{mois}-20", f"CA3-{mois}", f"TVA collectee {mois}", "44571", debit=collectee)
+    if autoliq:
+        add("TVA", f"{mois}-20", f"CA3-{mois}", f"TVA autoliquidee {mois} (44552)", "44552", debit=autoliq)
     add("TVA", f"{mois}-20", f"CA3-{mois}", f"TVA deductible {mois}", "44566", credit=deductible)
-    solde = eur(collectee - deductible)
+    solde = eur(collectee + autoliq - deductible)
     if solde >= 0:
         add("TVA", f"{mois}-20", f"CA3-{mois}", f"TVA due {mois}", "44551", credit=solde)
     else:
         add("TVA", f"{mois}-20", f"CA3-{mois}", f"Credit de TVA {mois}", "44567", debit=-solde)
-    tva_mensuelle.append({"mois": mois, "collectee": collectee, "deductible": deductible, "due": max(solde, 0.0), "credit": max(-solde, 0.0)})
+    tva_mensuelle.append({"mois": mois, "collectee": eur(collectee + autoliq), "deductible": deductible, "due": max(solde, 0.0), "credit": max(-solde, 0.0)})
     # paiement de la TVA due le 20 du mois suivant
     if solde > 0:
         d_pay = (f"2026-{m+1:02d}-20" if m < 12 else "2027-01-20")
@@ -191,6 +248,7 @@ actif = {
     },
     "actif_circulant": {
         "411 Clients": eur(soldes.get("411", 0)),
+        "44552 TVA autoliquidee": eur(soldes.get("44552", 0)),
         "44566 TVA deductible": eur(soldes.get("44566", 0)),
         "44567 Credit de TVA": eur(soldes.get("44567", 0)),
         "512 Banque": eur(soldes.get("512", 0)),
@@ -205,6 +263,7 @@ passif = {
     "capitaux_propres": {
         "101 Capital social": eur(-soldes.get("101", 0)),
         "12 Resultat de l'exercice (benefice)": resultat_net,
+        "139 Subventions d'investissement (solde à étaler)": eur(-soldes.get("139", 0)),
     },
     "dettes": {
         "164 Emprunts aupres etablissements de credit": eur(-soldes.get("164", 0)),

@@ -27,15 +27,15 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 693 >>
+<< /Length 692 >>
 stream
 0.000 0.350 0.150 rg BT /F6 12 Tf 60.0 800.0 Td (LIASSE FISCALE 2052 — IMPÔT SUR LES BÉNÉFICES — EXERCICE 2026) Tj ET
 0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 760.0 Td (Résultat avant IS) Tj ET
-0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 760.0 Td (49 161,98 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 760.0 Td (27 631,98 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 745.0 Td (IS au taux de 25 % \(compte 695\)) Tj ET
-0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 745.0 Td (12 290,50 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 745.0 Td (6 908,00 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 730.0 Td (Résultat net comptable) Tj ET
-0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 730.0 Td (36 871,48 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 730.0 Td (20 723,98 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 705.0 Td (Solde IS payable le 2027-05-15 \(compte 444\) — aucun acompte versé en 2026.) Tj ET
 endstream
 endobj
@@ -55,5 +55,5 @@ xref
 trailer
 << /Size 11 /Root 1 0 R >>
 startxref
-1628
+1627
 %%EOF

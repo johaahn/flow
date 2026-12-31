@@ -97,6 +97,16 @@ chart = [
     {"compte": "6241", "libelle": "Transports de biens sur achats"},
     {"compte": "6256", "libelle": "Missions et receptions (sortie annuelle)"},
     {"compte": "6351", "libelle": "Taxe fonciere"},
+    {"compte": "666", "libelle": "Pertes de change"},
+    {"compte": "671", "libelle": "Charges exceptionnelles (penalites)"},
+    {"compte": "675", "libelle": "Valeur nette comptable des elements d'actif cedes"},
+    {"compte": "74", "libelle": "Subventions d'investissement"},
+    {"compte": "764", "libelle": "Produits des autres valeurs et creances"},
+    {"compte": "775", "libelle": "Produits des cessions d'elements d'actif"},
+    {"compte": "777", "libelle": "Reprise sur subvention d'investissement"},
+    {"compte": "139", "libelle": "Subventions d'investissement transferees au resultat (etalement)"},
+    {"compte": "44552", "libelle": "TVA autoliquidee (importations hors UE)"},
+    {"compte": "462", "libelle": "Creances sur cessions d'immobilisations"},
     {"compte": "6354", "libelle": "Cotisation fonciere des entreprises (CFE)"},
     {"compte": "6355", "libelle": "Cotisation sur la valeur ajoutee (CVAE)"},
     {"compte": "641", "libelle": "Salaires et traitements"},
@@ -290,14 +300,20 @@ jwrite("payroll.json", payroll)
 fixed_assets = [
     {"id": "IMM-2026-001", "designation": "Découpe laser Trumpf TruLaser 3030", "compte_immo": "2154", "fournisseur": "Machines Outils France SAS", "date_mise_en_service": "2026-01-05", "valeur_ht": 120000.00, "duree_ans": 5},
     {"id": "IMM-2026-002", "designation": "Cintreuse CNC hydraulique", "compte_immo": "2154", "fournisseur": "Machines Outils France SAS", "date_mise_en_service": "2026-01-05", "valeur_ht": 80000.00, "duree_ans": 5},
-    {"id": "IMM-2026-003", "designation": "Vehicule Peugeot 308 — commerciale (Mme Dubois)", "compte_immo": "2182", "fournisseur": "Concession Auto Premium SARL", "date_mise_en_service": "2026-01-05", "valeur_ht": 30000.00, "duree_ans": 4},
+    {"id": "IMM-2026-003", "designation": "Vehicule Peugeot 308 — commerciale (Mme Dubois)", "compte_immo": "2182", "fournisseur": "Concession Auto Premium SARL", "date_mise_en_service": "2026-01-05", "valeur_ht": 30000.00, "duree_ans": 4, "tva_nondeductible": 6000.00},
     {"id": "IMM-2026-004", "designation": "Vehicule Renault Clio — direction (M. Moreau)", "compte_immo": "2182", "fournisseur": "Concession Auto Premium SARL", "date_mise_en_service": "2026-01-05", "valeur_ht": 30000.00, "duree_ans": 4},
 ]
 for a in fixed_assets:
-    a["tva"] = eur(a["valeur_ht"] * TVA / 100.0)
-    a["ttc"] = eur(a["valeur_ht"] + a["tva"])
+    if a.get("tva_nondeductible"):
+        a["tva"] = 0.0  # TVA non deductible : incluse dans le cout d'acquisition
+        a["ttc"] = eur(a["valeur_ht"] + a["tva_nondeductible"])
+        a["valeur_comptable"] = a["ttc"]
+    else:
+        a["tva"] = eur(a["valeur_ht"] * TVA / 100.0)
+        a["ttc"] = eur(a["valeur_ht"] + a["tva"])
+        a["valeur_comptable"] = a["valeur_ht"]
     a["compte_amort"] = "28" + a["compte_immo"][1:]
-    a["dotation_annuelle"] = eur(a["valeur_ht"] / a["duree_ans"])
+    a["dotation_annuelle"] = eur(a["valeur_comptable"] / a["duree_ans"])  # amortissement sur le cout d'acquisition (TVA non deductible incluse)
     a["dotation_mensuelle"] = eur(a["dotation_annuelle"] / 12.0)
     a["facture"] = f"IMM-{a['id'][-3:]}-2026"
 jwrite("fixed_assets.json", fixed_assets)
@@ -362,7 +378,9 @@ analytical = {
         "641": {"PROD": eur((2200+2200+2100)/11300), "COM": eur(3000/11300), "ADM": eur(1800/11300)},
         "645": {"PROD": eur((2200+2200+2100)/11300), "COM": eur(3000/11300), "ADM": eur(1800/11300)},
         "6478": {"PROD": 0.6, "COM": 0.2, "ADM": 0.2},
-        "6611": {"ADM": 1.0}, "6811": {"PROD": eur(40000/55000), "COM": eur(7500/55000), "ADM": eur(7500/55000)},
+        "6611": {"ADM": 1.0}, "6811": {"PROD": eur(42000/58500), "COM": eur(8250/58500), "ADM": eur(8250/58500)},
+        "666": {"ADM": 1.0}, "671": {"ADM": 1.0}, "675": {"PROD": 1.0}, "777": {"ADM": 1.0},
+        "764": {"ADM": 1.0}, "74": {"ADM": 1.0}, "775": {"PROD": 1.0},
         "695": {"ADM": 1.0}, "701": {"PROD": 1.0},
     },
 }
@@ -373,5 +391,43 @@ for compte, rep in analytical["repartition"].items():
         for k in rep:
             rep[k] = round(rep[k] / tot, 6)
 jwrite("analytical.json", analytical)
+
+# ------------------------------------------------------- opérations diverses
+misc = {
+    "ouverture_2025": {
+        "exercice": "2025", "date_cloture": "2025-12-31",
+        "actif": {"2154": 20000.00, "28154": -4000.00, "512": 120000.00},
+        "passif": {"101": 100000.00, "12": 20000.00},
+        "note": "Exercice 2025 clôture : ancienne perceuse (2154) 20 000 EUR, amortissements cumules 4 000 EUR, capital 100 000 EUR, résultat 2025 = 20 000 EUR, banque 120 000 EUR.",
+    },
+    "cession_immo": {
+        "id": "CES-2026-001", "date": "2026-06-30", "designation": "Ancienne perceuse (acquise 01/01/2025)",
+        "compte_immo": "2154", "compte_amort": "28154", "valeur_brute": 20000.00,
+        "dotation_2026": 2000.00, "amort_cumule_cession": 6000.00,
+        "prix_ht": 15000.00, "taux_tva": TVA, "date_encaissement": "2026-07-30",
+        "compte_pv": "775", "compte_vnc": "675",
+    },
+    "subvention": {
+        "id": "SUB-2026-001", "date": "2026-03-15", "montant": 10000.00, "duree_ans": 5,
+        "compte": "74", "compte_etalement": "139", "compte_reprise": "777",
+        "note": "Subvention d'investissement reçue le 15/03/2026 ; etalement sur 5 ans -> reprise 2026 = 2 000 EUR (777), solde 139 = 8 000 EUR.",
+    },
+    "import_etranger": {
+        "id": "IMP-2026-001", "fournisseur": "TubeSteel GmbH (Allemagne, hors UE)", "date": "2026-09-10",
+        "ht": 20000.00, "taux_tva": TVA, "compte_achat": "601", "compte_tva_autoliq": "44552",
+        "date_paiement": "2026-10-25", "ttc": 20000.00, "ecart_change": 500.00,
+        "note": "Achat hors UE : TVA autoliquidee (44552 D / 44566 C). Paiement en devise avec perte de change de 500 EUR (666).",
+    },
+    "note_frais": {
+        "id": "NF-2026-001", "date": "2026-12-05", "salarie": "Claire Dubois (SAL-004)",
+        "libelle": "Repas d'affaires client Martin Metallurgie SARL", "ht": 500.00, "taux_tva": 10.0,
+        "compte": "6256", "date_paiement": "2026-12-31", "ttc": 550.00,
+    },
+    "penalites": {"id": "PEN-2026-001", "date": "2026-02-20", "montant": 150.00,
+                   "libelle": "Pénalités de retard — TVA janvier 2026", "compte": "671"},
+    "produits_financiers": {"id": "FIN-2026-001", "date": "2026-12-28", "montant": 120.00,
+                             "libelle": "Intérêts créditeurs Livret A", "compte": "764"},
+}
+jwrite("misc_operations.json", misc)
 
 print(f"OK — {len(clients)} clients, {len(suppliers)} fournisseurs, {len(sales)} factures de vente, {len(purchases)} factures d'achat, {len(payroll)} mois de paie, {len(employees)} salaries")

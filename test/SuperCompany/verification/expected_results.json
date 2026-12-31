@@ -8,29 +8,32 @@
   },
   "devise": "EUR",
   "grand_livre": {
-    "nb_ecritures_lignes": 1872,
-    "total_debits": 3181740.64,
-    "total_credits": 3181740.64
+    "nb_ecritures_lignes": 1904,
+    "total_debits": 3306228.14,
+    "total_credits": 3306228.14
   },
   "soldes_par_compte": {
     "101": -100000.0,
+    "139": -8000.0,
     "164": -300000.0,
-    "2154": 200000.0,
-    "2182": 60000.0,
-    "28154": -40000.0,
-    "28182": -15000.0,
+    "2154": 180000.0,
+    "2182": 66000.0,
+    "28154": -36000.0,
+    "28182": -16500.0,
     "401": -36102.16,
     "404": 0.0,
     "411": 145496.4,
     "421": 0.0,
     "431": -7684.0,
-    "444": -12290.5,
-    "44551": -19961.87,
+    "444": -6908.0,
+    "44551": -19911.87,
+    "44552": 0.0,
     "44566": 0.0,
-    "44567": 72867.45,
+    "44567": 66867.45,
     "44571": 0.0,
-    "512": 89546.16,
-    "601": 69147.7,
+    "462": 0.0,
+    "512": 93466.16,
+    "601": 89147.7,
     "602": 14101.12,
     "6061": 11334.24,
     "6064": 3045.79,
@@ -40,7 +43,7 @@
     "6226": 5940.38,
     "6234": 2450.0,
     "6241": 7846.51,
-    "6256": 4800.0,
+    "6256": 5300.0,
     "626": 2998.88,
     "627": 1200.0,
     "6351": 3600.0,
@@ -49,33 +52,42 @@
     "645": 61020.0,
     "6478": 6300.0,
     "6611": 9000.0,
-    "6811": 55000.0,
-    "695": 12290.5,
-    "701": -500000.0
+    "666": 500.0,
+    "671": 150.0,
+    "675": 14000.0,
+    "6811": 58500.0,
+    "695": 6908.0,
+    "701": -500000.0,
+    "74": 0.0,
+    "764": -120.0,
+    "775": -15000.0,
+    "777": -2000.0
   },
   "bilan": {
     "actif": {
       "immobilisations_nettes": {
-        "2154 Materiel industriel (brut)": 200000.0,
-        "28154 Amortissements materiel industriel": 40000.0,
-        "2182 Materiel de transport (brut)": 60000.0,
-        "28182 Amortissements materiel de transport": 15000.0
+        "2154 Materiel industriel (brut)": 180000.0,
+        "28154 Amortissements materiel industriel": 36000.0,
+        "2182 Materiel de transport (brut)": 66000.0,
+        "28182 Amortissements materiel de transport": 16500.0
       },
       "actif_circulant": {
         "411 Clients": 145496.4,
+        "44552 TVA autoliquidee": 0.0,
         "44566 TVA deductible": 0.0,
-        "44567 Credit de TVA": 72867.45,
-        "512 Banque": 89546.16,
+        "44567 Credit de TVA": 66867.45,
+        "512 Banque": 93466.16,
         "486 Charges constatees d'avance": 0.0
       },
-      "total_immobilisations_nettes": 205000.0,
-      "total_actif_circulant": 307910.01,
-      "total_actif": 512910.01
+      "total_immobilisations_nettes": 193500.0,
+      "total_actif_circulant": 305830.01,
+      "total_actif": 499330.01
     },
     "passif": {
       "capitaux_propres": {
         "101 Capital social": 100000.0,
-        "12 Resultat de l'exercice (benefice)": 36871.48
+        "12 Resultat de l'exercice (benefice)": 20723.98,
+        "139 Subventions d'investissement (solde à étaler)": 8000.0
       },
       "dettes": {
         "164 Emprunts aupres etablissements de credit": 300000.0,
@@ -83,21 +95,21 @@
         "404 Fournisseurs d'immobilisations": 0.0,
         "421 Personnel — remunerations dues": 0.0,
         "431 Securite sociale et autres organismes sociaux": 7684.0,
-        "44551 TVA due": 19961.87,
-        "444 Etat — impot sur les benefices": 12290.5
+        "44551 TVA due": 19911.87,
+        "444 Etat — impot sur les benefices": 6908.0
       },
-      "total_capitaux_propres": 136871.48,
-      "total_dettes": 376038.53,
-      "total_passif": 512910.01
+      "total_capitaux_propres": 128723.98,
+      "total_dettes": 370606.03,
+      "total_passif": 499330.01
     }
   },
   "compte_de_resultat": {
     "produits": {
-      "701 Ventes de produits finis": 500000.0,
-      "total_produits": 500000.0
+      "701 Ventes de produits finis": 517120.0,
+      "total_produits": 517120.0
     },
     "charges": {
-      "601": 69147.7,
+      "601": 89147.7,
       "602": 14101.12,
       "6061": 11334.24,
       "6064": 3045.79,
@@ -107,7 +119,7 @@
       "6226": 5940.38,
       "6234": 2450.0,
       "6241": 7846.51,
-      "6256": 4800.0,
+      "6256": 5300.0,
       "626": 2998.88,
       "627": 1200.0,
       "6351": 3600.0,
@@ -116,26 +128,29 @@
       "645": 61020.0,
       "6478": 6300.0,
       "6611": 9000.0,
-      "6811": 55000.0,
-      "695": 12290.5
+      "666": 500.0,
+      "671": 150.0,
+      "675": 14000.0,
+      "6811": 58500.0,
+      "695": 6908.0
     },
-    "total_charges": 463128.52,
-    "resultat_avant_is": 49161.98,
-    "is_695": 12290.5,
-    "resultat_net": 36871.48
+    "total_charges": 496396.02,
+    "resultat_avant_is": 27631.98,
+    "is_695": 6908.0,
+    "resultat_net": 20723.98
   },
   "tva": {
-    "collectee": 100000.0,
-    "deductible": 87583.63,
-    "due_annee": 85283.82,
-    "credit_fin_annee": 72867.45,
+    "collectee": 107000.0,
+    "deductible": 85633.63,
+    "due_annee": 88233.82,
+    "credit_fin_annee": 66867.45,
     "mensuel": [
       {
         "mois": "2026-01",
         "collectee": 0.0,
-        "deductible": 54792.3,
+        "deductible": 48792.3,
         "due": 0.0,
-        "credit": 54792.3
+        "credit": 48792.3
       },
       {
         "mois": "2026-02",
@@ -167,9 +182,9 @@
       },
       {
         "mois": "2026-06",
-        "collectee": 24250.2,
+        "collectee": 27250.2,
         "deductible": 2823.96,
-        "due": 21426.24,
+        "due": 24426.24,
         "credit": 0.0
       },
       {
@@ -188,8 +203,8 @@
       },
       {
         "mois": "2026-09",
-        "collectee": 24460.4,
-        "deductible": 2945.4,
+        "collectee": 28460.4,
+        "deductible": 6945.4,
         "due": 21515.0,
         "credit": 0.0
       },
@@ -210,33 +225,33 @@
       {
         "mois": "2026-12",
         "collectee": 24249.4,
-        "deductible": 4287.53,
-        "due": 19961.87,
+        "deductible": 4337.53,
+        "due": 19911.87,
         "credit": 0.0
       }
     ]
   },
   "analytique": {
     "PROD": {
-      "produits": 500000.0,
-      "charges": 284273.92,
-      "resultat": 215726.08
+      "produits": 515000.0,
+      "charges": 320641.46,
+      "resultat": 194358.54
     },
     "COM": {
       "produits": 0.0,
-      "charges": 79997.43,
-      "resultat": -79997.43
+      "charges": 80563.66,
+      "resultat": -80563.66
     },
     "ADM": {
-      "produits": 0.0,
-      "charges": 98857.16,
-      "resultat": -98857.16
+      "produits": 2120.0,
+      "charges": 95190.89,
+      "resultat": -93070.89
     }
   },
   "checks": {
     "grand_livre_equilibre": true,
-    "total_debits": 3181740.64,
-    "total_credits": 3181740.64,
+    "total_debits": 3306228.14,
+    "total_credits": 3306228.14,
     "actif_egale_passif": true,
     "resultat_net_coherent": true,
     "ca_ht_total": 500000.0

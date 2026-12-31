@@ -51,7 +51,7 @@
       "partenaire": "Concession Auto Premium SARL",
       "compte": "2182/44566/404",
       "ht": 30000.0,
-      "tva": 6000.0,
+      "tva": 0.0,
       "ttc": 36000.0,
       "journal": "ACH"
     },
@@ -87,7 +87,7 @@
       "partenaire": "DGFiP",
       "compte": "44571/44566/44551",
       "ht": 0.0,
-      "tva": 54792.3,
+      "tva": 48792.3,
       "ttc": 0.0,
       "journal": "TVA"
     },
@@ -508,7 +508,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 53684.52,
+      "ttc": 53534.52,
       "journal": "BQ"
     },
     {
@@ -772,7 +772,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 18998.85,
+      "ttc": 28848.85,
       "journal": "BQ"
     },
     {
@@ -1600,7 +1600,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 113863.9,
+      "ttc": 123713.9,
       "journal": "BQ"
     },
     {
@@ -1840,7 +1840,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 78656.36,
+      "ttc": 88506.36,
       "journal": "BQ"
     },
     {
@@ -1911,7 +1911,7 @@
       "partenaire": "DGFiP",
       "compte": "44571/44566/44551",
       "ht": 0.0,
-      "tva": 21426.24,
+      "tva": 24426.24,
       "ttc": 0.0,
       "journal": "TVA"
     },
@@ -2068,7 +2068,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 45935.38,
+      "ttc": 55785.38,
       "journal": "BQ"
     },
     {
@@ -2920,7 +2920,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 135618.68,
+      "ttc": 160468.68,
       "journal": "BQ"
     },
     {
@@ -3172,7 +3172,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 104681.1,
+      "ttc": 129531.1,
       "journal": "BQ"
     },
     {
@@ -3412,7 +3412,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 73267.9,
+      "ttc": 98117.9,
       "journal": "BQ"
     },
     {
@@ -4264,7 +4264,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 159817.72,
+      "ttc": 164167.72,
       "journal": "BQ"
     },
     {
@@ -4492,7 +4492,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 125518.71,
+      "ttc": 129868.71,
       "journal": "BQ"
     },
     {
@@ -4599,7 +4599,7 @@
       "partenaire": "DGFiP",
       "compte": "44571/44566/44551",
       "ht": 0.0,
-      "tva": 19961.87,
+      "tva": 19911.87,
       "ttc": 0.0,
       "journal": "TVA"
     },
@@ -4756,7 +4756,7 @@
       "compte": "512",
       "ht": 0.0,
       "tva": 0.0,
-      "ttc": 89546.16,
+      "ttc": 93466.16,
       "journal": "BQ"
     },
     {
@@ -5390,9 +5390,9 @@
       "pdf": "04_Fiscal_Impots/IS-2052-2026.pdf",
       "partenaire": "DGFiP",
       "compte": "695/444",
-      "ht": 12290.5,
+      "ht": 6908.0,
       "tva": 0.0,
-      "ttc": 12290.5,
+      "ttc": 6908.0,
       "journal": "OD"
     },
     {
@@ -5438,7 +5438,7 @@
       "pdf": "05_Immobilisations/TABLEAU-AMORT-2026.pdf",
       "partenaire": "SuperCompany SAS",
       "compte": "6811/2815x/2818x",
-      "ht": 55000.0,
+      "ht": 56500.0,
       "tva": 0.0,
       "ttc": 0.0,
       "journal": "OD"
