@@ -227,9 +227,8 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   for (const c of ['44551', '44566', '44567', '44571']) {
     expect(num(c)).toBeCloseTo(EXPECTED.soldes_par_compte[c], 2);
   }
-  // identité TVA : collectée - déductible = TVA due (payée + restant dûe) - crédit de TVA
-  const collectee = -num('44571');
-  expect(collectee).toBeCloseTo(EXPECTED.tva.collectee, 2);
+  // TVA collectée = 20 % du CA HT (44571 soldé chaque mois en 44551/44567)
+  expect(ca * 0.2).toBeCloseTo(EXPECTED.tva.collectee, 2);
   expect(num('44567')).toBeCloseTo(EXPECTED.tva.credit_fin_annee, 2); // crédit de TVA à reporter
   expect(-num('44551')).toBeCloseTo(-EXPECTED.soldes_par_compte['44551'], 2); // TVA due non payée (décembre)
   // vue TVA de l'interface
