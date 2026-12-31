@@ -160,9 +160,11 @@
     <div class="lien">🧠 En option, une <strong>IA locale</strong> peut tourner sur le serveur (ex. Qwen ou un modèle de reconnaissance de documents, via une interface compatible OpenAI) s'il a assez de puissance de calcul — vos pièces ne quittent alors jamais vos machines.</div>
   </div>
   <p class="badge-hors-ligne">✈️ Hors connexion, tout continue de fonctionner — sauf télédéclaration et les services qui dépendent de tiers</p>
+  <p style="margin-top:0.9rem;"><a class="badge badge-draft" style="text-decoration:none;" href="#maturite">🟡 Projet en phase de validation : aucune fonction n'est déclarée stable à ce stade — voir l'état réel par fonction</a></p>
 
   <div class="actions">
     <a class="primary" href="galerie.html">🖼️ Voir la galerie des vues</a>
+    <a href="https://github.com/johaahn/flow/issues">🧪 Devenir cabinet pilote</a>
     <a href="https://github.com/johaahn/flow">📦 Dépôt GitHub</a>
     <button id="btn-theme" type="button">🌙 Thème sombre</button>
   </div>
@@ -243,6 +245,19 @@
   </section>
 
   <section class="section">
+    <h2>🔐 Comment c'est chiffré, concrètement</h2>
+    <p>Pas de promesse en l'air : voici ce qui est réellement en place dans le code aujourd'hui, et ce qui ne l'est pas encore.</p>
+    <div class="grid">
+      <div class="card"><h3>✅ En place : chiffrement côté navigateur</h3><p>Vos données sont chiffrées en <strong>AES-256-GCM</strong> dans votre navigateur. La clé est dérivée de votre mot de passe par <strong>PBKDF2 (100 000 itérations, sel public)</strong> via l'API WebCrypto : elle ne quitte jamais votre poste. Le serveur ne stocke que des blobs chiffrés qu'il ne peut pas déchiffrer — même l'administrateur de l'instance.</p></div>
+      <div class="card"><h3>✅ En place : aucun escrow</h3><p>Il n'existe délibérément <strong>aucun mécanisme de secours</strong> : personne, pas même le super-administrateur, ne peut déverrouiller vos données à votre place.</p></div>
+      <div class="card"><h3>⚠️ Conséquence à assumer : le mot de passe est la seule clé</h3><p>Si vous oubliez votre mot de passe, <strong>vos données chiffrées deviennent définitivement illisibles</strong> — personne ne peut les récupérer. D'où l'importance d'exporter régulièrement vos données (FEC) et de conserver vos sauvegardes chiffrées hors ligne.</p></div>
+      <div class="card"><h3>✅ En place : connexion par certificat client</h3><p>En plus du couple email + mot de passe, chaque utilisateur peut s'authentifier par <strong>certificat client (.p12)</strong> généré localement dans le navigateur — la clé privée ne quitte jamais le poste.</p></div>
+      <div class="card"><h3>🟡 Prévu, pas encore en place : 2FA et audit externe</h3><p>L'authentification à deux facteurs (TOTP) est prévue pour les rôles à responsabilité. <strong>Aucun audit de sécurité externe n'a encore été réalisé</strong> — il est prévu à l'issue de la phase de validation. En attendant, le code est ouvert : vous pouvez l'auditer vous-même.</p></div>
+      <div class="card"><h3>📖 Code ouvert, auditable</h3><p>Chaque traitement de chiffrement est lisible dans le dépôt public : <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> (voir <code>app/static/js/crypto-client.js</code>, <code>app/crypto.py</code>).</p></div>
+    </div>
+  </section>
+
+  <section class="section">
     <h2>🧮 Fonctionnalités</h2>
     <p>Tout ce qu'il faut pour tenir la comptabilité d'une entreprise française, sans jamais exposer vos écritures.</p>
     <div class="grid">
@@ -281,9 +296,9 @@
     <p style="margin-top: 0.8rem;">Cette architecture rend aussi possible une <strong>prestation client inédite</strong> : un accès direct, temps réel et confidentiel du client à sa propre comptabilité, hébergée en propre chez son expert-comptable — et non chez un éditeur tiers.</p>
   </section>
 
-  <section class="section">
+  <section class="section" id="maturite">
     <h2>📋 Maturité par fonction</h2>
-    <p>Aucune fonction n'est déclarée stable à ce stade : <strong>tout est draft</strong> et la validation se fait par l'exploitation réelle en cabinet. Ce tableau est un état des lieux honnête, pas une promesse de production.</p>
+    <p>Aucune fonction n'est déclarée stable à ce stade : <strong>tout est draft</strong> et la validation se fait par l'exploitation réelle en cabinet. Ce tableau est un état des lieux honnête, pas une promesse de production. Une fonction passera « en cours de validation » lorsque des cabinets pilotes l'auront éprouvée sur un exercice complet, puis « stable » après revue du code et des résultats — chaque changement de statut sera annoncé publiquement.</p>
     <table class="maturite">
       <thead><tr><th>Fonction</th><th>Maturité</th></tr></thead>
       <tbody>
@@ -320,7 +335,7 @@
 
   <section class="section">
     <h2>💶 Business model</h2>
-    <p>La société qui sera créée pour porter Flow se rémunérera sur la <strong>capacité de sauvegarde</strong> — coffre-fort chiffré, restauration, historique : le service à valeur sûre — ainsi que sur les <strong>dons</strong> de ses utilisateurs, et non sur la saisie ou les traitements comptables, gratuits et locaux. Côté évolutions, la tendance est la même que pour la saisie comptable : le développement logiciel devient accessible à tous. Flow l'assume — <strong>le code est ouvert et customisable à souhait</strong> : chaque cabinet peut adapter l'outil à ses clients sans attendre un éditeur.</p>
+    <p>La société qui sera créée pour porter Flow se rémunérera sur la <strong>capacité de sauvegarde</strong> — coffre-fort chiffré, restauration, historique : le service à valeur sûre — ainsi que sur les <strong>dons</strong> de ses utilisateurs, et non sur la saisie ou les traitements comptables, gratuits et locaux. <strong>Aucun tarif n'est publié à ce stade</strong> : le logiciel local et le code source restent gratuits et ouverts quoi qu'il arrive. Côté évolutions, la tendance est la même que pour la saisie comptable : le développement logiciel devient accessible à tous. Flow l'assume — <strong>le code est ouvert et customisable à souhait</strong> : chaque cabinet peut adapter l'outil à ses clients sans attendre un éditeur.</p>
   </section>
 
   <section class="section">
@@ -335,6 +350,7 @@
 
 <footer>
   <p>Flow — la comptabilité de vos clients, strictement confidentielle · <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> · <span id="year"></span></p>
+  <p style="margin-top:0.5rem;">Éditeur : projet open source porté par johaahn — la société porteuse est <strong>en cours de création</strong> ; en attendant, contact uniquement via le <a href="https://github.com/johaahn/flow/issues">dépôt GitHub</a> (issues et discussions). Aucune donnée de démonstration n'est conservée.</p>
 </footer>
 
 <script>
