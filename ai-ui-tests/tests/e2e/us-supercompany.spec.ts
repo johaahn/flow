@@ -194,7 +194,7 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   const dl2 = page.waitForEvent('download');
   await page.locator('#dl-liasse-xml-edit').click();
   const xmlLiasse = fs.readFileSync(await (await dl2).path(), 'utf-8');
-  expect(xmlLiasse).toContain('495 137,27');
+  expect(xmlLiasse).toContain('495137.27'); // toFixed(2) dans le XML liasse
 
   // Bilan / compte de résultat calculés depuis les écritures saisies
   const bilan = await page.evaluate(async () => {
