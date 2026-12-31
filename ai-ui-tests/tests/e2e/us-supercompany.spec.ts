@@ -176,9 +176,13 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
     return n;
   }, GRAND_LIVRE);
 
-  // --- 4. Traitements : liasse fiscale générée depuis l'interface ---
+  // --- 4. Traitements : grand livre XML (preuve) puis liasse générée depuis l'interface ---
   await page.locator('#tab-traitement').click();
   await expect(page.locator('#panel-traitement')).toBeVisible();
+  const dl = page.waitForEvent('download');
+  await page.locator('#dl-grand-livre-xml').click();
+  const xml = fs.readFileSync(await (await dl).path(), 'utf-8');
+  expect(xml).toContain('<grand-livre');
   await page.locator('#subtab-liasse').click();
   await page.locator('#btn-liasse-generer').click();
   const liasseInputs = page.locator('#liasse-edit-table input.montant-input');
@@ -216,12 +220,6 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
     .filter(([c, v]) => /^[25]/.test(c) || (c.startsWith('4') && v > 0))
     .reduce((s, [, v]) => s + v, 0);
   expect(actif).toBeCloseTo(EXPECTED.bilan.actif.total_actif, 2);
-
-  // grand livre XML téléchargé (preuve)
-  const dl = page.waitForEvent('download');
-  await page.locator('#dl-grand-livre-xml').click();
-  const xml = fs.readFileSync(await (await dl).path(), 'utf-8');
-  expect(xml).toContain('<grand-livre');
 
   // --- 5. Logout déterministe ---
   await logout(page);
