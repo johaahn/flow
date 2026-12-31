@@ -6,7 +6,7 @@
 // btn-serveur-add, btn-sync-all, btn-reouvrir-exercice, btn-ecarts-change.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, acceptDialogs, loginAs } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs, loginAs, syncUntilDone } from './helpers';
 
 const PASSWORD = 'mot-de-passe-admin-123';
 let seq = 0;
@@ -91,6 +91,7 @@ test('US boutons : ré-ouvrir un exercice clôturé (btn-reouvrir-exercice)', as
     const db = await import('/static/js/db-local.js');
     await db.put('exercices', { id: 424242, date_debut: '2025-01-01', date_fin: '2025-12-31', statut: 'cloture', cloture_at: '2026-01-15T00:00:00.000Z' });
   });
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForTimeout(700);
   await clickTab(page, 'tab-exercices');
