@@ -26,21 +26,19 @@ def client(app):
     return app.test_client()
 
 
-def _register(client, username, password="password123"):
-    r = client.post("/register", json={"username": username, "password": password})
-    assert r.get_json()["ok"] is True
+from conftest import cert_login, ensure_cert_user
 
 
-def _login(client, username, password="password123"):
-    r = client.post("/login", json={"username": username, "password": password})
-    assert r.get_json()["ok"] is True
+def _register(client, username, password=None):
+    cert_login(client, username)
+
+
+def _login(client, username, password=None):
+    cert_login(client, username)
 
 
 def _make_user(client, username, role="comptable"):
-    r = client.post("/api/users", json={
-        "username": username, "password": "password123", "role": role,
-    })
-    assert r.get_json()["ok"] is True
+    ensure_cert_user(client, username, role=role)
 
 
 def _gen_cert(username: str, serial: str):
@@ -132,7 +130,7 @@ def test_renew_revoque_ancien_certificat(client, app):
     assert pki.cert_is_active(app_dir, cab, "compta@cabinet.fr", "01") is False
     assert pki.cert_is_active(app_dir, cab, "compta@cabinet.fr", "02") is False
     crl = pki.list_crl(app_dir, cab)
-    assert {c["serial"] for c in crl} == {"01", "02"}
+    assert {"01", "02"} <= {c["serial"] for c in crl}
 
 
 def test_revoke_et_crl_endpoint(client):

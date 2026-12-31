@@ -231,7 +231,7 @@
   <section class="section">
     <h2>🔒 La confidentialité de vos clients, garantie</h2>
     <p>Avec un logiciel de comptabilité en ligne classique, vos écritures sont lisibles sur les serveurs de l'éditeur. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
-    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Concrètement : vos données sont verrouillées par une clé créée à partir de votre mot de passe, dans votre navigateur — cette clé ne quitte jamais votre machine, donc personne d'autre ne peut déverrouiller.</p>
+    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Concrètement : vos données sont verrouillées par une clé AES aléatoire, dans votre navigateur — elle ne quitte jamais votre machine et n'est déverrouillable que par votre certificat client ou votre clé de sécurité (YubiKey).</p>
     <div class="principle">
       <div class="card">
         <h3>🖥️ Chez vous, sur vos postes</h3>
@@ -248,11 +248,11 @@
     <h2>🔐 Comment c'est chiffré, concrètement</h2>
     <p>Pas de promesse en l'air : voici ce qui est réellement en place dans le code aujourd'hui, et ce qui ne l'est pas encore.</p>
     <div class="grid">
-      <div class="card"><h3>✅ En place : chiffrement côté navigateur</h3><p>Vos données sont chiffrées en <strong>AES-256-GCM</strong> dans votre navigateur. La clé est dérivée de votre mot de passe par <strong>PBKDF2 (100 000 itérations, sel public)</strong> via l'API WebCrypto : elle ne quitte jamais votre poste. Le serveur ne stocke que des blobs chiffrés qu'il ne peut pas déchiffrer — même l'administrateur de l'instance.</p></div>
+      <div class="card"><h3>✅ En place : chiffrement côté navigateur</h3><p>Vos données sont chiffrées en <strong>AES-256-GCM</strong> dans votre navigateur avec une <strong>clé de coffre aléatoire</strong> (32 octets, WebCrypto). Le serveur ne stocke que des blobs chiffrés qu'il ne peut pas déchiffrer — même l'administrateur de l'instance.</p></div>
       <div class="card"><h3>✅ En place : aucun escrow</h3><p>Il n'existe délibérément <strong>aucun mécanisme de secours</strong> : personne, pas même le super-administrateur, ne peut déverrouiller vos données à votre place.</p></div>
-      <div class="card"><h3>⚠️ Conséquence à assumer : le mot de passe est la seule clé</h3><p>Si vous oubliez votre mot de passe, <strong>vos données chiffrées deviennent définitivement illisibles</strong> — personne ne peut les récupérer. D'où l'importance d'exporter régulièrement vos données (FEC) et de conserver vos sauvegardes chiffrées hors ligne.</p></div>
-      <div class="card"><h3>✅ En place : connexion par certificat client</h3><p>En plus du couple email + mot de passe, chaque utilisateur peut s'authentifier par <strong>certificat client (.p12)</strong> généré localement dans le navigateur — la clé privée ne quitte jamais le poste.</p></div>
-      <div class="card"><h3>🟡 Prévu, pas encore en place : 2FA et audit externe</h3><p>L'authentification à deux facteurs (TOTP) est prévue pour les rôles à responsabilité. <strong>Aucun audit de sécurité externe n'a encore été réalisé</strong> — il est prévu à l'issue de la phase de validation. En attendant, le code est ouvert : vous pouvez l'auditer vous-même.</p></div>
+      <div class="card"><h3>✅ En place : déverrouillage par certificat ou clé de sécurité</h3><p>La clé du coffre est stockée côté serveur enveloppée vers <strong>votre certificat client (RSA-OAEP)</strong> et/ou vers une clé dérivée du <strong>PRF WebAuthn de votre clé de sécurité</strong> (HKDF → AES). Au démarrage, votre navigateur la dé-enveloppe automatiquement — aucun mot de passe à retenir ni à transmettre.</p></div>
+      <div class="card"><h3>✅ En place : identification par certificat <em>ou</em> clé de sécurité</h3><p>Connexion par <strong>certificat client (.p12)</strong> généré localement dans le navigateur, ou par <strong>clé de sécurité WebAuthn (YubiKey…)</strong> : challenge-réponse signé, aucun mot de passe nulle part. Le super-admin délivre le certificat de l'admin du cabinet, qui délivre ceux des utilisateurs.</p></div>
+      <div class="card"><h3>🟡 Prévu, pas encore en place : audit externe</h3><p>La clé de sécurité fait office de second facteur matériel. <strong>Aucun audit de sécurité externe n'a encore été réalisé</strong> — il est prévu à l'issue de la phase de validation. En attendant, le code est ouvert : vous pouvez l'auditer vous-même.</p></div>
       <div class="card"><h3>📖 Code ouvert, auditable</h3><p>Chaque traitement de chiffrement est lisible dans le dépôt public : <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> (voir <code>app/static/js/crypto-client.js</code>, <code>app/crypto.py</code>).</p></div>
     </div>
   </section>
@@ -276,7 +276,7 @@
     <h2>⚖️ Pourquoi Flow face aux solutions du commerce</h2>
     <p>Sans les nommer, les logiciels de comptabilité en ligne du marché stockent vos écritures en clair sur les serveurs de l'éditeur. Flow inverse le modèle, sans renoncer à rien côté fonctionnel :</p>
     <div class="grid">
-      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Vos données sont verrouillées par une clé créée à partir de votre mot de passe sur votre poste : le serveur ne stocke que des données illisibles, même pour l'éditeur de l'instance.</p></div>
+      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Vos données sont verrouillées par une clé AES aléatoire sur votre poste, déverrouillable uniquement par votre certificat ou votre clé de sécurité : le serveur ne stocke que des données illisibles, même pour l'éditeur de l'instance.</p></div>
       <div class="card"><h3>✈️ Fonctionnement hors-ligne</h3><p>Toute la comptabilité s'exécute dans le navigateur, même sans connexion. La synchronisation n'est qu'un confort, jamais une dépendance.</p></div>
       <div class="card"><h3>👁️ Code ouvert et auditable</h3><p>Pas de boîte noire : chaque traitement est lisible et testable — un atout pour la piste d'audit et la responsabilité de l'expert-comptable.</p></div>
       <div class="card"><h3>🔓 Pas de verrouillage propriétaire</h3><p>Formats ouverts et normalisés (FEC article A.47 A-1 du LPF, XML XSD officiels) : vos données restent exportables et portables à tout moment.</p></div>

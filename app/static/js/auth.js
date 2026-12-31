@@ -1,13 +1,9 @@
 // Logique de la page de connexion (testable unitairement).
+// Aucun mot de passe : certificat client ou clé de sécurité (WebAuthn) uniquement.
 
-// unlock n'est plus appelé ici : la clé est re-dérivée côté page principale.
-
-export function validateCredentials(username, password) {
+export function validateUsername(username) {
   if (!username || !username.includes('@')) {
     return { ok: false, error: 'Email invalide' };
-  }
-  if (!password || password.length < 10) {
-    return { ok: false, error: 'Mot de passe trop court (10 caractères min.)' };
   }
   return { ok: true };
 }
@@ -17,51 +13,15 @@ export function showMessage(element, text, success) {
   element.dataset.state = success ? 'ok' : 'error';
 }
 
-async function postAuth(url, username, password) {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-  });
-  return res.json().then((body) => ({ status: res.status, body }));
-}
-
 if (typeof document !== 'undefined') {
-  const form = document.getElementById('login-form');
-  const message = document.getElementById('message');
-  const btnRegister = document.getElementById('btn-register');
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  document.getElementById('btn-webauthn-login').addEventListener('click', async () => {
+    const msg = document.getElementById('webauthn-message');
     const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value;
-    const result = validateCredentials(username, password);
-    if (!result.ok) {
-      showMessage(message, result.error, false);
-      return;
-    }
-    const { status, body } = await postAuth('/login', username, password);
-    if (body.ok) {
-      window.location.href = '/';
-    } else {
-      showMessage(message, body.error || 'Identifiants invalides', false);
-    }
-  });
-
-  btnRegister.addEventListener('click', async () => {
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value;
-    const result = validateCredentials(username, password);
-    if (!result.ok) {
-      showMessage(message, result.error, false);
-      return;
-    }
-    const { body } = await postAuth('/register', username, password);
-    if (body.ok) {
-      window.location.href = '/';
-    } else {
-      showMessage(message, body.error || 'Erreur lors de la création du compte', false);
-    }
+    const v = validateUsername(username);
+    if (!v.ok) { showMessage(msg, v.error, false); return; }
+    const { securityKeyLogin } = await import('./webauthn-client.js');
+    const res = await securityKeyLogin(username);
+    if (!res.ok) showMessage(msg, res.error || 'Échec de la connexion par clé de sécurité', false);
   });
 }
 

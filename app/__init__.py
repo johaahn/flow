@@ -6,6 +6,7 @@ from flask import Flask, jsonify, request, session
 from app.auth import auth_bp, ensure_superadmin_from_env
 from app.routes import api_bp
 from app.superadmin import superadmin_bp
+from app.webauthn import webauthn_bp
 from app.csrf import ensure_csrf_token, csrf_protect_request
 
 
@@ -51,6 +52,7 @@ def create_app(data_dir: str | None = None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(superadmin_bp)
+    app.register_blueprint(webauthn_bp)
 
     # Compte super-admin créé à l'installation (env FLOW_SUPERADMIN_*).
     ensure_superadmin_from_env(app.config["DATA_DIR"])

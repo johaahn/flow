@@ -1,3 +1,4 @@
+from conftest import cert_login
 """Tests de la couche sécurité HTTP hors mode TESTING : CSRF, headers,
 rate limiting, cookies de session."""
 
@@ -22,7 +23,7 @@ def prod_client(prod_app):
 
 
 def test_csrf_requis_sur_post(prod_client):
-    prod_client.post("/register", json={"username": "a@b.co", "password": "password123"})
+    cert_login(prod_client, "a@b.co")
     r = prod_client.post("/api/sync", json={"blob": "X", "head": "h", "schema_version": 1})
     assert r.status_code == 403
     with prod_client.session_transaction() as s:
@@ -50,7 +51,8 @@ def test_security_headers(prod_client):
 def test_cookies_session_flags(prod_app, prod_client, monkeypatch):
     monkeypatch.delenv("FLOW_PRODUCTION", raising=False)
     monkeypatch.delenv("FLASK_ENV", raising=False)
-    r = prod_client.post("/register", json={"username": "a@b.co", "password": "password123"})
+    cert_login(prod_client, "a@b.co")
+    r = prod_client.get("/login")
     cookie = r.headers.get("Set-Cookie", "")
     assert "HttpOnly" in cookie
     assert "SameSite=Lax" in cookie
@@ -63,7 +65,7 @@ def test_rate_limit_login(prod_client):
     codes = [prod_client.post("/login", json={
         "username": "x@y.zz", "password": "mauvais-mdp",
     }).status_code for _ in range(12)]
-    assert codes[:10] == [401] * 10
+    assert codes[:10] == [410] * 10  # login par mot de passe désactivé
     assert codes[10] == 429
 
 

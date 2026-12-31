@@ -16,14 +16,16 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _login(client, username, password):
-    r = client.post("/login", json={"username": username, "password": password})
-    assert r.status_code == 200 and r.get_json()["ok"]
+from conftest import cert_login
+
+
+def _login(client, username, password=None):
+    cert_login(client, username)
 
 
 def _setup(client):
     """Admin + client dossier + deux snapshots. Retourne l'id du client."""
-    client.post("/register", json={"username": "admin@cabinet.fr", "password": "password123"})
+    cert_login(client, "admin@cabinet.fr")
     r = client.post("/api/clients", json={"societe": "Societe A", "siren": "123456789"})
     cid = r.get_json()["id"]
     return cid
@@ -80,12 +82,12 @@ def test_expert_comptable_accede_aux_donnees_client_du_cabinet(client, tmp_path)
 
     data_dir = str(tmp_path / "data")
     cabinet_id = get_user_cabinet(data_dir, "admin@cabinet.fr")["id"]
-    ok, err = register_user(data_dir, "expert@cabinet.fr", "password123",
+    ok, err = register_user(data_dir, "expert@cabinet.fr",
                             role="expert-comptable", cabinet_id=cabinet_id)
     assert ok, err
 
     client.get("/logout")
-    _login(client, "expert@cabinet.fr", "password123")
+    _login(client, "expert@cabinet.fr")
 
     # l'expert voit la liste des clients du cabinet
     r = client.get("/api/clients")
@@ -113,7 +115,7 @@ def test_role_client_ne_voit_pas_les_donnees_compta(client, tmp_path):
     cid = _setup(client)
     data_dir = str(tmp_path / "data")
     cabinet_id = get_user_cabinet(data_dir, "admin@cabinet.fr")["id"]
-    ok, err = register_user(data_dir, "client@cabinet.fr", "password123",
+    ok, err = register_user(data_dir, "client@cabinet.fr",
                             role="client", cabinet_id=cabinet_id, client_id=cid)
     assert ok, err
     client.get("/logout")

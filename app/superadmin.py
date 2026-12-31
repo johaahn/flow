@@ -233,8 +233,8 @@ def onboard_cabinet():
     if not name or not admin_username or not serial or not spki_b64 or not cert_der_b64:
         return jsonify({"ok": False, "error": "name, admin_username, serial, spki_b64, cert_der_b64 requis"}), 400
     cid = create_cabinet(data_dir, name)
-    # compte admin SANS mot de passe : authentification par certificat uniquement
-    ok, uerr = register_user(data_dir, admin_username, "cert-only-" + os.urandom(8).hex(), role="administrateur", cabinet_id=cid)
+    # compte admin SANS mot de passe : authentification par certificat ou clé de sécurité
+    ok, uerr = register_user(data_dir, admin_username, role="administrateur", cabinet_id=cid)
     if not ok:
         return jsonify({"ok": False, "error": uerr}), 400
     ok, cerr = pki.register_cert(data_dir, cid, admin_username, serial, spki_b64, cert_der_b64)

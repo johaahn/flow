@@ -3,7 +3,7 @@
 - Le token est généré à la première requête et stocké dans la session signée
   (non lisible/modifiable côté client).
 - Toute requête mutante (POST/PUT/DELETE/PATCH) doit porter l'en-tête
-  `X-CSRF-Token` correspondant. Les routes d'authentification (/login, /register,
+  `X-CSRF-Token` correspondant. Les routes d'authentification (/login,
   /logout) sont exemptées : elles sont protégées par le rate limiting et ne
   modifient pas de données sensibles sans session préexistante.
 - En mode TESTING, la vérification est désactivée.
@@ -13,7 +13,7 @@ import secrets
 
 from flask import jsonify, request, session
 
-EXEMPT_PATHS = ("/login", "/register", "/logout")
+EXEMPT_PATHS = ("/login", "/logout")
 
 
 def ensure_csrf_token() -> str:

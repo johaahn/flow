@@ -22,22 +22,23 @@ def client(app):
     return app.test_client()
 
 
-def _register(client, username, password="password123"):
-    r = client.post("/register", json={"username": username, "password": password})
-    assert r.get_json()["ok"] is True
+from conftest import cert_login, ensure_cert_user
+
+
+def _register(client, username, password=None):
+    cert_login(client, username, join_session_cabinet=False)
     return client
 
 
-def _register_admin(app, username, password="password123"):
-    """Inscrit un administrateur (hors 1er compte) directement via le modèle."""
+def _register_admin(app, username, password=None):
+    """Crée un administrateur (hors 1er compte) directement via le modèle."""
     from app.auth import register_user
-    ok, err = register_user(app.config["DATA_DIR"], username, password, role="administrateur")
+    ok, err = register_user(app.config["DATA_DIR"], username, role="administrateur")
     assert ok, err
 
 
-def _login(client, username, password="password123"):
-    r = client.post("/login", json={"username": username, "password": password})
-    assert r.get_json()["ok"] is True
+def _login(client, username, password=None):
+    cert_login(client, username)
     return client
 
 

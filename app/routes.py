@@ -25,7 +25,6 @@ from app.auth import (
     get_user_cabinet,
     get_user_client_id,
     get_user_profile,
-    get_user_salt,
     list_clients,
     list_users,
     register_user,
@@ -352,11 +351,11 @@ def create_user():
     if session.get("role", "comptable") != "administrateur":
         return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
     data = request.get_json(silent=True) or {}
-    # EF-48 : un utilisateur créé par l'administrateur rejoint le même cabinet
+    # EF-48 : un utilisateur créé par l'administrateur rejoint le même cabinet.
+    # Aucun mot de passe : l'identification se fait par certificat ou clé de sécurité.
     ok, error = register_user(
         current_app.config["DATA_DIR"],
         data.get("username", ""),
-        data.get("password", ""),
         data.get("role", "comptable"),
         cabinet_id=cabinet_id,
         client_id=data.get("client_id"),
@@ -385,7 +384,6 @@ def update_user_route(username: str):
         current_app.config["DATA_DIR"],
         username,
         role=data.get("role"),
-        password=data.get("password"),
         societe=data.get("societe"),
         siren=data.get("siren"),
         type_societe=data.get("type_societe"),
@@ -636,8 +634,11 @@ def keys_blob_get():
             return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
     blob = pki.get_user_blob(current_app.config["DATA_DIR"], cabinet_id, target)
     if not blob:
-        return jsonify({"ok": True, "wrap_b64": None, "version": 0})
-    return jsonify({"ok": True, "wrap_b64": blob["wrap_b64"], "version": blob["version"]})
+        return jsonify({"ok": True, "wrap_b64": None, "wrap_prf_b64": None, "version": 0})
+    return jsonify({
+        "ok": True, "wrap_b64": blob["wrap_b64"],
+        "wrap_prf_b64": blob.get("wrap_prf_b64"), "version": blob["version"],
+    })
 
 
 @api_bp.route("/keys/blob", methods=["PUT"])
@@ -658,6 +659,7 @@ def keys_blob_put():
         current_app.config["DATA_DIR"], cabinet_id, target,
         str(data.get("wrap_b64", "")),
         data.get("expected_version"),
+        wrap_prf_b64=str(data.get("wrap_prf_b64") or "") or None,
     )
     if not ok:
         if error == "Conflit de version":
@@ -772,21 +774,30 @@ def auth_cert_login():
     data_dir = current_app.config["DATA_DIR"]
     cabinet = get_user_cabinet(data_dir, username)
     if not cabinet:
-        return jsonify({"ok": False, "error": "Utilisateur introuvable"}), 401
-    if not pki.cert_is_active(data_dir, cabinet["id"], username, serial):
+        # super-admin : aucun cabinet, certificat enregistré avec cabinet_id = 0
+        profile = get_user_profile(data_dir, username) or {}
+        if profile.get("role") != "super-admin":
+            return jsonify({"ok": False, "error": "Utilisateur introuvable"}), 401
+        cab_id = 0
+    else:
+        cab_id = cabinet["id"]
+    if not pki.cert_is_active(data_dir, cab_id, username, serial):
         return jsonify({"ok": False, "error": "Certificat révoqué ou expiré"}), 403
-    spki = pki.get_cert_pub(data_dir, cabinet["id"], username, serial)
+    spki = pki.get_cert_pub(data_dir, cab_id, username, serial)
     if not spki or not pki.verify_signature(spki, challenge, signature):
         return jsonify({"ok": False, "error": "Signature invalide"}), 401
     profile = get_user_profile(data_dir, username) or {}
+    from app.security_log import log_event
+    log_event(data_dir, "login_ok", user=username,
+              cabinet_id=cabinet["id"] if cabinet else None, detail="cert")
     session.clear()
     session["user"] = username
     session["role"] = profile.get("role") or "comptable"
-    session["cabinet_id"] = cabinet["id"]
+    session["cabinet_id"] = cabinet["id"] if cabinet else None
     session["cert_serial"] = serial
+    session["auth_method"] = "cert"
     return jsonify({
         "ok": True, "user": username, "role": session["role"],
-        "salt": get_user_salt(data_dir, username),
     })
 
 

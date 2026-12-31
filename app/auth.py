@@ -1,4 +1,3 @@
-import hashlib
 import os
 import re
 import sqlite3
@@ -47,8 +46,8 @@ def _init_users_db(data_dir: str) -> None:
         """
         CREATE TABLE IF NOT EXISTS users (
             username TEXT PRIMARY KEY,
-            password_hash TEXT NOT NULL,
-            salt TEXT NOT NULL,
+            password_hash TEXT,
+            salt TEXT,
             role TEXT NOT NULL DEFAULT 'comptable',
             societe TEXT NOT NULL DEFAULT '',
             siren TEXT NOT NULL DEFAULT '',
@@ -120,44 +119,21 @@ def get_user_cabinet(data_dir: str, username: str) -> dict | None:
     return dict(row) if row else None
 
 
-def hash_password(password: str, salt: str) -> str:
-    return hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000
-    ).hex()
-
-
-_MIN_PASSWORD_LEN = 10
-_PASSWORD_BLACKLIST = {
-    "password", "motdepasse", "qwertyuiop", "azertyuiop", "123456789",
-    "12345678910", "adminadmin", "aaaaaaaaaa", "mot de passe",
-}
-
-
-def _validate_password(password: str) -> str | None:
-    if not password or len(password) < _MIN_PASSWORD_LEN:
-        return f"Mot de passe trop court ({_MIN_PASSWORD_LEN} caractères min.)"
-    if password.lower() in _PASSWORD_BLACKLIST:
-        return "Mot de passe trop courant, choisissez-en un autre"
-    return None
-
-
 def register_user(
     data_dir: str,
     username: str,
-    password: str,
     role: str = "comptable",
     cabinet_id: int | None = None,
     client_id: str | None = None,
     allow_superadmin: bool = False,
 ) -> tuple[bool, str]:
+    """Crée un utilisateur sans mot de passe : l'identification se fait uniquement
+    par certificat client ou clé de sécurité (WebAuthn)."""
     _init_users_db(data_dir)
     if not username or len(username) < 3:
         return False, "Nom d'utilisateur trop court (3 caractères min.)"
     if not _EMAIL_RE.match(username):
         return False, "Le nom d'utilisateur doit être un email valide"
-    pwd_err = _validate_password(password)
-    if pwd_err:
-        return False, pwd_err
     if role not in ROLES:
         return False, f"Rôle invalide (attendu : {'/'.join(ROLES)})"
     if role == "super-admin" and not allow_superadmin:
@@ -172,11 +148,10 @@ def register_user(
         # EF-48 : un nouvel inscrit hors administration fonde son propre cabinet
         cur = conn.execute("INSERT INTO cabinets (name) VALUES (?)", (f"cabinet-{username}",))
         cabinet_id = cur.lastrowid
-    salt = os.urandom(16).hex()
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, salt, role, cabinet_id, client_id) VALUES (?, ?, ?, ?, ?, ?)",
-            (username, hash_password(password, salt), salt, role, cabinet_id, client_id),
+            "INSERT INTO users (username, password_hash, salt, role, cabinet_id, client_id) VALUES (?, NULL, NULL, ?, ?, ?)",
+            (username, role, cabinet_id, client_id),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -197,13 +172,11 @@ def _user_count(data_dir: str) -> int:
 
 
 def ensure_superadmin_from_env(data_dir: str) -> bool:
-    """Crée le compte super-admin à l'installation si les variables
-    FLOW_SUPERADMIN_EMAIL + FLOW_SUPERADMIN_PASSWORD sont définies.
-    Le super-admin n'appartient à aucun cabinet (cabinet_id NULL) et son
-    mot de passe est configuré à l'installation, jamais via l'API."""
+    """Crée le compte super-admin à l'installation si la variable
+    FLOW_SUPERADMIN_EMAIL est définie. Aucun mot de passe : le super-admin
+    s'identifie par certificat ou clé de sécurité comme tout utilisateur."""
     email = os.environ.get("FLOW_SUPERADMIN_EMAIL", "").strip()
-    password = os.environ.get("FLOW_SUPERADMIN_PASSWORD", "")
-    if not email or not password:
+    if not email:
         return False
     _init_users_db(data_dir)
     conn = _users_conn(data_dir)
@@ -214,7 +187,7 @@ def ensure_superadmin_from_env(data_dir: str) -> bool:
     if row:
         return row[0] == "super-admin"
     ok, err = register_user(
-        data_dir, email, password, role="super-admin", allow_superadmin=True,
+        data_dir, email, role="super-admin", allow_superadmin=True,
     )
     return ok
 
@@ -343,21 +316,17 @@ def update_user(
     data_dir: str,
     username: str,
     role: str | None = None,
-    password: str | None = None,
     societe: str | None = None,
     siren: str | None = None,
     type_societe: str | None = None,
 ) -> str | None:
-    """Modifie un utilisateur. Retourne une erreur ou None si OK."""
+    """Modifie un utilisateur. Retourne une erreur ou None si OK.
+    Aucun mot de passe : l'identification se fait par certificat ou clé de sécurité."""
     _init_users_db(data_dir)
     if role is not None and role not in ROLES:
         return f"Rôle invalide (attendu : {'/'.join(ROLES)})"
     if role == "super-admin":
         return "Le rôle super-admin ne peut pas être attribué depuis l'application"
-    if password is not None:
-        pwd_err = _validate_password(password)
-        if pwd_err:
-            return pwd_err
     conn = _users_conn(data_dir)
     row = conn.execute("SELECT role FROM users WHERE username = ?", (username,)).fetchone()
     if not row:
@@ -375,12 +344,6 @@ def update_user(
             return "Impossible de rétrograder le dernier administrateur"
     if role is not None:
         conn.execute("UPDATE users SET role = ? WHERE username = ?", (role, username))
-    if password is not None:
-        salt = os.urandom(16).hex()
-        conn.execute(
-            "UPDATE users SET password_hash = ?, salt = ? WHERE username = ?",
-            (hash_password(password, salt), salt, username),
-        )
     if societe is not None:
         conn.execute("UPDATE users SET societe = ? WHERE username = ?", (societe, username))
     if siren is not None:
@@ -433,30 +396,6 @@ def get_user_profile(data_dir: str, username: str) -> dict | None:
     return dict(row) if row else None
 
 
-def verify_user(data_dir: str, username: str, password: str) -> str | None:
-    """Retourne le rôle de l'utilisateur si les identifiants sont valides, sinon None."""
-    _init_users_db(data_dir)
-    conn = _users_conn(data_dir)
-    row = conn.execute(
-        "SELECT password_hash, salt, role FROM users WHERE username = ?", (username,)
-    ).fetchone()
-    conn.close()
-    if not row:
-        return None
-    if hash_password(password, row[1]) != row[0]:
-        return None
-    return row[2] or "comptable"
-
-
-def get_user_salt(data_dir: str, username: str) -> str | None:
-    """Sel PBKDF2 public de l'utilisateur (non secret) pour la dérivation de clé côté client."""
-    _init_users_db(data_dir)
-    conn = _users_conn(data_dir)
-    row = conn.execute("SELECT salt FROM users WHERE username = ?", (username,)).fetchone()
-    conn.close()
-    return row[0] if row else None
-
-
 def get_user_client_id(data_dir: str, username: str) -> str | None:
     """EF-66 : dossier (client du cabinet) auquel l'utilisateur est lié (rôle client)."""
     _init_users_db(data_dir)
@@ -473,81 +412,23 @@ def get_user_client_id(data_dir: str, username: str) -> str | None:
 @auth_bp.route("/login", methods=["GET", "POST"])
 @rate_limited
 def login():
-    from flask import current_app
-
+    """Page de connexion : certificat client ou clé de sécurité uniquement.
+    L'authentification par mot de passe est supprimée (les comptes n'ont plus
+    de mot de passe ; les clés du coffre sont enveloppées vers le certificat
+    ou la clé de sécurité de l'utilisateur)."""
     if request.method == "POST":
-        data = request.get_json(silent=True) or request.form
-        username = (data.get("username") or "").strip()
-        password = data.get("password") or ""
-        role = verify_user(current_app.config["DATA_DIR"], username, password)
+        from flask import current_app
         from app.security_log import log_event
-        if role:
-            cab = get_user_cabinet(current_app.config["DATA_DIR"], username)
-            log_event(current_app.config["DATA_DIR"], "login_ok", user=username,
-                      cabinet_id=cab["id"] if cab else None)
-        else:
-            log_event(current_app.config["DATA_DIR"], "login_failed", user=username,
-                      detail=request.remote_addr or "")
-        if role:
-            cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
-            session.clear()
-            session.permanent = True
-            session["user"] = username
-            session["role"] = role
-            session["cabinet_id"] = cabinet["id"] if cabinet else None
-            if request.is_json:
-                return jsonify({
-                    "ok": True, "user": username, "role": role,
-                    "salt": get_user_salt(current_app.config["DATA_DIR"], username),
-                })
-            return redirect(url_for("index"))
-        if request.is_json:
-            return jsonify({"ok": False, "error": "Identifiants invalides"}), 401
-        return render_template("login.html", error="Identifiants invalides"), 401
+        username = (request.get_json(silent=True) or {}).get("username", "")
+        log_event(current_app.config["DATA_DIR"], "login_password_disabled",
+                  user=username, detail=request.remote_addr or "")
+        return jsonify({
+            "ok": False,
+            "error": "Authentification par mot de passe désactivée : utilisez un certificat client ou une clé de sécurité",
+        }), 410
     if "user" in session:
         return redirect(url_for("index"))
     return render_template("login.html")
-
-
-@auth_bp.route("/register", methods=["POST"])
-@rate_limited
-def register():
-    from flask import current_app
-
-    import os
-    production = os.environ.get("FLOW_PRODUCTION") == "1" or os.environ.get("FLASK_ENV") == "production"
-    open_registration = os.environ.get("FLOW_OPEN_REGISTRATION") == "1"
-    if production and not open_registration and _user_count(current_app.config["DATA_DIR"]) > 0:
-        msg = "Inscription fermée : contacter l'administrateur"
-        if request.is_json:
-            return jsonify({"ok": False, "error": msg}), 403
-        return render_template("login.html", error=msg), 403
-
-    data = request.get_json(silent=True) or request.form
-    username = (data.get("username") or "").strip()
-    password = data.get("password") or ""
-    ok, error = register_user(current_app.config["DATA_DIR"], username, password)
-    if ok:
-        from app.security_log import log_event
-        cab = get_user_cabinet(current_app.config["DATA_DIR"], username)
-        log_event(current_app.config["DATA_DIR"], "register", user=username,
-                  cabinet_id=cab["id"] if cab else None)
-    if not ok:
-        if request.is_json:
-            return jsonify({"ok": False, "error": error}), 400
-        return render_template("login.html", error=error), 400
-    cabinet = get_user_cabinet(current_app.config["DATA_DIR"], username)
-    session.clear()
-    session.permanent = True
-    session["user"] = username
-    session["role"] = "administrateur" if _user_count(current_app.config["DATA_DIR"]) == 1 else "comptable"
-    session["cabinet_id"] = cabinet["id"] if cabinet else None
-    if request.is_json:
-        return jsonify({
-            "ok": True, "user": username,
-            "salt": get_user_salt(current_app.config["DATA_DIR"], username),
-        })
-    return redirect(url_for("index"))
 
 
 @auth_bp.route("/logout", methods=["POST", "GET"])
@@ -566,6 +447,6 @@ def me():
     cabinet = get_user_cabinet(current_app.config["DATA_DIR"], session["user"])
     return jsonify({
         "ok": True, "user": session["user"], "role": session.get("role", "comptable"),
-        "salt": get_user_salt(current_app.config["DATA_DIR"], session["user"]),
-        "cabinet": cabinet,
+        "cabinet": cabinet, "cert_serial": session.get("cert_serial"),
+        "auth_method": session.get("auth_method", "cert"),
     })

@@ -1,9 +1,8 @@
-// Clé de session zéro connaissance : dérivée du mot de passe (PBKDF2) dans le
-// navigateur, conservée uniquement en mémoire vive (jamais dans localStorage).
-// Au rechargement de la page, l'utilisateur doit re-saisir son mot de passe
-// (écran de déverrouillage) pour re-dériver la clé via le sel public du serveur.
-
-import { deriveKey } from './crypto-client.js';
+// Clé de session zéro connaissance : clé AES-256-GCM aléatoire du coffre,
+// conservée uniquement en mémoire vive (jamais dans localStorage). Elle est
+// dé-enveloppée au démarrage depuis le blob serveur : soit via la clé privée du
+// certificat client (RSA-OAEP), soit via le PRF de la clé de sécurité (WebAuthn,
+// HKDF → AES). Aucun mot de passe n'est impliqué.
 
 let sessionKey = null;
 let sessionUser = null;
@@ -41,8 +40,7 @@ export function lock() {
   exerciseKeys.clear();
 }
 
-export async function unlock(password, salt, user) {
-  const key = await deriveKey(password, salt);
-  setSessionKey(key, user);
-  return key;
+export async function unlockWithVaultKey(vaultKey, user) {
+  setSessionKey(vaultKey, user);
+  return vaultKey;
 }

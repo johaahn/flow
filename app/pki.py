@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS user_blob (
     cabinet_id INTEGER NOT NULL,
     username TEXT NOT NULL,
     wrap_b64 TEXT NOT NULL,
+    wrap_prf_b64 TEXT,  -- enveloppé AES-256-GCM vers une clé dérivée du PRF WebAuthn (clé de sécurité)
     version INTEGER NOT NULL DEFAULT 1,
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (cabinet_id, username)
@@ -67,6 +68,9 @@ def _init_pki(data_dir: str) -> None:
     _init_users_db(data_dir)
     conn = _users_conn(data_dir)
     conn.executescript(PKI_SCHEMA)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(user_blob)")}
+    if "wrap_prf_b64" not in cols:
+        conn.execute("ALTER TABLE user_blob ADD COLUMN wrap_prf_b64 TEXT")
     conn.commit()
     conn.close()
 
@@ -190,6 +194,11 @@ def _now() -> str:
 
 def _check_same_cabinet(data_dir: str, cabinet_id: int, username: str) -> str | None:
     cab = get_user_cabinet(data_dir, username)
+    # cabinet_id 0 = super-admin (aucun cabinet)
+    if cabinet_id == 0:
+        if cab is not None:
+            return "Utilisateur d'un autre cabinet"
+        return None
     if not cab or cab["id"] != cabinet_id:
         return "Utilisateur d'un autre cabinet"
     return None
@@ -419,7 +428,7 @@ def get_user_blob(data_dir: str, cabinet_id: int, username: str) -> dict | None:
     conn = _users_conn(data_dir)
     conn.row_factory = sqlite3.Row
     row = conn.execute(
-        "SELECT wrap_b64, version, updated_at FROM user_blob WHERE cabinet_id = ? AND username = ?",
+        "SELECT wrap_b64, wrap_prf_b64, version, updated_at FROM user_blob WHERE cabinet_id = ? AND username = ?",
         (cabinet_id, username),
     ).fetchone()
     conn.close()
@@ -428,15 +437,18 @@ def get_user_blob(data_dir: str, cabinet_id: int, username: str) -> dict | None:
 
 def put_user_blob(
     data_dir: str, cabinet_id: int, username: str, wrap_b64: str, expected_version: int | None = None,
+    wrap_prf_b64: str | None = None,
 ) -> tuple[bool, str, int]:
     """Enregistre/remplace le blob chiffré de l'utilisateur. Si `expected_version` est
-    fourni et ne correspond pas à la version courante → conflit (409), comme expected_hash."""
+    fourni et ne correspond pas à la version courante → conflit (409), comme expected_hash.
+    `wrap_prf_b64` : second enveloppement AES-256-GCM des mêmes clés vers une clé
+    dérivée du PRF WebAuthn (clé de sécurité type YubiKey)."""
     _init_pki(data_dir)
     err = _check_same_cabinet(data_dir, cabinet_id, username)
     if err:
         return False, err, 0
-    if not wrap_b64:
-        return False, "wrap_b64 requis", 0
+    if not wrap_b64 and not wrap_prf_b64:
+        return False, "wrap_b64 ou wrap_prf_b64 requis", 0
     conn = _users_conn(data_dir)
     cur = conn.execute(
         "SELECT version FROM user_blob WHERE cabinet_id = ? AND username = ?",
@@ -447,9 +459,9 @@ def put_user_blob(
         conn.close()
         return False, "Conflit de version", cur[0]
     conn.execute(
-        "INSERT INTO user_blob (cabinet_id, username, wrap_b64, version, updated_at) VALUES (?, ?, ?, ?, ?) "
-        "ON CONFLICT (cabinet_id, username) DO UPDATE SET wrap_b64 = excluded.wrap_b64, version = excluded.version, updated_at = excluded.updated_at",
-        (cabinet_id, username, wrap_b64, version, _now()),
+        "INSERT INTO user_blob (cabinet_id, username, wrap_b64, wrap_prf_b64, version, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT (cabinet_id, username) DO UPDATE SET wrap_b64 = excluded.wrap_b64, wrap_prf_b64 = excluded.wrap_prf_b64, version = excluded.version, updated_at = excluded.updated_at",
+        (cabinet_id, username, wrap_b64, wrap_prf_b64, version, _now()),
     )
     conn.commit()
     conn.close()

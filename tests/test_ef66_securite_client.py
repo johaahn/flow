@@ -7,13 +7,14 @@
 - V-SEC-3 : /api/me/clients ne liste que le propre dossier du client.
 """
 
-ADMIN = ("admin-ef66@example.com", "admin-password-1")
-CLIENT_USER = ("client-a@example.com", "mot-de-passe-client-1")
+from conftest import cert_login, ensure_cert_user
+
+ADMIN = ("admin-ef66@example.com",)
+CLIENT_USER = ("client-a@example.com",)
 
 
-def _login(client, username, password):
-    r = client.post("/login", json={"username": username, "password": password})
-    assert r.status_code == 200 and r.get_json()["ok"]
+def _login(client, username, password=None):
+    cert_login(client, username)
 
 
 def _setup(client):
@@ -21,19 +22,13 @@ def _setup(client):
 
     Retourne {"dossier-a": id, "dossier-b": id}.
     """
-    r = client.post("/register", json={"username": ADMIN[0], "password": ADMIN[1]})
-    assert r.status_code == 200 and r.get_json()["ok"]  # premier inscrit = administrateur
-    _login(client, *ADMIN)
+    cert_login(client, ADMIN[0])  # premier inscrit = administrateur
     ids = {}
     for name in ("dossier-a", "dossier-b"):
         r = client.post("/api/clients", json={"societe": f"Societe {name}"})
         assert r.status_code == 200, r.get_json()
         ids[name] = r.get_json()["id"]
-    r = client.post("/api/users", json={
-        "username": CLIENT_USER[0], "password": CLIENT_USER[1],
-        "role": "client", "client_id": ids["dossier-a"],
-    })
-    assert r.status_code == 200, r.get_json()
+    ensure_cert_user(client, CLIENT_USER[0], role="client", client_id=ids["dossier-a"])
     client.get("/logout")
     _login(client, *CLIENT_USER)
     return ids
@@ -89,19 +84,13 @@ def test_vsec3_me_clients_filtre_pour_role_client(app, client):
 
 def test_role_client_sans_liaison_utilise_default(app, client):
     """Rétrocompatibilité : un rôle client sans client_id lié retombe sur 'default'."""
-    r = client.post("/register", json={"username": ADMIN[0], "password": ADMIN[1]})
-    assert r.get_json()["ok"]
+    cert_login(client, ADMIN[0])
     _login(client, *ADMIN)
-    r = client.post("/api/users", json={
-        "username": "client-sans-lien@example.com",
-        "password": "mot-de-passe-client-2",
-        "role": "client",
-    })
-    assert r.status_code == 200
+    ensure_cert_user(client, "client-sans-lien@example.com", role="client")
     r = client.post("/api/clients", json={"societe": "Societe dossier-a"})
     other = r.get_json()["id"]
     client.get("/logout")
-    _login(client, "client-sans-lien@example.com", "mot-de-passe-client-2")
+    _login(client, "client-sans-lien@example.com")
     r = client.get("/api/sync/pull?client=default")
     assert r.status_code == 200
     r = client.get(f"/api/sync/pull?client={other}")
@@ -111,20 +100,15 @@ def test_role_client_sans_liaison_utilise_default(app, client):
 def test_role_salarie_meme_protection_que_client(app, client):
     """EF-71/V-SEC : le rôle « salarié » est protégé comme le rôle « client » :
     propre dossier uniquement, routes compta interdites (403)."""
-    r = client.post("/register", json={"username": ADMIN[0], "password": ADMIN[1]})
-    assert r.get_json()["ok"]
+    cert_login(client, ADMIN[0])
     _login(client, *ADMIN)
     ids = {}
     for name in ("dossier-a", "dossier-b"):
         r = client.post("/api/clients", json={"societe": f"Societe {name}"})
         ids[name] = r.get_json()["id"]
-    r = client.post("/api/users", json={
-        "username": "salarie-a@example.com", "password": "mot-de-passe-salarie-1",
-        "role": "salarie", "client_id": ids["dossier-a"],
-    })
-    assert r.status_code == 200, r.get_json()
+    ensure_cert_user(client, "salarie-a@example.com", role="salarie", client_id=ids["dossier-a"])
     client.get("/logout")
-    _login(client, "salarie-a@example.com", "mot-de-passe-salarie-1")
+    _login(client, "salarie-a@example.com")
     # propre dossier : OK ; autre dossier : 403
     r = client.get(f"/api/sync/pull?client={ids['dossier-a']}")
     assert r.status_code == 200
