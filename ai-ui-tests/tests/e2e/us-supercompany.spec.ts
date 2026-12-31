@@ -179,6 +179,7 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   // --- 4. Traitements : grand livre XML (preuve) puis liasse générée depuis l'interface ---
   await page.locator('#tab-traitement').click();
   await expect(page.locator('#panel-traitement')).toBeVisible();
+  await page.locator('#subtab-bilan').click();
   const dl = page.waitForEvent('download');
   await page.locator('#dl-grand-livre-xml').click();
   const xml = fs.readFileSync(await (await dl).path(), 'utf-8');
