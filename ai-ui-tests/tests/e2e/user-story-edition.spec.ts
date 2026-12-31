@@ -11,7 +11,6 @@ import { acceptDialogs, loginAs } from './helpers';
 import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 const EMAIL = 'story@example.com';
-const PASSWORD = 'mot-de-passe-story-1';
 const LIBELLE_INITIAL = 'Libellé initial';
 const LIBELLE_MODIFIE = 'Libellé modifié en ligne';
 
@@ -47,10 +46,8 @@ test('US édition écriture : saisie -> édition cellule -> synchro chiffrée', 
   expect(db.blob).not.toContain(LIBELLE_MODIFIE);
   expect(db.blob).not.toContain(LIBELLE_INITIAL);
 
-  // And : après re-verrouillage + déverrouillage, la modification est bien restituée
-  await page.evaluate(() => sessionStorage.clear());
+  // And : après rechargement, le déverrouillage est automatique (certificat
+  // en IndexedDB, plus de mot de passe) et la modification est bien restituée
   await page.reload();
-  await page.locator('#unlock-password').fill(PASSWORD);
-  await page.locator('#unlock-form button[type="submit"]').click();
-  await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_MODIFIE);
+  await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_MODIFIE, { timeout: 30000 });
 });

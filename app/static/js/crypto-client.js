@@ -77,7 +77,7 @@ export async function sha1Hex(text) {
 export async function generateRsaKeyPair(extractable = false) {
   return crypto.subtle.generateKey(
     { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-    extractable, ['wrapKey', 'unwrapKey', 'sign'],
+    extractable, ['wrapKey', 'unwrapKey', 'encrypt', 'decrypt', 'sign'],
   );
 }
 
@@ -89,7 +89,7 @@ export async function exportSpkiB64(pubKey) {
 export async function importSpkiB64(spkiB64) {
   return crypto.subtle.importKey(
     'spki', b64ToBuf(spkiB64),
-    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['wrapKey'],
+    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt', 'wrapKey'],
   );
 }
 

@@ -783,20 +783,16 @@ test('EC-34 double saisie concurrente du même contenu sur 2 postes : convergenc
   await ctxA.close(); await ctxB.close();
 });
 
-test('EC-35 session verrouillée au rechargement : pas de données affichées, déverrouillage restaure', async ({ page }) => {
+test('EC-35 rechargement : déverrouillage auto par certificat, données restaurées', async ({ page }) => {
   await login(page, 'lock');
   await saisirEcriture(page, 'VTE', '707000', 'Ecriture avant lock', '0', '55');
   await clickTab(page, 'tab-changes');
   await page.locator('#btn-sync').click();
   await expect(page.locator('#sync-status')).toContainText('0 opération', { timeout: 15000 });
-  // rechargement : la clé quitte la mémoire -> overlay de déverrouillage
+  // rechargement : la clé quitte la mémoire vive, mais le certificat en IndexedDB
+  // dé-enveloppe automatiquement le blob -> données restaurées sans mot de passe
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await expect(page.locator('#unlock-overlay')).toBeVisible();
-  await expect(page.locator('#ecritures-table tbody tr')).toHaveCount(0);
-  // déverrouillage avec le mot de passe -> données restaurées depuis le blob chiffré
-  await page.locator('#unlock-password').fill(PASSWORD);
-  await page.locator('#unlock-form button[type="submit"]').click();
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await expect(page.locator('#ecritures-table')).toContainText('Ecriture avant lock', { timeout: 20000 });
 });

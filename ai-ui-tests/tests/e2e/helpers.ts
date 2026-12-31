@@ -5,6 +5,7 @@ import { Page, expect } from '@playwright/test';
 // IndexedDB puis fait le vrai login challenge-response. Le déverrouillage du
 // coffre est ensuite automatique (unwrap du user_blob via le certificat).
 export async function loginAs(page: Page, email: string) {
+  acceptDialogs(page);
   await page.goto('/login');
   const cred = await page.evaluate(async (username: string) => {
     const r = await fetch('/api/test/cert-login', {
@@ -18,7 +19,7 @@ export async function loginAs(page: Page, email: string) {
   const res = await page.evaluate(async (c: any) => {
     const pkcs8 = Uint8Array.from(atob(c.pkcs8_b64), (ch) => ch.charCodeAt(0)).buffer;
     const privKey = await crypto.subtle.importKey(
-      'pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['unwrapKey'],
+      'pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['unwrapKey', 'decrypt'],
     );
     const pki = await import('/static/js/pki-client.js');
     await pki.saveCertIdentity(c.username, c.serial, c.spki_b64, privKey);
@@ -27,6 +28,11 @@ export async function loginAs(page: Page, email: string) {
   if (!res.ok) throw new Error(`cert-login: ${res.error}`);
   await page.goto('/');
   await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 30000 });
+  // attendre que le coffre soit réellement déverrouillé (unwrap du blob terminé)
+  await page.waitForFunction(async () => {
+    const sk = await import('/static/js/session-key.js');
+    return sk.isUnlocked();
+  }, null, { timeout: 30000 });
   await page.waitForTimeout(500); // init() terminé
 }
 
