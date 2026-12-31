@@ -1,0 +1,32 @@
+{
+  "cadeaux_chocolat": {
+    "facture": "CHOC-2026-001",
+    "fournisseur": "Chocolaterie Pralus Lyon SARL",
+    "date": "2026-12-10",
+    "compte": "6234",
+    "taux_tva": 20.0,
+    "lignes": [
+      {
+        "libelle": "Coffrets chocolat Noel — 50 clients (45 EUR HT / coffret)",
+        "total_ht": 2250.0
+      },
+      {
+        "libelle": "Coffrets chocolat Noel — 5 salaries (40 EUR HT / coffret)",
+        "total_ht": 200.0
+      }
+    ],
+    "total_ht": 2450.0,
+    "note_plafond": "Cadeaux deductibles dans la limite de 65 EUR TTC par beneficiaire et par an (coffrets < 65 EUR TTC : TVA deductible)."
+  },
+  "sortie_annuelle": {
+    "facture": "SEM-2026-001",
+    "prestataire": "Seminaires & Incentive SARL",
+    "date": "2026-12-18",
+    "compte": "6256",
+    "taux_tva": 20.0,
+    "libelle": "Sortie annuelle du personnel — journee au domaine de Chantilly (dejeuner, activites, transport)",
+    "total_ht": 4800.0,
+    "participants": 5,
+    "note": "Frais de reception deductibles (non somptuaires) ; TVA deductible."
+  }
+}

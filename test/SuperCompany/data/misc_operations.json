@@ -1,0 +1,124 @@
+{
+  "ouverture_2025": {
+    "exercice": "2025",
+    "date_cloture": "2025-12-31",
+    "actif": {
+      "2154": 20000.0,
+      "28154": -4000.0,
+      "512": 120000.0
+    },
+    "passif": {
+      "101": 100000.0,
+      "12": 20000.0
+    },
+    "note": "Exercice 2025 clôture : ancienne perceuse (2154) 20 000 EUR, amortissements cumules 4 000 EUR, capital 100 000 EUR, résultat 2025 = 20 000 EUR, banque 120 000 EUR."
+  },
+  "cession_immo": {
+    "id": "CES-2026-001",
+    "date": "2026-06-30",
+    "designation": "Ancienne perceuse (acquise 01/01/2025)",
+    "compte_immo": "2154",
+    "compte_amort": "28154",
+    "valeur_brute": 20000.0,
+    "dotation_2026": 2000.0,
+    "amort_cumule_cession": 6000.0,
+    "prix_ht": 15000.0,
+    "taux_tva": 20.0,
+    "date_encaissement": "2026-07-30",
+    "compte_pv": "775",
+    "compte_vnc": "675"
+  },
+  "subvention": {
+    "id": "SUB-2026-001",
+    "date": "2026-03-15",
+    "montant": 10000.0,
+    "duree_ans": 5,
+    "compte": "74",
+    "compte_etalement": "139",
+    "compte_reprise": "777",
+    "note": "Subvention d'investissement reçue le 15/03/2026 ; etalement sur 5 ans -> reprise 2026 = 2 000 EUR (777), solde 139 = 8 000 EUR."
+  },
+  "import_etranger": {
+    "id": "IMP-2026-001",
+    "fournisseur": "TubeSteel GmbH (Allemagne, hors UE)",
+    "date": "2026-09-10",
+    "ht": 20000.0,
+    "taux_tva": 20.0,
+    "compte_achat": "601",
+    "compte_tva_autoliq": "44552",
+    "date_paiement": "2026-10-25",
+    "ttc": 20000.0,
+    "ecart_change": 500.0,
+    "note": "Achat hors UE : TVA autoliquidee (44552 D / 44566 C). Paiement en devise avec perte de change de 500 EUR (666)."
+  },
+  "note_frais": {
+    "id": "NF-2026-001",
+    "date": "2026-12-05",
+    "salarie": "Claire Dubois (SAL-004)",
+    "libelle": "Repas d'affaires client Martin Metallurgie SARL",
+    "ht": 500.0,
+    "taux_tva": 10.0,
+    "compte": "6256",
+    "date_paiement": "2026-12-31",
+    "ttc": 550.0
+  },
+  "penalites": {
+    "id": "PEN-2026-001",
+    "date": "2026-02-20",
+    "montant": 150.0,
+    "libelle": "Pénalités de retard — TVA janvier 2026",
+    "compte": "671"
+  },
+  "produits_financiers": {
+    "id": "FIN-2026-001",
+    "date": "2026-12-28",
+    "montant": 120.0,
+    "libelle": "Intérêts créditeurs Livret A",
+    "compte": "764"
+  },
+  "tvs": {
+    "id": "TVS-2026",
+    "date_paiement": "2026-12-31",
+    "montant": 1890.0,
+    "compte": "6358",
+    "vehicules": [
+      {
+        "immatriculation": "AB-123-CD",
+        "designation": "Peugeot 308",
+        "cv": 6,
+        "co2": 112
+      },
+      {
+        "immatriculation": "EF-456-GH",
+        "designation": "Renault Clio",
+        "cv": 5,
+        "co2": 98
+      }
+    ],
+    "note": "TVS 2026 déclarée sur CERFA 3855-SD."
+  },
+  "achat_usd": {
+    "id": "IMP-US-2026-001",
+    "fournisseur": "LaserTech Inc. (Etats-Unis)",
+    "date": "2026-05-12",
+    "designation": "Outil de mesure laser (immobilisé)",
+    "devise": "USD",
+    "montant_ht_devise": 10000.0,
+    "cours_facture": 1.2,
+    "taux_tva": 20.0,
+    "date_paiement": "2026-06-15",
+    "cours_paiement": 1.22,
+    "compte_immo": "2154",
+    "duree_ans": 5
+  },
+  "achat_taux_reduit": {
+    "id": "ACH-2026-5.5",
+    "fournisseur": "Librairie Eyrolles",
+    "date": "2026-11-20",
+    "libelle": "Ouvrages techniques et normes (taux réduit 5,5 %)",
+    "ht": 800.0,
+    "taux_tva": 5.5,
+    "compte": "6064",
+    "date_paiement": "2026-12-20"
+  }
+}

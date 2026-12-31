@@ -1,0 +1,214 @@
+[
+  {
+    "compte": "101",
+    "libelle": "Capital social"
+  },
+  {
+    "compte": "12",
+    "libelle": "Resultat de l'exercice (benefice ou perte)"
+  },
+  {
+    "compte": "164",
+    "libelle": "Emprunts aupres des etablissements de credit"
+  },
+  {
+    "compte": "2154",
+    "libelle": "Materiel industriel (machines)"
+  },
+  {
+    "compte": "2182",
+    "libelle": "Materiel de transport (vehicules)"
+  },
+  {
+    "compte": "28154",
+    "libelle": "Amortissements du materiel industriel"
+  },
+  {
+    "compte": "28182",
+    "libelle": "Amortissements du materiel de transport"
+  },
+  {
+    "compte": "401",
+    "libelle": "Fournisseurs"
+  },
+  {
+    "compte": "404",
+    "libelle": "Fournisseurs d'immobilisations"
+  },
+  {
+    "compte": "411",
+    "libelle": "Clients"
+  },
+  {
+    "compte": "421",
+    "libelle": "Personnel — remunerations dues"
+  },
+  {
+    "compte": "431",
+    "libelle": "Securite sociale et autres organismes sociaux"
+  },
+  {
+    "compte": "44551",
+    "libelle": "TVA due"
+  },
+  {
+    "compte": "44566",
+    "libelle": "TVA deductible sur ABS"
+  },
+  {
+    "compte": "44567",
+    "libelle": "Credit de TVA a reporter"
+  },
+  {
+    "compte": "44571",
+    "libelle": "TVA collectee"
+  },
+  {
+    "compte": "444",
+    "libelle": "Etat — impot sur les benefices"
+  },
+  {
+    "compte": "486",
+    "libelle": "Charges constatees d'avance"
+  },
+  {
+    "compte": "512",
+    "libelle": "Banque (512BP)"
+  },
+  {
+    "compte": "601",
+    "libelle": "Achats stockes — matieres premieres (acier)"
+  },
+  {
+    "compte": "602",
+    "libelle": "Achats stockes — emballages"
+  },
+  {
+    "compte": "6061",
+    "libelle": "Fournitures non stockees — eau et energie"
+  },
+  {
+    "compte": "6064",
+    "libelle": "Fournitures administratives"
+  },
+  {
+    "compte": "6132",
+    "libelle": "Locations immobilieres (loyer)"
+  },
+  {
+    "compte": "6155",
+    "libelle": "Entretien et reparations sur biens mobiliers"
+  },
+  {
+    "compte": "616",
+    "libelle": "Primes d'assurance"
+  },
+  {
+    "compte": "626",
+    "libelle": "Autres services exterieurs (telecom, internet)"
+  },
+  {
+    "compte": "627",
+    "libelle": "Services bancaires et assimiles"
+  },
+  {
+    "compte": "6226",
+    "libelle": "Honoraires (expert-comptable)"
+  },
+  {
+    "compte": "6234",
+    "libelle": "Cadeaux a la clientele et au personnel"
+  },
+  {
+    "compte": "6241",
+    "libelle": "Transports de biens sur achats"
+  },
+  {
+    "compte": "6256",
+    "libelle": "Missions et receptions (sortie annuelle)"
+  },
+  {
+    "compte": "6351",
+    "libelle": "Taxe fonciere"
+  },
+  {
+    "compte": "666",
+    "libelle": "Pertes de change"
+  },
+  {
+    "compte": "671",
+    "libelle": "Charges exceptionnelles (penalites)"
+  },
+  {
+    "compte": "675",
+    "libelle": "Valeur nette comptable des elements d'actif cedes"
+  },
+  {
+    "compte": "74",
+    "libelle": "Subventions d'investissement"
+  },
+  {
+    "compte": "764",
+    "libelle": "Produits des autres valeurs et creances"
+  },
+  {
+    "compte": "775",
+    "libelle": "Produits des cessions d'elements d'actif"
+  },
+  {
+    "compte": "777",
+    "libelle": "Reprise sur subvention d'investissement"
+  },
+  {
+    "compte": "139",
+    "libelle": "Subventions d'investissement transferees au resultat (etalement)"
+  },
+  {
+    "compte": "44552",
+    "libelle": "TVA autoliquidee (importations hors UE)"
+  },
+  {
+    "compte": "462",
+    "libelle": "Creances sur cessions d'immobilisations"
+  },
+  {
+    "compte": "6354",
+    "libelle": "Cotisation fonciere des entreprises (CFE)"
+  },
+  {
+    "compte": "6358",
+    "libelle": "Taxe sur les vehicules de societe (TVS)"
+  },
+  {
+    "compte": "6355",
+    "libelle": "Cotisation sur la valeur ajoutee (CVAE)"
+  },
+  {
+    "compte": "641",
+    "libelle": "Salaires et traitements"
+  },
+  {
+    "compte": "645",
+    "libelle": "Cotisations sociales (part patronale)"
+  },
+  {
+    "compte": "6478",
+    "libelle": "Titres-restaurant (part employeur)"
+  },
+  {
+    "compte": "6611",
+    "libelle": "Interets des emprunts"
+  },
+  {
+    "compte": "6811",
+    "libelle": "Dotations aux amortissements"
+  },
+  {
+    "compte": "695",
+    "libelle": "Impots sur les benefices"
+  },
+  {
+    "compte": "701",
+    "libelle": "Ventes de produits finis (tubes)"
+  }
+]

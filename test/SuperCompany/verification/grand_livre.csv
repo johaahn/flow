@@ -1,0 +1,1935 @@
+journal;date;piece;libelle;compte;debit;credit
+OD;2026-01-02;OD-2026-001;Apport en capital social;512;100000.00;0.00
+OD;2026-01-02;OD-2026-001;Apport en capital social;101;0.00;100000.00
+BQ;2026-01-02;EMP-2026-001;Emprunt Banque Populaire Ile-de-France — 300000 EUR, 3.0% , in fine 5 ans;512;300000.00;0.00
+BQ;2026-01-02;EMP-2026-001;Emprunt aupres etablissement de credit;164;0.00;300000.00
+ACH;2026-01-10;IMM-001-2026;Achat Découpe laser Trumpf TruLaser 3030;2154;120000.00;0.00
+ACH;2026-01-10;IMM-001-2026;TVA deductible — Découpe laser Trumpf TruLaser 3030;44566;24000.00;0.00
+ACH;2026-01-10;IMM-001-2026;Fournisseur d'immo — Machines Outils France SAS;404;0.00;144000.00
+BQ;2026-01-31;IMM-001-2026;Paiement Machines Outils France SAS;404;144000.00;0.00
+BQ;2026-01-31;IMM-001-2026;Paiement Machines Outils France SAS;512;0.00;144000.00
+ACH;2026-01-10;IMM-002-2026;Achat Cintreuse CNC hydraulique;2154;80000.00;0.00
+ACH;2026-01-10;IMM-002-2026;TVA deductible — Cintreuse CNC hydraulique;44566;16000.00;0.00
+ACH;2026-01-10;IMM-002-2026;Fournisseur d'immo — Machines Outils France SAS;404;0.00;96000.00
+BQ;2026-01-31;IMM-002-2026;Paiement Machines Outils France SAS;404;96000.00;0.00
+BQ;2026-01-31;IMM-002-2026;Paiement Machines Outils France SAS;512;0.00;96000.00
+ACH;2026-01-10;IMM-003-2026;Achat Vehicule Peugeot 308 — commerciale (Mme Dubois);2182;36000.00;0.00
+ACH;2026-01-10;IMM-003-2026;Fournisseur d'immo — Concession Auto Premium SARL;404;0.00;36000.00
+BQ;2026-01-31;IMM-003-2026;Paiement Concession Auto Premium SARL;404;36000.00;0.00
+BQ;2026-01-31;IMM-003-2026;Paiement Concession Auto Premium SARL;512;0.00;36000.00
+ACH;2026-01-10;IMM-004-2026;Achat Vehicule Renault Clio — direction (M. Moreau);2182;30000.00;0.00
+ACH;2026-01-10;IMM-004-2026;TVA deductible — Vehicule Renault Clio — direction (M. Moreau);44566;6000.00;0.00
+ACH;2026-01-10;IMM-004-2026;Fournisseur d'immo — Concession Auto Premium SARL;404;0.00;36000.00
+BQ;2026-01-31;IMM-004-2026;Paiement Concession Auto Premium SARL;404;36000.00;0.00
+BQ;2026-01-31;IMM-004-2026;Paiement Concession Auto Premium SARL;512;0.00;36000.00
+OD;2026-06-30;DOT-PERCEUSE-2026;Dotation amortissement perceuse (6 mois);6811;2000.00;0.00
+OD;2026-06-30;DOT-PERCEUSE-2026;Amortissement perceuse;28154;0.00;2000.00
+OD;2026-06-30;CES-2026-001;Sortie VNC — Ancienne perceuse (acquise 01/01/2025);675;14000.00;0.00
+OD;2026-06-30;CES-2026-001;Reprise amortissements — Ancienne perceuse (acquise 01/01/2025);28154;6000.00;0.00
+OD;2026-06-30;CES-2026-001;Sortie valeur brute — Ancienne perceuse (acquise 01/01/2025);2154;0.00;20000.00
+VTE;2026-06-30;CES-2026-001;Creance sur cession — Ancienne perceuse (acquise 01/01/2025);462;18000.00;0.00
+VTE;2026-06-30;CES-2026-001;Cession — Ancienne perceuse (acquise 01/01/2025) (PV 1000.00);775;0.00;15000.00
+VTE;2026-06-30;CES-2026-001;TVA collectee — cession Ancienne perceuse (acquise 01/01/2025);44571;0.00;3000.00
+BQ;2026-07-30;CES-2026-001;Encaissement cession — Ancienne perceuse (acquise 01/01/2025);512;18000.00;0.00
+BQ;2026-07-30;CES-2026-001;Encaissement cession — Ancienne perceuse (acquise 01/01/2025);462;0.00;18000.00
+BQ;2026-03-15;SUB-2026-001;Subvention d'investissement reçue;512;10000.00;0.00
+BQ;2026-03-15;SUB-2026-001;Subvention d'investissement;74;0.00;10000.00
+OD;2026-12-31;SUB-2026-001;Etalement subvention — solde du compte 74;74;10000.00;0.00
+OD;2026-12-31;SUB-2026-001;Subvention restant à étaler (passif 139);139;0.00;8000.00
+OD;2026-12-31;SUB-2026-001;Reprise subvention au résultat (quote-part 2026, 777);777;0.00;2000.00
+ACH;2026-09-10;IMP-2026-001;Achat acier import — TubeSteel GmbH (Allemagne, hors UE);601;20000.00;0.00
+ACH;2026-09-10;IMP-2026-001;Fournisseur étranger — TubeSteel GmbH (Allemagne, hors UE);401;0.00;20000.00
+TVA;2026-09-10;IMP-2026-001;TVA autoliquidee deductible (importation hors UE);44566;4000.00;0.00
+TVA;2026-09-10;IMP-2026-001;TVA due autoliquidee (44552);44552;0.00;4000.00
+BQ;2026-10-25;IMP-2026-001;Paiement TubeSteel GmbH (Allemagne, hors UE) (devise);401;20500.00;0.00
+BQ;2026-10-25;IMP-2026-001;Paiement TubeSteel GmbH (Allemagne, hors UE) (devise);512;0.00;20500.00
+BQ;2026-10-25;IMP-2026-001;Perte de change sur paiement en devise;666;500.00;0.00
+BQ;2026-10-25;IMP-2026-001;Perte de change sur paiement en devise;401;0.00;500.00
+ACH;2026-12-05;NF-2026-001;Note de frais — Repas d'affaires client Martin Metallurgie SARL (Claire Dubois (SAL-004));6256;500.00;0.00
+ACH;2026-12-05;NF-2026-001;TVA déductible taux réduit 10 % — note de frais;44566;50.00;0.00
+ACH;2026-12-05;NF-2026-001;Note de frais à payer — Claire Dubois (SAL-004);401;0.00;550.00
+BQ;2026-12-31;NF-2026-001;Remboursement note de frais;401;550.00;0.00
+BQ;2026-12-31;NF-2026-001;Remboursement note de frais;512;0.00;550.00
+BQ;2026-02-20;PEN-2026-001;Pénalités de retard — TVA janvier 2026;671;150.00;0.00
+BQ;2026-02-20;PEN-2026-001;Pénalités de retard — TVA janvier 2026;512;0.00;150.00
+BQ;2026-12-28;FIN-2026-001;Intérêts créditeurs Livret A;512;120.00;0.00
+BQ;2026-12-28;FIN-2026-001;Intérêts créditeurs Livret A;764;0.00;120.00
+VTE;2026-03-15;FAC-2026-0001;Vente tubes — Dubois Metallurgie SASU (March 2026);411;2046.00;0.00
+VTE;2026-03-15;FAC-2026-0001;Vente produits finis — Dubois Metallurgie SASU;701;0.00;1705.00
+VTE;2026-03-15;FAC-2026-0001;TVA collectee — FAC-2026-0001;44571;0.00;341.00
+BQ;2026-04-14;FAC-2026-0001;Encaissement Dubois Metallurgie SASU — FAC-2026-0001;512;2046.00;0.00
+BQ;2026-04-14;FAC-2026-0001;Encaissement Dubois Metallurgie SASU — FAC-2026-0001;411;0.00;2046.00
+VTE;2026-03-20;FAC-2026-0002;Vente tubes — Martin Metallurgie SARL (March 2026);411;2266.80;0.00
+VTE;2026-03-20;FAC-2026-0002;Vente produits finis — Martin Metallurgie SARL;701;0.00;1889.00
+VTE;2026-03-20;FAC-2026-0002;TVA collectee — FAC-2026-0002;44571;0.00;377.80
+BQ;2026-04-19;FAC-2026-0002;Encaissement Martin Metallurgie SARL — FAC-2026-0002;512;2266.80;0.00
+BQ;2026-04-19;FAC-2026-0002;Encaissement Martin Metallurgie SARL — FAC-2026-0002;411;0.00;2266.80
+VTE;2026-03-23;FAC-2026-0003;Vente tubes — Bertrand Metallurgie EURL (March 2026);411;1868.40;0.00
+VTE;2026-03-23;FAC-2026-0003;Vente produits finis — Bertrand Metallurgie EURL;701;0.00;1557.00
+VTE;2026-03-23;FAC-2026-0003;TVA collectee — FAC-2026-0003;44571;0.00;311.40
+BQ;2026-04-22;FAC-2026-0003;Encaissement Bertrand Metallurgie EURL — FAC-2026-0003;512;1868.40;0.00
+BQ;2026-04-22;FAC-2026-0003;Encaissement Bertrand Metallurgie EURL — FAC-2026-0003;411;0.00;1868.40
+VTE;2026-03-31;FAC-2026-0004;Vente tubes — Martin Metallurgie SARL (janv.-mars 2026);411;1130.40;0.00
+VTE;2026-03-31;FAC-2026-0004;Vente produits finis — Martin Metallurgie SARL;701;0.00;942.00
+VTE;2026-03-31;FAC-2026-0004;TVA collectee — FAC-2026-0004;44571;0.00;188.40
+BQ;2026-04-30;FAC-2026-0004;Encaissement Martin Metallurgie SARL — FAC-2026-0004;512;1130.40;0.00
+BQ;2026-04-30;FAC-2026-0004;Encaissement Martin Metallurgie SARL — FAC-2026-0004;411;0.00;1130.40
+VTE;2026-03-31;FAC-2026-0005;Vente tubes — Dupont Logistique SAS (janv.-mars 2026);411;2034.00;0.00
+VTE;2026-03-31;FAC-2026-0005;Vente produits finis — Dupont Logistique SAS;701;0.00;1695.00
+VTE;2026-03-31;FAC-2026-0005;TVA collectee — FAC-2026-0005;44571;0.00;339.00
+BQ;2026-04-30;FAC-2026-0005;Encaissement Dupont Logistique SAS — FAC-2026-0005;512;2034.00;0.00
+BQ;2026-04-30;FAC-2026-0005;Encaissement Dupont Logistique SAS — FAC-2026-0005;411;0.00;2034.00
+VTE;2026-03-31;FAC-2026-0006;Vente tubes — Bernard Batiment EURL (janv.-mars 2026);411;997.20;0.00
+VTE;2026-03-31;FAC-2026-0006;Vente produits finis — Bernard Batiment EURL;701;0.00;831.00
+VTE;2026-03-31;FAC-2026-0006;TVA collectee — FAC-2026-0006;44571;0.00;166.20
+BQ;2026-04-30;FAC-2026-0006;Encaissement Bernard Batiment EURL — FAC-2026-0006;512;997.20;0.00
+BQ;2026-04-30;FAC-2026-0006;Encaissement Bernard Batiment EURL — FAC-2026-0006;411;0.00;997.20
+VTE;2026-03-31;FAC-2026-0007;Vente tubes — Petit Distribution SASU (janv.-mars 2026);411;4122.00;0.00
+VTE;2026-03-31;FAC-2026-0007;Vente produits finis — Petit Distribution SASU;701;0.00;3435.00
+VTE;2026-03-31;FAC-2026-0007;TVA collectee — FAC-2026-0007;44571;0.00;687.00
+BQ;2026-04-30;FAC-2026-0007;Encaissement Petit Distribution SASU — FAC-2026-0007;512;4122.00;0.00
+BQ;2026-04-30;FAC-2026-0007;Encaissement Petit Distribution SASU — FAC-2026-0007;411;0.00;4122.00
+VTE;2026-03-31;FAC-2026-0008;Vente tubes — Durand Energies SNC (janv.-mars 2026);411;4334.40;0.00
+VTE;2026-03-31;FAC-2026-0008;Vente produits finis — Durand Energies SNC;701;0.00;3612.00
+VTE;2026-03-31;FAC-2026-0008;TVA collectee — FAC-2026-0008;44571;0.00;722.40
+BQ;2026-04-30;FAC-2026-0008;Encaissement Durand Energies SNC — FAC-2026-0008;512;4334.40;0.00
+BQ;2026-04-30;FAC-2026-0008;Encaissement Durand Energies SNC — FAC-2026-0008;411;0.00;4334.40
+VTE;2026-03-31;FAC-2026-0009;Vente tubes — Leroy Transports SARL (janv.-mars 2026);411;2340.00;0.00
+VTE;2026-03-31;FAC-2026-0009;Vente produits finis — Leroy Transports SARL;701;0.00;1950.00
+VTE;2026-03-31;FAC-2026-0009;TVA collectee — FAC-2026-0009;44571;0.00;390.00
+BQ;2026-04-30;FAC-2026-0009;Encaissement Leroy Transports SARL — FAC-2026-0009;512;2340.00;0.00
+BQ;2026-04-30;FAC-2026-0009;Encaissement Leroy Transports SARL — FAC-2026-0009;411;0.00;2340.00
+VTE;2026-03-31;FAC-2026-0010;Vente tubes — Moreau Agroalimentaire SAS (janv.-mars 2026);411;4165.20;0.00
+VTE;2026-03-31;FAC-2026-0010;Vente produits finis — Moreau Agroalimentaire SAS;701;0.00;3471.00
+VTE;2026-03-31;FAC-2026-0010;TVA collectee — FAC-2026-0010;44571;0.00;694.20
+BQ;2026-04-30;FAC-2026-0010;Encaissement Moreau Agroalimentaire SAS — FAC-2026-0010;512;4165.20;0.00
+BQ;2026-04-30;FAC-2026-0010;Encaissement Moreau Agroalimentaire SAS — FAC-2026-0010;411;0.00;4165.20
+VTE;2026-03-31;FAC-2026-0011;Vente tubes — Simon Imprimerie EURL (janv.-mars 2026);411;1605.60;0.00
+VTE;2026-03-31;FAC-2026-0011;Vente produits finis — Simon Imprimerie EURL;701;0.00;1338.00
+VTE;2026-03-31;FAC-2026-0011;TVA collectee — FAC-2026-0011;44571;0.00;267.60
+BQ;2026-04-30;FAC-2026-0011;Encaissement Simon Imprimerie EURL — FAC-2026-0011;512;1605.60;0.00
+BQ;2026-04-30;FAC-2026-0011;Encaissement Simon Imprimerie EURL — FAC-2026-0011;411;0.00;1605.60
+VTE;2026-03-31;FAC-2026-0012;Vente tubes — Laurent Informatique SASU (janv.-mars 2026);411;2800.80;0.00
+VTE;2026-03-31;FAC-2026-0012;Vente produits finis — Laurent Informatique SASU;701;0.00;2334.00
+VTE;2026-03-31;FAC-2026-0012;TVA collectee — FAC-2026-0012;44571;0.00;466.80
+BQ;2026-04-30;FAC-2026-0012;Encaissement Laurent Informatique SASU — FAC-2026-0012;512;2800.80;0.00
+BQ;2026-04-30;FAC-2026-0012;Encaissement Laurent Informatique SASU — FAC-2026-0012;411;0.00;2800.80
+VTE;2026-03-31;FAC-2026-0013;Vente tubes — Lefevre Chimie SNC (janv.-mars 2026);411;1101.60;0.00
+VTE;2026-03-31;FAC-2026-0013;Vente produits finis — Lefevre Chimie SNC;701;0.00;918.00
+VTE;2026-03-31;FAC-2026-0013;TVA collectee — FAC-2026-0013;44571;0.00;183.60
+BQ;2026-04-30;FAC-2026-0013;Encaissement Lefevre Chimie SNC — FAC-2026-0013;512;1101.60;0.00
+BQ;2026-04-30;FAC-2026-0013;Encaissement Lefevre Chimie SNC — FAC-2026-0013;411;0.00;1101.60
+VTE;2026-03-31;FAC-2026-0014;Vente tubes — Roux Menuiserie SARL (janv.-mars 2026);411;1965.60;0.00
+VTE;2026-03-31;FAC-2026-0014;Vente produits finis — Roux Menuiserie SARL;701;0.00;1638.00
+VTE;2026-03-31;FAC-2026-0014;TVA collectee — FAC-2026-0014;44571;0.00;327.60
+BQ;2026-04-30;FAC-2026-0014;Encaissement Roux Menuiserie SARL — FAC-2026-0014;512;1965.60;0.00
+BQ;2026-04-30;FAC-2026-0014;Encaissement Roux Menuiserie SARL — FAC-2026-0014;411;0.00;1965.60
+VTE;2026-03-31;FAC-2026-0015;Vente tubes — David Plomberie SAS (janv.-mars 2026);411;1465.20;0.00
+VTE;2026-03-31;FAC-2026-0015;Vente produits finis — David Plomberie SAS;701;0.00;1221.00
+VTE;2026-03-31;FAC-2026-0015;TVA collectee — FAC-2026-0015;44571;0.00;244.20
+BQ;2026-04-30;FAC-2026-0015;Encaissement David Plomberie SAS — FAC-2026-0015;512;1465.20;0.00
+BQ;2026-04-30;FAC-2026-0015;Encaissement David Plomberie SAS — FAC-2026-0015;411;0.00;1465.20
+VTE;2026-03-31;FAC-2026-0016;Vente tubes — Bertrand Metallurgie EURL (janv.-mars 2026);411;1918.80;0.00
+VTE;2026-03-31;FAC-2026-0016;Vente produits finis — Bertrand Metallurgie EURL;701;0.00;1599.00
+VTE;2026-03-31;FAC-2026-0016;TVA collectee — FAC-2026-0016;44571;0.00;319.80
+BQ;2026-04-30;FAC-2026-0016;Encaissement Bertrand Metallurgie EURL — FAC-2026-0016;512;1918.80;0.00
+BQ;2026-04-30;FAC-2026-0016;Encaissement Bertrand Metallurgie EURL — FAC-2026-0016;411;0.00;1918.80
+VTE;2026-03-31;FAC-2026-0017;Vente tubes — Morel Logistique SASU (janv.-mars 2026);411;3909.60;0.00
+VTE;2026-03-31;FAC-2026-0017;Vente produits finis — Morel Logistique SASU;701;0.00;3258.00
+VTE;2026-03-31;FAC-2026-0017;TVA collectee — FAC-2026-0017;44571;0.00;651.60
+BQ;2026-04-30;FAC-2026-0017;Encaissement Morel Logistique SASU — FAC-2026-0017;512;3909.60;0.00
+BQ;2026-04-30;FAC-2026-0017;Encaissement Morel Logistique SASU — FAC-2026-0017;411;0.00;3909.60
+VTE;2026-03-31;FAC-2026-0018;Vente tubes — Fournier Batiment SNC (janv.-mars 2026);411;3898.80;0.00
+VTE;2026-03-31;FAC-2026-0018;Vente produits finis — Fournier Batiment SNC;701;0.00;3249.00
+VTE;2026-03-31;FAC-2026-0018;TVA collectee — FAC-2026-0018;44571;0.00;649.80
+BQ;2026-04-30;FAC-2026-0018;Encaissement Fournier Batiment SNC — FAC-2026-0018;512;3898.80;0.00
+BQ;2026-04-30;FAC-2026-0018;Encaissement Fournier Batiment SNC — FAC-2026-0018;411;0.00;3898.80
+VTE;2026-03-31;FAC-2026-0019;Vente tubes — Girard Distribution SARL (janv.-mars 2026);411;1764.00;0.00
+VTE;2026-03-31;FAC-2026-0019;Vente produits finis — Girard Distribution SARL;701;0.00;1470.00
+VTE;2026-03-31;FAC-2026-0019;TVA collectee — FAC-2026-0019;44571;0.00;294.00
+BQ;2026-04-30;FAC-2026-0019;Encaissement Girard Distribution SARL — FAC-2026-0019;512;1764.00;0.00
+BQ;2026-04-30;FAC-2026-0019;Encaissement Girard Distribution SARL — FAC-2026-0019;411;0.00;1764.00
+VTE;2026-03-31;FAC-2026-0020;Vente tubes — Bonnet Energies SAS (janv.-mars 2026);411;2232.00;0.00
+VTE;2026-03-31;FAC-2026-0020;Vente produits finis — Bonnet Energies SAS;701;0.00;1860.00
+VTE;2026-03-31;FAC-2026-0020;TVA collectee — FAC-2026-0020;44571;0.00;372.00
+BQ;2026-04-30;FAC-2026-0020;Encaissement Bonnet Energies SAS — FAC-2026-0020;512;2232.00;0.00
+BQ;2026-04-30;FAC-2026-0020;Encaissement Bonnet Energies SAS — FAC-2026-0020;411;0.00;2232.00
+VTE;2026-03-31;FAC-2026-0021;Vente tubes — Mercier Transports EURL (janv.-mars 2026);411;2894.40;0.00
+VTE;2026-03-31;FAC-2026-0021;Vente produits finis — Mercier Transports EURL;701;0.00;2412.00
+VTE;2026-03-31;FAC-2026-0021;TVA collectee — FAC-2026-0021;44571;0.00;482.40
+BQ;2026-04-30;FAC-2026-0021;Encaissement Mercier Transports EURL — FAC-2026-0021;512;2894.40;0.00
+BQ;2026-04-30;FAC-2026-0021;Encaissement Mercier Transports EURL — FAC-2026-0021;411;0.00;2894.40
+VTE;2026-03-31;FAC-2026-0022;Vente tubes — Lambert Agroalimentaire SASU (janv.-mars 2026);411;3625.20;0.00
+VTE;2026-03-31;FAC-2026-0022;Vente produits finis — Lambert Agroalimentaire SASU;701;0.00;3021.00
+VTE;2026-03-31;FAC-2026-0022;TVA collectee — FAC-2026-0022;44571;0.00;604.20
+BQ;2026-04-30;FAC-2026-0022;Encaissement Lambert Agroalimentaire SASU — FAC-2026-0022;512;3625.20;0.00
+BQ;2026-04-30;FAC-2026-0022;Encaissement Lambert Agroalimentaire SASU — FAC-2026-0022;411;0.00;3625.20
+VTE;2026-03-31;FAC-2026-0023;Vente tubes — Fontaine Imprimerie SNC (janv.-mars 2026);411;3276.00;0.00
+VTE;2026-03-31;FAC-2026-0023;Vente produits finis — Fontaine Imprimerie SNC;701;0.00;2730.00
+VTE;2026-03-31;FAC-2026-0023;TVA collectee — FAC-2026-0023;44571;0.00;546.00
+BQ;2026-04-30;FAC-2026-0023;Encaissement Fontaine Imprimerie SNC — FAC-2026-0023;512;3276.00;0.00
+BQ;2026-04-30;FAC-2026-0023;Encaissement Fontaine Imprimerie SNC — FAC-2026-0023;411;0.00;3276.00
+VTE;2026-03-31;FAC-2026-0024;Vente tubes — Rousseau Informatique SARL (janv.-mars 2026);411;3376.80;0.00
+VTE;2026-03-31;FAC-2026-0024;Vente produits finis — Rousseau Informatique SARL;701;0.00;2814.00
+VTE;2026-03-31;FAC-2026-0024;TVA collectee — FAC-2026-0024;44571;0.00;562.80
+BQ;2026-04-30;FAC-2026-0024;Encaissement Rousseau Informatique SARL — FAC-2026-0024;512;3376.80;0.00
+BQ;2026-04-30;FAC-2026-0024;Encaissement Rousseau Informatique SARL — FAC-2026-0024;411;0.00;3376.80
+VTE;2026-03-31;FAC-2026-0025;Vente tubes — Vincent Chimie SAS (janv.-mars 2026);411;1191.60;0.00
+VTE;2026-03-31;FAC-2026-0025;Vente produits finis — Vincent Chimie SAS;701;0.00;993.00
+VTE;2026-03-31;FAC-2026-0025;TVA collectee — FAC-2026-0025;44571;0.00;198.60
+BQ;2026-04-30;FAC-2026-0025;Encaissement Vincent Chimie SAS — FAC-2026-0025;512;1191.60;0.00
+BQ;2026-04-30;FAC-2026-0025;Encaissement Vincent Chimie SAS — FAC-2026-0025;411;0.00;1191.60
+VTE;2026-03-31;FAC-2026-0026;Vente tubes — Muller Menuiserie EURL (janv.-mars 2026);411;3445.20;0.00
+VTE;2026-03-31;FAC-2026-0026;Vente produits finis — Muller Menuiserie EURL;701;0.00;2871.00
+VTE;2026-03-31;FAC-2026-0026;TVA collectee — FAC-2026-0026;44571;0.00;574.20
+BQ;2026-04-30;FAC-2026-0026;Encaissement Muller Menuiserie EURL — FAC-2026-0026;512;3445.20;0.00
+BQ;2026-04-30;FAC-2026-0026;Encaissement Muller Menuiserie EURL — FAC-2026-0026;411;0.00;3445.20
+VTE;2026-03-31;FAC-2026-0027;Vente tubes — Lefebvre Plomberie SASU (janv.-mars 2026);411;3268.80;0.00
+VTE;2026-03-31;FAC-2026-0027;Vente produits finis — Lefebvre Plomberie SASU;701;0.00;2724.00
+VTE;2026-03-31;FAC-2026-0027;TVA collectee — FAC-2026-0027;44571;0.00;544.80
+BQ;2026-04-30;FAC-2026-0027;Encaissement Lefebvre Plomberie SASU — FAC-2026-0027;512;3268.80;0.00
+BQ;2026-04-30;FAC-2026-0027;Encaissement Lefebvre Plomberie SASU — FAC-2026-0027;411;0.00;3268.80
+VTE;2026-03-31;FAC-2026-0028;Vente tubes — Garnier Metallurgie SNC (janv.-mars 2026);411;2304.00;0.00
+VTE;2026-03-31;FAC-2026-0028;Vente produits finis — Garnier Metallurgie SNC;701;0.00;1920.00
+VTE;2026-03-31;FAC-2026-0028;TVA collectee — FAC-2026-0028;44571;0.00;384.00
+BQ;2026-04-30;FAC-2026-0028;Encaissement Garnier Metallurgie SNC — FAC-2026-0028;512;2304.00;0.00
+BQ;2026-04-30;FAC-2026-0028;Encaissement Garnier Metallurgie SNC — FAC-2026-0028;411;0.00;2304.00
+VTE;2026-03-31;FAC-2026-0029;Vente tubes — Chevalier Logistique SARL (janv.-mars 2026);411;4446.00;0.00
+VTE;2026-03-31;FAC-2026-0029;Vente produits finis — Chevalier Logistique SARL;701;0.00;3705.00
+VTE;2026-03-31;FAC-2026-0029;TVA collectee — FAC-2026-0029;44571;0.00;741.00
+BQ;2026-04-30;FAC-2026-0029;Encaissement Chevalier Logistique SARL — FAC-2026-0029;512;4446.00;0.00
+BQ;2026-04-30;FAC-2026-0029;Encaissement Chevalier Logistique SARL — FAC-2026-0029;411;0.00;4446.00
+VTE;2026-03-31;FAC-2026-0030;Vente tubes — Caron Batiment SAS (janv.-mars 2026);411;4039.20;0.00
+VTE;2026-03-31;FAC-2026-0030;Vente produits finis — Caron Batiment SAS;701;0.00;3366.00
+VTE;2026-03-31;FAC-2026-0030;TVA collectee — FAC-2026-0030;44571;0.00;673.20
+BQ;2026-04-30;FAC-2026-0030;Encaissement Caron Batiment SAS — FAC-2026-0030;512;4039.20;0.00
+BQ;2026-04-30;FAC-2026-0030;Encaissement Caron Batiment SAS — FAC-2026-0030;411;0.00;4039.20
+VTE;2026-03-31;FAC-2026-0031;Vente tubes — Robert Distribution EURL (janv.-mars 2026);411;2188.80;0.00
+VTE;2026-03-31;FAC-2026-0031;Vente produits finis — Robert Distribution EURL;701;0.00;1824.00
+VTE;2026-03-31;FAC-2026-0031;TVA collectee — FAC-2026-0031;44571;0.00;364.80
+BQ;2026-04-30;FAC-2026-0031;Encaissement Robert Distribution EURL — FAC-2026-0031;512;2188.80;0.00
+BQ;2026-04-30;FAC-2026-0031;Encaissement Robert Distribution EURL — FAC-2026-0031;411;0.00;2188.80
+VTE;2026-03-31;FAC-2026-0032;Vente tubes — Masson Energies SASU (janv.-mars 2026);411;2156.40;0.00
+VTE;2026-03-31;FAC-2026-0032;Vente produits finis — Masson Energies SASU;701;0.00;1797.00
+VTE;2026-03-31;FAC-2026-0032;TVA collectee — FAC-2026-0032;44571;0.00;359.40
+BQ;2026-04-30;FAC-2026-0032;Encaissement Masson Energies SASU — FAC-2026-0032;512;2156.40;0.00
+BQ;2026-04-30;FAC-2026-0032;Encaissement Masson Energies SASU — FAC-2026-0032;411;0.00;2156.40
+VTE;2026-03-31;FAC-2026-0033;Vente tubes — Sanchez Transports SNC (janv.-mars 2026);411;4302.00;0.00
+VTE;2026-03-31;FAC-2026-0033;Vente produits finis — Sanchez Transports SNC;701;0.00;3585.00
+VTE;2026-03-31;FAC-2026-0033;TVA collectee — FAC-2026-0033;44571;0.00;717.00
+BQ;2026-04-30;FAC-2026-0033;Encaissement Sanchez Transports SNC — FAC-2026-0033;512;4302.00;0.00
+BQ;2026-04-30;FAC-2026-0033;Encaissement Sanchez Transports SNC — FAC-2026-0033;411;0.00;4302.00
+VTE;2026-03-31;FAC-2026-0034;Vente tubes — Rolland Agroalimentaire SARL (janv.-mars 2026);411;3564.00;0.00
+VTE;2026-03-31;FAC-2026-0034;Vente produits finis — Rolland Agroalimentaire SARL;701;0.00;2970.00
+VTE;2026-03-31;FAC-2026-0034;TVA collectee — FAC-2026-0034;44571;0.00;594.00
+BQ;2026-04-30;FAC-2026-0034;Encaissement Rolland Agroalimentaire SARL — FAC-2026-0034;512;3564.00;0.00
+BQ;2026-04-30;FAC-2026-0034;Encaissement Rolland Agroalimentaire SARL — FAC-2026-0034;411;0.00;3564.00
+VTE;2026-03-31;FAC-2026-0035;Vente tubes — Faure Imprimerie SAS (janv.-mars 2026);411;2599.20;0.00
+VTE;2026-03-31;FAC-2026-0035;Vente produits finis — Faure Imprimerie SAS;701;0.00;2166.00
+VTE;2026-03-31;FAC-2026-0035;TVA collectee — FAC-2026-0035;44571;0.00;433.20
+BQ;2026-04-30;FAC-2026-0035;Encaissement Faure Imprimerie SAS — FAC-2026-0035;512;2599.20;0.00
+BQ;2026-04-30;FAC-2026-0035;Encaissement Faure Imprimerie SAS — FAC-2026-0035;411;0.00;2599.20
+VTE;2026-03-31;FAC-2026-0036;Vente tubes — Blanchard Informatique EURL (janv.-mars 2026);411;1170.00;0.00
+VTE;2026-03-31;FAC-2026-0036;Vente produits finis — Blanchard Informatique EURL;701;0.00;975.00
+VTE;2026-03-31;FAC-2026-0036;TVA collectee — FAC-2026-0036;44571;0.00;195.00
+BQ;2026-04-30;FAC-2026-0036;Encaissement Blanchard Informatique EURL — FAC-2026-0036;512;1170.00;0.00
+BQ;2026-04-30;FAC-2026-0036;Encaissement Blanchard Informatique EURL — FAC-2026-0036;411;0.00;1170.00
+VTE;2026-03-31;FAC-2026-0037;Vente tubes — Guerin Chimie SASU (janv.-mars 2026);411;4334.40;0.00
+VTE;2026-03-31;FAC-2026-0037;Vente produits finis — Guerin Chimie SASU;701;0.00;3612.00
+VTE;2026-03-31;FAC-2026-0037;TVA collectee — FAC-2026-0037;44571;0.00;722.40
+BQ;2026-04-30;FAC-2026-0037;Encaissement Guerin Chimie SASU — FAC-2026-0037;512;4334.40;0.00
+BQ;2026-04-30;FAC-2026-0037;Encaissement Guerin Chimie SASU — FAC-2026-0037;411;0.00;4334.40
+VTE;2026-03-31;FAC-2026-0038;Vente tubes — Marchand Menuiserie SNC (janv.-mars 2026);411;3502.80;0.00
+VTE;2026-03-31;FAC-2026-0038;Vente produits finis — Marchand Menuiserie SNC;701;0.00;2919.00
+VTE;2026-03-31;FAC-2026-0038;TVA collectee — FAC-2026-0038;44571;0.00;583.80
+BQ;2026-04-30;FAC-2026-0038;Encaissement Marchand Menuiserie SNC — FAC-2026-0038;512;3502.80;0.00
+BQ;2026-04-30;FAC-2026-0038;Encaissement Marchand Menuiserie SNC — FAC-2026-0038;411;0.00;3502.80
+VTE;2026-03-31;FAC-2026-0039;Vente tubes — Legrand Plomberie SARL (janv.-mars 2026);411;3690.00;0.00
+VTE;2026-03-31;FAC-2026-0039;Vente produits finis — Legrand Plomberie SARL;701;0.00;3075.00
+VTE;2026-03-31;FAC-2026-0039;TVA collectee — FAC-2026-0039;44571;0.00;615.00
+BQ;2026-04-30;FAC-2026-0039;Encaissement Legrand Plomberie SARL — FAC-2026-0039;512;3690.00;0.00
+BQ;2026-04-30;FAC-2026-0039;Encaissement Legrand Plomberie SARL — FAC-2026-0039;411;0.00;3690.00
+VTE;2026-03-31;FAC-2026-0040;Vente tubes — Gauthier Metallurgie SAS (janv.-mars 2026);411;3855.60;0.00
+VTE;2026-03-31;FAC-2026-0040;Vente produits finis — Gauthier Metallurgie SAS;701;0.00;3213.00
+VTE;2026-03-31;FAC-2026-0040;TVA collectee — FAC-2026-0040;44571;0.00;642.60
+BQ;2026-04-30;FAC-2026-0040;Encaissement Gauthier Metallurgie SAS — FAC-2026-0040;512;3855.60;0.00
+BQ;2026-04-30;FAC-2026-0040;Encaissement Gauthier Metallurgie SAS — FAC-2026-0040;411;0.00;3855.60
+VTE;2026-03-31;FAC-2026-0041;Vente tubes — Perrin Logistique EURL (janv.-mars 2026);411;2509.20;0.00
+VTE;2026-03-31;FAC-2026-0041;Vente produits finis — Perrin Logistique EURL;701;0.00;2091.00
+VTE;2026-03-31;FAC-2026-0041;TVA collectee — FAC-2026-0041;44571;0.00;418.20
+BQ;2026-04-30;FAC-2026-0041;Encaissement Perrin Logistique EURL — FAC-2026-0041;512;2509.20;0.00
+BQ;2026-04-30;FAC-2026-0041;Encaissement Perrin Logistique EURL — FAC-2026-0041;411;0.00;2509.20
+VTE;2026-03-31;FAC-2026-0042;Vente tubes — Lecomte Batiment SASU (janv.-mars 2026);411;3906.00;0.00
+VTE;2026-03-31;FAC-2026-0042;Vente produits finis — Lecomte Batiment SASU;701;0.00;3255.00
+VTE;2026-03-31;FAC-2026-0042;TVA collectee — FAC-2026-0042;44571;0.00;651.00
+BQ;2026-04-30;FAC-2026-0042;Encaissement Lecomte Batiment SASU — FAC-2026-0042;512;3906.00;0.00
+BQ;2026-04-30;FAC-2026-0042;Encaissement Lecomte Batiment SASU — FAC-2026-0042;411;0.00;3906.00
+VTE;2026-03-31;FAC-2026-0043;Vente tubes — Roche Distribution SNC (janv.-mars 2026);411;3038.40;0.00
+VTE;2026-03-31;FAC-2026-0043;Vente produits finis — Roche Distribution SNC;701;0.00;2532.00
+VTE;2026-03-31;FAC-2026-0043;TVA collectee — FAC-2026-0043;44571;0.00;506.40
+BQ;2026-04-30;FAC-2026-0043;Encaissement Roche Distribution SNC — FAC-2026-0043;512;3038.40;0.00
+BQ;2026-04-30;FAC-2026-0043;Encaissement Roche Distribution SNC — FAC-2026-0043;411;0.00;3038.40
+VTE;2026-03-31;FAC-2026-0044;Vente tubes — Noel Energies SARL (janv.-mars 2026);411;4485.60;0.00
+VTE;2026-03-31;FAC-2026-0044;Vente produits finis — Noel Energies SARL;701;0.00;3738.00
+VTE;2026-03-31;FAC-2026-0044;TVA collectee — FAC-2026-0044;44571;0.00;747.60
+BQ;2026-04-30;FAC-2026-0044;Encaissement Noel Energies SARL — FAC-2026-0044;512;4485.60;0.00
+BQ;2026-04-30;FAC-2026-0044;Encaissement Noel Energies SARL — FAC-2026-0044;411;0.00;4485.60
+VTE;2026-03-31;FAC-2026-0045;Vente tubes — Meyer Transports SAS (janv.-mars 2026);411;3553.20;0.00
+VTE;2026-03-31;FAC-2026-0045;Vente produits finis — Meyer Transports SAS;701;0.00;2961.00
+VTE;2026-03-31;FAC-2026-0045;TVA collectee — FAC-2026-0045;44571;0.00;592.20
+BQ;2026-04-30;FAC-2026-0045;Encaissement Meyer Transports SAS — FAC-2026-0045;512;3553.20;0.00
+BQ;2026-04-30;FAC-2026-0045;Encaissement Meyer Transports SAS — FAC-2026-0045;411;0.00;3553.20
+VTE;2026-03-31;FAC-2026-0046;Vente tubes — Fischer Agroalimentaire EURL (janv.-mars 2026);411;2736.00;0.00
+VTE;2026-03-31;FAC-2026-0046;Vente produits finis — Fischer Agroalimentaire EURL;701;0.00;2280.00
+VTE;2026-03-31;FAC-2026-0046;TVA collectee — FAC-2026-0046;44571;0.00;456.00
+BQ;2026-04-30;FAC-2026-0046;Encaissement Fischer Agroalimentaire EURL — FAC-2026-0046;512;2736.00;0.00
+BQ;2026-04-30;FAC-2026-0046;Encaissement Fischer Agroalimentaire EURL — FAC-2026-0046;411;0.00;2736.00
+VTE;2026-03-31;FAC-2026-0047;Vente tubes — Schmitt Imprimerie SASU (janv.-mars 2026);411;3823.20;0.00
+VTE;2026-03-31;FAC-2026-0047;Vente produits finis — Schmitt Imprimerie SASU;701;0.00;3186.00
+VTE;2026-03-31;FAC-2026-0047;TVA collectee — FAC-2026-0047;44571;0.00;637.20
+BQ;2026-04-30;FAC-2026-0047;Encaissement Schmitt Imprimerie SASU — FAC-2026-0047;512;3823.20;0.00
+BQ;2026-04-30;FAC-2026-0047;Encaissement Schmitt Imprimerie SASU — FAC-2026-0047;411;0.00;3823.20
+VTE;2026-03-31;FAC-2026-0048;Vente tubes — Lemoine Informatique SNC (janv.-mars 2026);411;4111.20;0.00
+VTE;2026-03-31;FAC-2026-0048;Vente produits finis — Lemoine Informatique SNC;701;0.00;3426.00
+VTE;2026-03-31;FAC-2026-0048;TVA collectee — FAC-2026-0048;44571;0.00;685.20
+BQ;2026-04-30;FAC-2026-0048;Encaissement Lemoine Informatique SNC — FAC-2026-0048;512;4111.20;0.00
+BQ;2026-04-30;FAC-2026-0048;Encaissement Lemoine Informatique SNC — FAC-2026-0048;411;0.00;4111.20
+VTE;2026-03-31;FAC-2026-0049;Vente tubes — Boucher Chimie SARL (janv.-mars 2026);411;4323.60;0.00
+VTE;2026-03-31;FAC-2026-0049;Vente produits finis — Boucher Chimie SARL;701;0.00;3603.00
+VTE;2026-03-31;FAC-2026-0049;TVA collectee — FAC-2026-0049;44571;0.00;720.60
+BQ;2026-04-30;FAC-2026-0049;Encaissement Boucher Chimie SARL — FAC-2026-0049;512;4323.60;0.00
+BQ;2026-04-30;FAC-2026-0049;Encaissement Boucher Chimie SARL — FAC-2026-0049;411;0.00;4323.60
+VTE;2026-03-31;FAC-2026-0050;Vente tubes — Renard Menuiserie SAS (janv.-mars 2026);411;3423.60;0.00
+VTE;2026-03-31;FAC-2026-0050;Vente produits finis — Renard Menuiserie SAS;701;0.00;2853.00
+VTE;2026-03-31;FAC-2026-0050;TVA collectee — FAC-2026-0050;44571;0.00;570.60
+BQ;2026-04-30;FAC-2026-0050;Encaissement Renard Menuiserie SAS — FAC-2026-0050;512;3423.60;0.00
+BQ;2026-04-30;FAC-2026-0050;Encaissement Renard Menuiserie SAS — FAC-2026-0050;411;0.00;3423.60
+VTE;2026-03-31;FAC-2026-0051;Vente tubes — Marchal Plomberie EURL (janv.-mars 2026);411;1436.40;0.00
+VTE;2026-03-31;FAC-2026-0051;Vente produits finis — Marchal Plomberie EURL;701;0.00;1197.00
+VTE;2026-03-31;FAC-2026-0051;TVA collectee — FAC-2026-0051;44571;0.00;239.40
+BQ;2026-04-30;FAC-2026-0051;Encaissement Marchal Plomberie EURL — FAC-2026-0051;512;1436.40;0.00
+BQ;2026-04-30;FAC-2026-0051;Encaissement Marchal Plomberie EURL — FAC-2026-0051;411;0.00;1436.40
+VTE;2026-03-31;FAC-2026-0052;Vente tubes — Dubois Metallurgie SASU (janv.-mars 2026);411;1692.00;0.00
+VTE;2026-03-31;FAC-2026-0052;Vente produits finis — Dubois Metallurgie SASU;701;0.00;1410.00
+VTE;2026-03-31;FAC-2026-0052;TVA collectee — FAC-2026-0052;44571;0.00;282.00
+BQ;2026-04-30;FAC-2026-0052;Encaissement Dubois Metallurgie SASU — FAC-2026-0052;512;1692.00;0.00
+BQ;2026-04-30;FAC-2026-0052;Encaissement Dubois Metallurgie SASU — FAC-2026-0052;411;0.00;1692.00
+VTE;2026-03-31;FAC-2026-0053;Vente tubes — Vidal Logistique SNC (janv.-mars 2026);411;1447.20;0.00
+VTE;2026-03-31;FAC-2026-0053;Vente produits finis — Vidal Logistique SNC;701;0.00;1206.00
+VTE;2026-03-31;FAC-2026-0053;TVA collectee — FAC-2026-0053;44571;0.00;241.20
+BQ;2026-04-30;FAC-2026-0053;Encaissement Vidal Logistique SNC — FAC-2026-0053;512;1447.20;0.00
+BQ;2026-04-30;FAC-2026-0053;Encaissement Vidal Logistique SNC — FAC-2026-0053;411;0.00;1447.20
+VTE;2026-05-19;FAC-2026-0054;Vente tubes — Faure Imprimerie SAS (May 2026);411;2373.60;0.00
+VTE;2026-05-19;FAC-2026-0054;Vente produits finis — Faure Imprimerie SAS;701;0.00;1978.00
+VTE;2026-05-19;FAC-2026-0054;TVA collectee — FAC-2026-0054;44571;0.00;395.60
+BQ;2026-06-18;FAC-2026-0054;Encaissement Faure Imprimerie SAS — FAC-2026-0054;512;2373.60;0.00
+BQ;2026-06-18;FAC-2026-0054;Encaissement Faure Imprimerie SAS — FAC-2026-0054;411;0.00;2373.60
+VTE;2026-06-30;FAC-2026-0055;Vente tubes — Martin Metallurgie SARL (avr.-juin 2026);411;1130.40;0.00
+VTE;2026-06-30;FAC-2026-0055;Vente produits finis — Martin Metallurgie SARL;701;0.00;942.00
+VTE;2026-06-30;FAC-2026-0055;TVA collectee — FAC-2026-0055;44571;0.00;188.40
+BQ;2026-07-30;FAC-2026-0055;Encaissement Martin Metallurgie SARL — FAC-2026-0055;512;1130.40;0.00
+BQ;2026-07-30;FAC-2026-0055;Encaissement Martin Metallurgie SARL — FAC-2026-0055;411;0.00;1130.40
+VTE;2026-06-30;FAC-2026-0056;Vente tubes — Dupont Logistique SAS (avr.-juin 2026);411;2034.00;0.00
+VTE;2026-06-30;FAC-2026-0056;Vente produits finis — Dupont Logistique SAS;701;0.00;1695.00
+VTE;2026-06-30;FAC-2026-0056;TVA collectee — FAC-2026-0056;44571;0.00;339.00
+BQ;2026-07-30;FAC-2026-0056;Encaissement Dupont Logistique SAS — FAC-2026-0056;512;2034.00;0.00
+BQ;2026-07-30;FAC-2026-0056;Encaissement Dupont Logistique SAS — FAC-2026-0056;411;0.00;2034.00
+VTE;2026-06-30;FAC-2026-0057;Vente tubes — Bernard Batiment EURL (avr.-juin 2026);411;997.20;0.00
+VTE;2026-06-30;FAC-2026-0057;Vente produits finis — Bernard Batiment EURL;701;0.00;831.00
+VTE;2026-06-30;FAC-2026-0057;TVA collectee — FAC-2026-0057;44571;0.00;166.20
+BQ;2026-07-30;FAC-2026-0057;Encaissement Bernard Batiment EURL — FAC-2026-0057;512;997.20;0.00
+BQ;2026-07-30;FAC-2026-0057;Encaissement Bernard Batiment EURL — FAC-2026-0057;411;0.00;997.20
+VTE;2026-06-30;FAC-2026-0058;Vente tubes — Petit Distribution SASU (avr.-juin 2026);411;4122.00;0.00
+VTE;2026-06-30;FAC-2026-0058;Vente produits finis — Petit Distribution SASU;701;0.00;3435.00
+VTE;2026-06-30;FAC-2026-0058;TVA collectee — FAC-2026-0058;44571;0.00;687.00
+BQ;2026-07-30;FAC-2026-0058;Encaissement Petit Distribution SASU — FAC-2026-0058;512;4122.00;0.00
+BQ;2026-07-30;FAC-2026-0058;Encaissement Petit Distribution SASU — FAC-2026-0058;411;0.00;4122.00
+VTE;2026-06-30;FAC-2026-0059;Vente tubes — Durand Energies SNC (avr.-juin 2026);411;4334.40;0.00
+VTE;2026-06-30;FAC-2026-0059;Vente produits finis — Durand Energies SNC;701;0.00;3612.00
+VTE;2026-06-30;FAC-2026-0059;TVA collectee — FAC-2026-0059;44571;0.00;722.40
+BQ;2026-07-30;FAC-2026-0059;Encaissement Durand Energies SNC — FAC-2026-0059;512;4334.40;0.00
+BQ;2026-07-30;FAC-2026-0059;Encaissement Durand Energies SNC — FAC-2026-0059;411;0.00;4334.40
+VTE;2026-06-30;FAC-2026-0060;Vente tubes — Leroy Transports SARL (avr.-juin 2026);411;2340.00;0.00
+VTE;2026-06-30;FAC-2026-0060;Vente produits finis — Leroy Transports SARL;701;0.00;1950.00
+VTE;2026-06-30;FAC-2026-0060;TVA collectee — FAC-2026-0060;44571;0.00;390.00
+BQ;2026-07-30;FAC-2026-0060;Encaissement Leroy Transports SARL — FAC-2026-0060;512;2340.00;0.00
+BQ;2026-07-30;FAC-2026-0060;Encaissement Leroy Transports SARL — FAC-2026-0060;411;0.00;2340.00
+VTE;2026-06-30;FAC-2026-0061;Vente tubes — Moreau Agroalimentaire SAS (avr.-juin 2026);411;4165.20;0.00
+VTE;2026-06-30;FAC-2026-0061;Vente produits finis — Moreau Agroalimentaire SAS;701;0.00;3471.00
+VTE;2026-06-30;FAC-2026-0061;TVA collectee — FAC-2026-0061;44571;0.00;694.20
+BQ;2026-07-30;FAC-2026-0061;Encaissement Moreau Agroalimentaire SAS — FAC-2026-0061;512;4165.20;0.00
+BQ;2026-07-30;FAC-2026-0061;Encaissement Moreau Agroalimentaire SAS — FAC-2026-0061;411;0.00;4165.20
+VTE;2026-06-30;FAC-2026-0062;Vente tubes — Simon Imprimerie EURL (avr.-juin 2026);411;1605.60;0.00
+VTE;2026-06-30;FAC-2026-0062;Vente produits finis — Simon Imprimerie EURL;701;0.00;1338.00
+VTE;2026-06-30;FAC-2026-0062;TVA collectee — FAC-2026-0062;44571;0.00;267.60
+BQ;2026-07-30;FAC-2026-0062;Encaissement Simon Imprimerie EURL — FAC-2026-0062;512;1605.60;0.00
+BQ;2026-07-30;FAC-2026-0062;Encaissement Simon Imprimerie EURL — FAC-2026-0062;411;0.00;1605.60
+VTE;2026-06-30;FAC-2026-0063;Vente tubes — Laurent Informatique SASU (avr.-juin 2026);411;2800.80;0.00
+VTE;2026-06-30;FAC-2026-0063;Vente produits finis — Laurent Informatique SASU;701;0.00;2334.00
+VTE;2026-06-30;FAC-2026-0063;TVA collectee — FAC-2026-0063;44571;0.00;466.80
+BQ;2026-07-30;FAC-2026-0063;Encaissement Laurent Informatique SASU — FAC-2026-0063;512;2800.80;0.00
+BQ;2026-07-30;FAC-2026-0063;Encaissement Laurent Informatique SASU — FAC-2026-0063;411;0.00;2800.80
+VTE;2026-06-30;FAC-2026-0064;Vente tubes — Lefevre Chimie SNC (avr.-juin 2026);411;1101.60;0.00
+VTE;2026-06-30;FAC-2026-0064;Vente produits finis — Lefevre Chimie SNC;701;0.00;918.00
+VTE;2026-06-30;FAC-2026-0064;TVA collectee — FAC-2026-0064;44571;0.00;183.60
+BQ;2026-07-30;FAC-2026-0064;Encaissement Lefevre Chimie SNC — FAC-2026-0064;512;1101.60;0.00
+BQ;2026-07-30;FAC-2026-0064;Encaissement Lefevre Chimie SNC — FAC-2026-0064;411;0.00;1101.60
+VTE;2026-06-30;FAC-2026-0065;Vente tubes — Roux Menuiserie SARL (avr.-juin 2026);411;1965.60;0.00
+VTE;2026-06-30;FAC-2026-0065;Vente produits finis — Roux Menuiserie SARL;701;0.00;1638.00
+VTE;2026-06-30;FAC-2026-0065;TVA collectee — FAC-2026-0065;44571;0.00;327.60
+BQ;2026-07-30;FAC-2026-0065;Encaissement Roux Menuiserie SARL — FAC-2026-0065;512;1965.60;0.00
+BQ;2026-07-30;FAC-2026-0065;Encaissement Roux Menuiserie SARL — FAC-2026-0065;411;0.00;1965.60
+VTE;2026-06-30;FAC-2026-0066;Vente tubes — David Plomberie SAS (avr.-juin 2026);411;1465.20;0.00
+VTE;2026-06-30;FAC-2026-0066;Vente produits finis — David Plomberie SAS;701;0.00;1221.00
+VTE;2026-06-30;FAC-2026-0066;TVA collectee — FAC-2026-0066;44571;0.00;244.20
+BQ;2026-07-30;FAC-2026-0066;Encaissement David Plomberie SAS — FAC-2026-0066;512;1465.20;0.00
+BQ;2026-07-30;FAC-2026-0066;Encaissement David Plomberie SAS — FAC-2026-0066;411;0.00;1465.20
+VTE;2026-06-30;FAC-2026-0067;Vente tubes — Bertrand Metallurgie EURL (avr.-juin 2026);411;1918.80;0.00
+VTE;2026-06-30;FAC-2026-0067;Vente produits finis — Bertrand Metallurgie EURL;701;0.00;1599.00
+VTE;2026-06-30;FAC-2026-0067;TVA collectee — FAC-2026-0067;44571;0.00;319.80
+BQ;2026-07-30;FAC-2026-0067;Encaissement Bertrand Metallurgie EURL — FAC-2026-0067;512;1918.80;0.00
+BQ;2026-07-30;FAC-2026-0067;Encaissement Bertrand Metallurgie EURL — FAC-2026-0067;411;0.00;1918.80
+VTE;2026-06-30;FAC-2026-0068;Vente tubes — Morel Logistique SASU (avr.-juin 2026);411;3909.60;0.00
+VTE;2026-06-30;FAC-2026-0068;Vente produits finis — Morel Logistique SASU;701;0.00;3258.00
+VTE;2026-06-30;FAC-2026-0068;TVA collectee — FAC-2026-0068;44571;0.00;651.60
+BQ;2026-07-30;FAC-2026-0068;Encaissement Morel Logistique SASU — FAC-2026-0068;512;3909.60;0.00
+BQ;2026-07-30;FAC-2026-0068;Encaissement Morel Logistique SASU — FAC-2026-0068;411;0.00;3909.60
+VTE;2026-06-30;FAC-2026-0069;Vente tubes — Fournier Batiment SNC (avr.-juin 2026);411;3898.80;0.00
+VTE;2026-06-30;FAC-2026-0069;Vente produits finis — Fournier Batiment SNC;701;0.00;3249.00
+VTE;2026-06-30;FAC-2026-0069;TVA collectee — FAC-2026-0069;44571;0.00;649.80
+BQ;2026-07-30;FAC-2026-0069;Encaissement Fournier Batiment SNC — FAC-2026-0069;512;3898.80;0.00
+BQ;2026-07-30;FAC-2026-0069;Encaissement Fournier Batiment SNC — FAC-2026-0069;411;0.00;3898.80
+VTE;2026-06-30;FAC-2026-0070;Vente tubes — Girard Distribution SARL (avr.-juin 2026);411;1764.00;0.00
+VTE;2026-06-30;FAC-2026-0070;Vente produits finis — Girard Distribution SARL;701;0.00;1470.00
+VTE;2026-06-30;FAC-2026-0070;TVA collectee — FAC-2026-0070;44571;0.00;294.00
+BQ;2026-07-30;FAC-2026-0070;Encaissement Girard Distribution SARL — FAC-2026-0070;512;1764.00;0.00
+BQ;2026-07-30;FAC-2026-0070;Encaissement Girard Distribution SARL — FAC-2026-0070;411;0.00;1764.00
+VTE;2026-06-30;FAC-2026-0071;Vente tubes — Bonnet Energies SAS (avr.-juin 2026);411;2232.00;0.00
+VTE;2026-06-30;FAC-2026-0071;Vente produits finis — Bonnet Energies SAS;701;0.00;1860.00
+VTE;2026-06-30;FAC-2026-0071;TVA collectee — FAC-2026-0071;44571;0.00;372.00
+BQ;2026-07-30;FAC-2026-0071;Encaissement Bonnet Energies SAS — FAC-2026-0071;512;2232.00;0.00
+BQ;2026-07-30;FAC-2026-0071;Encaissement Bonnet Energies SAS — FAC-2026-0071;411;0.00;2232.00
+VTE;2026-06-30;FAC-2026-0072;Vente tubes — Mercier Transports EURL (avr.-juin 2026);411;2894.40;0.00
+VTE;2026-06-30;FAC-2026-0072;Vente produits finis — Mercier Transports EURL;701;0.00;2412.00
+VTE;2026-06-30;FAC-2026-0072;TVA collectee — FAC-2026-0072;44571;0.00;482.40
+BQ;2026-07-30;FAC-2026-0072;Encaissement Mercier Transports EURL — FAC-2026-0072;512;2894.40;0.00
+BQ;2026-07-30;FAC-2026-0072;Encaissement Mercier Transports EURL — FAC-2026-0072;411;0.00;2894.40
+VTE;2026-06-30;FAC-2026-0073;Vente tubes — Lambert Agroalimentaire SASU (avr.-juin 2026);411;3625.20;0.00
+VTE;2026-06-30;FAC-2026-0073;Vente produits finis — Lambert Agroalimentaire SASU;701;0.00;3021.00
+VTE;2026-06-30;FAC-2026-0073;TVA collectee — FAC-2026-0073;44571;0.00;604.20
+BQ;2026-07-30;FAC-2026-0073;Encaissement Lambert Agroalimentaire SASU — FAC-2026-0073;512;3625.20;0.00
+BQ;2026-07-30;FAC-2026-0073;Encaissement Lambert Agroalimentaire SASU — FAC-2026-0073;411;0.00;3625.20
+VTE;2026-06-30;FAC-2026-0074;Vente tubes — Fontaine Imprimerie SNC (avr.-juin 2026);411;3276.00;0.00
+VTE;2026-06-30;FAC-2026-0074;Vente produits finis — Fontaine Imprimerie SNC;701;0.00;2730.00
+VTE;2026-06-30;FAC-2026-0074;TVA collectee — FAC-2026-0074;44571;0.00;546.00
+BQ;2026-07-30;FAC-2026-0074;Encaissement Fontaine Imprimerie SNC — FAC-2026-0074;512;3276.00;0.00
+BQ;2026-07-30;FAC-2026-0074;Encaissement Fontaine Imprimerie SNC — FAC-2026-0074;411;0.00;3276.00
+VTE;2026-06-30;FAC-2026-0075;Vente tubes — Rousseau Informatique SARL (avr.-juin 2026);411;3376.80;0.00
+VTE;2026-06-30;FAC-2026-0075;Vente produits finis — Rousseau Informatique SARL;701;0.00;2814.00
+VTE;2026-06-30;FAC-2026-0075;TVA collectee — FAC-2026-0075;44571;0.00;562.80
+BQ;2026-07-30;FAC-2026-0075;Encaissement Rousseau Informatique SARL — FAC-2026-0075;512;3376.80;0.00
+BQ;2026-07-30;FAC-2026-0075;Encaissement Rousseau Informatique SARL — FAC-2026-0075;411;0.00;3376.80
+VTE;2026-06-30;FAC-2026-0076;Vente tubes — Vincent Chimie SAS (avr.-juin 2026);411;1191.60;0.00
+VTE;2026-06-30;FAC-2026-0076;Vente produits finis — Vincent Chimie SAS;701;0.00;993.00
+VTE;2026-06-30;FAC-2026-0076;TVA collectee — FAC-2026-0076;44571;0.00;198.60
+BQ;2026-07-30;FAC-2026-0076;Encaissement Vincent Chimie SAS — FAC-2026-0076;512;1191.60;0.00
+BQ;2026-07-30;FAC-2026-0076;Encaissement Vincent Chimie SAS — FAC-2026-0076;411;0.00;1191.60
+VTE;2026-06-30;FAC-2026-0077;Vente tubes — Muller Menuiserie EURL (avr.-juin 2026);411;3445.20;0.00
+VTE;2026-06-30;FAC-2026-0077;Vente produits finis — Muller Menuiserie EURL;701;0.00;2871.00
+VTE;2026-06-30;FAC-2026-0077;TVA collectee — FAC-2026-0077;44571;0.00;574.20
+BQ;2026-07-30;FAC-2026-0077;Encaissement Muller Menuiserie EURL — FAC-2026-0077;512;3445.20;0.00
+BQ;2026-07-30;FAC-2026-0077;Encaissement Muller Menuiserie EURL — FAC-2026-0077;411;0.00;3445.20
+VTE;2026-06-30;FAC-2026-0078;Vente tubes — Lefebvre Plomberie SASU (avr.-juin 2026);411;3268.80;0.00
+VTE;2026-06-30;FAC-2026-0078;Vente produits finis — Lefebvre Plomberie SASU;701;0.00;2724.00
+VTE;2026-06-30;FAC-2026-0078;TVA collectee — FAC-2026-0078;44571;0.00;544.80
+BQ;2026-07-30;FAC-2026-0078;Encaissement Lefebvre Plomberie SASU — FAC-2026-0078;512;3268.80;0.00
+BQ;2026-07-30;FAC-2026-0078;Encaissement Lefebvre Plomberie SASU — FAC-2026-0078;411;0.00;3268.80
+VTE;2026-06-30;FAC-2026-0079;Vente tubes — Garnier Metallurgie SNC (avr.-juin 2026);411;2304.00;0.00
+VTE;2026-06-30;FAC-2026-0079;Vente produits finis — Garnier Metallurgie SNC;701;0.00;1920.00
+VTE;2026-06-30;FAC-2026-0079;TVA collectee — FAC-2026-0079;44571;0.00;384.00
+BQ;2026-07-30;FAC-2026-0079;Encaissement Garnier Metallurgie SNC — FAC-2026-0079;512;2304.00;0.00
+BQ;2026-07-30;FAC-2026-0079;Encaissement Garnier Metallurgie SNC — FAC-2026-0079;411;0.00;2304.00
+VTE;2026-06-30;FAC-2026-0080;Vente tubes — Chevalier Logistique SARL (avr.-juin 2026);411;4446.00;0.00
+VTE;2026-06-30;FAC-2026-0080;Vente produits finis — Chevalier Logistique SARL;701;0.00;3705.00
+VTE;2026-06-30;FAC-2026-0080;TVA collectee — FAC-2026-0080;44571;0.00;741.00
+BQ;2026-07-30;FAC-2026-0080;Encaissement Chevalier Logistique SARL — FAC-2026-0080;512;4446.00;0.00
+BQ;2026-07-30;FAC-2026-0080;Encaissement Chevalier Logistique SARL — FAC-2026-0080;411;0.00;4446.00
+VTE;2026-06-30;FAC-2026-0081;Vente tubes — Caron Batiment SAS (avr.-juin 2026);411;4039.20;0.00
+VTE;2026-06-30;FAC-2026-0081;Vente produits finis — Caron Batiment SAS;701;0.00;3366.00
+VTE;2026-06-30;FAC-2026-0081;TVA collectee — FAC-2026-0081;44571;0.00;673.20
+BQ;2026-07-30;FAC-2026-0081;Encaissement Caron Batiment SAS — FAC-2026-0081;512;4039.20;0.00
+BQ;2026-07-30;FAC-2026-0081;Encaissement Caron Batiment SAS — FAC-2026-0081;411;0.00;4039.20
+VTE;2026-06-30;FAC-2026-0082;Vente tubes — Robert Distribution EURL (avr.-juin 2026);411;2188.80;0.00
+VTE;2026-06-30;FAC-2026-0082;Vente produits finis — Robert Distribution EURL;701;0.00;1824.00
+VTE;2026-06-30;FAC-2026-0082;TVA collectee — FAC-2026-0082;44571;0.00;364.80
+BQ;2026-07-30;FAC-2026-0082;Encaissement Robert Distribution EURL — FAC-2026-0082;512;2188.80;0.00
+BQ;2026-07-30;FAC-2026-0082;Encaissement Robert Distribution EURL — FAC-2026-0082;411;0.00;2188.80
+VTE;2026-06-30;FAC-2026-0083;Vente tubes — Masson Energies SASU (avr.-juin 2026);411;2156.40;0.00
+VTE;2026-06-30;FAC-2026-0083;Vente produits finis — Masson Energies SASU;701;0.00;1797.00
+VTE;2026-06-30;FAC-2026-0083;TVA collectee — FAC-2026-0083;44571;0.00;359.40
+BQ;2026-07-30;FAC-2026-0083;Encaissement Masson Energies SASU — FAC-2026-0083;512;2156.40;0.00
+BQ;2026-07-30;FAC-2026-0083;Encaissement Masson Energies SASU — FAC-2026-0083;411;0.00;2156.40
+VTE;2026-06-30;FAC-2026-0084;Vente tubes — Sanchez Transports SNC (avr.-juin 2026);411;4302.00;0.00
+VTE;2026-06-30;FAC-2026-0084;Vente produits finis — Sanchez Transports SNC;701;0.00;3585.00
+VTE;2026-06-30;FAC-2026-0084;TVA collectee — FAC-2026-0084;44571;0.00;717.00
+BQ;2026-07-30;FAC-2026-0084;Encaissement Sanchez Transports SNC — FAC-2026-0084;512;4302.00;0.00
+BQ;2026-07-30;FAC-2026-0084;Encaissement Sanchez Transports SNC — FAC-2026-0084;411;0.00;4302.00
+VTE;2026-06-30;FAC-2026-0085;Vente tubes — Rolland Agroalimentaire SARL (avr.-juin 2026);411;3564.00;0.00
+VTE;2026-06-30;FAC-2026-0085;Vente produits finis — Rolland Agroalimentaire SARL;701;0.00;2970.00
+VTE;2026-06-30;FAC-2026-0085;TVA collectee — FAC-2026-0085;44571;0.00;594.00
+BQ;2026-07-30;FAC-2026-0085;Encaissement Rolland Agroalimentaire SARL — FAC-2026-0085;512;3564.00;0.00
+BQ;2026-07-30;FAC-2026-0085;Encaissement Rolland Agroalimentaire SARL — FAC-2026-0085;411;0.00;3564.00
+VTE;2026-06-30;FAC-2026-0086;Vente tubes — Faure Imprimerie SAS (avr.-juin 2026);411;2599.20;0.00
+VTE;2026-06-30;FAC-2026-0086;Vente produits finis — Faure Imprimerie SAS;701;0.00;2166.00
+VTE;2026-06-30;FAC-2026-0086;TVA collectee — FAC-2026-0086;44571;0.00;433.20
+BQ;2026-07-30;FAC-2026-0086;Encaissement Faure Imprimerie SAS — FAC-2026-0086;512;2599.20;0.00
+BQ;2026-07-30;FAC-2026-0086;Encaissement Faure Imprimerie SAS — FAC-2026-0086;411;0.00;2599.20
+VTE;2026-06-30;FAC-2026-0087;Vente tubes — Blanchard Informatique EURL (avr.-juin 2026);411;1170.00;0.00
+VTE;2026-06-30;FAC-2026-0087;Vente produits finis — Blanchard Informatique EURL;701;0.00;975.00
+VTE;2026-06-30;FAC-2026-0087;TVA collectee — FAC-2026-0087;44571;0.00;195.00
+BQ;2026-07-30;FAC-2026-0087;Encaissement Blanchard Informatique EURL — FAC-2026-0087;512;1170.00;0.00
+BQ;2026-07-30;FAC-2026-0087;Encaissement Blanchard Informatique EURL — FAC-2026-0087;411;0.00;1170.00
+VTE;2026-06-30;FAC-2026-0088;Vente tubes — Guerin Chimie SASU (avr.-juin 2026);411;4334.40;0.00
+VTE;2026-06-30;FAC-2026-0088;Vente produits finis — Guerin Chimie SASU;701;0.00;3612.00
+VTE;2026-06-30;FAC-2026-0088;TVA collectee — FAC-2026-0088;44571;0.00;722.40
+BQ;2026-07-30;FAC-2026-0088;Encaissement Guerin Chimie SASU — FAC-2026-0088;512;4334.40;0.00
+BQ;2026-07-30;FAC-2026-0088;Encaissement Guerin Chimie SASU — FAC-2026-0088;411;0.00;4334.40
+VTE;2026-06-30;FAC-2026-0089;Vente tubes — Marchand Menuiserie SNC (avr.-juin 2026);411;3502.80;0.00
+VTE;2026-06-30;FAC-2026-0089;Vente produits finis — Marchand Menuiserie SNC;701;0.00;2919.00
+VTE;2026-06-30;FAC-2026-0089;TVA collectee — FAC-2026-0089;44571;0.00;583.80
+BQ;2026-07-30;FAC-2026-0089;Encaissement Marchand Menuiserie SNC — FAC-2026-0089;512;3502.80;0.00
+BQ;2026-07-30;FAC-2026-0089;Encaissement Marchand Menuiserie SNC — FAC-2026-0089;411;0.00;3502.80
+VTE;2026-06-30;FAC-2026-0090;Vente tubes — Legrand Plomberie SARL (avr.-juin 2026);411;3690.00;0.00
+VTE;2026-06-30;FAC-2026-0090;Vente produits finis — Legrand Plomberie SARL;701;0.00;3075.00
+VTE;2026-06-30;FAC-2026-0090;TVA collectee — FAC-2026-0090;44571;0.00;615.00
+BQ;2026-07-30;FAC-2026-0090;Encaissement Legrand Plomberie SARL — FAC-2026-0090;512;3690.00;0.00
+BQ;2026-07-30;FAC-2026-0090;Encaissement Legrand Plomberie SARL — FAC-2026-0090;411;0.00;3690.00
+VTE;2026-06-30;FAC-2026-0091;Vente tubes — Gauthier Metallurgie SAS (avr.-juin 2026);411;3855.60;0.00
+VTE;2026-06-30;FAC-2026-0091;Vente produits finis — Gauthier Metallurgie SAS;701;0.00;3213.00
+VTE;2026-06-30;FAC-2026-0091;TVA collectee — FAC-2026-0091;44571;0.00;642.60
+BQ;2026-07-30;FAC-2026-0091;Encaissement Gauthier Metallurgie SAS — FAC-2026-0091;512;3855.60;0.00
+BQ;2026-07-30;FAC-2026-0091;Encaissement Gauthier Metallurgie SAS — FAC-2026-0091;411;0.00;3855.60
+VTE;2026-06-30;FAC-2026-0092;Vente tubes — Perrin Logistique EURL (avr.-juin 2026);411;2509.20;0.00
+VTE;2026-06-30;FAC-2026-0092;Vente produits finis — Perrin Logistique EURL;701;0.00;2091.00
+VTE;2026-06-30;FAC-2026-0092;TVA collectee — FAC-2026-0092;44571;0.00;418.20
+BQ;2026-07-30;FAC-2026-0092;Encaissement Perrin Logistique EURL — FAC-2026-0092;512;2509.20;0.00
+BQ;2026-07-30;FAC-2026-0092;Encaissement Perrin Logistique EURL — FAC-2026-0092;411;0.00;2509.20
+VTE;2026-06-30;FAC-2026-0093;Vente tubes — Lecomte Batiment SASU (avr.-juin 2026);411;3906.00;0.00
+VTE;2026-06-30;FAC-2026-0093;Vente produits finis — Lecomte Batiment SASU;701;0.00;3255.00
+VTE;2026-06-30;FAC-2026-0093;TVA collectee — FAC-2026-0093;44571;0.00;651.00
+BQ;2026-07-30;FAC-2026-0093;Encaissement Lecomte Batiment SASU — FAC-2026-0093;512;3906.00;0.00
+BQ;2026-07-30;FAC-2026-0093;Encaissement Lecomte Batiment SASU — FAC-2026-0093;411;0.00;3906.00
+VTE;2026-06-30;FAC-2026-0094;Vente tubes — Roche Distribution SNC (avr.-juin 2026);411;3038.40;0.00
+VTE;2026-06-30;FAC-2026-0094;Vente produits finis — Roche Distribution SNC;701;0.00;2532.00
+VTE;2026-06-30;FAC-2026-0094;TVA collectee — FAC-2026-0094;44571;0.00;506.40
+BQ;2026-07-30;FAC-2026-0094;Encaissement Roche Distribution SNC — FAC-2026-0094;512;3038.40;0.00
+BQ;2026-07-30;FAC-2026-0094;Encaissement Roche Distribution SNC — FAC-2026-0094;411;0.00;3038.40
+VTE;2026-06-30;FAC-2026-0095;Vente tubes — Noel Energies SARL (avr.-juin 2026);411;4485.60;0.00
+VTE;2026-06-30;FAC-2026-0095;Vente produits finis — Noel Energies SARL;701;0.00;3738.00
+VTE;2026-06-30;FAC-2026-0095;TVA collectee — FAC-2026-0095;44571;0.00;747.60
+BQ;2026-07-30;FAC-2026-0095;Encaissement Noel Energies SARL — FAC-2026-0095;512;4485.60;0.00
+BQ;2026-07-30;FAC-2026-0095;Encaissement Noel Energies SARL — FAC-2026-0095;411;0.00;4485.60
+VTE;2026-06-30;FAC-2026-0096;Vente tubes — Meyer Transports SAS (avr.-juin 2026);411;3553.20;0.00
+VTE;2026-06-30;FAC-2026-0096;Vente produits finis — Meyer Transports SAS;701;0.00;2961.00
+VTE;2026-06-30;FAC-2026-0096;TVA collectee — FAC-2026-0096;44571;0.00;592.20
+BQ;2026-07-30;FAC-2026-0096;Encaissement Meyer Transports SAS — FAC-2026-0096;512;3553.20;0.00
+BQ;2026-07-30;FAC-2026-0096;Encaissement Meyer Transports SAS — FAC-2026-0096;411;0.00;3553.20
+VTE;2026-06-30;FAC-2026-0097;Vente tubes — Fischer Agroalimentaire EURL (avr.-juin 2026);411;2736.00;0.00
+VTE;2026-06-30;FAC-2026-0097;Vente produits finis — Fischer Agroalimentaire EURL;701;0.00;2280.00
+VTE;2026-06-30;FAC-2026-0097;TVA collectee — FAC-2026-0097;44571;0.00;456.00
+BQ;2026-07-30;FAC-2026-0097;Encaissement Fischer Agroalimentaire EURL — FAC-2026-0097;512;2736.00;0.00
+BQ;2026-07-30;FAC-2026-0097;Encaissement Fischer Agroalimentaire EURL — FAC-2026-0097;411;0.00;2736.00
+VTE;2026-06-30;FAC-2026-0098;Vente tubes — Schmitt Imprimerie SASU (avr.-juin 2026);411;3823.20;0.00
+VTE;2026-06-30;FAC-2026-0098;Vente produits finis — Schmitt Imprimerie SASU;701;0.00;3186.00
+VTE;2026-06-30;FAC-2026-0098;TVA collectee — FAC-2026-0098;44571;0.00;637.20
+BQ;2026-07-30;FAC-2026-0098;Encaissement Schmitt Imprimerie SASU — FAC-2026-0098;512;3823.20;0.00
+BQ;2026-07-30;FAC-2026-0098;Encaissement Schmitt Imprimerie SASU — FAC-2026-0098;411;0.00;3823.20
+VTE;2026-06-30;FAC-2026-0099;Vente tubes — Lemoine Informatique SNC (avr.-juin 2026);411;4111.20;0.00
+VTE;2026-06-30;FAC-2026-0099;Vente produits finis — Lemoine Informatique SNC;701;0.00;3426.00
+VTE;2026-06-30;FAC-2026-0099;TVA collectee — FAC-2026-0099;44571;0.00;685.20
+BQ;2026-07-30;FAC-2026-0099;Encaissement Lemoine Informatique SNC — FAC-2026-0099;512;4111.20;0.00
+BQ;2026-07-30;FAC-2026-0099;Encaissement Lemoine Informatique SNC — FAC-2026-0099;411;0.00;4111.20
+VTE;2026-06-30;FAC-2026-0100;Vente tubes — Boucher Chimie SARL (avr.-juin 2026);411;4323.60;0.00
+VTE;2026-06-30;FAC-2026-0100;Vente produits finis — Boucher Chimie SARL;701;0.00;3603.00
+VTE;2026-06-30;FAC-2026-0100;TVA collectee — FAC-2026-0100;44571;0.00;720.60
+BQ;2026-07-30;FAC-2026-0100;Encaissement Boucher Chimie SARL — FAC-2026-0100;512;4323.60;0.00
+BQ;2026-07-30;FAC-2026-0100;Encaissement Boucher Chimie SARL — FAC-2026-0100;411;0.00;4323.60
+VTE;2026-06-30;FAC-2026-0101;Vente tubes — Renard Menuiserie SAS (avr.-juin 2026);411;3423.60;0.00
+VTE;2026-06-30;FAC-2026-0101;Vente produits finis — Renard Menuiserie SAS;701;0.00;2853.00
+VTE;2026-06-30;FAC-2026-0101;TVA collectee — FAC-2026-0101;44571;0.00;570.60
+BQ;2026-07-30;FAC-2026-0101;Encaissement Renard Menuiserie SAS — FAC-2026-0101;512;3423.60;0.00
+BQ;2026-07-30;FAC-2026-0101;Encaissement Renard Menuiserie SAS — FAC-2026-0101;411;0.00;3423.60
+VTE;2026-06-30;FAC-2026-0102;Vente tubes — Marchal Plomberie EURL (avr.-juin 2026);411;1436.40;0.00
+VTE;2026-06-30;FAC-2026-0102;Vente produits finis — Marchal Plomberie EURL;701;0.00;1197.00
+VTE;2026-06-30;FAC-2026-0102;TVA collectee — FAC-2026-0102;44571;0.00;239.40
+BQ;2026-07-30;FAC-2026-0102;Encaissement Marchal Plomberie EURL — FAC-2026-0102;512;1436.40;0.00
+BQ;2026-07-30;FAC-2026-0102;Encaissement Marchal Plomberie EURL — FAC-2026-0102;411;0.00;1436.40
+VTE;2026-06-30;FAC-2026-0103;Vente tubes — Dubois Metallurgie SASU (avr.-juin 2026);411;1692.00;0.00
+VTE;2026-06-30;FAC-2026-0103;Vente produits finis — Dubois Metallurgie SASU;701;0.00;1410.00
+VTE;2026-06-30;FAC-2026-0103;TVA collectee — FAC-2026-0103;44571;0.00;282.00
+BQ;2026-07-30;FAC-2026-0103;Encaissement Dubois Metallurgie SASU — FAC-2026-0103;512;1692.00;0.00
+BQ;2026-07-30;FAC-2026-0103;Encaissement Dubois Metallurgie SASU — FAC-2026-0103;411;0.00;1692.00
+VTE;2026-06-30;FAC-2026-0104;Vente tubes — Vidal Logistique SNC (avr.-juin 2026);411;1447.20;0.00
+VTE;2026-06-30;FAC-2026-0104;Vente produits finis — Vidal Logistique SNC;701;0.00;1206.00
+VTE;2026-06-30;FAC-2026-0104;TVA collectee — FAC-2026-0104;44571;0.00;241.20
+BQ;2026-07-30;FAC-2026-0104;Encaissement Vidal Logistique SNC — FAC-2026-0104;512;1447.20;0.00
+BQ;2026-07-30;FAC-2026-0104;Encaissement Vidal Logistique SNC — FAC-2026-0104;411;0.00;1447.20
+VTE;2026-07-05;FAC-2026-0105;Vente tubes — Noel Energies SARL (July 2026);411;1568.40;0.00
+VTE;2026-07-05;FAC-2026-0105;Vente produits finis — Noel Energies SARL;701;0.00;1307.00
+VTE;2026-07-05;FAC-2026-0105;TVA collectee — FAC-2026-0105;44571;0.00;261.40
+BQ;2026-08-04;FAC-2026-0105;Encaissement Noel Energies SARL — FAC-2026-0105;512;1568.40;0.00
+BQ;2026-08-04;FAC-2026-0105;Encaissement Noel Energies SARL — FAC-2026-0105;411;0.00;1568.40
+VTE;2026-07-24;FAC-2026-0106;Vente tubes — Lemoine Informatique SNC (July 2026);411;2253.60;0.00
+VTE;2026-07-24;FAC-2026-0106;Vente produits finis — Lemoine Informatique SNC;701;0.00;1878.00
+VTE;2026-07-24;FAC-2026-0106;TVA collectee — FAC-2026-0106;44571;0.00;375.60
+BQ;2026-08-23;FAC-2026-0106;Encaissement Lemoine Informatique SNC — FAC-2026-0106;512;2253.60;0.00
+BQ;2026-08-23;FAC-2026-0106;Encaissement Lemoine Informatique SNC — FAC-2026-0106;411;0.00;2253.60
+VTE;2026-08-08;FAC-2026-0107;Vente tubes — Bonnet Energies SAS (August 2026);411;1755.60;0.00
+VTE;2026-08-08;FAC-2026-0107;Vente produits finis — Bonnet Energies SAS;701;0.00;1463.00
+VTE;2026-08-08;FAC-2026-0107;TVA collectee — FAC-2026-0107;44571;0.00;292.60
+BQ;2026-09-07;FAC-2026-0107;Encaissement Bonnet Energies SAS — FAC-2026-0107;512;1755.60;0.00
+BQ;2026-09-07;FAC-2026-0107;Encaissement Bonnet Energies SAS — FAC-2026-0107;411;0.00;1755.60
+VTE;2026-08-11;FAC-2026-0108;Vente tubes — Blanchard Informatique EURL (August 2026);411;1358.40;0.00
+VTE;2026-08-11;FAC-2026-0108;Vente produits finis — Blanchard Informatique EURL;701;0.00;1132.00
+VTE;2026-08-11;FAC-2026-0108;TVA collectee — FAC-2026-0108;44571;0.00;226.40
+BQ;2026-09-10;FAC-2026-0108;Encaissement Blanchard Informatique EURL — FAC-2026-0108;512;1358.40;0.00
+BQ;2026-09-10;FAC-2026-0108;Encaissement Blanchard Informatique EURL — FAC-2026-0108;411;0.00;1358.40
+VTE;2026-09-22;FAC-2026-0109;Vente tubes — Vidal Logistique SNC (September 2026);411;1261.20;0.00
+VTE;2026-09-22;FAC-2026-0109;Vente produits finis — Vidal Logistique SNC;701;0.00;1051.00
+VTE;2026-09-22;FAC-2026-0109;TVA collectee — FAC-2026-0109;44571;0.00;210.20
+BQ;2026-10-22;FAC-2026-0109;Encaissement Vidal Logistique SNC — FAC-2026-0109;512;1261.20;0.00
+BQ;2026-10-22;FAC-2026-0109;Encaissement Vidal Logistique SNC — FAC-2026-0109;411;0.00;1261.20
+VTE;2026-09-30;FAC-2026-0110;Vente tubes — Martin Metallurgie SARL (juil.-sept. 2026);411;1130.40;0.00
+VTE;2026-09-30;FAC-2026-0110;Vente produits finis — Martin Metallurgie SARL;701;0.00;942.00
+VTE;2026-09-30;FAC-2026-0110;TVA collectee — FAC-2026-0110;44571;0.00;188.40
+BQ;2026-10-30;FAC-2026-0110;Encaissement Martin Metallurgie SARL — FAC-2026-0110;512;1130.40;0.00
+BQ;2026-10-30;FAC-2026-0110;Encaissement Martin Metallurgie SARL — FAC-2026-0110;411;0.00;1130.40
+VTE;2026-09-30;FAC-2026-0111;Vente tubes — Dupont Logistique SAS (juil.-sept. 2026);411;2034.00;0.00
+VTE;2026-09-30;FAC-2026-0111;Vente produits finis — Dupont Logistique SAS;701;0.00;1695.00
+VTE;2026-09-30;FAC-2026-0111;TVA collectee — FAC-2026-0111;44571;0.00;339.00
+BQ;2026-10-30;FAC-2026-0111;Encaissement Dupont Logistique SAS — FAC-2026-0111;512;2034.00;0.00
+BQ;2026-10-30;FAC-2026-0111;Encaissement Dupont Logistique SAS — FAC-2026-0111;411;0.00;2034.00
+VTE;2026-09-30;FAC-2026-0112;Vente tubes — Bernard Batiment EURL (juil.-sept. 2026);411;997.20;0.00
+VTE;2026-09-30;FAC-2026-0112;Vente produits finis — Bernard Batiment EURL;701;0.00;831.00
+VTE;2026-09-30;FAC-2026-0112;TVA collectee — FAC-2026-0112;44571;0.00;166.20
+BQ;2026-10-30;FAC-2026-0112;Encaissement Bernard Batiment EURL — FAC-2026-0112;512;997.20;0.00
+BQ;2026-10-30;FAC-2026-0112;Encaissement Bernard Batiment EURL — FAC-2026-0112;411;0.00;997.20
+VTE;2026-09-30;FAC-2026-0113;Vente tubes — Petit Distribution SASU (juil.-sept. 2026);411;4122.00;0.00
+VTE;2026-09-30;FAC-2026-0113;Vente produits finis — Petit Distribution SASU;701;0.00;3435.00
+VTE;2026-09-30;FAC-2026-0113;TVA collectee — FAC-2026-0113;44571;0.00;687.00
+BQ;2026-10-30;FAC-2026-0113;Encaissement Petit Distribution SASU — FAC-2026-0113;512;4122.00;0.00
+BQ;2026-10-30;FAC-2026-0113;Encaissement Petit Distribution SASU — FAC-2026-0113;411;0.00;4122.00
+VTE;2026-09-30;FAC-2026-0114;Vente tubes — Durand Energies SNC (juil.-sept. 2026);411;4334.40;0.00
+VTE;2026-09-30;FAC-2026-0114;Vente produits finis — Durand Energies SNC;701;0.00;3612.00
+VTE;2026-09-30;FAC-2026-0114;TVA collectee — FAC-2026-0114;44571;0.00;722.40
+BQ;2026-10-30;FAC-2026-0114;Encaissement Durand Energies SNC — FAC-2026-0114;512;4334.40;0.00
+BQ;2026-10-30;FAC-2026-0114;Encaissement Durand Energies SNC — FAC-2026-0114;411;0.00;4334.40
+VTE;2026-09-30;FAC-2026-0115;Vente tubes — Leroy Transports SARL (juil.-sept. 2026);411;2340.00;0.00
+VTE;2026-09-30;FAC-2026-0115;Vente produits finis — Leroy Transports SARL;701;0.00;1950.00
+VTE;2026-09-30;FAC-2026-0115;TVA collectee — FAC-2026-0115;44571;0.00;390.00
+BQ;2026-10-30;FAC-2026-0115;Encaissement Leroy Transports SARL — FAC-2026-0115;512;2340.00;0.00
+BQ;2026-10-30;FAC-2026-0115;Encaissement Leroy Transports SARL — FAC-2026-0115;411;0.00;2340.00
+VTE;2026-09-30;FAC-2026-0116;Vente tubes — Moreau Agroalimentaire SAS (juil.-sept. 2026);411;4165.20;0.00
+VTE;2026-09-30;FAC-2026-0116;Vente produits finis — Moreau Agroalimentaire SAS;701;0.00;3471.00
+VTE;2026-09-30;FAC-2026-0116;TVA collectee — FAC-2026-0116;44571;0.00;694.20
+BQ;2026-10-30;FAC-2026-0116;Encaissement Moreau Agroalimentaire SAS — FAC-2026-0116;512;4165.20;0.00
+BQ;2026-10-30;FAC-2026-0116;Encaissement Moreau Agroalimentaire SAS — FAC-2026-0116;411;0.00;4165.20
+VTE;2026-09-30;FAC-2026-0117;Vente tubes — Simon Imprimerie EURL (juil.-sept. 2026);411;1605.60;0.00
+VTE;2026-09-30;FAC-2026-0117;Vente produits finis — Simon Imprimerie EURL;701;0.00;1338.00
+VTE;2026-09-30;FAC-2026-0117;TVA collectee — FAC-2026-0117;44571;0.00;267.60
+BQ;2026-10-30;FAC-2026-0117;Encaissement Simon Imprimerie EURL — FAC-2026-0117;512;1605.60;0.00
+BQ;2026-10-30;FAC-2026-0117;Encaissement Simon Imprimerie EURL — FAC-2026-0117;411;0.00;1605.60
+VTE;2026-09-30;FAC-2026-0118;Vente tubes — Laurent Informatique SASU (juil.-sept. 2026);411;2800.80;0.00
+VTE;2026-09-30;FAC-2026-0118;Vente produits finis — Laurent Informatique SASU;701;0.00;2334.00
+VTE;2026-09-30;FAC-2026-0118;TVA collectee — FAC-2026-0118;44571;0.00;466.80
+BQ;2026-10-30;FAC-2026-0118;Encaissement Laurent Informatique SASU — FAC-2026-0118;512;2800.80;0.00
+BQ;2026-10-30;FAC-2026-0118;Encaissement Laurent Informatique SASU — FAC-2026-0118;411;0.00;2800.80
+VTE;2026-09-30;FAC-2026-0119;Vente tubes — Lefevre Chimie SNC (juil.-sept. 2026);411;1101.60;0.00
+VTE;2026-09-30;FAC-2026-0119;Vente produits finis — Lefevre Chimie SNC;701;0.00;918.00
+VTE;2026-09-30;FAC-2026-0119;TVA collectee — FAC-2026-0119;44571;0.00;183.60
+BQ;2026-10-30;FAC-2026-0119;Encaissement Lefevre Chimie SNC — FAC-2026-0119;512;1101.60;0.00
+BQ;2026-10-30;FAC-2026-0119;Encaissement Lefevre Chimie SNC — FAC-2026-0119;411;0.00;1101.60
+VTE;2026-09-30;FAC-2026-0120;Vente tubes — Roux Menuiserie SARL (juil.-sept. 2026);411;1965.60;0.00
+VTE;2026-09-30;FAC-2026-0120;Vente produits finis — Roux Menuiserie SARL;701;0.00;1638.00
+VTE;2026-09-30;FAC-2026-0120;TVA collectee — FAC-2026-0120;44571;0.00;327.60
+BQ;2026-10-30;FAC-2026-0120;Encaissement Roux Menuiserie SARL — FAC-2026-0120;512;1965.60;0.00
+BQ;2026-10-30;FAC-2026-0120;Encaissement Roux Menuiserie SARL — FAC-2026-0120;411;0.00;1965.60
+VTE;2026-09-30;FAC-2026-0121;Vente tubes — David Plomberie SAS (juil.-sept. 2026);411;1465.20;0.00
+VTE;2026-09-30;FAC-2026-0121;Vente produits finis — David Plomberie SAS;701;0.00;1221.00
+VTE;2026-09-30;FAC-2026-0121;TVA collectee — FAC-2026-0121;44571;0.00;244.20
+BQ;2026-10-30;FAC-2026-0121;Encaissement David Plomberie SAS — FAC-2026-0121;512;1465.20;0.00
+BQ;2026-10-30;FAC-2026-0121;Encaissement David Plomberie SAS — FAC-2026-0121;411;0.00;1465.20
+VTE;2026-09-30;FAC-2026-0122;Vente tubes — Bertrand Metallurgie EURL (juil.-sept. 2026);411;1918.80;0.00
+VTE;2026-09-30;FAC-2026-0122;Vente produits finis — Bertrand Metallurgie EURL;701;0.00;1599.00
+VTE;2026-09-30;FAC-2026-0122;TVA collectee — FAC-2026-0122;44571;0.00;319.80
+BQ;2026-10-30;FAC-2026-0122;Encaissement Bertrand Metallurgie EURL — FAC-2026-0122;512;1918.80;0.00
+BQ;2026-10-30;FAC-2026-0122;Encaissement Bertrand Metallurgie EURL — FAC-2026-0122;411;0.00;1918.80
+VTE;2026-09-30;FAC-2026-0123;Vente tubes — Morel Logistique SASU (juil.-sept. 2026);411;3909.60;0.00
+VTE;2026-09-30;FAC-2026-0123;Vente produits finis — Morel Logistique SASU;701;0.00;3258.00
+VTE;2026-09-30;FAC-2026-0123;TVA collectee — FAC-2026-0123;44571;0.00;651.60
+BQ;2026-10-30;FAC-2026-0123;Encaissement Morel Logistique SASU — FAC-2026-0123;512;3909.60;0.00
+BQ;2026-10-30;FAC-2026-0123;Encaissement Morel Logistique SASU — FAC-2026-0123;411;0.00;3909.60
+VTE;2026-09-30;FAC-2026-0124;Vente tubes — Fournier Batiment SNC (juil.-sept. 2026);411;3898.80;0.00
+VTE;2026-09-30;FAC-2026-0124;Vente produits finis — Fournier Batiment SNC;701;0.00;3249.00
+VTE;2026-09-30;FAC-2026-0124;TVA collectee — FAC-2026-0124;44571;0.00;649.80
+BQ;2026-10-30;FAC-2026-0124;Encaissement Fournier Batiment SNC — FAC-2026-0124;512;3898.80;0.00
+BQ;2026-10-30;FAC-2026-0124;Encaissement Fournier Batiment SNC — FAC-2026-0124;411;0.00;3898.80
+VTE;2026-09-30;FAC-2026-0125;Vente tubes — Girard Distribution SARL (juil.-sept. 2026);411;1764.00;0.00
+VTE;2026-09-30;FAC-2026-0125;Vente produits finis — Girard Distribution SARL;701;0.00;1470.00
+VTE;2026-09-30;FAC-2026-0125;TVA collectee — FAC-2026-0125;44571;0.00;294.00
+BQ;2026-10-30;FAC-2026-0125;Encaissement Girard Distribution SARL — FAC-2026-0125;512;1764.00;0.00
+BQ;2026-10-30;FAC-2026-0125;Encaissement Girard Distribution SARL — FAC-2026-0125;411;0.00;1764.00
+VTE;2026-09-30;FAC-2026-0126;Vente tubes — Bonnet Energies SAS (juil.-sept. 2026);411;2232.00;0.00
+VTE;2026-09-30;FAC-2026-0126;Vente produits finis — Bonnet Energies SAS;701;0.00;1860.00
+VTE;2026-09-30;FAC-2026-0126;TVA collectee — FAC-2026-0126;44571;0.00;372.00
+BQ;2026-10-30;FAC-2026-0126;Encaissement Bonnet Energies SAS — FAC-2026-0126;512;2232.00;0.00
+BQ;2026-10-30;FAC-2026-0126;Encaissement Bonnet Energies SAS — FAC-2026-0126;411;0.00;2232.00
+VTE;2026-09-30;FAC-2026-0127;Vente tubes — Mercier Transports EURL (juil.-sept. 2026);411;2894.40;0.00
+VTE;2026-09-30;FAC-2026-0127;Vente produits finis — Mercier Transports EURL;701;0.00;2412.00
+VTE;2026-09-30;FAC-2026-0127;TVA collectee — FAC-2026-0127;44571;0.00;482.40
+BQ;2026-10-30;FAC-2026-0127;Encaissement Mercier Transports EURL — FAC-2026-0127;512;2894.40;0.00
+BQ;2026-10-30;FAC-2026-0127;Encaissement Mercier Transports EURL — FAC-2026-0127;411;0.00;2894.40
+VTE;2026-09-30;FAC-2026-0128;Vente tubes — Lambert Agroalimentaire SASU (juil.-sept. 2026);411;3625.20;0.00
+VTE;2026-09-30;FAC-2026-0128;Vente produits finis — Lambert Agroalimentaire SASU;701;0.00;3021.00
+VTE;2026-09-30;FAC-2026-0128;TVA collectee — FAC-2026-0128;44571;0.00;604.20
+BQ;2026-10-30;FAC-2026-0128;Encaissement Lambert Agroalimentaire SASU — FAC-2026-0128;512;3625.20;0.00
+BQ;2026-10-30;FAC-2026-0128;Encaissement Lambert Agroalimentaire SASU — FAC-2026-0128;411;0.00;3625.20
+VTE;2026-09-30;FAC-2026-0129;Vente tubes — Fontaine Imprimerie SNC (juil.-sept. 2026);411;3276.00;0.00
+VTE;2026-09-30;FAC-2026-0129;Vente produits finis — Fontaine Imprimerie SNC;701;0.00;2730.00
+VTE;2026-09-30;FAC-2026-0129;TVA collectee — FAC-2026-0129;44571;0.00;546.00
+BQ;2026-10-30;FAC-2026-0129;Encaissement Fontaine Imprimerie SNC — FAC-2026-0129;512;3276.00;0.00
+BQ;2026-10-30;FAC-2026-0129;Encaissement Fontaine Imprimerie SNC — FAC-2026-0129;411;0.00;3276.00
+VTE;2026-09-30;FAC-2026-0130;Vente tubes — Rousseau Informatique SARL (juil.-sept. 2026);411;3376.80;0.00
+VTE;2026-09-30;FAC-2026-0130;Vente produits finis — Rousseau Informatique SARL;701;0.00;2814.00
+VTE;2026-09-30;FAC-2026-0130;TVA collectee — FAC-2026-0130;44571;0.00;562.80
+BQ;2026-10-30;FAC-2026-0130;Encaissement Rousseau Informatique SARL — FAC-2026-0130;512;3376.80;0.00
+BQ;2026-10-30;FAC-2026-0130;Encaissement Rousseau Informatique SARL — FAC-2026-0130;411;0.00;3376.80
+VTE;2026-09-30;FAC-2026-0131;Vente tubes — Vincent Chimie SAS (juil.-sept. 2026);411;1191.60;0.00
+VTE;2026-09-30;FAC-2026-0131;Vente produits finis — Vincent Chimie SAS;701;0.00;993.00
+VTE;2026-09-30;FAC-2026-0131;TVA collectee — FAC-2026-0131;44571;0.00;198.60
+BQ;2026-10-30;FAC-2026-0131;Encaissement Vincent Chimie SAS — FAC-2026-0131;512;1191.60;0.00
+BQ;2026-10-30;FAC-2026-0131;Encaissement Vincent Chimie SAS — FAC-2026-0131;411;0.00;1191.60
+VTE;2026-09-30;FAC-2026-0132;Vente tubes — Muller Menuiserie EURL (juil.-sept. 2026);411;3445.20;0.00
+VTE;2026-09-30;FAC-2026-0132;Vente produits finis — Muller Menuiserie EURL;701;0.00;2871.00
+VTE;2026-09-30;FAC-2026-0132;TVA collectee — FAC-2026-0132;44571;0.00;574.20
+BQ;2026-10-30;FAC-2026-0132;Encaissement Muller Menuiserie EURL — FAC-2026-0132;512;3445.20;0.00
+BQ;2026-10-30;FAC-2026-0132;Encaissement Muller Menuiserie EURL — FAC-2026-0132;411;0.00;3445.20
+VTE;2026-09-30;FAC-2026-0133;Vente tubes — Lefebvre Plomberie SASU (juil.-sept. 2026);411;3268.80;0.00
+VTE;2026-09-30;FAC-2026-0133;Vente produits finis — Lefebvre Plomberie SASU;701;0.00;2724.00
+VTE;2026-09-30;FAC-2026-0133;TVA collectee — FAC-2026-0133;44571;0.00;544.80
+BQ;2026-10-30;FAC-2026-0133;Encaissement Lefebvre Plomberie SASU — FAC-2026-0133;512;3268.80;0.00
+BQ;2026-10-30;FAC-2026-0133;Encaissement Lefebvre Plomberie SASU — FAC-2026-0133;411;0.00;3268.80
+VTE;2026-09-30;FAC-2026-0134;Vente tubes — Garnier Metallurgie SNC (juil.-sept. 2026);411;2304.00;0.00
+VTE;2026-09-30;FAC-2026-0134;Vente produits finis — Garnier Metallurgie SNC;701;0.00;1920.00
+VTE;2026-09-30;FAC-2026-0134;TVA collectee — FAC-2026-0134;44571;0.00;384.00
+BQ;2026-10-30;FAC-2026-0134;Encaissement Garnier Metallurgie SNC — FAC-2026-0134;512;2304.00;0.00
+BQ;2026-10-30;FAC-2026-0134;Encaissement Garnier Metallurgie SNC — FAC-2026-0134;411;0.00;2304.00
+VTE;2026-09-30;FAC-2026-0135;Vente tubes — Chevalier Logistique SARL (juil.-sept. 2026);411;4446.00;0.00
+VTE;2026-09-30;FAC-2026-0135;Vente produits finis — Chevalier Logistique SARL;701;0.00;3705.00
+VTE;2026-09-30;FAC-2026-0135;TVA collectee — FAC-2026-0135;44571;0.00;741.00
+BQ;2026-10-30;FAC-2026-0135;Encaissement Chevalier Logistique SARL — FAC-2026-0135;512;4446.00;0.00
+BQ;2026-10-30;FAC-2026-0135;Encaissement Chevalier Logistique SARL — FAC-2026-0135;411;0.00;4446.00
+VTE;2026-09-30;FAC-2026-0136;Vente tubes — Caron Batiment SAS (juil.-sept. 2026);411;4039.20;0.00
+VTE;2026-09-30;FAC-2026-0136;Vente produits finis — Caron Batiment SAS;701;0.00;3366.00
+VTE;2026-09-30;FAC-2026-0136;TVA collectee — FAC-2026-0136;44571;0.00;673.20
+BQ;2026-10-30;FAC-2026-0136;Encaissement Caron Batiment SAS — FAC-2026-0136;512;4039.20;0.00
+BQ;2026-10-30;FAC-2026-0136;Encaissement Caron Batiment SAS — FAC-2026-0136;411;0.00;4039.20
+VTE;2026-09-30;FAC-2026-0137;Vente tubes — Robert Distribution EURL (juil.-sept. 2026);411;2188.80;0.00
+VTE;2026-09-30;FAC-2026-0137;Vente produits finis — Robert Distribution EURL;701;0.00;1824.00
+VTE;2026-09-30;FAC-2026-0137;TVA collectee — FAC-2026-0137;44571;0.00;364.80
+BQ;2026-10-30;FAC-2026-0137;Encaissement Robert Distribution EURL — FAC-2026-0137;512;2188.80;0.00
+BQ;2026-10-30;FAC-2026-0137;Encaissement Robert Distribution EURL — FAC-2026-0137;411;0.00;2188.80
+VTE;2026-09-30;FAC-2026-0138;Vente tubes — Masson Energies SASU (juil.-sept. 2026);411;2156.40;0.00
+VTE;2026-09-30;FAC-2026-0138;Vente produits finis — Masson Energies SASU;701;0.00;1797.00
+VTE;2026-09-30;FAC-2026-0138;TVA collectee — FAC-2026-0138;44571;0.00;359.40
+BQ;2026-10-30;FAC-2026-0138;Encaissement Masson Energies SASU — FAC-2026-0138;512;2156.40;0.00
+BQ;2026-10-30;FAC-2026-0138;Encaissement Masson Energies SASU — FAC-2026-0138;411;0.00;2156.40
+VTE;2026-09-30;FAC-2026-0139;Vente tubes — Sanchez Transports SNC (juil.-sept. 2026);411;4302.00;0.00
+VTE;2026-09-30;FAC-2026-0139;Vente produits finis — Sanchez Transports SNC;701;0.00;3585.00
+VTE;2026-09-30;FAC-2026-0139;TVA collectee — FAC-2026-0139;44571;0.00;717.00
+BQ;2026-10-30;FAC-2026-0139;Encaissement Sanchez Transports SNC — FAC-2026-0139;512;4302.00;0.00
+BQ;2026-10-30;FAC-2026-0139;Encaissement Sanchez Transports SNC — FAC-2026-0139;411;0.00;4302.00
+VTE;2026-09-30;FAC-2026-0140;Vente tubes — Rolland Agroalimentaire SARL (juil.-sept. 2026);411;3564.00;0.00
+VTE;2026-09-30;FAC-2026-0140;Vente produits finis — Rolland Agroalimentaire SARL;701;0.00;2970.00
+VTE;2026-09-30;FAC-2026-0140;TVA collectee — FAC-2026-0140;44571;0.00;594.00
+BQ;2026-10-30;FAC-2026-0140;Encaissement Rolland Agroalimentaire SARL — FAC-2026-0140;512;3564.00;0.00
+BQ;2026-10-30;FAC-2026-0140;Encaissement Rolland Agroalimentaire SARL — FAC-2026-0140;411;0.00;3564.00
+VTE;2026-09-30;FAC-2026-0141;Vente tubes — Faure Imprimerie SAS (juil.-sept. 2026);411;2599.20;0.00
+VTE;2026-09-30;FAC-2026-0141;Vente produits finis — Faure Imprimerie SAS;701;0.00;2166.00
+VTE;2026-09-30;FAC-2026-0141;TVA collectee — FAC-2026-0141;44571;0.00;433.20
+BQ;2026-10-30;FAC-2026-0141;Encaissement Faure Imprimerie SAS — FAC-2026-0141;512;2599.20;0.00
+BQ;2026-10-30;FAC-2026-0141;Encaissement Faure Imprimerie SAS — FAC-2026-0141;411;0.00;2599.20
+VTE;2026-09-30;FAC-2026-0142;Vente tubes — Blanchard Informatique EURL (juil.-sept. 2026);411;1170.00;0.00
+VTE;2026-09-30;FAC-2026-0142;Vente produits finis — Blanchard Informatique EURL;701;0.00;975.00
+VTE;2026-09-30;FAC-2026-0142;TVA collectee — FAC-2026-0142;44571;0.00;195.00
+BQ;2026-10-30;FAC-2026-0142;Encaissement Blanchard Informatique EURL — FAC-2026-0142;512;1170.00;0.00
+BQ;2026-10-30;FAC-2026-0142;Encaissement Blanchard Informatique EURL — FAC-2026-0142;411;0.00;1170.00
+VTE;2026-09-30;FAC-2026-0143;Vente tubes — Guerin Chimie SASU (juil.-sept. 2026);411;4334.40;0.00
+VTE;2026-09-30;FAC-2026-0143;Vente produits finis — Guerin Chimie SASU;701;0.00;3612.00
+VTE;2026-09-30;FAC-2026-0143;TVA collectee — FAC-2026-0143;44571;0.00;722.40
+BQ;2026-10-30;FAC-2026-0143;Encaissement Guerin Chimie SASU — FAC-2026-0143;512;4334.40;0.00
+BQ;2026-10-30;FAC-2026-0143;Encaissement Guerin Chimie SASU — FAC-2026-0143;411;0.00;4334.40
+VTE;2026-09-30;FAC-2026-0144;Vente tubes — Marchand Menuiserie SNC (juil.-sept. 2026);411;3502.80;0.00
+VTE;2026-09-30;FAC-2026-0144;Vente produits finis — Marchand Menuiserie SNC;701;0.00;2919.00
+VTE;2026-09-30;FAC-2026-0144;TVA collectee — FAC-2026-0144;44571;0.00;583.80
+BQ;2026-10-30;FAC-2026-0144;Encaissement Marchand Menuiserie SNC — FAC-2026-0144;512;3502.80;0.00
+BQ;2026-10-30;FAC-2026-0144;Encaissement Marchand Menuiserie SNC — FAC-2026-0144;411;0.00;3502.80
+VTE;2026-09-30;FAC-2026-0145;Vente tubes — Legrand Plomberie SARL (juil.-sept. 2026);411;3690.00;0.00
+VTE;2026-09-30;FAC-2026-0145;Vente produits finis — Legrand Plomberie SARL;701;0.00;3075.00
+VTE;2026-09-30;FAC-2026-0145;TVA collectee — FAC-2026-0145;44571;0.00;615.00
+BQ;2026-10-30;FAC-2026-0145;Encaissement Legrand Plomberie SARL — FAC-2026-0145;512;3690.00;0.00
+BQ;2026-10-30;FAC-2026-0145;Encaissement Legrand Plomberie SARL — FAC-2026-0145;411;0.00;3690.00
+VTE;2026-09-30;FAC-2026-0146;Vente tubes — Gauthier Metallurgie SAS (juil.-sept. 2026);411;3855.60;0.00
+VTE;2026-09-30;FAC-2026-0146;Vente produits finis — Gauthier Metallurgie SAS;701;0.00;3213.00
+VTE;2026-09-30;FAC-2026-0146;TVA collectee — FAC-2026-0146;44571;0.00;642.60
+BQ;2026-10-30;FAC-2026-0146;Encaissement Gauthier Metallurgie SAS — FAC-2026-0146;512;3855.60;0.00
+BQ;2026-10-30;FAC-2026-0146;Encaissement Gauthier Metallurgie SAS — FAC-2026-0146;411;0.00;3855.60
+VTE;2026-09-30;FAC-2026-0147;Vente tubes — Perrin Logistique EURL (juil.-sept. 2026);411;2509.20;0.00
+VTE;2026-09-30;FAC-2026-0147;Vente produits finis — Perrin Logistique EURL;701;0.00;2091.00
+VTE;2026-09-30;FAC-2026-0147;TVA collectee — FAC-2026-0147;44571;0.00;418.20
+BQ;2026-10-30;FAC-2026-0147;Encaissement Perrin Logistique EURL — FAC-2026-0147;512;2509.20;0.00
+BQ;2026-10-30;FAC-2026-0147;Encaissement Perrin Logistique EURL — FAC-2026-0147;411;0.00;2509.20
+VTE;2026-09-30;FAC-2026-0148;Vente tubes — Lecomte Batiment SASU (juil.-sept. 2026);411;3906.00;0.00
+VTE;2026-09-30;FAC-2026-0148;Vente produits finis — Lecomte Batiment SASU;701;0.00;3255.00
+VTE;2026-09-30;FAC-2026-0148;TVA collectee — FAC-2026-0148;44571;0.00;651.00
+BQ;2026-10-30;FAC-2026-0148;Encaissement Lecomte Batiment SASU — FAC-2026-0148;512;3906.00;0.00
+BQ;2026-10-30;FAC-2026-0148;Encaissement Lecomte Batiment SASU — FAC-2026-0148;411;0.00;3906.00
+VTE;2026-09-30;FAC-2026-0149;Vente tubes — Roche Distribution SNC (juil.-sept. 2026);411;3038.40;0.00
+VTE;2026-09-30;FAC-2026-0149;Vente produits finis — Roche Distribution SNC;701;0.00;2532.00
+VTE;2026-09-30;FAC-2026-0149;TVA collectee — FAC-2026-0149;44571;0.00;506.40
+BQ;2026-10-30;FAC-2026-0149;Encaissement Roche Distribution SNC — FAC-2026-0149;512;3038.40;0.00
+BQ;2026-10-30;FAC-2026-0149;Encaissement Roche Distribution SNC — FAC-2026-0149;411;0.00;3038.40
+VTE;2026-09-30;FAC-2026-0150;Vente tubes — Noel Energies SARL (juil.-sept. 2026);411;4485.60;0.00
+VTE;2026-09-30;FAC-2026-0150;Vente produits finis — Noel Energies SARL;701;0.00;3738.00
+VTE;2026-09-30;FAC-2026-0150;TVA collectee — FAC-2026-0150;44571;0.00;747.60
+BQ;2026-10-30;FAC-2026-0150;Encaissement Noel Energies SARL — FAC-2026-0150;512;4485.60;0.00
+BQ;2026-10-30;FAC-2026-0150;Encaissement Noel Energies SARL — FAC-2026-0150;411;0.00;4485.60
+VTE;2026-09-30;FAC-2026-0151;Vente tubes — Meyer Transports SAS (juil.-sept. 2026);411;3553.20;0.00
+VTE;2026-09-30;FAC-2026-0151;Vente produits finis — Meyer Transports SAS;701;0.00;2961.00
+VTE;2026-09-30;FAC-2026-0151;TVA collectee — FAC-2026-0151;44571;0.00;592.20
+BQ;2026-10-30;FAC-2026-0151;Encaissement Meyer Transports SAS — FAC-2026-0151;512;3553.20;0.00
+BQ;2026-10-30;FAC-2026-0151;Encaissement Meyer Transports SAS — FAC-2026-0151;411;0.00;3553.20
+VTE;2026-09-30;FAC-2026-0152;Vente tubes — Fischer Agroalimentaire EURL (juil.-sept. 2026);411;2736.00;0.00
+VTE;2026-09-30;FAC-2026-0152;Vente produits finis — Fischer Agroalimentaire EURL;701;0.00;2280.00
+VTE;2026-09-30;FAC-2026-0152;TVA collectee — FAC-2026-0152;44571;0.00;456.00
+BQ;2026-10-30;FAC-2026-0152;Encaissement Fischer Agroalimentaire EURL — FAC-2026-0152;512;2736.00;0.00
+BQ;2026-10-30;FAC-2026-0152;Encaissement Fischer Agroalimentaire EURL — FAC-2026-0152;411;0.00;2736.00
+VTE;2026-09-30;FAC-2026-0153;Vente tubes — Schmitt Imprimerie SASU (juil.-sept. 2026);411;3823.20;0.00
+VTE;2026-09-30;FAC-2026-0153;Vente produits finis — Schmitt Imprimerie SASU;701;0.00;3186.00
+VTE;2026-09-30;FAC-2026-0153;TVA collectee — FAC-2026-0153;44571;0.00;637.20
+BQ;2026-10-30;FAC-2026-0153;Encaissement Schmitt Imprimerie SASU — FAC-2026-0153;512;3823.20;0.00
+BQ;2026-10-30;FAC-2026-0153;Encaissement Schmitt Imprimerie SASU — FAC-2026-0153;411;0.00;3823.20
+VTE;2026-09-30;FAC-2026-0154;Vente tubes — Lemoine Informatique SNC (juil.-sept. 2026);411;4111.20;0.00
+VTE;2026-09-30;FAC-2026-0154;Vente produits finis — Lemoine Informatique SNC;701;0.00;3426.00
+VTE;2026-09-30;FAC-2026-0154;TVA collectee — FAC-2026-0154;44571;0.00;685.20
+BQ;2026-10-30;FAC-2026-0154;Encaissement Lemoine Informatique SNC — FAC-2026-0154;512;4111.20;0.00
+BQ;2026-10-30;FAC-2026-0154;Encaissement Lemoine Informatique SNC — FAC-2026-0154;411;0.00;4111.20
+VTE;2026-09-30;FAC-2026-0155;Vente tubes — Boucher Chimie SARL (juil.-sept. 2026);411;4323.60;0.00
+VTE;2026-09-30;FAC-2026-0155;Vente produits finis — Boucher Chimie SARL;701;0.00;3603.00
+VTE;2026-09-30;FAC-2026-0155;TVA collectee — FAC-2026-0155;44571;0.00;720.60
+BQ;2026-10-30;FAC-2026-0155;Encaissement Boucher Chimie SARL — FAC-2026-0155;512;4323.60;0.00
+BQ;2026-10-30;FAC-2026-0155;Encaissement Boucher Chimie SARL — FAC-2026-0155;411;0.00;4323.60
+VTE;2026-09-30;FAC-2026-0156;Vente tubes — Renard Menuiserie SAS (juil.-sept. 2026);411;3423.60;0.00
+VTE;2026-09-30;FAC-2026-0156;Vente produits finis — Renard Menuiserie SAS;701;0.00;2853.00
+VTE;2026-09-30;FAC-2026-0156;TVA collectee — FAC-2026-0156;44571;0.00;570.60
+BQ;2026-10-30;FAC-2026-0156;Encaissement Renard Menuiserie SAS — FAC-2026-0156;512;3423.60;0.00
+BQ;2026-10-30;FAC-2026-0156;Encaissement Renard Menuiserie SAS — FAC-2026-0156;411;0.00;3423.60
+VTE;2026-09-30;FAC-2026-0157;Vente tubes — Marchal Plomberie EURL (juil.-sept. 2026);411;1436.40;0.00
+VTE;2026-09-30;FAC-2026-0157;Vente produits finis — Marchal Plomberie EURL;701;0.00;1197.00
+VTE;2026-09-30;FAC-2026-0157;TVA collectee — FAC-2026-0157;44571;0.00;239.40
+BQ;2026-10-30;FAC-2026-0157;Encaissement Marchal Plomberie EURL — FAC-2026-0157;512;1436.40;0.00
+BQ;2026-10-30;FAC-2026-0157;Encaissement Marchal Plomberie EURL — FAC-2026-0157;411;0.00;1436.40
+VTE;2026-09-30;FAC-2026-0158;Vente tubes — Dubois Metallurgie SASU (juil.-sept. 2026);411;1692.00;0.00
+VTE;2026-09-30;FAC-2026-0158;Vente produits finis — Dubois Metallurgie SASU;701;0.00;1410.00
+VTE;2026-09-30;FAC-2026-0158;TVA collectee — FAC-2026-0158;44571;0.00;282.00
+BQ;2026-10-30;FAC-2026-0158;Encaissement Dubois Metallurgie SASU — FAC-2026-0158;512;1692.00;0.00
+BQ;2026-10-30;FAC-2026-0158;Encaissement Dubois Metallurgie SASU — FAC-2026-0158;411;0.00;1692.00
+VTE;2026-09-30;FAC-2026-0159;Vente tubes — Vidal Logistique SNC (juil.-sept. 2026);411;1447.20;0.00
+VTE;2026-09-30;FAC-2026-0159;Vente produits finis — Vidal Logistique SNC;701;0.00;1206.00
+VTE;2026-09-30;FAC-2026-0159;TVA collectee — FAC-2026-0159;44571;0.00;241.20
+BQ;2026-10-30;FAC-2026-0159;Encaissement Vidal Logistique SNC — FAC-2026-0159;512;1447.20;0.00
+BQ;2026-10-30;FAC-2026-0159;Encaissement Vidal Logistique SNC — FAC-2026-0159;411;0.00;1447.20
+VTE;2026-10-20;FAC-2026-0160;Vente tubes — Morel Logistique SASU (October 2026);411;1248.00;0.00
+VTE;2026-10-20;FAC-2026-0160;Vente produits finis — Morel Logistique SASU;701;0.00;1040.00
+VTE;2026-10-20;FAC-2026-0160;TVA collectee — FAC-2026-0160;44571;0.00;208.00
+BQ;2026-11-19;FAC-2026-0160;Encaissement Morel Logistique SASU — FAC-2026-0160;512;1248.00;0.00
+BQ;2026-11-19;FAC-2026-0160;Encaissement Morel Logistique SASU — FAC-2026-0160;411;0.00;1248.00
+VTE;2026-12-31;FAC-2026-0161;Vente tubes — Martin Metallurgie SARL (oct.-déc. 2026);411;1130.40;0.00
+VTE;2026-12-31;FAC-2026-0161;Vente produits finis — Martin Metallurgie SARL;701;0.00;942.00
+VTE;2026-12-31;FAC-2026-0161;TVA collectee — FAC-2026-0161;44571;0.00;188.40
+VTE;2026-12-31;FAC-2026-0162;Vente tubes — Dupont Logistique SAS (oct.-déc. 2026);411;2034.00;0.00
+VTE;2026-12-31;FAC-2026-0162;Vente produits finis — Dupont Logistique SAS;701;0.00;1695.00
+VTE;2026-12-31;FAC-2026-0162;TVA collectee — FAC-2026-0162;44571;0.00;339.00
+VTE;2026-12-31;FAC-2026-0163;Vente tubes — Bernard Batiment EURL (oct.-déc. 2026);411;997.20;0.00
+VTE;2026-12-31;FAC-2026-0163;Vente produits finis — Bernard Batiment EURL;701;0.00;831.00
+VTE;2026-12-31;FAC-2026-0163;TVA collectee — FAC-2026-0163;44571;0.00;166.20
+VTE;2026-12-31;FAC-2026-0164;Vente tubes — Petit Distribution SASU (oct.-déc. 2026);411;4122.00;0.00
+VTE;2026-12-31;FAC-2026-0164;Vente produits finis — Petit Distribution SASU;701;0.00;3435.00
+VTE;2026-12-31;FAC-2026-0164;TVA collectee — FAC-2026-0164;44571;0.00;687.00
+VTE;2026-12-31;FAC-2026-0165;Vente tubes — Durand Energies SNC (oct.-déc. 2026);411;4334.40;0.00
+VTE;2026-12-31;FAC-2026-0165;Vente produits finis — Durand Energies SNC;701;0.00;3612.00
+VTE;2026-12-31;FAC-2026-0165;TVA collectee — FAC-2026-0165;44571;0.00;722.40
+VTE;2026-12-31;FAC-2026-0166;Vente tubes — Leroy Transports SARL (oct.-déc. 2026);411;2340.00;0.00
+VTE;2026-12-31;FAC-2026-0166;Vente produits finis — Leroy Transports SARL;701;0.00;1950.00
+VTE;2026-12-31;FAC-2026-0166;TVA collectee — FAC-2026-0166;44571;0.00;390.00
+VTE;2026-12-31;FAC-2026-0167;Vente tubes — Moreau Agroalimentaire SAS (oct.-déc. 2026);411;4165.20;0.00
+VTE;2026-12-31;FAC-2026-0167;Vente produits finis — Moreau Agroalimentaire SAS;701;0.00;3471.00
+VTE;2026-12-31;FAC-2026-0167;TVA collectee — FAC-2026-0167;44571;0.00;694.20
+VTE;2026-12-31;FAC-2026-0168;Vente tubes — Simon Imprimerie EURL (oct.-déc. 2026);411;1605.60;0.00
+VTE;2026-12-31;FAC-2026-0168;Vente produits finis — Simon Imprimerie EURL;701;0.00;1338.00
+VTE;2026-12-31;FAC-2026-0168;TVA collectee — FAC-2026-0168;44571;0.00;267.60
+VTE;2026-12-31;FAC-2026-0169;Vente tubes — Laurent Informatique SASU (oct.-déc. 2026);411;2800.80;0.00
+VTE;2026-12-31;FAC-2026-0169;Vente produits finis — Laurent Informatique SASU;701;0.00;2334.00
+VTE;2026-12-31;FAC-2026-0169;TVA collectee — FAC-2026-0169;44571;0.00;466.80
+VTE;2026-12-31;FAC-2026-0170;Vente tubes — Lefevre Chimie SNC (oct.-déc. 2026);411;1101.60;0.00
+VTE;2026-12-31;FAC-2026-0170;Vente produits finis — Lefevre Chimie SNC;701;0.00;918.00
+VTE;2026-12-31;FAC-2026-0170;TVA collectee — FAC-2026-0170;44571;0.00;183.60
+VTE;2026-12-31;FAC-2026-0171;Vente tubes — Roux Menuiserie SARL (oct.-déc. 2026);411;1965.60;0.00
+VTE;2026-12-31;FAC-2026-0171;Vente produits finis — Roux Menuiserie SARL;701;0.00;1638.00
+VTE;2026-12-31;FAC-2026-0171;TVA collectee — FAC-2026-0171;44571;0.00;327.60
+VTE;2026-12-31;FAC-2026-0172;Vente tubes — David Plomberie SAS (oct.-déc. 2026);411;1465.20;0.00
+VTE;2026-12-31;FAC-2026-0172;Vente produits finis — David Plomberie SAS;701;0.00;1221.00
+VTE;2026-12-31;FAC-2026-0172;TVA collectee — FAC-2026-0172;44571;0.00;244.20
+VTE;2026-12-31;FAC-2026-0173;Vente tubes — Bertrand Metallurgie EURL (oct.-déc. 2026);411;1918.80;0.00
+VTE;2026-12-31;FAC-2026-0173;Vente produits finis — Bertrand Metallurgie EURL;701;0.00;1599.00
+VTE;2026-12-31;FAC-2026-0173;TVA collectee — FAC-2026-0173;44571;0.00;319.80
+VTE;2026-12-31;FAC-2026-0174;Vente tubes — Morel Logistique SASU (oct.-déc. 2026);411;3909.60;0.00
+VTE;2026-12-31;FAC-2026-0174;Vente produits finis — Morel Logistique SASU;701;0.00;3258.00
+VTE;2026-12-31;FAC-2026-0174;TVA collectee — FAC-2026-0174;44571;0.00;651.60
+VTE;2026-12-31;FAC-2026-0175;Vente tubes — Fournier Batiment SNC (oct.-déc. 2026);411;3898.80;0.00
+VTE;2026-12-31;FAC-2026-0175;Vente produits finis — Fournier Batiment SNC;701;0.00;3249.00
+VTE;2026-12-31;FAC-2026-0175;TVA collectee — FAC-2026-0175;44571;0.00;649.80
+VTE;2026-12-31;FAC-2026-0176;Vente tubes — Girard Distribution SARL (oct.-déc. 2026);411;1764.00;0.00
+VTE;2026-12-31;FAC-2026-0176;Vente produits finis — Girard Distribution SARL;701;0.00;1470.00
+VTE;2026-12-31;FAC-2026-0176;TVA collectee — FAC-2026-0176;44571;0.00;294.00
+VTE;2026-12-31;FAC-2026-0177;Vente tubes — Bonnet Energies SAS (oct.-déc. 2026);411;2232.00;0.00
+VTE;2026-12-31;FAC-2026-0177;Vente produits finis — Bonnet Energies SAS;701;0.00;1860.00
+VTE;2026-12-31;FAC-2026-0177;TVA collectee — FAC-2026-0177;44571;0.00;372.00
+VTE;2026-12-31;FAC-2026-0178;Vente tubes — Mercier Transports EURL (oct.-déc. 2026);411;2894.40;0.00
+VTE;2026-12-31;FAC-2026-0178;Vente produits finis — Mercier Transports EURL;701;0.00;2412.00
+VTE;2026-12-31;FAC-2026-0178;TVA collectee — FAC-2026-0178;44571;0.00;482.40
+VTE;2026-12-31;FAC-2026-0179;Vente tubes — Lambert Agroalimentaire SASU (oct.-déc. 2026);411;3625.20;0.00
+VTE;2026-12-31;FAC-2026-0179;Vente produits finis — Lambert Agroalimentaire SASU;701;0.00;3021.00
+VTE;2026-12-31;FAC-2026-0179;TVA collectee — FAC-2026-0179;44571;0.00;604.20
+VTE;2026-12-31;FAC-2026-0180;Vente tubes — Fontaine Imprimerie SNC (oct.-déc. 2026);411;3276.00;0.00
+VTE;2026-12-31;FAC-2026-0180;Vente produits finis — Fontaine Imprimerie SNC;701;0.00;2730.00
+VTE;2026-12-31;FAC-2026-0180;TVA collectee — FAC-2026-0180;44571;0.00;546.00
+VTE;2026-12-31;FAC-2026-0181;Vente tubes — Rousseau Informatique SARL (oct.-déc. 2026);411;3376.80;0.00
+VTE;2026-12-31;FAC-2026-0181;Vente produits finis — Rousseau Informatique SARL;701;0.00;2814.00
+VTE;2026-12-31;FAC-2026-0181;TVA collectee — FAC-2026-0181;44571;0.00;562.80
+VTE;2026-12-31;FAC-2026-0182;Vente tubes — Vincent Chimie SAS (oct.-déc. 2026);411;1191.60;0.00
+VTE;2026-12-31;FAC-2026-0182;Vente produits finis — Vincent Chimie SAS;701;0.00;993.00
+VTE;2026-12-31;FAC-2026-0182;TVA collectee — FAC-2026-0182;44571;0.00;198.60
+VTE;2026-12-31;FAC-2026-0183;Vente tubes — Muller Menuiserie EURL (oct.-déc. 2026);411;3445.20;0.00
+VTE;2026-12-31;FAC-2026-0183;Vente produits finis — Muller Menuiserie EURL;701;0.00;2871.00
+VTE;2026-12-31;FAC-2026-0183;TVA collectee — FAC-2026-0183;44571;0.00;574.20
+VTE;2026-12-31;FAC-2026-0184;Vente tubes — Lefebvre Plomberie SASU (oct.-déc. 2026);411;3268.80;0.00
+VTE;2026-12-31;FAC-2026-0184;Vente produits finis — Lefebvre Plomberie SASU;701;0.00;2724.00
+VTE;2026-12-31;FAC-2026-0184;TVA collectee — FAC-2026-0184;44571;0.00;544.80
+VTE;2026-12-31;FAC-2026-0185;Vente tubes — Garnier Metallurgie SNC (oct.-déc. 2026);411;2304.00;0.00
+VTE;2026-12-31;FAC-2026-0185;Vente produits finis — Garnier Metallurgie SNC;701;0.00;1920.00
+VTE;2026-12-31;FAC-2026-0185;TVA collectee — FAC-2026-0185;44571;0.00;384.00
+VTE;2026-12-31;FAC-2026-0186;Vente tubes — Chevalier Logistique SARL (oct.-déc. 2026);411;4446.00;0.00
+VTE;2026-12-31;FAC-2026-0186;Vente produits finis — Chevalier Logistique SARL;701;0.00;3705.00
+VTE;2026-12-31;FAC-2026-0186;TVA collectee — FAC-2026-0186;44571;0.00;741.00
+VTE;2026-12-31;FAC-2026-0187;Vente tubes — Caron Batiment SAS (oct.-déc. 2026);411;4039.20;0.00
+VTE;2026-12-31;FAC-2026-0187;Vente produits finis — Caron Batiment SAS;701;0.00;3366.00
+VTE;2026-12-31;FAC-2026-0187;TVA collectee — FAC-2026-0187;44571;0.00;673.20
+VTE;2026-12-31;FAC-2026-0188;Vente tubes — Robert Distribution EURL (oct.-déc. 2026);411;2188.80;0.00
+VTE;2026-12-31;FAC-2026-0188;Vente produits finis — Robert Distribution EURL;701;0.00;1824.00
+VTE;2026-12-31;FAC-2026-0188;TVA collectee — FAC-2026-0188;44571;0.00;364.80
+VTE;2026-12-31;FAC-2026-0189;Vente tubes — Masson Energies SASU (oct.-déc. 2026);411;2156.40;0.00
+VTE;2026-12-31;FAC-2026-0189;Vente produits finis — Masson Energies SASU;701;0.00;1797.00
+VTE;2026-12-31;FAC-2026-0189;TVA collectee — FAC-2026-0189;44571;0.00;359.40
+VTE;2026-12-31;FAC-2026-0190;Vente tubes — Sanchez Transports SNC (oct.-déc. 2026);411;4302.00;0.00
+VTE;2026-12-31;FAC-2026-0190;Vente produits finis — Sanchez Transports SNC;701;0.00;3585.00
+VTE;2026-12-31;FAC-2026-0190;TVA collectee — FAC-2026-0190;44571;0.00;717.00
+VTE;2026-12-31;FAC-2026-0191;Vente tubes — Rolland Agroalimentaire SARL (oct.-déc. 2026);411;3564.00;0.00
+VTE;2026-12-31;FAC-2026-0191;Vente produits finis — Rolland Agroalimentaire SARL;701;0.00;2970.00
+VTE;2026-12-31;FAC-2026-0191;TVA collectee — FAC-2026-0191;44571;0.00;594.00
+VTE;2026-12-31;FAC-2026-0192;Vente tubes — Faure Imprimerie SAS (oct.-déc. 2026);411;2599.20;0.00
+VTE;2026-12-31;FAC-2026-0192;Vente produits finis — Faure Imprimerie SAS;701;0.00;2166.00
+VTE;2026-12-31;FAC-2026-0192;TVA collectee — FAC-2026-0192;44571;0.00;433.20
+VTE;2026-12-31;FAC-2026-0193;Vente tubes — Blanchard Informatique EURL (oct.-déc. 2026);411;1170.00;0.00
+VTE;2026-12-31;FAC-2026-0193;Vente produits finis — Blanchard Informatique EURL;701;0.00;975.00
+VTE;2026-12-31;FAC-2026-0193;TVA collectee — FAC-2026-0193;44571;0.00;195.00
+VTE;2026-12-31;FAC-2026-0194;Vente tubes — Guerin Chimie SASU (oct.-déc. 2026);411;4334.40;0.00
+VTE;2026-12-31;FAC-2026-0194;Vente produits finis — Guerin Chimie SASU;701;0.00;3612.00
+VTE;2026-12-31;FAC-2026-0194;TVA collectee — FAC-2026-0194;44571;0.00;722.40
+VTE;2026-12-31;FAC-2026-0195;Vente tubes — Marchand Menuiserie SNC (oct.-déc. 2026);411;3502.80;0.00
+VTE;2026-12-31;FAC-2026-0195;Vente produits finis — Marchand Menuiserie SNC;701;0.00;2919.00
+VTE;2026-12-31;FAC-2026-0195;TVA collectee — FAC-2026-0195;44571;0.00;583.80
+VTE;2026-12-31;FAC-2026-0196;Vente tubes — Legrand Plomberie SARL (oct.-déc. 2026);411;3690.00;0.00
+VTE;2026-12-31;FAC-2026-0196;Vente produits finis — Legrand Plomberie SARL;701;0.00;3075.00
+VTE;2026-12-31;FAC-2026-0196;TVA collectee — FAC-2026-0196;44571;0.00;615.00
+VTE;2026-12-31;FAC-2026-0197;Vente tubes — Gauthier Metallurgie SAS (oct.-déc. 2026);411;3855.60;0.00
+VTE;2026-12-31;FAC-2026-0197;Vente produits finis — Gauthier Metallurgie SAS;701;0.00;3213.00
+VTE;2026-12-31;FAC-2026-0197;TVA collectee — FAC-2026-0197;44571;0.00;642.60
+VTE;2026-12-31;FAC-2026-0198;Vente tubes — Perrin Logistique EURL (oct.-déc. 2026);411;2509.20;0.00
+VTE;2026-12-31;FAC-2026-0198;Vente produits finis — Perrin Logistique EURL;701;0.00;2091.00
+VTE;2026-12-31;FAC-2026-0198;TVA collectee — FAC-2026-0198;44571;0.00;418.20
+VTE;2026-12-31;FAC-2026-0199;Vente tubes — Lecomte Batiment SASU (oct.-déc. 2026);411;3906.00;0.00
+VTE;2026-12-31;FAC-2026-0199;Vente produits finis — Lecomte Batiment SASU;701;0.00;3255.00
+VTE;2026-12-31;FAC-2026-0199;TVA collectee — FAC-2026-0199;44571;0.00;651.00
+VTE;2026-12-31;FAC-2026-0200;Vente tubes — Roche Distribution SNC (oct.-déc. 2026);411;3038.40;0.00
+VTE;2026-12-31;FAC-2026-0200;Vente produits finis — Roche Distribution SNC;701;0.00;2532.00
+VTE;2026-12-31;FAC-2026-0200;TVA collectee — FAC-2026-0200;44571;0.00;506.40
+VTE;2026-12-31;FAC-2026-0201;Vente tubes — Noel Energies SARL (oct.-déc. 2026);411;4485.60;0.00
+VTE;2026-12-31;FAC-2026-0201;Vente produits finis — Noel Energies SARL;701;0.00;3738.00
+VTE;2026-12-31;FAC-2026-0201;TVA collectee — FAC-2026-0201;44571;0.00;747.60
+VTE;2026-12-31;FAC-2026-0202;Vente tubes — Meyer Transports SAS (oct.-déc. 2026);411;3553.20;0.00
+VTE;2026-12-31;FAC-2026-0202;Vente produits finis — Meyer Transports SAS;701;0.00;2961.00
+VTE;2026-12-31;FAC-2026-0202;TVA collectee — FAC-2026-0202;44571;0.00;592.20
+VTE;2026-12-31;FAC-2026-0203;Vente tubes — Fischer Agroalimentaire EURL (oct.-déc. 2026);411;2736.00;0.00
+VTE;2026-12-31;FAC-2026-0203;Vente produits finis — Fischer Agroalimentaire EURL;701;0.00;2280.00
+VTE;2026-12-31;FAC-2026-0203;TVA collectee — FAC-2026-0203;44571;0.00;456.00
+VTE;2026-12-31;FAC-2026-0204;Vente tubes — Schmitt Imprimerie SASU (oct.-déc. 2026);411;3823.20;0.00
+VTE;2026-12-31;FAC-2026-0204;Vente produits finis — Schmitt Imprimerie SASU;701;0.00;3186.00
+VTE;2026-12-31;FAC-2026-0204;TVA collectee — FAC-2026-0204;44571;0.00;637.20
+VTE;2026-12-31;FAC-2026-0205;Vente tubes — Lemoine Informatique SNC (oct.-déc. 2026);411;4111.20;0.00
+VTE;2026-12-31;FAC-2026-0205;Vente produits finis — Lemoine Informatique SNC;701;0.00;3426.00
+VTE;2026-12-31;FAC-2026-0205;TVA collectee — FAC-2026-0205;44571;0.00;685.20
+VTE;2026-12-31;FAC-2026-0206;Vente tubes — Boucher Chimie SARL (oct.-déc. 2026);411;4323.60;0.00
+VTE;2026-12-31;FAC-2026-0206;Vente produits finis — Boucher Chimie SARL;701;0.00;3603.00
+VTE;2026-12-31;FAC-2026-0206;TVA collectee — FAC-2026-0206;44571;0.00;720.60
+VTE;2026-12-31;FAC-2026-0207;Vente tubes — Renard Menuiserie SAS (oct.-déc. 2026);411;3423.60;0.00
+VTE;2026-12-31;FAC-2026-0207;Vente produits finis — Renard Menuiserie SAS;701;0.00;2853.00
+VTE;2026-12-31;FAC-2026-0207;TVA collectee — FAC-2026-0207;44571;0.00;570.60
+VTE;2026-12-31;FAC-2026-0208;Vente tubes — Marchal Plomberie EURL (oct.-déc. 2026);411;1436.40;0.00
+VTE;2026-12-31;FAC-2026-0208;Vente produits finis — Marchal Plomberie EURL;701;0.00;1197.00
+VTE;2026-12-31;FAC-2026-0208;TVA collectee — FAC-2026-0208;44571;0.00;239.40
+VTE;2026-12-31;FAC-2026-0209;Vente tubes — Dubois Metallurgie SASU (oct.-déc. 2026);411;1692.00;0.00
+VTE;2026-12-31;FAC-2026-0209;Vente produits finis — Dubois Metallurgie SASU;701;0.00;1410.00
+VTE;2026-12-31;FAC-2026-0209;TVA collectee — FAC-2026-0209;44571;0.00;282.00
+VTE;2026-12-31;FAC-2026-0210;Vente tubes — Vidal Logistique SNC (oct.-déc. 2026);411;1442.40;0.00
+VTE;2026-12-31;FAC-2026-0210;Vente produits finis — Vidal Logistique SNC;701;0.00;1202.00
+VTE;2026-12-31;FAC-2026-0210;TVA collectee — FAC-2026-0210;44571;0.00;240.40
+ACH;2026-01-20;ACH-2026-0001;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-01);6064;262.30;0.00
+ACH;2026-01-20;ACH-2026-0001;TVA deductible — ACH-2026-0001;44566;52.46;0.00
+ACH;2026-01-20;ACH-2026-0001;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;314.76
+BQ;2026-03-06;ACH-2026-0001;Paiement Fournitures Bureau Plus SARL — ACH-2026-0001;401;314.76;0.00
+BQ;2026-03-06;ACH-2026-0001;Paiement Fournitures Bureau Plus SARL — ACH-2026-0001;512;0.00;314.76
+ACH;2026-01-21;ACH-2026-0002;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-01);616;339.35;0.00
+ACH;2026-01-21;ACH-2026-0002;TVA deductible — ACH-2026-0002;44566;67.87;0.00
+ACH;2026-01-21;ACH-2026-0002;Fournisseur — AXA Assurance Entreprises;401;0.00;407.22
+BQ;2026-02-20;ACH-2026-0002;Paiement AXA Assurance Entreprises — ACH-2026-0002;401;407.22;0.00
+BQ;2026-02-20;ACH-2026-0002;Paiement AXA Assurance Entreprises — ACH-2026-0002;512;0.00;407.22
+ACH;2026-01-24;ACH-2026-0003;Transport et livraisons clients — Transports Geodis SA (2026-01);6241;647.92;0.00
+ACH;2026-01-24;ACH-2026-0003;TVA deductible — ACH-2026-0003;44566;129.58;0.00
+ACH;2026-01-24;ACH-2026-0003;Fournisseur — Transports Geodis SA;401;0.00;777.50
+BQ;2026-03-10;ACH-2026-0003;Paiement Transports Geodis SA — ACH-2026-0003;401;777.50;0.00
+BQ;2026-03-10;ACH-2026-0003;Paiement Transports Geodis SA — ACH-2026-0003;512;0.00;777.50
+ACH;2026-01-25;ACH-2026-0004;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-01);6155;918.21;0.00
+ACH;2026-01-25;ACH-2026-0004;TVA deductible — ACH-2026-0004;44566;183.64;0.00
+ACH;2026-01-25;ACH-2026-0004;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1101.85
+BQ;2026-03-11;ACH-2026-0004;Paiement Maintenance Industrielle Service SARL — ACH-2026-0004;401;1101.85;0.00
+BQ;2026-03-11;ACH-2026-0004;Paiement Maintenance Industrielle Service SARL — ACH-2026-0004;512;0.00;1101.85
+ACH;2026-01-25;ACH-2026-0005;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-01);6226;507.33;0.00
+ACH;2026-01-25;ACH-2026-0005;TVA deductible — ACH-2026-0005;44566;101.47;0.00
+ACH;2026-01-25;ACH-2026-0005;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;608.80
+BQ;2026-02-24;ACH-2026-0005;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0005;401;608.80;0.00
+BQ;2026-02-24;ACH-2026-0005;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0005;512;0.00;608.80
+ACH;2026-01-25;ACH-2026-0006;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-01);626;241.44;0.00
+ACH;2026-01-25;ACH-2026-0006;TVA deductible — ACH-2026-0006;44566;48.29;0.00
+ACH;2026-01-25;ACH-2026-0006;Fournisseur — Orange Business SAS;401;0.00;289.73
+BQ;2026-02-24;ACH-2026-0006;Paiement Orange Business SAS — ACH-2026-0006;401;289.73;0.00
+BQ;2026-02-24;ACH-2026-0006;Paiement Orange Business SAS — ACH-2026-0006;512;0.00;289.73
+ACH;2026-01-27;ACH-2026-0007;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-01);601;5561.85;0.00
+ACH;2026-01-27;ACH-2026-0007;TVA deductible — ACH-2026-0007;44566;1112.37;0.00
+ACH;2026-01-27;ACH-2026-0007;Fournisseur — Aciers du Nord SAS;401;0.00;6674.22
+BQ;2026-03-13;ACH-2026-0007;Paiement Aciers du Nord SAS — ACH-2026-0007;401;6674.22;0.00
+BQ;2026-03-13;ACH-2026-0007;Paiement Aciers du Nord SAS — ACH-2026-0007;512;0.00;6674.22
+ACH;2026-01-27;ACH-2026-0008;Cartons, films et palettes — Emballages Express SARL (2026-01);602;1171.63;0.00
+ACH;2026-01-27;ACH-2026-0008;TVA deductible — ACH-2026-0008;44566;234.33;0.00
+ACH;2026-01-27;ACH-2026-0008;Fournisseur — Emballages Express SARL;401;0.00;1405.96
+BQ;2026-03-13;ACH-2026-0008;Paiement Emballages Express SARL — ACH-2026-0008;401;1405.96;0.00
+BQ;2026-03-13;ACH-2026-0008;Paiement Emballages Express SARL — ACH-2026-0008;512;0.00;1405.96
+ACH;2026-01-27;ACH-2026-0009;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-01);6061;929.78;0.00
+ACH;2026-01-27;ACH-2026-0009;TVA deductible — ACH-2026-0009;44566;185.96;0.00
+ACH;2026-01-27;ACH-2026-0009;Fournisseur — EDF Energie Entreprises;401;0.00;1115.74
+BQ;2026-02-26;ACH-2026-0009;Paiement EDF Energie Entreprises — ACH-2026-0009;401;1115.74;0.00
+BQ;2026-02-26;ACH-2026-0009;Paiement EDF Energie Entreprises — ACH-2026-0009;512;0.00;1115.74
+ACH;2026-01-28;ACH-2026-0010;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-01);6132;3381.66;0.00
+ACH;2026-01-28;ACH-2026-0010;TVA deductible — ACH-2026-0010;44566;676.33;0.00
+ACH;2026-01-28;ACH-2026-0010;Fournisseur — SCI Les Forgerons;401;0.00;4057.99
+BQ;2026-02-27;ACH-2026-0010;Paiement SCI Les Forgerons — ACH-2026-0010;401;4057.99;0.00
+BQ;2026-02-27;ACH-2026-0010;Paiement SCI Les Forgerons — ACH-2026-0010;512;0.00;4057.99
+ACH;2026-02-22;ACH-2026-0011;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-02);6061;976.26;0.00
+ACH;2026-02-22;ACH-2026-0011;TVA deductible — ACH-2026-0011;44566;195.25;0.00
+ACH;2026-02-22;ACH-2026-0011;Fournisseur — EDF Energie Entreprises;401;0.00;1171.51
+BQ;2026-03-24;ACH-2026-0011;Paiement EDF Energie Entreprises — ACH-2026-0011;401;1171.51;0.00
+BQ;2026-03-24;ACH-2026-0011;Paiement EDF Energie Entreprises — ACH-2026-0011;512;0.00;1171.51
+ACH;2026-02-22;ACH-2026-0012;Transport et livraisons clients — Transports Geodis SA (2026-02);6241;644.76;0.00
+ACH;2026-02-22;ACH-2026-0012;TVA deductible — ACH-2026-0012;44566;128.95;0.00
+ACH;2026-02-22;ACH-2026-0012;Fournisseur — Transports Geodis SA;401;0.00;773.71
+BQ;2026-04-08;ACH-2026-0012;Paiement Transports Geodis SA — ACH-2026-0012;401;773.71;0.00
+BQ;2026-04-08;ACH-2026-0012;Paiement Transports Geodis SA — ACH-2026-0012;512;0.00;773.71
+ACH;2026-02-23;ACH-2026-0013;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-02);6064;244.26;0.00
+ACH;2026-02-23;ACH-2026-0013;TVA deductible — ACH-2026-0013;44566;48.85;0.00
+ACH;2026-02-23;ACH-2026-0013;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;293.11
+BQ;2026-04-09;ACH-2026-0013;Paiement Fournitures Bureau Plus SARL — ACH-2026-0013;401;293.11;0.00
+BQ;2026-04-09;ACH-2026-0013;Paiement Fournitures Bureau Plus SARL — ACH-2026-0013;512;0.00;293.11
+ACH;2026-02-25;ACH-2026-0014;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-02);6132;3480.00;0.00
+ACH;2026-02-25;ACH-2026-0014;TVA deductible — ACH-2026-0014;44566;696.00;0.00
+ACH;2026-02-25;ACH-2026-0014;Fournisseur — SCI Les Forgerons;401;0.00;4176.00
+BQ;2026-03-27;ACH-2026-0014;Paiement SCI Les Forgerons — ACH-2026-0014;401;4176.00;0.00
+BQ;2026-03-27;ACH-2026-0014;Paiement SCI Les Forgerons — ACH-2026-0014;512;0.00;4176.00
+ACH;2026-02-25;ACH-2026-0015;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-02);6155;867.77;0.00
+ACH;2026-02-25;ACH-2026-0015;TVA deductible — ACH-2026-0015;44566;173.55;0.00
+ACH;2026-02-25;ACH-2026-0015;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1041.32
+BQ;2026-04-11;ACH-2026-0015;Paiement Maintenance Industrielle Service SARL — ACH-2026-0015;401;1041.32;0.00
+BQ;2026-04-11;ACH-2026-0015;Paiement Maintenance Industrielle Service SARL — ACH-2026-0015;512;0.00;1041.32
+ACH;2026-02-25;ACH-2026-0016;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-02);6226;496.84;0.00
+ACH;2026-02-25;ACH-2026-0016;TVA deductible — ACH-2026-0016;44566;99.37;0.00
+ACH;2026-02-25;ACH-2026-0016;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;596.21
+BQ;2026-03-27;ACH-2026-0016;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0016;401;596.21;0.00
+BQ;2026-03-27;ACH-2026-0016;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0016;512;0.00;596.21
+ACH;2026-02-25;ACH-2026-0017;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-02);626;252.68;0.00
+ACH;2026-02-25;ACH-2026-0017;TVA deductible — ACH-2026-0017;44566;50.54;0.00
+ACH;2026-02-25;ACH-2026-0017;Fournisseur — Orange Business SAS;401;0.00;303.22
+BQ;2026-03-27;ACH-2026-0017;Paiement Orange Business SAS — ACH-2026-0017;401;303.22;0.00
+BQ;2026-03-27;ACH-2026-0017;Paiement Orange Business SAS — ACH-2026-0017;512;0.00;303.22
+ACH;2026-02-26;ACH-2026-0018;Cartons, films et palettes — Emballages Express SARL (2026-02);602;1142.91;0.00
+ACH;2026-02-26;ACH-2026-0018;TVA deductible — ACH-2026-0018;44566;228.58;0.00
+ACH;2026-02-26;ACH-2026-0018;Fournisseur — Emballages Express SARL;401;0.00;1371.49
+BQ;2026-04-12;ACH-2026-0018;Paiement Emballages Express SARL — ACH-2026-0018;401;1371.49;0.00
+BQ;2026-04-12;ACH-2026-0018;Paiement Emballages Express SARL — ACH-2026-0018;512;0.00;1371.49
+ACH;2026-02-26;ACH-2026-0019;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-02);616;337.03;0.00
+ACH;2026-02-26;ACH-2026-0019;TVA deductible — ACH-2026-0019;44566;67.41;0.00
+ACH;2026-02-26;ACH-2026-0019;Fournisseur — AXA Assurance Entreprises;401;0.00;404.44
+BQ;2026-03-28;ACH-2026-0019;Paiement AXA Assurance Entreprises — ACH-2026-0019;401;404.44;0.00
+BQ;2026-03-28;ACH-2026-0019;Paiement AXA Assurance Entreprises — ACH-2026-0019;512;0.00;404.44
+ACH;2026-02-27;ACH-2026-0020;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-02);601;5524.84;0.00
+ACH;2026-02-27;ACH-2026-0020;TVA deductible — ACH-2026-0020;44566;1104.97;0.00
+ACH;2026-02-27;ACH-2026-0020;Fournisseur — Aciers du Nord SAS;401;0.00;6629.81
+BQ;2026-04-13;ACH-2026-0020;Paiement Aciers du Nord SAS — ACH-2026-0020;401;6629.81;0.00
+BQ;2026-04-13;ACH-2026-0020;Paiement Aciers du Nord SAS — ACH-2026-0020;512;0.00;6629.81
+ACH;2026-03-20;ACH-2026-0021;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-03);6155;865.08;0.00
+ACH;2026-03-20;ACH-2026-0021;TVA deductible — ACH-2026-0021;44566;173.02;0.00
+ACH;2026-03-20;ACH-2026-0021;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1038.10
+BQ;2026-05-04;ACH-2026-0021;Paiement Maintenance Industrielle Service SARL — ACH-2026-0021;401;1038.10;0.00
+BQ;2026-05-04;ACH-2026-0021;Paiement Maintenance Industrielle Service SARL — ACH-2026-0021;512;0.00;1038.10
+ACH;2026-03-23;ACH-2026-0022;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-03);6061;913.35;0.00
+ACH;2026-03-23;ACH-2026-0022;TVA deductible — ACH-2026-0022;44566;182.67;0.00
+ACH;2026-03-23;ACH-2026-0022;Fournisseur — EDF Energie Entreprises;401;0.00;1096.02
+BQ;2026-04-22;ACH-2026-0022;Paiement EDF Energie Entreprises — ACH-2026-0022;401;1096.02;0.00
+BQ;2026-04-22;ACH-2026-0022;Paiement EDF Energie Entreprises — ACH-2026-0022;512;0.00;1096.02
+ACH;2026-03-25;ACH-2026-0023;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-03);601;6028.46;0.00
+ACH;2026-03-25;ACH-2026-0023;TVA deductible — ACH-2026-0023;44566;1205.69;0.00
+ACH;2026-03-25;ACH-2026-0023;Fournisseur — Aciers du Nord SAS;401;0.00;7234.15
+BQ;2026-05-09;ACH-2026-0023;Paiement Aciers du Nord SAS — ACH-2026-0023;401;7234.15;0.00
+BQ;2026-05-09;ACH-2026-0023;Paiement Aciers du Nord SAS — ACH-2026-0023;512;0.00;7234.15
+ACH;2026-03-25;ACH-2026-0024;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-03);626;262.36;0.00
+ACH;2026-03-25;ACH-2026-0024;TVA deductible — ACH-2026-0024;44566;52.47;0.00
+ACH;2026-03-25;ACH-2026-0024;Fournisseur — Orange Business SAS;401;0.00;314.83
+BQ;2026-04-24;ACH-2026-0024;Paiement Orange Business SAS — ACH-2026-0024;401;314.83;0.00
+BQ;2026-04-24;ACH-2026-0024;Paiement Orange Business SAS — ACH-2026-0024;512;0.00;314.83
+ACH;2026-03-26;ACH-2026-0025;Cartons, films et palettes — Emballages Express SARL (2026-03);602;1256.42;0.00
+ACH;2026-03-26;ACH-2026-0025;TVA deductible — ACH-2026-0025;44566;251.28;0.00
+ACH;2026-03-26;ACH-2026-0025;Fournisseur — Emballages Express SARL;401;0.00;1507.70
+BQ;2026-05-10;ACH-2026-0025;Paiement Emballages Express SARL — ACH-2026-0025;401;1507.70;0.00
+BQ;2026-05-10;ACH-2026-0025;Paiement Emballages Express SARL — ACH-2026-0025;512;0.00;1507.70
+ACH;2026-03-26;ACH-2026-0026;Transport et livraisons clients — Transports Geodis SA (2026-03);6241;625.13;0.00
+ACH;2026-03-26;ACH-2026-0026;TVA deductible — ACH-2026-0026;44566;125.03;0.00
+ACH;2026-03-26;ACH-2026-0026;Fournisseur — Transports Geodis SA;401;0.00;750.16
+BQ;2026-05-10;ACH-2026-0026;Paiement Transports Geodis SA — ACH-2026-0026;401;750.16;0.00
+BQ;2026-05-10;ACH-2026-0026;Paiement Transports Geodis SA — ACH-2026-0026;512;0.00;750.16
+ACH;2026-03-27;ACH-2026-0027;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-03);616;354.33;0.00
+ACH;2026-03-27;ACH-2026-0027;TVA deductible — ACH-2026-0027;44566;70.87;0.00
+ACH;2026-03-27;ACH-2026-0027;Fournisseur — AXA Assurance Entreprises;401;0.00;425.20
+BQ;2026-04-26;ACH-2026-0027;Paiement AXA Assurance Entreprises — ACH-2026-0027;401;425.20;0.00
+BQ;2026-04-26;ACH-2026-0027;Paiement AXA Assurance Entreprises — ACH-2026-0027;512;0.00;425.20
+ACH;2026-03-27;ACH-2026-0028;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-03);6064;250.66;0.00
+ACH;2026-03-27;ACH-2026-0028;TVA deductible — ACH-2026-0028;44566;50.13;0.00
+ACH;2026-03-27;ACH-2026-0028;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;300.79
+BQ;2026-05-11;ACH-2026-0028;Paiement Fournitures Bureau Plus SARL — ACH-2026-0028;401;300.79;0.00
+BQ;2026-05-11;ACH-2026-0028;Paiement Fournitures Bureau Plus SARL — ACH-2026-0028;512;0.00;300.79
+ACH;2026-03-28;ACH-2026-0029;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-03);6132;3452.48;0.00
+ACH;2026-03-28;ACH-2026-0029;TVA deductible — ACH-2026-0029;44566;690.50;0.00
+ACH;2026-03-28;ACH-2026-0029;Fournisseur — SCI Les Forgerons;401;0.00;4142.98
+BQ;2026-04-27;ACH-2026-0029;Paiement SCI Les Forgerons — ACH-2026-0029;401;4142.98;0.00
+BQ;2026-04-27;ACH-2026-0029;Paiement SCI Les Forgerons — ACH-2026-0029;512;0.00;4142.98
+ACH;2026-03-28;ACH-2026-0030;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-03);6226;490.14;0.00
+ACH;2026-03-28;ACH-2026-0030;TVA deductible — ACH-2026-0030;44566;98.03;0.00
+ACH;2026-03-28;ACH-2026-0030;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;588.17
+BQ;2026-04-27;ACH-2026-0030;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0030;401;588.17;0.00
+BQ;2026-04-27;ACH-2026-0030;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0030;512;0.00;588.17
+ACH;2026-04-22;ACH-2026-0031;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-04);601;6032.54;0.00
+ACH;2026-04-22;ACH-2026-0031;TVA deductible — ACH-2026-0031;44566;1206.51;0.00
+ACH;2026-04-22;ACH-2026-0031;Fournisseur — Aciers du Nord SAS;401;0.00;7239.05
+BQ;2026-06-06;ACH-2026-0031;Paiement Aciers du Nord SAS — ACH-2026-0031;401;7239.05;0.00
+BQ;2026-06-06;ACH-2026-0031;Paiement Aciers du Nord SAS — ACH-2026-0031;512;0.00;7239.05
+ACH;2026-04-22;ACH-2026-0032;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-04);6155;918.33;0.00
+ACH;2026-04-22;ACH-2026-0032;TVA deductible — ACH-2026-0032;44566;183.67;0.00
+ACH;2026-04-22;ACH-2026-0032;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1102.00
+BQ;2026-06-06;ACH-2026-0032;Paiement Maintenance Industrielle Service SARL — ACH-2026-0032;401;1102.00;0.00
+BQ;2026-06-06;ACH-2026-0032;Paiement Maintenance Industrielle Service SARL — ACH-2026-0032;512;0.00;1102.00
+ACH;2026-04-23;ACH-2026-0033;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-04);626;245.57;0.00
+ACH;2026-04-23;ACH-2026-0033;TVA deductible — ACH-2026-0033;44566;49.11;0.00
+ACH;2026-04-23;ACH-2026-0033;Fournisseur — Orange Business SAS;401;0.00;294.68
+BQ;2026-05-23;ACH-2026-0033;Paiement Orange Business SAS — ACH-2026-0033;401;294.68;0.00
+BQ;2026-05-23;ACH-2026-0033;Paiement Orange Business SAS — ACH-2026-0033;512;0.00;294.68
+ACH;2026-04-24;ACH-2026-0034;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-04);616;366.10;0.00
+ACH;2026-04-24;ACH-2026-0034;TVA deductible — ACH-2026-0034;44566;73.22;0.00
+ACH;2026-04-24;ACH-2026-0034;Fournisseur — AXA Assurance Entreprises;401;0.00;439.32
+BQ;2026-05-24;ACH-2026-0034;Paiement AXA Assurance Entreprises — ACH-2026-0034;401;439.32;0.00
+BQ;2026-05-24;ACH-2026-0034;Paiement AXA Assurance Entreprises — ACH-2026-0034;512;0.00;439.32
+ACH;2026-04-24;ACH-2026-0035;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-04);6064;239.87;0.00
+ACH;2026-04-24;ACH-2026-0035;TVA deductible — ACH-2026-0035;44566;47.97;0.00
+ACH;2026-04-24;ACH-2026-0035;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;287.84
+BQ;2026-06-08;ACH-2026-0035;Paiement Fournitures Bureau Plus SARL — ACH-2026-0035;401;287.84;0.00
+BQ;2026-06-08;ACH-2026-0035;Paiement Fournitures Bureau Plus SARL — ACH-2026-0035;512;0.00;287.84
+ACH;2026-04-25;ACH-2026-0036;Cartons, films et palettes — Emballages Express SARL (2026-04);602;1164.59;0.00
+ACH;2026-04-25;ACH-2026-0036;TVA deductible — ACH-2026-0036;44566;232.92;0.00
+ACH;2026-04-25;ACH-2026-0036;Fournisseur — Emballages Express SARL;401;0.00;1397.51
+BQ;2026-06-09;ACH-2026-0036;Paiement Emballages Express SARL — ACH-2026-0036;401;1397.51;0.00
+BQ;2026-06-09;ACH-2026-0036;Paiement Emballages Express SARL — ACH-2026-0036;512;0.00;1397.51
+ACH;2026-04-25;ACH-2026-0037;Transport et livraisons clients — Transports Geodis SA (2026-04);6241;677.23;0.00
+ACH;2026-04-25;ACH-2026-0037;TVA deductible — ACH-2026-0037;44566;135.45;0.00
+ACH;2026-04-25;ACH-2026-0037;Fournisseur — Transports Geodis SA;401;0.00;812.68
+BQ;2026-06-09;ACH-2026-0037;Paiement Transports Geodis SA — ACH-2026-0037;401;812.68;0.00
+BQ;2026-06-09;ACH-2026-0037;Paiement Transports Geodis SA — ACH-2026-0037;512;0.00;812.68
+ACH;2026-04-26;ACH-2026-0038;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-04);6061;967.04;0.00
+ACH;2026-04-26;ACH-2026-0038;TVA deductible — ACH-2026-0038;44566;193.41;0.00
+ACH;2026-04-26;ACH-2026-0038;Fournisseur — EDF Energie Entreprises;401;0.00;1160.45
+BQ;2026-05-26;ACH-2026-0038;Paiement EDF Energie Entreprises — ACH-2026-0038;401;1160.45;0.00
+BQ;2026-05-26;ACH-2026-0038;Paiement EDF Energie Entreprises — ACH-2026-0038;512;0.00;1160.45
+ACH;2026-04-26;ACH-2026-0039;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-04);6226;509.57;0.00
+ACH;2026-04-26;ACH-2026-0039;TVA deductible — ACH-2026-0039;44566;101.91;0.00
+ACH;2026-04-26;ACH-2026-0039;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;611.48
+BQ;2026-05-26;ACH-2026-0039;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0039;401;611.48;0.00
+BQ;2026-05-26;ACH-2026-0039;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0039;512;0.00;611.48
+ACH;2026-04-27;ACH-2026-0040;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-04);6132;3425.59;0.00
+ACH;2026-04-27;ACH-2026-0040;TVA deductible — ACH-2026-0040;44566;685.12;0.00
+ACH;2026-04-27;ACH-2026-0040;Fournisseur — SCI Les Forgerons;401;0.00;4110.71
+BQ;2026-05-27;ACH-2026-0040;Paiement SCI Les Forgerons — ACH-2026-0040;401;4110.71;0.00
+BQ;2026-05-27;ACH-2026-0040;Paiement SCI Les Forgerons — ACH-2026-0040;512;0.00;4110.71
+ACH;2026-05-21;ACH-2026-0041;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-05);6226;505.03;0.00
+ACH;2026-05-21;ACH-2026-0041;TVA deductible — ACH-2026-0041;44566;101.01;0.00
+ACH;2026-05-21;ACH-2026-0041;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;606.04
+BQ;2026-06-20;ACH-2026-0041;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0041;401;606.04;0.00
+BQ;2026-06-20;ACH-2026-0041;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0041;512;0.00;606.04
+ACH;2026-05-22;ACH-2026-0042;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-05);6061;908.12;0.00
+ACH;2026-05-22;ACH-2026-0042;TVA deductible — ACH-2026-0042;44566;181.62;0.00
+ACH;2026-05-22;ACH-2026-0042;Fournisseur — EDF Energie Entreprises;401;0.00;1089.74
+BQ;2026-06-21;ACH-2026-0042;Paiement EDF Energie Entreprises — ACH-2026-0042;401;1089.74;0.00
+BQ;2026-06-21;ACH-2026-0042;Paiement EDF Energie Entreprises — ACH-2026-0042;512;0.00;1089.74
+ACH;2026-05-23;ACH-2026-0043;Cartons, films et palettes — Emballages Express SARL (2026-05);602;1146.54;0.00
+ACH;2026-05-23;ACH-2026-0043;TVA deductible — ACH-2026-0043;44566;229.31;0.00
+ACH;2026-05-23;ACH-2026-0043;Fournisseur — Emballages Express SARL;401;0.00;1375.85
+BQ;2026-07-07;ACH-2026-0043;Paiement Emballages Express SARL — ACH-2026-0043;401;1375.85;0.00
+BQ;2026-07-07;ACH-2026-0043;Paiement Emballages Express SARL — ACH-2026-0043;512;0.00;1375.85
+ACH;2026-05-23;ACH-2026-0044;Transport et livraisons clients — Transports Geodis SA (2026-05);6241;652.62;0.00
+ACH;2026-05-23;ACH-2026-0044;TVA deductible — ACH-2026-0044;44566;130.52;0.00
+ACH;2026-05-23;ACH-2026-0044;Fournisseur — Transports Geodis SA;401;0.00;783.14
+BQ;2026-07-07;ACH-2026-0044;Paiement Transports Geodis SA — ACH-2026-0044;401;783.14;0.00
+BQ;2026-07-07;ACH-2026-0044;Paiement Transports Geodis SA — ACH-2026-0044;512;0.00;783.14
+ACH;2026-05-23;ACH-2026-0045;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-05);626;240.41;0.00
+ACH;2026-05-23;ACH-2026-0045;TVA deductible — ACH-2026-0045;44566;48.08;0.00
+ACH;2026-05-23;ACH-2026-0045;Fournisseur — Orange Business SAS;401;0.00;288.49
+BQ;2026-06-22;ACH-2026-0045;Paiement Orange Business SAS — ACH-2026-0045;401;288.49;0.00
+BQ;2026-06-22;ACH-2026-0045;Paiement Orange Business SAS — ACH-2026-0045;512;0.00;288.49
+ACH;2026-05-23;ACH-2026-0046;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-05);6064;255.90;0.00
+ACH;2026-05-23;ACH-2026-0046;TVA deductible — ACH-2026-0046;44566;51.18;0.00
+ACH;2026-05-23;ACH-2026-0046;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;307.08
+BQ;2026-07-07;ACH-2026-0046;Paiement Fournitures Bureau Plus SARL — ACH-2026-0046;401;307.08;0.00
+BQ;2026-07-07;ACH-2026-0046;Paiement Fournitures Bureau Plus SARL — ACH-2026-0046;512;0.00;307.08
+ACH;2026-05-24;ACH-2026-0047;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-05);601;5559.30;0.00
+ACH;2026-05-24;ACH-2026-0047;TVA deductible — ACH-2026-0047;44566;1111.86;0.00
+ACH;2026-05-24;ACH-2026-0047;Fournisseur — Aciers du Nord SAS;401;0.00;6671.16
+BQ;2026-07-08;ACH-2026-0047;Paiement Aciers du Nord SAS — ACH-2026-0047;401;6671.16;0.00
+BQ;2026-07-08;ACH-2026-0047;Paiement Aciers du Nord SAS — ACH-2026-0047;512;0.00;6671.16
+ACH;2026-05-27;ACH-2026-0048;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-05);6155;891.85;0.00
+ACH;2026-05-27;ACH-2026-0048;TVA deductible — ACH-2026-0048;44566;178.37;0.00
+ACH;2026-05-27;ACH-2026-0048;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1070.22
+BQ;2026-07-11;ACH-2026-0048;Paiement Maintenance Industrielle Service SARL — ACH-2026-0048;401;1070.22;0.00
+BQ;2026-07-11;ACH-2026-0048;Paiement Maintenance Industrielle Service SARL — ACH-2026-0048;512;0.00;1070.22
+ACH;2026-05-28;ACH-2026-0049;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-05);6132;3410.56;0.00
+ACH;2026-05-28;ACH-2026-0049;TVA deductible — ACH-2026-0049;44566;682.11;0.00
+ACH;2026-05-28;ACH-2026-0049;Fournisseur — SCI Les Forgerons;401;0.00;4092.67
+BQ;2026-06-27;ACH-2026-0049;Paiement SCI Les Forgerons — ACH-2026-0049;401;4092.67;0.00
+BQ;2026-06-27;ACH-2026-0049;Paiement SCI Les Forgerons — ACH-2026-0049;512;0.00;4092.67
+ACH;2026-05-28;ACH-2026-0050;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-05);616;348.80;0.00
+ACH;2026-05-28;ACH-2026-0050;TVA deductible — ACH-2026-0050;44566;69.76;0.00
+ACH;2026-05-28;ACH-2026-0050;Fournisseur — AXA Assurance Entreprises;401;0.00;418.56
+BQ;2026-06-27;ACH-2026-0050;Paiement AXA Assurance Entreprises — ACH-2026-0050;401;418.56;0.00
+BQ;2026-06-27;ACH-2026-0050;Paiement AXA Assurance Entreprises — ACH-2026-0050;512;0.00;418.56
+ACH;2026-06-20;ACH-2026-0051;Transport et livraisons clients — Transports Geodis SA (2026-06);6241;657.25;0.00
+ACH;2026-06-20;ACH-2026-0051;TVA deductible — ACH-2026-0051;44566;131.45;0.00
+ACH;2026-06-20;ACH-2026-0051;Fournisseur — Transports Geodis SA;401;0.00;788.70
+BQ;2026-08-04;ACH-2026-0051;Paiement Transports Geodis SA — ACH-2026-0051;401;788.70;0.00
+BQ;2026-08-04;ACH-2026-0051;Paiement Transports Geodis SA — ACH-2026-0051;512;0.00;788.70
+ACH;2026-06-20;ACH-2026-0052;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-06);6155;906.49;0.00
+ACH;2026-06-20;ACH-2026-0052;TVA deductible — ACH-2026-0052;44566;181.30;0.00
+ACH;2026-06-20;ACH-2026-0052;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1087.79
+BQ;2026-08-04;ACH-2026-0052;Paiement Maintenance Industrielle Service SARL — ACH-2026-0052;401;1087.79;0.00
+BQ;2026-08-04;ACH-2026-0052;Paiement Maintenance Industrielle Service SARL — ACH-2026-0052;512;0.00;1087.79
+ACH;2026-06-20;ACH-2026-0053;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-06);6226;478.74;0.00
+ACH;2026-06-20;ACH-2026-0053;TVA deductible — ACH-2026-0053;44566;95.75;0.00
+ACH;2026-06-20;ACH-2026-0053;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;574.49
+BQ;2026-07-20;ACH-2026-0053;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0053;401;574.49;0.00
+BQ;2026-07-20;ACH-2026-0053;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0053;512;0.00;574.49
+ACH;2026-06-20;ACH-2026-0054;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-06);626;252.14;0.00
+ACH;2026-06-20;ACH-2026-0054;TVA deductible — ACH-2026-0054;44566;50.43;0.00
+ACH;2026-06-20;ACH-2026-0054;Fournisseur — Orange Business SAS;401;0.00;302.57
+BQ;2026-07-20;ACH-2026-0054;Paiement Orange Business SAS — ACH-2026-0054;401;302.57;0.00
+BQ;2026-07-20;ACH-2026-0054;Paiement Orange Business SAS — ACH-2026-0054;512;0.00;302.57
+ACH;2026-06-23;ACH-2026-0055;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-06);601;5765.44;0.00
+ACH;2026-06-23;ACH-2026-0055;TVA deductible — ACH-2026-0055;44566;1153.09;0.00
+ACH;2026-06-23;ACH-2026-0055;Fournisseur — Aciers du Nord SAS;401;0.00;6918.53
+BQ;2026-08-07;ACH-2026-0055;Paiement Aciers du Nord SAS — ACH-2026-0055;401;6918.53;0.00
+BQ;2026-08-07;ACH-2026-0055;Paiement Aciers du Nord SAS — ACH-2026-0055;512;0.00;6918.53
+ACH;2026-06-23;ACH-2026-0056;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-06);6064;250.36;0.00
+ACH;2026-06-23;ACH-2026-0056;TVA deductible — ACH-2026-0056;44566;50.07;0.00
+ACH;2026-06-23;ACH-2026-0056;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;300.43
+BQ;2026-08-07;ACH-2026-0056;Paiement Fournitures Bureau Plus SARL — ACH-2026-0056;401;300.43;0.00
+BQ;2026-08-07;ACH-2026-0056;Paiement Fournitures Bureau Plus SARL — ACH-2026-0056;512;0.00;300.43
+ACH;2026-06-25;ACH-2026-0057;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-06);616;348.68;0.00
+ACH;2026-06-25;ACH-2026-0057;TVA deductible — ACH-2026-0057;44566;69.74;0.00
+ACH;2026-06-25;ACH-2026-0057;Fournisseur — AXA Assurance Entreprises;401;0.00;418.42
+BQ;2026-07-25;ACH-2026-0057;Paiement AXA Assurance Entreprises — ACH-2026-0057;401;418.42;0.00
+BQ;2026-07-25;ACH-2026-0057;Paiement AXA Assurance Entreprises — ACH-2026-0057;512;0.00;418.42
+ACH;2026-06-26;ACH-2026-0058;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-06);6061;909.25;0.00
+ACH;2026-06-26;ACH-2026-0058;TVA deductible — ACH-2026-0058;44566;181.85;0.00
+ACH;2026-06-26;ACH-2026-0058;Fournisseur — EDF Energie Entreprises;401;0.00;1091.10
+BQ;2026-07-26;ACH-2026-0058;Paiement EDF Energie Entreprises — ACH-2026-0058;401;1091.10;0.00
+BQ;2026-07-26;ACH-2026-0058;Paiement EDF Energie Entreprises — ACH-2026-0058;512;0.00;1091.10
+ACH;2026-06-27;ACH-2026-0059;Cartons, films et palettes — Emballages Express SARL (2026-06);602;1186.71;0.00
+ACH;2026-06-27;ACH-2026-0059;TVA deductible — ACH-2026-0059;44566;237.34;0.00
+ACH;2026-06-27;ACH-2026-0059;Fournisseur — Emballages Express SARL;401;0.00;1424.05
+BQ;2026-08-11;ACH-2026-0059;Paiement Emballages Express SARL — ACH-2026-0059;401;1424.05;0.00
+BQ;2026-08-11;ACH-2026-0059;Paiement Emballages Express SARL — ACH-2026-0059;512;0.00;1424.05
+ACH;2026-06-28;ACH-2026-0060;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-06);6132;3364.69;0.00
+ACH;2026-06-28;ACH-2026-0060;TVA deductible — ACH-2026-0060;44566;672.94;0.00
+ACH;2026-06-28;ACH-2026-0060;Fournisseur — SCI Les Forgerons;401;0.00;4037.63
+BQ;2026-07-28;ACH-2026-0060;Paiement SCI Les Forgerons — ACH-2026-0060;401;4037.63;0.00
+BQ;2026-07-28;ACH-2026-0060;Paiement SCI Les Forgerons — ACH-2026-0060;512;0.00;4037.63
+ACH;2026-07-20;ACH-2026-0061;Cartons, films et palettes — Emballages Express SARL (2026-07);602;1202.16;0.00
+ACH;2026-07-20;ACH-2026-0061;TVA deductible — ACH-2026-0061;44566;240.43;0.00
+ACH;2026-07-20;ACH-2026-0061;Fournisseur — Emballages Express SARL;401;0.00;1442.59
+BQ;2026-09-03;ACH-2026-0061;Paiement Emballages Express SARL — ACH-2026-0061;401;1442.59;0.00
+BQ;2026-09-03;ACH-2026-0061;Paiement Emballages Express SARL — ACH-2026-0061;512;0.00;1442.59
+ACH;2026-07-20;ACH-2026-0062;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-07);6064;260.48;0.00
+ACH;2026-07-20;ACH-2026-0062;TVA deductible — ACH-2026-0062;44566;52.10;0.00
+ACH;2026-07-20;ACH-2026-0062;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;312.58
+BQ;2026-09-03;ACH-2026-0062;Paiement Fournitures Bureau Plus SARL — ACH-2026-0062;401;312.58;0.00
+BQ;2026-09-03;ACH-2026-0062;Paiement Fournitures Bureau Plus SARL — ACH-2026-0062;512;0.00;312.58
+ACH;2026-07-22;ACH-2026-0063;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-07);6132;3387.32;0.00
+ACH;2026-07-22;ACH-2026-0063;TVA deductible — ACH-2026-0063;44566;677.46;0.00
+ACH;2026-07-22;ACH-2026-0063;Fournisseur — SCI Les Forgerons;401;0.00;4064.78
+BQ;2026-08-21;ACH-2026-0063;Paiement SCI Les Forgerons — ACH-2026-0063;401;4064.78;0.00
+BQ;2026-08-21;ACH-2026-0063;Paiement SCI Les Forgerons — ACH-2026-0063;512;0.00;4064.78
+ACH;2026-07-22;ACH-2026-0064;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-07);616;334.72;0.00
+ACH;2026-07-22;ACH-2026-0064;TVA deductible — ACH-2026-0064;44566;66.94;0.00
+ACH;2026-07-22;ACH-2026-0064;Fournisseur — AXA Assurance Entreprises;401;0.00;401.66
+BQ;2026-08-21;ACH-2026-0064;Paiement AXA Assurance Entreprises — ACH-2026-0064;401;401.66;0.00
+BQ;2026-08-21;ACH-2026-0064;Paiement AXA Assurance Entreprises — ACH-2026-0064;512;0.00;401.66
+ACH;2026-07-23;ACH-2026-0065;Transport et livraisons clients — Transports Geodis SA (2026-07);6241;626.26;0.00
+ACH;2026-07-23;ACH-2026-0065;TVA deductible — ACH-2026-0065;44566;125.25;0.00
+ACH;2026-07-23;ACH-2026-0065;Fournisseur — Transports Geodis SA;401;0.00;751.51
+BQ;2026-09-06;ACH-2026-0065;Paiement Transports Geodis SA — ACH-2026-0065;401;751.51;0.00
+BQ;2026-09-06;ACH-2026-0065;Paiement Transports Geodis SA — ACH-2026-0065;512;0.00;751.51
+ACH;2026-07-23;ACH-2026-0066;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-07);6155;913.68;0.00
+ACH;2026-07-23;ACH-2026-0066;TVA deductible — ACH-2026-0066;44566;182.74;0.00
+ACH;2026-07-23;ACH-2026-0066;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1096.42
+BQ;2026-09-06;ACH-2026-0066;Paiement Maintenance Industrielle Service SARL — ACH-2026-0066;401;1096.42;0.00
+BQ;2026-09-06;ACH-2026-0066;Paiement Maintenance Industrielle Service SARL — ACH-2026-0066;512;0.00;1096.42
+ACH;2026-07-23;ACH-2026-0067;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-07);6226;484.99;0.00
+ACH;2026-07-23;ACH-2026-0067;TVA deductible — ACH-2026-0067;44566;97.00;0.00
+ACH;2026-07-23;ACH-2026-0067;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;581.99
+BQ;2026-08-22;ACH-2026-0067;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0067;401;581.99;0.00
+BQ;2026-08-22;ACH-2026-0067;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0067;512;0.00;581.99
+ACH;2026-07-26;ACH-2026-0068;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-07);626;259.88;0.00
+ACH;2026-07-26;ACH-2026-0068;TVA deductible — ACH-2026-0068;44566;51.98;0.00
+ACH;2026-07-26;ACH-2026-0068;Fournisseur — Orange Business SAS;401;0.00;311.86
+BQ;2026-08-25;ACH-2026-0068;Paiement Orange Business SAS — ACH-2026-0068;401;311.86;0.00
+BQ;2026-08-25;ACH-2026-0068;Paiement Orange Business SAS — ACH-2026-0068;512;0.00;311.86
+ACH;2026-07-27;ACH-2026-0069;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-07);601;5578.86;0.00
+ACH;2026-07-27;ACH-2026-0069;TVA deductible — ACH-2026-0069;44566;1115.77;0.00
+ACH;2026-07-27;ACH-2026-0069;Fournisseur — Aciers du Nord SAS;401;0.00;6694.63
+BQ;2026-09-10;ACH-2026-0069;Paiement Aciers du Nord SAS — ACH-2026-0069;401;6694.63;0.00
+BQ;2026-09-10;ACH-2026-0069;Paiement Aciers du Nord SAS — ACH-2026-0069;512;0.00;6694.63
+ACH;2026-07-28;ACH-2026-0070;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-07);6061;933.16;0.00
+ACH;2026-07-28;ACH-2026-0070;TVA deductible — ACH-2026-0070;44566;186.63;0.00
+ACH;2026-07-28;ACH-2026-0070;Fournisseur — EDF Energie Entreprises;401;0.00;1119.79
+BQ;2026-08-27;ACH-2026-0070;Paiement EDF Energie Entreprises — ACH-2026-0070;401;1119.79;0.00
+BQ;2026-08-27;ACH-2026-0070;Paiement EDF Energie Entreprises — ACH-2026-0070;512;0.00;1119.79
+ACH;2026-08-20;ACH-2026-0071;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-08);601;5821.48;0.00
+ACH;2026-08-20;ACH-2026-0071;TVA deductible — ACH-2026-0071;44566;1164.30;0.00
+ACH;2026-08-20;ACH-2026-0071;Fournisseur — Aciers du Nord SAS;401;0.00;6985.78
+BQ;2026-10-04;ACH-2026-0071;Paiement Aciers du Nord SAS — ACH-2026-0071;401;6985.78;0.00
+BQ;2026-10-04;ACH-2026-0071;Paiement Aciers du Nord SAS — ACH-2026-0071;512;0.00;6985.78
+ACH;2026-08-20;ACH-2026-0072;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-08);6155;897.38;0.00
+ACH;2026-08-20;ACH-2026-0072;TVA deductible — ACH-2026-0072;44566;179.48;0.00
+ACH;2026-08-20;ACH-2026-0072;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1076.86
+BQ;2026-10-04;ACH-2026-0072;Paiement Maintenance Industrielle Service SARL — ACH-2026-0072;401;1076.86;0.00
+BQ;2026-10-04;ACH-2026-0072;Paiement Maintenance Industrielle Service SARL — ACH-2026-0072;512;0.00;1076.86
+ACH;2026-08-21;ACH-2026-0073;Cartons, films et palettes — Emballages Express SARL (2026-08);602;1140.06;0.00
+ACH;2026-08-21;ACH-2026-0073;TVA deductible — ACH-2026-0073;44566;228.01;0.00
+ACH;2026-08-21;ACH-2026-0073;Fournisseur — Emballages Express SARL;401;0.00;1368.07
+BQ;2026-10-05;ACH-2026-0073;Paiement Emballages Express SARL — ACH-2026-0073;401;1368.07;0.00
+BQ;2026-10-05;ACH-2026-0073;Paiement Emballages Express SARL — ACH-2026-0073;512;0.00;1368.07
+ACH;2026-08-21;ACH-2026-0074;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-08);6132;3365.36;0.00
+ACH;2026-08-21;ACH-2026-0074;TVA deductible — ACH-2026-0074;44566;673.07;0.00
+ACH;2026-08-21;ACH-2026-0074;Fournisseur — SCI Les Forgerons;401;0.00;4038.43
+BQ;2026-09-20;ACH-2026-0074;Paiement SCI Les Forgerons — ACH-2026-0074;401;4038.43;0.00
+BQ;2026-09-20;ACH-2026-0074;Paiement SCI Les Forgerons — ACH-2026-0074;512;0.00;4038.43
+ACH;2026-08-22;ACH-2026-0075;Transport et livraisons clients — Transports Geodis SA (2026-08);6241;676.32;0.00
+ACH;2026-08-22;ACH-2026-0075;TVA deductible — ACH-2026-0075;44566;135.26;0.00
+ACH;2026-08-22;ACH-2026-0075;Fournisseur — Transports Geodis SA;401;0.00;811.58
+BQ;2026-10-06;ACH-2026-0075;Paiement Transports Geodis SA — ACH-2026-0075;401;811.58;0.00
+BQ;2026-10-06;ACH-2026-0075;Paiement Transports Geodis SA — ACH-2026-0075;512;0.00;811.58
+ACH;2026-08-23;ACH-2026-0076;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-08);626;253.42;0.00
+ACH;2026-08-23;ACH-2026-0076;TVA deductible — ACH-2026-0076;44566;50.68;0.00
+ACH;2026-08-23;ACH-2026-0076;Fournisseur — Orange Business SAS;401;0.00;304.10
+BQ;2026-09-22;ACH-2026-0076;Paiement Orange Business SAS — ACH-2026-0076;401;304.10;0.00
+BQ;2026-09-22;ACH-2026-0076;Paiement Orange Business SAS — ACH-2026-0076;512;0.00;304.10
+ACH;2026-08-26;ACH-2026-0077;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-08);6226;478.17;0.00
+ACH;2026-08-26;ACH-2026-0077;TVA deductible — ACH-2026-0077;44566;95.63;0.00
+ACH;2026-08-26;ACH-2026-0077;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;573.80
+BQ;2026-09-25;ACH-2026-0077;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0077;401;573.80;0.00
+BQ;2026-09-25;ACH-2026-0077;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0077;512;0.00;573.80
+ACH;2026-08-27;ACH-2026-0078;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-08);6061;934.15;0.00
+ACH;2026-08-27;ACH-2026-0078;TVA deductible — ACH-2026-0078;44566;186.83;0.00
+ACH;2026-08-27;ACH-2026-0078;Fournisseur — EDF Energie Entreprises;401;0.00;1120.98
+BQ;2026-09-26;ACH-2026-0078;Paiement EDF Energie Entreprises — ACH-2026-0078;401;1120.98;0.00
+BQ;2026-09-26;ACH-2026-0078;Paiement EDF Energie Entreprises — ACH-2026-0078;512;0.00;1120.98
+ACH;2026-08-28;ACH-2026-0079;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-08);616;360.13;0.00
+ACH;2026-08-28;ACH-2026-0079;TVA deductible — ACH-2026-0079;44566;72.03;0.00
+ACH;2026-08-28;ACH-2026-0079;Fournisseur — AXA Assurance Entreprises;401;0.00;432.16
+BQ;2026-09-27;ACH-2026-0079;Paiement AXA Assurance Entreprises — ACH-2026-0079;401;432.16;0.00
+BQ;2026-09-27;ACH-2026-0079;Paiement AXA Assurance Entreprises — ACH-2026-0079;512;0.00;432.16
+ACH;2026-08-28;ACH-2026-0080;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-08);6064;257.44;0.00
+ACH;2026-08-28;ACH-2026-0080;TVA deductible — ACH-2026-0080;44566;51.49;0.00
+ACH;2026-08-28;ACH-2026-0080;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;308.93
+BQ;2026-10-12;ACH-2026-0080;Paiement Fournitures Bureau Plus SARL — ACH-2026-0080;401;308.93;0.00
+BQ;2026-10-12;ACH-2026-0080;Paiement Fournitures Bureau Plus SARL — ACH-2026-0080;512;0.00;308.93
+ACH;2026-09-21;ACH-2026-0081;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-09);6155;906.96;0.00
+ACH;2026-09-21;ACH-2026-0081;TVA deductible — ACH-2026-0081;44566;181.39;0.00
+ACH;2026-09-21;ACH-2026-0081;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1088.35
+BQ;2026-11-05;ACH-2026-0081;Paiement Maintenance Industrielle Service SARL — ACH-2026-0081;401;1088.35;0.00
+BQ;2026-11-05;ACH-2026-0081;Paiement Maintenance Industrielle Service SARL — ACH-2026-0081;512;0.00;1088.35
+ACH;2026-09-22;ACH-2026-0082;Cartons, films et palettes — Emballages Express SARL (2026-09);602;1184.24;0.00
+ACH;2026-09-22;ACH-2026-0082;TVA deductible — ACH-2026-0082;44566;236.85;0.00
+ACH;2026-09-22;ACH-2026-0082;Fournisseur — Emballages Express SARL;401;0.00;1421.09
+BQ;2026-11-06;ACH-2026-0082;Paiement Emballages Express SARL — ACH-2026-0082;401;1421.09;0.00
+BQ;2026-11-06;ACH-2026-0082;Paiement Emballages Express SARL — ACH-2026-0082;512;0.00;1421.09
+ACH;2026-09-22;ACH-2026-0083;Transport et livraisons clients — Transports Geodis SA (2026-09);6241;672.45;0.00
+ACH;2026-09-22;ACH-2026-0083;TVA deductible — ACH-2026-0083;44566;134.49;0.00
+ACH;2026-09-22;ACH-2026-0083;Fournisseur — Transports Geodis SA;401;0.00;806.94
+BQ;2026-11-06;ACH-2026-0083;Paiement Transports Geodis SA — ACH-2026-0083;401;806.94;0.00
+BQ;2026-11-06;ACH-2026-0083;Paiement Transports Geodis SA — ACH-2026-0083;512;0.00;806.94
+ACH;2026-09-22;ACH-2026-0084;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-09);616;365.09;0.00
+ACH;2026-09-22;ACH-2026-0084;TVA deductible — ACH-2026-0084;44566;73.02;0.00
+ACH;2026-09-22;ACH-2026-0084;Fournisseur — AXA Assurance Entreprises;401;0.00;438.11
+BQ;2026-10-22;ACH-2026-0084;Paiement AXA Assurance Entreprises — ACH-2026-0084;401;438.11;0.00
+BQ;2026-10-22;ACH-2026-0084;Paiement AXA Assurance Entreprises — ACH-2026-0084;512;0.00;438.11
+ACH;2026-09-24;ACH-2026-0085;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-09);6061;991.05;0.00
+ACH;2026-09-24;ACH-2026-0085;TVA deductible — ACH-2026-0085;44566;198.21;0.00
+ACH;2026-09-24;ACH-2026-0085;Fournisseur — EDF Energie Entreprises;401;0.00;1189.26
+BQ;2026-10-24;ACH-2026-0085;Paiement EDF Energie Entreprises — ACH-2026-0085;401;1189.26;0.00
+BQ;2026-10-24;ACH-2026-0085;Paiement EDF Energie Entreprises — ACH-2026-0085;512;0.00;1189.26
+ACH;2026-09-24;ACH-2026-0086;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-09);6132;3573.46;0.00
+ACH;2026-09-24;ACH-2026-0086;TVA deductible — ACH-2026-0086;44566;714.69;0.00
+ACH;2026-09-24;ACH-2026-0086;Fournisseur — SCI Les Forgerons;401;0.00;4288.15
+BQ;2026-10-24;ACH-2026-0086;Paiement SCI Les Forgerons — ACH-2026-0086;401;4288.15;0.00
+BQ;2026-10-24;ACH-2026-0086;Paiement SCI Les Forgerons — ACH-2026-0086;512;0.00;4288.15
+ACH;2026-09-25;ACH-2026-0087;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-09);601;6050.40;0.00
+ACH;2026-09-25;ACH-2026-0087;TVA deductible — ACH-2026-0087;44566;1210.08;0.00
+ACH;2026-09-25;ACH-2026-0087;Fournisseur — Aciers du Nord SAS;401;0.00;7260.48
+BQ;2026-11-09;ACH-2026-0087;Paiement Aciers du Nord SAS — ACH-2026-0087;401;7260.48;0.00
+BQ;2026-11-09;ACH-2026-0087;Paiement Aciers du Nord SAS — ACH-2026-0087;512;0.00;7260.48
+ACH;2026-09-25;ACH-2026-0088;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-09);626;240.01;0.00
+ACH;2026-09-25;ACH-2026-0088;TVA deductible — ACH-2026-0088;44566;48.00;0.00
+ACH;2026-09-25;ACH-2026-0088;Fournisseur — Orange Business SAS;401;0.00;288.01
+BQ;2026-10-25;ACH-2026-0088;Paiement Orange Business SAS — ACH-2026-0088;401;288.01;0.00
+BQ;2026-10-25;ACH-2026-0088;Paiement Orange Business SAS — ACH-2026-0088;512;0.00;288.01
+ACH;2026-09-27;ACH-2026-0089;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-09);6226;485.69;0.00
+ACH;2026-09-27;ACH-2026-0089;TVA deductible — ACH-2026-0089;44566;97.14;0.00
+ACH;2026-09-27;ACH-2026-0089;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;582.83
+BQ;2026-10-27;ACH-2026-0089;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0089;401;582.83;0.00
+BQ;2026-10-27;ACH-2026-0089;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0089;512;0.00;582.83
+ACH;2026-09-27;ACH-2026-0090;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-09);6064;257.66;0.00
+ACH;2026-09-27;ACH-2026-0090;TVA deductible — ACH-2026-0090;44566;51.53;0.00
+ACH;2026-09-27;ACH-2026-0090;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;309.19
+BQ;2026-11-11;ACH-2026-0090;Paiement Fournitures Bureau Plus SARL — ACH-2026-0090;401;309.19;0.00
+BQ;2026-11-11;ACH-2026-0090;Paiement Fournitures Bureau Plus SARL — ACH-2026-0090;512;0.00;309.19
+ACH;2026-10-20;ACH-2026-0091;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-10);601;5720.35;0.00
+ACH;2026-10-20;ACH-2026-0091;TVA deductible — ACH-2026-0091;44566;1144.07;0.00
+ACH;2026-10-20;ACH-2026-0091;Fournisseur — Aciers du Nord SAS;401;0.00;6864.42
+BQ;2026-12-04;ACH-2026-0091;Paiement Aciers du Nord SAS — ACH-2026-0091;401;6864.42;0.00
+BQ;2026-12-04;ACH-2026-0091;Paiement Aciers du Nord SAS — ACH-2026-0091;512;0.00;6864.42
+ACH;2026-10-21;ACH-2026-0092;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-10);6132;3638.99;0.00
+ACH;2026-10-21;ACH-2026-0092;TVA deductible — ACH-2026-0092;44566;727.80;0.00
+ACH;2026-10-21;ACH-2026-0092;Fournisseur — SCI Les Forgerons;401;0.00;4366.79
+BQ;2026-11-20;ACH-2026-0092;Paiement SCI Les Forgerons — ACH-2026-0092;401;4366.79;0.00
+BQ;2026-11-20;ACH-2026-0092;Paiement SCI Les Forgerons — ACH-2026-0092;512;0.00;4366.79
+ACH;2026-10-21;ACH-2026-0093;Transport et livraisons clients — Transports Geodis SA (2026-10);6241;646.22;0.00
+ACH;2026-10-21;ACH-2026-0093;TVA deductible — ACH-2026-0093;44566;129.24;0.00
+ACH;2026-10-21;ACH-2026-0093;Fournisseur — Transports Geodis SA;401;0.00;775.46
+BQ;2026-12-05;ACH-2026-0093;Paiement Transports Geodis SA — ACH-2026-0093;401;775.46;0.00
+BQ;2026-12-05;ACH-2026-0093;Paiement Transports Geodis SA — ACH-2026-0093;512;0.00;775.46
+ACH;2026-10-22;ACH-2026-0094;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-10);6226;507.75;0.00
+ACH;2026-10-22;ACH-2026-0094;TVA deductible — ACH-2026-0094;44566;101.55;0.00
+ACH;2026-10-22;ACH-2026-0094;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;609.30
+BQ;2026-11-21;ACH-2026-0094;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0094;401;609.30;0.00
+BQ;2026-11-21;ACH-2026-0094;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0094;512;0.00;609.30
+ACH;2026-10-23;ACH-2026-0095;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-10);616;358.71;0.00
+ACH;2026-10-23;ACH-2026-0095;TVA deductible — ACH-2026-0095;44566;71.74;0.00
+ACH;2026-10-23;ACH-2026-0095;Fournisseur — AXA Assurance Entreprises;401;0.00;430.45
+BQ;2026-11-22;ACH-2026-0095;Paiement AXA Assurance Entreprises — ACH-2026-0095;401;430.45;0.00
+BQ;2026-11-22;ACH-2026-0095;Paiement AXA Assurance Entreprises — ACH-2026-0095;512;0.00;430.45
+ACH;2026-10-26;ACH-2026-0096;Cartons, films et palettes — Emballages Express SARL (2026-10);602;1163.25;0.00
+ACH;2026-10-26;ACH-2026-0096;TVA deductible — ACH-2026-0096;44566;232.65;0.00
+ACH;2026-10-26;ACH-2026-0096;Fournisseur — Emballages Express SARL;401;0.00;1395.90
+BQ;2026-12-10;ACH-2026-0096;Paiement Emballages Express SARL — ACH-2026-0096;401;1395.90;0.00
+BQ;2026-12-10;ACH-2026-0096;Paiement Emballages Express SARL — ACH-2026-0096;512;0.00;1395.90
+ACH;2026-10-26;ACH-2026-0097;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-10);6061;994.09;0.00
+ACH;2026-10-26;ACH-2026-0097;TVA deductible — ACH-2026-0097;44566;198.82;0.00
+ACH;2026-10-26;ACH-2026-0097;Fournisseur — EDF Energie Entreprises;401;0.00;1192.91
+BQ;2026-11-25;ACH-2026-0097;Paiement EDF Energie Entreprises — ACH-2026-0097;401;1192.91;0.00
+BQ;2026-11-25;ACH-2026-0097;Paiement EDF Energie Entreprises — ACH-2026-0097;512;0.00;1192.91
+ACH;2026-10-26;ACH-2026-0098;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-10);6155;899.87;0.00
+ACH;2026-10-26;ACH-2026-0098;TVA deductible — ACH-2026-0098;44566;179.97;0.00
+ACH;2026-10-26;ACH-2026-0098;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1079.84
+BQ;2026-12-10;ACH-2026-0098;Paiement Maintenance Industrielle Service SARL — ACH-2026-0098;401;1079.84;0.00
+BQ;2026-12-10;ACH-2026-0098;Paiement Maintenance Industrielle Service SARL — ACH-2026-0098;512;0.00;1079.84
+ACH;2026-10-27;ACH-2026-0099;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-10);626;251.26;0.00
+ACH;2026-10-27;ACH-2026-0099;TVA deductible — ACH-2026-0099;44566;50.25;0.00
+ACH;2026-10-27;ACH-2026-0099;Fournisseur — Orange Business SAS;401;0.00;301.51
+BQ;2026-11-26;ACH-2026-0099;Paiement Orange Business SAS — ACH-2026-0099;401;301.51;0.00
+BQ;2026-11-26;ACH-2026-0099;Paiement Orange Business SAS — ACH-2026-0099;512;0.00;301.51
+ACH;2026-10-28;ACH-2026-0100;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-10);6064;254.11;0.00
+ACH;2026-10-28;ACH-2026-0100;TVA deductible — ACH-2026-0100;44566;50.82;0.00
+ACH;2026-10-28;ACH-2026-0100;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;304.93
+BQ;2026-12-12;ACH-2026-0100;Paiement Fournitures Bureau Plus SARL — ACH-2026-0100;401;304.93;0.00
+BQ;2026-12-12;ACH-2026-0100;Paiement Fournitures Bureau Plus SARL — ACH-2026-0100;512;0.00;304.93
+ACH;2026-11-20;ACH-2026-0101;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-11);6155;892.48;0.00
+ACH;2026-11-20;ACH-2026-0101;TVA deductible — ACH-2026-0101;44566;178.50;0.00
+ACH;2026-11-20;ACH-2026-0101;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1070.98
+ACH;2026-11-22;ACH-2026-0102;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-11);616;356.60;0.00
+ACH;2026-11-22;ACH-2026-0102;TVA deductible — ACH-2026-0102;44566;71.32;0.00
+ACH;2026-11-22;ACH-2026-0102;Fournisseur — AXA Assurance Entreprises;401;0.00;427.92
+BQ;2026-12-22;ACH-2026-0102;Paiement AXA Assurance Entreprises — ACH-2026-0102;401;427.92;0.00
+BQ;2026-12-22;ACH-2026-0102;Paiement AXA Assurance Entreprises — ACH-2026-0102;512;0.00;427.92
+ACH;2026-11-24;ACH-2026-0103;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-11);6226;481.11;0.00
+ACH;2026-11-24;ACH-2026-0103;TVA deductible — ACH-2026-0103;44566;96.22;0.00
+ACH;2026-11-24;ACH-2026-0103;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;577.33
+BQ;2026-12-24;ACH-2026-0103;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0103;401;577.33;0.00
+BQ;2026-12-24;ACH-2026-0103;Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0103;512;0.00;577.33
+ACH;2026-11-25;ACH-2026-0104;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-11);601;5656.79;0.00
+ACH;2026-11-25;ACH-2026-0104;TVA deductible — ACH-2026-0104;44566;1131.36;0.00
+ACH;2026-11-25;ACH-2026-0104;Fournisseur — Aciers du Nord SAS;401;0.00;6788.15
+ACH;2026-11-26;ACH-2026-0105;Cartons, films et palettes — Emballages Express SARL (2026-11);602;1197.23;0.00
+ACH;2026-11-26;ACH-2026-0105;TVA deductible — ACH-2026-0105;44566;239.45;0.00
+ACH;2026-11-26;ACH-2026-0105;Fournisseur — Emballages Express SARL;401;0.00;1436.68
+ACH;2026-11-27;ACH-2026-0106;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-11);6061;971.26;0.00
+ACH;2026-11-27;ACH-2026-0106;TVA deductible — ACH-2026-0106;44566;194.25;0.00
+ACH;2026-11-27;ACH-2026-0106;Fournisseur — EDF Energie Entreprises;401;0.00;1165.51
+BQ;2026-12-27;ACH-2026-0106;Paiement EDF Energie Entreprises — ACH-2026-0106;401;1165.51;0.00
+BQ;2026-12-27;ACH-2026-0106;Paiement EDF Energie Entreprises — ACH-2026-0106;512;0.00;1165.51
+ACH;2026-11-27;ACH-2026-0107;Transport et livraisons clients — Transports Geodis SA (2026-11);6241;649.22;0.00
+ACH;2026-11-27;ACH-2026-0107;TVA deductible — ACH-2026-0107;44566;129.84;0.00
+ACH;2026-11-27;ACH-2026-0107;Fournisseur — Transports Geodis SA;401;0.00;779.06
+ACH;2026-11-27;ACH-2026-0108;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-11);6064;251.78;0.00
+ACH;2026-11-27;ACH-2026-0108;TVA deductible — ACH-2026-0108;44566;50.36;0.00
+ACH;2026-11-27;ACH-2026-0108;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;302.14
+ACH;2026-11-28;ACH-2026-0109;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-11);6132;3437.03;0.00
+ACH;2026-11-28;ACH-2026-0109;TVA deductible — ACH-2026-0109;44566;687.41;0.00
+ACH;2026-11-28;ACH-2026-0109;Fournisseur — SCI Les Forgerons;401;0.00;4124.44
+BQ;2026-12-28;ACH-2026-0109;Paiement SCI Les Forgerons — ACH-2026-0109;401;4124.44;0.00
+BQ;2026-12-28;ACH-2026-0109;Paiement SCI Les Forgerons — ACH-2026-0109;512;0.00;4124.44
+ACH;2026-11-28;ACH-2026-0110;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-11);626;247.33;0.00
+ACH;2026-11-28;ACH-2026-0110;TVA deductible — ACH-2026-0110;44566;49.47;0.00
+ACH;2026-11-28;ACH-2026-0110;Fournisseur — Orange Business SAS;401;0.00;296.80
+BQ;2026-12-28;ACH-2026-0110;Paiement Orange Business SAS — ACH-2026-0110;401;296.80;0.00
+BQ;2026-12-28;ACH-2026-0110;Paiement Orange Business SAS — ACH-2026-0110;512;0.00;296.80
+ACH;2026-12-20;ACH-2026-0111;Barres et plaques acier inox 304L — Aciers du Nord SAS (2026-12);601;5847.39;0.00
+ACH;2026-12-20;ACH-2026-0111;TVA deductible — ACH-2026-0111;44566;1169.48;0.00
+ACH;2026-12-20;ACH-2026-0111;Fournisseur — Aciers du Nord SAS;401;0.00;7016.87
+ACH;2026-12-20;ACH-2026-0112;Maintenance preventive machines — Maintenance Industrielle Service SARL (2026-12);6155;870.77;0.00
+ACH;2026-12-20;ACH-2026-0112;TVA deductible — ACH-2026-0112;44566;174.15;0.00
+ACH;2026-12-20;ACH-2026-0112;Fournisseur — Maintenance Industrielle Service SARL;401;0.00;1044.92
+ACH;2026-12-20;ACH-2026-0113;Tenue comptable et liasse fiscale — Cabinet Fiduciaire & Associes SARL (2026-12);6226;515.02;0.00
+ACH;2026-12-20;ACH-2026-0113;TVA deductible — ACH-2026-0113;44566;103.00;0.00
+ACH;2026-12-20;ACH-2026-0113;Fournisseur — Cabinet Fiduciaire & Associes SARL;401;0.00;618.02
+ACH;2026-12-20;ACH-2026-0114;Multirisque locaux et flotte automobile — AXA Assurance Entreprises (2026-12);616;358.38;0.00
+ACH;2026-12-20;ACH-2026-0114;TVA deductible — ACH-2026-0114;44566;71.68;0.00
+ACH;2026-12-20;ACH-2026-0114;Fournisseur — AXA Assurance Entreprises;401;0.00;430.06
+ACH;2026-12-21;ACH-2026-0115;Transport et livraisons clients — Transports Geodis SA (2026-12);6241;671.13;0.00
+ACH;2026-12-21;ACH-2026-0115;TVA deductible — ACH-2026-0115;44566;134.23;0.00
+ACH;2026-12-21;ACH-2026-0115;Fournisseur — Transports Geodis SA;401;0.00;805.36
+ACH;2026-12-22;ACH-2026-0116;Cartons, films et palettes — Emballages Express SARL (2026-12);602;1145.38;0.00
+ACH;2026-12-22;ACH-2026-0116;TVA deductible — ACH-2026-0116;44566;229.08;0.00
+ACH;2026-12-22;ACH-2026-0116;Fournisseur — Emballages Express SARL;401;0.00;1374.46
+ACH;2026-12-22;ACH-2026-0117;Electricite et gaz naturel du site — EDF Energie Entreprises (2026-12);6061;906.73;0.00
+ACH;2026-12-22;ACH-2026-0117;TVA deductible — ACH-2026-0117;44566;181.35;0.00
+ACH;2026-12-22;ACH-2026-0117;Fournisseur — EDF Energie Entreprises;401;0.00;1088.08
+ACH;2026-12-22;ACH-2026-0118;Telephonie fixe, mobiles et fibre — Orange Business SAS (2026-12);626;252.38;0.00
+ACH;2026-12-22;ACH-2026-0118;TVA deductible — ACH-2026-0118;44566;50.48;0.00
+ACH;2026-12-22;ACH-2026-0118;Fournisseur — Orange Business SAS;401;0.00;302.86
+ACH;2026-12-23;ACH-2026-0119;Fournitures de bureau et papeterie — Fournitures Bureau Plus SARL (2026-12);6064;260.97;0.00
+ACH;2026-12-23;ACH-2026-0119;TVA deductible — ACH-2026-0119;44566;52.19;0.00
+ACH;2026-12-23;ACH-2026-0119;Fournisseur — Fournitures Bureau Plus SARL;401;0.00;313.16
+ACH;2026-12-27;ACH-2026-0120;Loyer atelier 12 rue des Forgerons 75011 Paris — SCI Les Forgerons (2026-12);6132;3359.47;0.00
+ACH;2026-12-27;ACH-2026-0120;TVA deductible — ACH-2026-0120;44566;671.89;0.00
+ACH;2026-12-27;ACH-2026-0120;Fournisseur — SCI Les Forgerons;401;0.00;4031.36
+ACH;2026-12-10;CHOC-2026-001;Cadeaux chocolat Noel clients et salaries;6234;2450.00;0.00
+ACH;2026-12-10;CHOC-2026-001;TVA deductible — cadeaux;44566;490.00;0.00
+ACH;2026-12-10;CHOC-2026-001;Fournisseur — Chocolaterie Pralus Lyon SARL;401;0.00;2940.00
+ACH;2026-12-18;SEM-2026-001;Sortie annuelle du personnel — journee au domaine de Chantilly (dejeuner, activites, transport);6256;4800.00;0.00
+ACH;2026-12-18;SEM-2026-001;TVA deductible — sortie annuelle;44566;960.00;0.00
+ACH;2026-12-18;SEM-2026-001;Prestataire — Seminaires & Incentive SARL;401;0.00;5760.00
+PAY;2026-01-25;PAY-2026-01;Salaires 2026-01;641;11300.00;0.00
+PAY;2026-01-25;PAY-2026-01;Cotisations salariales 2026-01;431;0.00;2599.00
+PAY;2026-01-25;PAY-2026-01;Net a payer 2026-01;421;0.00;8701.00
+PAY;2026-01-25;PAY-2026-01;Cotisations patronales 2026-01;645;5085.00;0.00
+PAY;2026-01-25;PAY-2026-01;Cotisations patronales 2026-01;431;0.00;5085.00
+BQ;2026-01-25;PAY-2026-01;Virement salaires 2026-01;421;8701.00;0.00
+BQ;2026-01-25;PAY-2026-01;Virement salaires 2026-01;512;0.00;8701.00
+BQ;2026-02-15;PAY-2026-01;Paiement cotisations sociales 2026-01;431;7684.00;0.00
+BQ;2026-02-15;PAY-2026-01;Paiement cotisations sociales 2026-01;512;0.00;7684.00
+ACH;2026-01-28;TR-2026-01;Titres-restaurant 2026-01 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-01-28;TR-2026-01;Titres-restaurant 2026-01 — part employeur;512;0.00;525.00
+PAY;2026-02-25;PAY-2026-02;Salaires 2026-02;641;11300.00;0.00
+PAY;2026-02-25;PAY-2026-02;Cotisations salariales 2026-02;431;0.00;2599.00
+PAY;2026-02-25;PAY-2026-02;Net a payer 2026-02;421;0.00;8701.00
+PAY;2026-02-25;PAY-2026-02;Cotisations patronales 2026-02;645;5085.00;0.00
+PAY;2026-02-25;PAY-2026-02;Cotisations patronales 2026-02;431;0.00;5085.00
+BQ;2026-02-25;PAY-2026-02;Virement salaires 2026-02;421;8701.00;0.00
+BQ;2026-02-25;PAY-2026-02;Virement salaires 2026-02;512;0.00;8701.00
+BQ;2026-03-15;PAY-2026-02;Paiement cotisations sociales 2026-02;431;7684.00;0.00
+BQ;2026-03-15;PAY-2026-02;Paiement cotisations sociales 2026-02;512;0.00;7684.00
+ACH;2026-02-28;TR-2026-02;Titres-restaurant 2026-02 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-02-28;TR-2026-02;Titres-restaurant 2026-02 — part employeur;512;0.00;525.00
+PAY;2026-03-25;PAY-2026-03;Salaires 2026-03;641;11300.00;0.00
+PAY;2026-03-25;PAY-2026-03;Cotisations salariales 2026-03;431;0.00;2599.00
+PAY;2026-03-25;PAY-2026-03;Net a payer 2026-03;421;0.00;8701.00
+PAY;2026-03-25;PAY-2026-03;Cotisations patronales 2026-03;645;5085.00;0.00
+PAY;2026-03-25;PAY-2026-03;Cotisations patronales 2026-03;431;0.00;5085.00
+BQ;2026-03-25;PAY-2026-03;Virement salaires 2026-03;421;8701.00;0.00
+BQ;2026-03-25;PAY-2026-03;Virement salaires 2026-03;512;0.00;8701.00
+BQ;2026-04-15;PAY-2026-03;Paiement cotisations sociales 2026-03;431;7684.00;0.00
+BQ;2026-04-15;PAY-2026-03;Paiement cotisations sociales 2026-03;512;0.00;7684.00
+ACH;2026-03-28;TR-2026-03;Titres-restaurant 2026-03 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-03-28;TR-2026-03;Titres-restaurant 2026-03 — part employeur;512;0.00;525.00
+PAY;2026-04-25;PAY-2026-04;Salaires 2026-04;641;11300.00;0.00
+PAY;2026-04-25;PAY-2026-04;Cotisations salariales 2026-04;431;0.00;2599.00
+PAY;2026-04-25;PAY-2026-04;Net a payer 2026-04;421;0.00;8701.00
+PAY;2026-04-25;PAY-2026-04;Cotisations patronales 2026-04;645;5085.00;0.00
+PAY;2026-04-25;PAY-2026-04;Cotisations patronales 2026-04;431;0.00;5085.00
+BQ;2026-04-25;PAY-2026-04;Virement salaires 2026-04;421;8701.00;0.00
+BQ;2026-04-25;PAY-2026-04;Virement salaires 2026-04;512;0.00;8701.00
+BQ;2026-05-15;PAY-2026-04;Paiement cotisations sociales 2026-04;431;7684.00;0.00
+BQ;2026-05-15;PAY-2026-04;Paiement cotisations sociales 2026-04;512;0.00;7684.00
+ACH;2026-04-28;TR-2026-04;Titres-restaurant 2026-04 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-04-28;TR-2026-04;Titres-restaurant 2026-04 — part employeur;512;0.00;525.00
+PAY;2026-05-25;PAY-2026-05;Salaires 2026-05;641;11300.00;0.00
+PAY;2026-05-25;PAY-2026-05;Cotisations salariales 2026-05;431;0.00;2599.00
+PAY;2026-05-25;PAY-2026-05;Net a payer 2026-05;421;0.00;8701.00
+PAY;2026-05-25;PAY-2026-05;Cotisations patronales 2026-05;645;5085.00;0.00
+PAY;2026-05-25;PAY-2026-05;Cotisations patronales 2026-05;431;0.00;5085.00
+BQ;2026-05-25;PAY-2026-05;Virement salaires 2026-05;421;8701.00;0.00
+BQ;2026-05-25;PAY-2026-05;Virement salaires 2026-05;512;0.00;8701.00
+BQ;2026-06-15;PAY-2026-05;Paiement cotisations sociales 2026-05;431;7684.00;0.00
+BQ;2026-06-15;PAY-2026-05;Paiement cotisations sociales 2026-05;512;0.00;7684.00
+ACH;2026-05-28;TR-2026-05;Titres-restaurant 2026-05 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-05-28;TR-2026-05;Titres-restaurant 2026-05 — part employeur;512;0.00;525.00
+PAY;2026-06-25;PAY-2026-06;Salaires 2026-06;641;11300.00;0.00
+PAY;2026-06-25;PAY-2026-06;Cotisations salariales 2026-06;431;0.00;2599.00
+PAY;2026-06-25;PAY-2026-06;Net a payer 2026-06;421;0.00;8701.00
+PAY;2026-06-25;PAY-2026-06;Cotisations patronales 2026-06;645;5085.00;0.00
+PAY;2026-06-25;PAY-2026-06;Cotisations patronales 2026-06;431;0.00;5085.00
+BQ;2026-06-25;PAY-2026-06;Virement salaires 2026-06;421;8701.00;0.00
+BQ;2026-06-25;PAY-2026-06;Virement salaires 2026-06;512;0.00;8701.00
+BQ;2026-07-15;PAY-2026-06;Paiement cotisations sociales 2026-06;431;7684.00;0.00
+BQ;2026-07-15;PAY-2026-06;Paiement cotisations sociales 2026-06;512;0.00;7684.00
+ACH;2026-06-28;TR-2026-06;Titres-restaurant 2026-06 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-06-28;TR-2026-06;Titres-restaurant 2026-06 — part employeur;512;0.00;525.00
+PAY;2026-07-25;PAY-2026-07;Salaires 2026-07;641;11300.00;0.00
+PAY;2026-07-25;PAY-2026-07;Cotisations salariales 2026-07;431;0.00;2599.00
+PAY;2026-07-25;PAY-2026-07;Net a payer 2026-07;421;0.00;8701.00
+PAY;2026-07-25;PAY-2026-07;Cotisations patronales 2026-07;645;5085.00;0.00
+PAY;2026-07-25;PAY-2026-07;Cotisations patronales 2026-07;431;0.00;5085.00
+BQ;2026-07-25;PAY-2026-07;Virement salaires 2026-07;421;8701.00;0.00
+BQ;2026-07-25;PAY-2026-07;Virement salaires 2026-07;512;0.00;8701.00
+BQ;2026-08-15;PAY-2026-07;Paiement cotisations sociales 2026-07;431;7684.00;0.00
+BQ;2026-08-15;PAY-2026-07;Paiement cotisations sociales 2026-07;512;0.00;7684.00
+ACH;2026-07-28;TR-2026-07;Titres-restaurant 2026-07 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-07-28;TR-2026-07;Titres-restaurant 2026-07 — part employeur;512;0.00;525.00
+PAY;2026-08-25;PAY-2026-08;Salaires 2026-08;641;11300.00;0.00
+PAY;2026-08-25;PAY-2026-08;Cotisations salariales 2026-08;431;0.00;2599.00
+PAY;2026-08-25;PAY-2026-08;Net a payer 2026-08;421;0.00;8701.00
+PAY;2026-08-25;PAY-2026-08;Cotisations patronales 2026-08;645;5085.00;0.00
+PAY;2026-08-25;PAY-2026-08;Cotisations patronales 2026-08;431;0.00;5085.00
+BQ;2026-08-25;PAY-2026-08;Virement salaires 2026-08;421;8701.00;0.00
+BQ;2026-08-25;PAY-2026-08;Virement salaires 2026-08;512;0.00;8701.00
+BQ;2026-09-15;PAY-2026-08;Paiement cotisations sociales 2026-08;431;7684.00;0.00
+BQ;2026-09-15;PAY-2026-08;Paiement cotisations sociales 2026-08;512;0.00;7684.00
+ACH;2026-08-28;TR-2026-08;Titres-restaurant 2026-08 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-08-28;TR-2026-08;Titres-restaurant 2026-08 — part employeur;512;0.00;525.00
+PAY;2026-09-25;PAY-2026-09;Salaires 2026-09;641;11300.00;0.00
+PAY;2026-09-25;PAY-2026-09;Cotisations salariales 2026-09;431;0.00;2599.00
+PAY;2026-09-25;PAY-2026-09;Net a payer 2026-09;421;0.00;8701.00
+PAY;2026-09-25;PAY-2026-09;Cotisations patronales 2026-09;645;5085.00;0.00
+PAY;2026-09-25;PAY-2026-09;Cotisations patronales 2026-09;431;0.00;5085.00
+BQ;2026-09-25;PAY-2026-09;Virement salaires 2026-09;421;8701.00;0.00
+BQ;2026-09-25;PAY-2026-09;Virement salaires 2026-09;512;0.00;8701.00
+BQ;2026-10-15;PAY-2026-09;Paiement cotisations sociales 2026-09;431;7684.00;0.00
+BQ;2026-10-15;PAY-2026-09;Paiement cotisations sociales 2026-09;512;0.00;7684.00
+ACH;2026-09-28;TR-2026-09;Titres-restaurant 2026-09 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-09-28;TR-2026-09;Titres-restaurant 2026-09 — part employeur;512;0.00;525.00
+PAY;2026-10-25;PAY-2026-10;Salaires 2026-10;641;11300.00;0.00
+PAY;2026-10-25;PAY-2026-10;Cotisations salariales 2026-10;431;0.00;2599.00
+PAY;2026-10-25;PAY-2026-10;Net a payer 2026-10;421;0.00;8701.00
+PAY;2026-10-25;PAY-2026-10;Cotisations patronales 2026-10;645;5085.00;0.00
+PAY;2026-10-25;PAY-2026-10;Cotisations patronales 2026-10;431;0.00;5085.00
+BQ;2026-10-25;PAY-2026-10;Virement salaires 2026-10;421;8701.00;0.00
+BQ;2026-10-25;PAY-2026-10;Virement salaires 2026-10;512;0.00;8701.00
+BQ;2026-11-15;PAY-2026-10;Paiement cotisations sociales 2026-10;431;7684.00;0.00
+BQ;2026-11-15;PAY-2026-10;Paiement cotisations sociales 2026-10;512;0.00;7684.00
+ACH;2026-10-28;TR-2026-10;Titres-restaurant 2026-10 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-10-28;TR-2026-10;Titres-restaurant 2026-10 — part employeur;512;0.00;525.00
+PAY;2026-11-25;PAY-2026-11;Salaires 2026-11;641;11300.00;0.00
+PAY;2026-11-25;PAY-2026-11;Cotisations salariales 2026-11;431;0.00;2599.00
+PAY;2026-11-25;PAY-2026-11;Net a payer 2026-11;421;0.00;8701.00
+PAY;2026-11-25;PAY-2026-11;Cotisations patronales 2026-11;645;5085.00;0.00
+PAY;2026-11-25;PAY-2026-11;Cotisations patronales 2026-11;431;0.00;5085.00
+BQ;2026-11-25;PAY-2026-11;Virement salaires 2026-11;421;8701.00;0.00
+BQ;2026-11-25;PAY-2026-11;Virement salaires 2026-11;512;0.00;8701.00
+BQ;2026-12-15;PAY-2026-11;Paiement cotisations sociales 2026-11;431;7684.00;0.00
+BQ;2026-12-15;PAY-2026-11;Paiement cotisations sociales 2026-11;512;0.00;7684.00
+ACH;2026-11-28;TR-2026-11;Titres-restaurant 2026-11 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-11-28;TR-2026-11;Titres-restaurant 2026-11 — part employeur;512;0.00;525.00
+PAY;2026-12-25;PAY-2026-12;Salaires 2026-12;641;11300.00;0.00
+PAY;2026-12-25;PAY-2026-12;Cotisations salariales 2026-12;431;0.00;2599.00
+PAY;2026-12-25;PAY-2026-12;Net a payer 2026-12;421;0.00;8701.00
+PAY;2026-12-25;PAY-2026-12;Cotisations patronales 2026-12;645;5085.00;0.00
+PAY;2026-12-25;PAY-2026-12;Cotisations patronales 2026-12;431;0.00;5085.00
+BQ;2026-12-25;PAY-2026-12;Virement salaires 2026-12;421;8701.00;0.00
+BQ;2026-12-25;PAY-2026-12;Virement salaires 2026-12;512;0.00;8701.00
+ACH;2026-12-28;TR-2026-12;Titres-restaurant 2026-12 — part employeur (105 titres);6478;525.00;0.00
+ACH;2026-12-28;TR-2026-12;Titres-restaurant 2026-12 — part employeur;512;0.00;525.00
+BQ;2026-01-28;BNQ-01;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-01-28;BNQ-01;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-01-28;INT-01;Interets emprunt janvier-decembre 1/12;6611;750.00;0.00
+BQ;2026-01-28;INT-01;Interets emprunt 1/12;512;0.00;750.00
+BQ;2026-02-28;BNQ-02;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-02-28;BNQ-02;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-02-28;INT-02;Interets emprunt janvier-decembre 2/12;6611;750.00;0.00
+BQ;2026-02-28;INT-02;Interets emprunt 2/12;512;0.00;750.00
+BQ;2026-03-28;BNQ-03;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-03-28;BNQ-03;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-03-28;INT-03;Interets emprunt janvier-decembre 3/12;6611;750.00;0.00
+BQ;2026-03-28;INT-03;Interets emprunt 3/12;512;0.00;750.00
+BQ;2026-04-28;BNQ-04;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-04-28;BNQ-04;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-04-28;INT-04;Interets emprunt janvier-decembre 4/12;6611;750.00;0.00
+BQ;2026-04-28;INT-04;Interets emprunt 4/12;512;0.00;750.00
+BQ;2026-05-28;BNQ-05;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-05-28;BNQ-05;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-05-28;INT-05;Interets emprunt janvier-decembre 5/12;6611;750.00;0.00
+BQ;2026-05-28;INT-05;Interets emprunt 5/12;512;0.00;750.00
+BQ;2026-06-28;BNQ-06;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-06-28;BNQ-06;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-06-28;INT-06;Interets emprunt janvier-decembre 6/12;6611;750.00;0.00
+BQ;2026-06-28;INT-06;Interets emprunt 6/12;512;0.00;750.00
+BQ;2026-07-28;BNQ-07;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-07-28;BNQ-07;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-07-28;INT-07;Interets emprunt janvier-decembre 7/12;6611;750.00;0.00
+BQ;2026-07-28;INT-07;Interets emprunt 7/12;512;0.00;750.00
+BQ;2026-08-28;BNQ-08;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-08-28;BNQ-08;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-08-28;INT-08;Interets emprunt janvier-decembre 8/12;6611;750.00;0.00
+BQ;2026-08-28;INT-08;Interets emprunt 8/12;512;0.00;750.00
+BQ;2026-09-28;BNQ-09;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-09-28;BNQ-09;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-09-28;INT-09;Interets emprunt janvier-decembre 9/12;6611;750.00;0.00
+BQ;2026-09-28;INT-09;Interets emprunt 9/12;512;0.00;750.00
+BQ;2026-10-28;BNQ-10;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-10-28;BNQ-10;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-10-28;INT-10;Interets emprunt janvier-decembre 10/12;6611;750.00;0.00
+BQ;2026-10-28;INT-10;Interets emprunt 10/12;512;0.00;750.00
+BQ;2026-11-28;BNQ-11;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-11-28;BNQ-11;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-11-28;INT-11;Interets emprunt janvier-decembre 11/12;6611;750.00;0.00
+BQ;2026-11-28;INT-11;Interets emprunt 11/12;512;0.00;750.00
+BQ;2026-12-28;BNQ-12;Frais et commissions bancaires;627;100.00;0.00
+BQ;2026-12-28;BNQ-12;Frais et commissions bancaires;512;0.00;100.00
+BQ;2026-12-28;INT-12;Interets emprunt janvier-decembre 12/12;6611;750.00;0.00
+BQ;2026-12-28;INT-12;Interets emprunt 12/12;512;0.00;750.00
+OD;2026-01-28;DOT-IMM-2026-001-01;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-01-28;DOT-IMM-2026-001-01;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-02-28;DOT-IMM-2026-001-02;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-02-28;DOT-IMM-2026-001-02;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-03-28;DOT-IMM-2026-001-03;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-03-28;DOT-IMM-2026-001-03;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-04-28;DOT-IMM-2026-001-04;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-04-28;DOT-IMM-2026-001-04;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-05-28;DOT-IMM-2026-001-05;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-05-28;DOT-IMM-2026-001-05;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-06-28;DOT-IMM-2026-001-06;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-06-28;DOT-IMM-2026-001-06;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-07-28;DOT-IMM-2026-001-07;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-07-28;DOT-IMM-2026-001-07;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-08-28;DOT-IMM-2026-001-08;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-08-28;DOT-IMM-2026-001-08;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-09-28;DOT-IMM-2026-001-09;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-09-28;DOT-IMM-2026-001-09;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-10-28;DOT-IMM-2026-001-10;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-10-28;DOT-IMM-2026-001-10;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-11-28;DOT-IMM-2026-001-11;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-11-28;DOT-IMM-2026-001-11;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-12-28;DOT-IMM-2026-001-12;Dotation amortissement Découpe laser Trumpf TruLaser 3030;6811;2000.00;0.00
+OD;2026-12-28;DOT-IMM-2026-001-12;Amortissement Découpe laser Trumpf TruLaser 3030;28154;0.00;2000.00
+OD;2026-01-28;DOT-IMM-2026-002-01;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-01-28;DOT-IMM-2026-002-01;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-02-28;DOT-IMM-2026-002-02;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-02-28;DOT-IMM-2026-002-02;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-03-28;DOT-IMM-2026-002-03;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-03-28;DOT-IMM-2026-002-03;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-04-28;DOT-IMM-2026-002-04;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-04-28;DOT-IMM-2026-002-04;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-05-28;DOT-IMM-2026-002-05;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-05-28;DOT-IMM-2026-002-05;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-06-28;DOT-IMM-2026-002-06;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-06-28;DOT-IMM-2026-002-06;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-07-28;DOT-IMM-2026-002-07;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-07-28;DOT-IMM-2026-002-07;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-08-28;DOT-IMM-2026-002-08;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-08-28;DOT-IMM-2026-002-08;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-09-28;DOT-IMM-2026-002-09;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-09-28;DOT-IMM-2026-002-09;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-10-28;DOT-IMM-2026-002-10;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-10-28;DOT-IMM-2026-002-10;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-11-28;DOT-IMM-2026-002-11;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.33;0.00
+OD;2026-11-28;DOT-IMM-2026-002-11;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
+OD;2026-12-28;DOT-IMM-2026-002-12;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.37;0.00
+OD;2026-12-28;DOT-IMM-2026-002-12;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.37
+OD;2026-01-28;DOT-IMM-2026-003-01;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-01-28;DOT-IMM-2026-003-01;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-02-28;DOT-IMM-2026-003-02;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-02-28;DOT-IMM-2026-003-02;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-03-28;DOT-IMM-2026-003-03;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-03-28;DOT-IMM-2026-003-03;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-04-28;DOT-IMM-2026-003-04;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-04-28;DOT-IMM-2026-003-04;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-05-28;DOT-IMM-2026-003-05;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-05-28;DOT-IMM-2026-003-05;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-06-28;DOT-IMM-2026-003-06;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-06-28;DOT-IMM-2026-003-06;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-07-28;DOT-IMM-2026-003-07;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-07-28;DOT-IMM-2026-003-07;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-08-28;DOT-IMM-2026-003-08;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-08-28;DOT-IMM-2026-003-08;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-09-28;DOT-IMM-2026-003-09;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-09-28;DOT-IMM-2026-003-09;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-10-28;DOT-IMM-2026-003-10;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-10-28;DOT-IMM-2026-003-10;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-11-28;DOT-IMM-2026-003-11;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-11-28;DOT-IMM-2026-003-11;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-12-28;DOT-IMM-2026-003-12;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-12-28;DOT-IMM-2026-003-12;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-01-28;DOT-IMM-2026-004-01;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-01-28;DOT-IMM-2026-004-01;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-02-28;DOT-IMM-2026-004-02;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-02-28;DOT-IMM-2026-004-02;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-03-28;DOT-IMM-2026-004-03;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-03-28;DOT-IMM-2026-004-03;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-04-28;DOT-IMM-2026-004-04;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-04-28;DOT-IMM-2026-004-04;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-05-28;DOT-IMM-2026-004-05;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-05-28;DOT-IMM-2026-004-05;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-06-28;DOT-IMM-2026-004-06;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-06-28;DOT-IMM-2026-004-06;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-07-28;DOT-IMM-2026-004-07;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-07-28;DOT-IMM-2026-004-07;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-08-28;DOT-IMM-2026-004-08;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-08-28;DOT-IMM-2026-004-08;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-09-28;DOT-IMM-2026-004-09;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-09-28;DOT-IMM-2026-004-09;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-10-28;DOT-IMM-2026-004-10;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-10-28;DOT-IMM-2026-004-10;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-11-28;DOT-IMM-2026-004-11;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-11-28;DOT-IMM-2026-004-11;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+OD;2026-12-28;DOT-IMM-2026-004-12;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
+OD;2026-12-28;DOT-IMM-2026-004-12;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
+BQ;2026-12-15;IMP-CFE-2026;CFE 2026;6354;1200.00;0.00
+BQ;2026-12-15;IMP-CFE-2026;CFE 2026;512;0.00;1200.00
+BQ;2026-10-15;IMP-TF-2026;Taxe fonciere 2026;6351;3600.00;0.00
+BQ;2026-10-15;IMP-TF-2026;Taxe fonciere 2026;512;0.00;3600.00
+BQ;2026-12-31;TVS-2026;TVS 2026 (2 vehicules de societe) — CERFA 3855-SD;6358;1890.00;0.00
+BQ;2026-12-31;TVS-2026;TVS 2026;512;0.00;1890.00
+ACH;2026-05-12;IMP-US-2026-001;Achat Outil de mesure laser (immobilisé) — LaserTech Inc. (Etats-Unis) (10000 USD @ 1.2);2154;8333.33;0.00
+ACH;2026-05-12;IMP-US-2026-001;TVA a l'importation (douane), deductible;44566;1666.67;0.00
+ACH;2026-05-12;IMP-US-2026-001;Fournisseur d'immo étranger — LaserTech Inc. (Etats-Unis);404;0.00;10000.00
+BQ;2026-06-15;IMP-US-2026-001;Paiement LaserTech Inc. (Etats-Unis) en USD @ 1.22;404;9836.07;0.00
+BQ;2026-06-15;IMP-US-2026-001;Paiement LaserTech Inc. (Etats-Unis) en USD;512;0.00;9836.07
+BQ;2026-06-15;IMP-US-2026-001;Perte de change sur reglement en USD;666;163.93;0.00
+BQ;2026-06-15;IMP-US-2026-001;Perte de change sur reglement en USD;404;0.00;163.93
+OD;2026-05-28;DOT-US-05;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-05-28;DOT-US-05;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-06-28;DOT-US-06;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-06-28;DOT-US-06;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-07-28;DOT-US-07;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-07-28;DOT-US-07;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-08-28;DOT-US-08;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-08-28;DOT-US-08;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-09-28;DOT-US-09;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-09-28;DOT-US-09;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-10-28;DOT-US-10;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-10-28;DOT-US-10;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-11-28;DOT-US-11;Dotation amortissement outil laser USD;6811;138.89;0.00
+OD;2026-11-28;DOT-US-11;Amortissement outil laser USD;28154;0.00;138.89
+OD;2026-12-28;DOT-US-12;Dotation amortissement outil laser USD;6811;694.44;0.00
+OD;2026-12-28;DOT-US-12;Amortissement outil laser USD;28154;0.00;694.44
+ACH;2026-11-20;ACH-2026-5.5;Ouvrages techniques et normes (taux réduit 5,5 %) — Librairie Eyrolles;6064;800.00;0.00
+ACH;2026-11-20;ACH-2026-5.5;TVA taux reduit 5,5 %;44566;44.00;0.00
+ACH;2026-11-20;ACH-2026-5.5;Fournisseur — Librairie Eyrolles;401;0.00;844.00
+BQ;2026-12-20;ACH-2026-5.5;Paiement Librairie Eyrolles;401;844.00;0.00
+BQ;2026-12-20;ACH-2026-5.5;Paiement Librairie Eyrolles;512;0.00;844.00
+TVA;2026-01-20;CA3-2026-01;TVA collectee 2026-01;44571;0.00;0.00
+TVA;2026-01-20;CA3-2026-01;TVA deductible 2026-01;44566;0.00;48792.30
+TVA;2026-01-20;CA3-2026-01;Credit de TVA 2026-01;44567;48792.30;0.00
+TVA;2026-02-20;CA3-2026-02;TVA collectee 2026-02;44571;0.00;0.00
+TVA;2026-02-20;CA3-2026-02;TVA deductible 2026-02;44566;0.00;2793.47
+TVA;2026-02-20;CA3-2026-02;Credit de TVA 2026-02;44567;2793.47;0.00
+TVA;2026-03-20;CA3-2026-03;TVA collectee 2026-03;44571;25280.40;0.00
+TVA;2026-03-20;CA3-2026-03;TVA deductible 2026-03;44566;0.00;2899.69
+TVA;2026-03-20;CA3-2026-03;TVA due 2026-03;44551;0.00;22380.71
+BQ;2026-04-20;CA3-2026-03;Paiement TVA due 2026-03;44551;22380.71;0.00
+BQ;2026-04-20;CA3-2026-03;Paiement TVA due 2026-03;512;0.00;22380.71
+TVA;2026-04-20;CA3-2026-04;TVA collectee 2026-04;44571;0.00;0.00
+TVA;2026-04-20;CA3-2026-04;TVA deductible 2026-04;44566;0.00;2909.29
+TVA;2026-04-20;CA3-2026-04;Credit de TVA 2026-04;44567;2909.29;0.00
+TVA;2026-05-20;CA3-2026-05;TVA collectee 2026-05;44571;395.60;0.00
+TVA;2026-05-20;CA3-2026-05;TVA deductible 2026-05;44566;0.00;4450.49
+TVA;2026-05-20;CA3-2026-05;Credit de TVA 2026-05;44567;4054.89;0.00
+TVA;2026-06-20;CA3-2026-06;TVA collectee 2026-06;44571;27250.20;0.00
+TVA;2026-06-20;CA3-2026-06;TVA deductible 2026-06;44566;0.00;2823.96
+TVA;2026-06-20;CA3-2026-06;TVA due 2026-06;44551;0.00;24426.24
+BQ;2026-07-20;CA3-2026-06;Paiement TVA due 2026-06;44551;24426.24;0.00
+BQ;2026-07-20;CA3-2026-06;Paiement TVA due 2026-06;512;0.00;24426.24
+TVA;2026-07-20;CA3-2026-07;TVA collectee 2026-07;44571;637.00;0.00
+TVA;2026-07-20;CA3-2026-07;TVA deductible 2026-07;44566;0.00;2796.30
+TVA;2026-07-20;CA3-2026-07;Credit de TVA 2026-07;44567;2159.30;0.00
+TVA;2026-08-20;CA3-2026-08;TVA collectee 2026-08;44571;519.00;0.00
+TVA;2026-08-20;CA3-2026-08;TVA deductible 2026-08;44566;0.00;2836.78
+TVA;2026-08-20;CA3-2026-08;Credit de TVA 2026-08;44567;2317.78;0.00
+TVA;2026-09-20;CA3-2026-09;TVA collectee 2026-09;44571;24460.40;0.00
+TVA;2026-09-20;CA3-2026-09;TVA autoliquidee 2026-09 (44552);44552;4000.00;0.00
+TVA;2026-09-20;CA3-2026-09;TVA deductible 2026-09;44566;0.00;6945.40
+TVA;2026-09-20;CA3-2026-09;TVA due 2026-09;44551;0.00;21515.00
+BQ;2026-10-20;CA3-2026-09;Paiement TVA due 2026-09;44551;21515.00;0.00
+BQ;2026-10-20;CA3-2026-09;Paiement TVA due 2026-09;512;0.00;21515.00
+TVA;2026-10-20;CA3-2026-10;TVA collectee 2026-10;44571;208.00;0.00
+TVA;2026-10-20;CA3-2026-10;TVA deductible 2026-10;44566;0.00;2886.91
+TVA;2026-10-20;CA3-2026-10;Credit de TVA 2026-10;44567;2678.91;0.00
+TVA;2026-11-20;CA3-2026-11;TVA collectee 2026-11;44571;0.00;0.00
+TVA;2026-11-20;CA3-2026-11;TVA deductible 2026-11;44566;0.00;2872.18
+TVA;2026-11-20;CA3-2026-11;Credit de TVA 2026-11;44567;2872.18;0.00
+TVA;2026-12-20;CA3-2026-12;TVA collectee 2026-12;44571;24249.40;0.00
+TVA;2026-12-20;CA3-2026-12;TVA deductible 2026-12;44566;0.00;4337.53
+TVA;2026-12-20;CA3-2026-12;TVA due 2026-12;44551;0.00;19911.87
+OD;2026-12-31;IS-2026;Impôt sur les benefices 2026 (25 % de 23111.38);695;5777.85;0.00
+OD;2026-12-31;IS-2026;Impôt sur les benefices du;444;0.00;5777.85

@@ -1,0 +1,59 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 692 >>
+stream
+0.000 0.350 0.150 rg BT /F6 12 Tf 60.0 800.0 Td (LIASSE FISCALE 2052 — IMPÔT SUR LES BÉNÉFICES — EXERCICE 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 760.0 Td (Résultat avant IS) Tj ET
+0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 760.0 Td (23 111,38 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 745.0 Td (IS au taux de 25 % \(compte 695\)) Tj ET
+0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 745.0 Td (5 777,85 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 730.0 Td (Résultat net comptable) Tj ET
+0.000 0.000 0.000 rg BT /F6 8 Tf 420.0 730.0 Td (17 333,53 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 8 Tf 60.0 705.0 Td (Solde IS payable le 2027-05-15 \(compte 444\) — aucun acompte versé en 2026.) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000413 00000 n 
+0000000511 00000 n 
+0000000606 00000 n 
+0000000706 00000 n 
+0000000883 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+1627
+%%EOF

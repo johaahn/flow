@@ -1,0 +1,112 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 4649 >>
+stream
+0.000 0.300 0.450 rg BT /F2 15 Tf 55.0 810.0 Td (BILAN — EXERCICE 2026 \(forme simplifiée\)) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 55.0 792.0 Td (SuperCompany SAS — SIREN 842 517 936 — exercice clos le 2026-12-31) Tj ET
+0.000 0.300 0.450 RG 1.2 w 55.0 764.0 m 545.0 764.0 l S
+0.000 0.300 0.450 rg BT /F2 10 Tf 55.0 758.0 Td (actif) Tj ET
+0.000 0.300 0.450 rg BT /F2 10 Tf 73.0 744.0 Td (immobilisations_nettes) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 730.0 Td (2154 Materiel industriel \(brut\)) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 730.0 Td (188,333.33 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 717.0 Td (28154 Amortissements materiel industriel) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 717.0 Td (37,666.67 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 704.0 Td (2182 Materiel de transport \(brut\)) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 704.0 Td (66,000.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 691.0 Td (28182 Amortissements materiel de transport) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 691.0 Td (16,500.00 €) Tj ET
+0.000 0.300 0.450 rg BT /F2 10 Tf 73.0 678.0 Td (actif_circulant) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 664.0 Td (411 Clients) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 664.0 Td (145,496.40 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 651.0 Td (44552 TVA autoliquidee) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 651.0 Td (0.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 638.0 Td (44566 TVA deductible) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 638.0 Td (0.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 625.0 Td (44567 Credit de TVA) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 625.0 Td (68,578.12 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 612.0 Td (512 Banque) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 612.0 Td (80,896.09 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 599.0 Td (486 Charges constatees d'avance) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 599.0 Td (0.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 73.0 586.0 Td (total_immobilisations_nettes) Tj ET
+0.000 0.000 0.000 rg BT /F2 10 Tf 460.0 586.0 Td (200,166.66 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 73.0 573.0 Td (total_actif_circulant) Tj ET
+0.000 0.000 0.000 rg BT /F2 10 Tf 460.0 573.0 Td (294,970.61 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 73.0 560.0 Td (total_actif) Tj ET
+0.000 0.000 0.000 rg BT /F2 10 Tf 460.0 560.0 Td (495,137.27 €) Tj ET
+0.000 0.300 0.450 rg BT /F2 10 Tf 55.0 547.0 Td (passif) Tj ET
+0.000 0.300 0.450 rg BT /F2 10 Tf 73.0 533.0 Td (capitaux_propres) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 519.0 Td (101 Capital social) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 519.0 Td (100,000.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 506.0 Td (12 Resultat de l'exercice \(benefice\)) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 506.0 Td (17,333.53 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 493.0 Td (139 Subventions d'investissement \(solde à étaler\)) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 493.0 Td (8,000.00 €) Tj ET
+0.000 0.300 0.450 rg BT /F2 10 Tf 73.0 480.0 Td (dettes) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 466.0 Td (164 Emprunts aupres etablissements de credit) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 466.0 Td (300,000.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 453.0 Td (401 Fournisseurs) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 453.0 Td (36,102.16 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 440.0 Td (404 Fournisseurs d'immobilisations) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 440.0 Td (327.86 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 427.0 Td (421 Personnel — remunerations dues) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 427.0 Td (0.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 414.0 Td (431 Securite sociale et autres organismes sociaux) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 414.0 Td (7,684.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 401.0 Td (44551 TVA due) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 401.0 Td (19,911.87 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 91.0 388.0 Td (444 Etat — impot sur les benefices) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 460.0 388.0 Td (5,777.85 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 73.0 375.0 Td (total_capitaux_propres) Tj ET
+0.000 0.000 0.000 rg BT /F2 10 Tf 460.0 375.0 Td (125,333.53 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 73.0 362.0 Td (total_dettes) Tj ET
+0.000 0.000 0.000 rg BT /F2 10 Tf 460.0 362.0 Td (369,803.74 €) Tj ET
+0.000 0.000 0.000 rg BT /F1 10 Tf 73.0 349.0 Td (total_passif) Tj ET
+0.000 0.000 0.000 rg BT /F2 10 Tf 460.0 349.0 Td (495,137.27 €) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000413 00000 n 
+0000000511 00000 n 
+0000000606 00000 n 
+0000000706 00000 n 
+0000000883 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+5585
+%%EOF

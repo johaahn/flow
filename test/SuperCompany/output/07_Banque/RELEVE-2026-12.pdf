@@ -1,0 +1,183 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 9487 >>
+stream
+0.350 0.150 0.450 rg BT /F4 16 Tf 50.0 810.0 Td (RELEVÉ BANCAIRE — 2026-12) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 50.0 792.0 Td (Banque Populaire Ile-de-France — IBAN FR76 3000 4000 0500 0123 4567 890 — compte 512BP) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 50.0 778.0 Td (Titulaire : SuperCompany SAS — SIREN 842 517 936) Tj ET
+0.350 0.150 0.450 rg BT /F4 10 Tf 50.0 745.0 Td (Date) Tj ET
+0.350 0.150 0.450 rg BT /F4 10 Tf 105.0 745.0 Td (Pièce) Tj ET
+0.350 0.150 0.450 rg BT /F4 10 Tf 165.0 745.0 Td (Libellé) Tj ET
+0.350 0.150 0.450 rg BT /F4 10 Tf 420.0 745.0 Td (Débit) Tj ET
+0.350 0.150 0.450 rg BT /F4 10 Tf 480.0 745.0 Td (Crédit) Tj ET
+0.350 0.150 0.450 rg BT /F4 10 Tf 530.0 745.0 Td (Solde) Tj ET
+0.350 0.150 0.450 RG 0.7 w 50.0 733.0 m 545.0 733.0 l S
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 730.0 Td (4 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 730.0 Td (ACH-2026-0091) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 730.0 Td (Paiement Aciers du Nord SAS — ACH-2026-0091) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 730.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 730.0 Td (6864.42 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 730.0 Td (113168.22 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 717.0 Td (5 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 717.0 Td (ACH-2026-0093) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 717.0 Td (Paiement Transports Geodis SA — ACH-2026-0093) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 717.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 717.0 Td (775.46 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 717.0 Td (112392.76 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 704.0 Td (10 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 704.0 Td (ACH-2026-0096) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 704.0 Td (Paiement Emballages Express SARL — ACH-2026-0096) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 704.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 704.0 Td (1395.90 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 704.0 Td (110996.86 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 691.0 Td (10 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 691.0 Td (ACH-2026-0098) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 691.0 Td (Paiement Maintenance Industrielle Service SARL —) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 691.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 691.0 Td (1079.84 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 691.0 Td (109917.02 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 678.0 Td (12 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 678.0 Td (ACH-2026-0100) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 678.0 Td (Paiement Fournitures Bureau Plus SARL — ACH-2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 678.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 678.0 Td (304.93 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 678.0 Td (109612.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 665.0 Td (15 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 665.0 Td (IMP-CFE-2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 665.0 Td (CFE 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 665.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 665.0 Td (1200.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 665.0 Td (108412.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 652.0 Td (15 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 652.0 Td (PAY-2026-11) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 652.0 Td (Paiement cotisations sociales 2026-11) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 652.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 652.0 Td (7684.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 652.0 Td (100728.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 639.0 Td (20 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 639.0 Td (ACH-2026-5.5) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 639.0 Td (Paiement Librairie Eyrolles) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 639.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 639.0 Td (844.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 639.0 Td (99884.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 626.0 Td (22 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 626.0 Td (ACH-2026-0102) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 626.0 Td (Paiement AXA Assurance Entreprises — ACH-2026-01) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 626.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 626.0 Td (427.92 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 626.0 Td (99456.17 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 613.0 Td (24 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 613.0 Td (ACH-2026-0103) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 613.0 Td (Paiement Cabinet Fiduciaire & Associes SARL — AC) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 613.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 613.0 Td (577.33 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 613.0 Td (98878.84 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 600.0 Td (25 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 600.0 Td (PAY-2026-12) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 600.0 Td (Virement salaires 2026-12) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 600.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 600.0 Td (8701.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 600.0 Td (90177.84 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 587.0 Td (27 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 587.0 Td (ACH-2026-0106) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 587.0 Td (Paiement EDF Energie Entreprises — ACH-2026-0106) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 587.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 587.0 Td (1165.51 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 587.0 Td (89012.33 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 574.0 Td (28 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 574.0 Td (ACH-2026-0109) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 574.0 Td (Paiement SCI Les Forgerons — ACH-2026-0109) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 574.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 574.0 Td (4124.44 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 574.0 Td (84887.89 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 561.0 Td (28 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 561.0 Td (ACH-2026-0110) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 561.0 Td (Paiement Orange Business SAS — ACH-2026-0110) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 561.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 561.0 Td (296.80 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 561.0 Td (84591.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 548.0 Td (28 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 548.0 Td (BNQ-12) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 548.0 Td (Frais et commissions bancaires) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 548.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 548.0 Td (100.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 548.0 Td (84491.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 535.0 Td (28 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 535.0 Td (FIN-2026-001) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 535.0 Td (Intérêts créditeurs Livret A) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 535.0 Td (120.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 535.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 535.0 Td (84611.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 522.0 Td (28 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 522.0 Td (INT-12) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 522.0 Td (Interets emprunt 12/12) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 522.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 522.0 Td (750.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 522.0 Td (83861.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 509.0 Td (28 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 509.0 Td (TR-2026-12) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 509.0 Td (Titres-restaurant 2026-12 — part employeur) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 509.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 509.0 Td (525.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 509.0 Td (83336.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 496.0 Td (31 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 496.0 Td (NF-2026-001) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 496.0 Td (Remboursement note de frais) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 496.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 496.0 Td (550.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 496.0 Td (82786.09 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 50.0 483.0 Td (31 décembre 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 105.0 483.0 Td (TVS-2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 165.0 483.0 Td (TVS 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 420.0 483.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F3 9 Tf 480.0 483.0 Td (1890.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 9 Tf 530.0 483.0 Td (80896.09 EUR) Tj ET
+0.350 0.150 0.450 RG 0.7 w 50.0 474.0 m 545.0 474.0 l S
+0.350 0.150 0.450 rg BT /F4 10 Tf 50.0 462.0 Td (Solde début de mois : 120032.64 EUR    Solde fin de mois : 80896.09 EUR) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000413 00000 n 
+0000000511 00000 n 
+0000000606 00000 n 
+0000000706 00000 n 
+0000000883 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+10423
+%%EOF

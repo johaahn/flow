@@ -1,0 +1,33 @@
+{
+  "tva": {
+    "regime": "CA3 mensuelle",
+    "taux": 20.0,
+    "declaration_jours": "avant le 24 du mois suivant"
+  },
+  "cfe": {
+    "montant": 1200.0,
+    "compte": "6354",
+    "date_paiement": "2026-12-15",
+    "exercice": "2026"
+  },
+  "taxe_fonciere": {
+    "montant": 3600.0,
+    "compte": "6351",
+    "date_paiement": "2026-10-15",
+    "exercice": "2026"
+  },
+  "cvae": {
+    "montant": 0.0,
+    "compte": "6355",
+    "seuil_ca_ht": 500000.0,
+    "note": "CA HT 2026 = 500 000 EUR : sous le seuil de perception de la CVAE (0 EUR). Declaration 1330-CVAE jointe a la liasse 2027."
+  },
+  "is": {
+    "taux": 0.25,
+    "compte_charge": "695",
+    "compte_dette": "444",
+    "acompte_2026": 0.0,
+    "date_paiement_solde": "2027-05-15",
+    "note": "IS 2026 calcule au taux normal de 25 % sur le benefice, payable le 15/05/2027 (aucun acompte verse en 2026)."
+  }
+}

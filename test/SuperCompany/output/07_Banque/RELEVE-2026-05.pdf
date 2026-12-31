@@ -1,0 +1,153 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 7412 >>
+stream
+0.550 0.050 0.050 rg BT /F6 17 Tf 50.0 810.0 Td (RELEVÉ BANCAIRE — 2026-05) Tj ET
+0.000 0.000 0.000 rg BT /F5 11 Tf 50.0 792.0 Td (Banque Populaire Ile-de-France — IBAN FR76 3000 4000 0500 0123 4567 890 — compte 512BP) Tj ET
+0.000 0.000 0.000 rg BT /F5 11 Tf 50.0 777.0 Td (Titulaire : SuperCompany SAS — SIREN 842 517 936) Tj ET
+0.550 0.050 0.050 rg BT /F6 11 Tf 50.0 745.0 Td (Date) Tj ET
+0.550 0.050 0.050 rg BT /F6 11 Tf 105.0 745.0 Td (Pièce) Tj ET
+0.550 0.050 0.050 rg BT /F6 11 Tf 165.0 745.0 Td (Libellé) Tj ET
+0.550 0.050 0.050 rg BT /F6 11 Tf 420.0 745.0 Td (Débit) Tj ET
+0.550 0.050 0.050 rg BT /F6 11 Tf 480.0 745.0 Td (Crédit) Tj ET
+0.550 0.050 0.050 rg BT /F6 11 Tf 530.0 745.0 Td (Solde) Tj ET
+0.550 0.050 0.050 RG 0.7 w 50.0 732.0 m 545.0 732.0 l S
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 729.0 Td (4 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 729.0 Td (ACH-2026-0021) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 729.0 Td (Paiement Maintenance Industrielle Service SARL —) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 729.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 729.0 Td (1,038.10 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 729.0 Td (122,675.80 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 715.0 Td (9 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 715.0 Td (ACH-2026-0023) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 715.0 Td (Paiement Aciers du Nord SAS — ACH-2026-0023) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 715.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 715.0 Td (7,234.15 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 715.0 Td (115,441.65 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 701.0 Td (10 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 701.0 Td (ACH-2026-0025) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 701.0 Td (Paiement Emballages Express SARL — ACH-2026-0025) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 701.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 701.0 Td (1,507.70 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 701.0 Td (113,933.95 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 687.0 Td (10 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 687.0 Td (ACH-2026-0026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 687.0 Td (Paiement Transports Geodis SA — ACH-2026-0026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 687.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 687.0 Td (750.16 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 687.0 Td (113,183.79 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 673.0 Td (11 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 673.0 Td (ACH-2026-0028) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 673.0 Td (Paiement Fournitures Bureau Plus SARL — ACH-2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 673.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 673.0 Td (300.79 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 673.0 Td (112,883.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 659.0 Td (15 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 659.0 Td (PAY-2026-04) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 659.0 Td (Paiement cotisations sociales 2026-04) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 659.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 659.0 Td (7,684.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 659.0 Td (105,199.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 645.0 Td (23 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 645.0 Td (ACH-2026-0033) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 645.0 Td (Paiement Orange Business SAS — ACH-2026-0033) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 645.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 645.0 Td (294.68 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 645.0 Td (104,904.32 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 631.0 Td (24 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 631.0 Td (ACH-2026-0034) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 631.0 Td (Paiement AXA Assurance Entreprises — ACH-2026-00) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 631.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 631.0 Td (439.32 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 631.0 Td (104,465.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 617.0 Td (25 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 617.0 Td (PAY-2026-05) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 617.0 Td (Virement salaires 2026-05) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 617.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 617.0 Td (8,701.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 617.0 Td (95,764.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 603.0 Td (26 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 603.0 Td (ACH-2026-0038) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 603.0 Td (Paiement EDF Energie Entreprises — ACH-2026-0038) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 603.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 603.0 Td (1,160.45 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 603.0 Td (94,603.55 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 589.0 Td (26 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 589.0 Td (ACH-2026-0039) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 589.0 Td (Paiement Cabinet Fiduciaire & Associes SARL — AC) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 589.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 589.0 Td (611.48 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 589.0 Td (93,992.07 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 575.0 Td (27 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 575.0 Td (ACH-2026-0040) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 575.0 Td (Paiement SCI Les Forgerons — ACH-2026-0040) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 575.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 575.0 Td (4,110.71 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 575.0 Td (89,881.36 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 561.0 Td (28 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 561.0 Td (BNQ-05) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 561.0 Td (Frais et commissions bancaires) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 561.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 561.0 Td (100.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 561.0 Td (89,781.36 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 547.0 Td (28 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 547.0 Td (INT-05) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 547.0 Td (Interets emprunt 5/12) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 547.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 547.0 Td (750.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 547.0 Td (89,031.36 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 50.0 533.0 Td (28 mai 2026) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 105.0 533.0 Td (TR-2026-05) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 165.0 533.0 Td (Titres-restaurant 2026-05 — part employeur) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 420.0 533.0 Td () Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 480.0 533.0 Td (525.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 530.0 533.0 Td (88,506.36 €) Tj ET
+0.550 0.050 0.050 RG 0.7 w 50.0 523.0 m 545.0 523.0 l S
+0.550 0.050 0.050 rg BT /F6 11 Tf 50.0 511.0 Td (Solde début de mois : 123,713.90 €    Solde fin de mois : 88,506.36 €) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000413 00000 n 
+0000000511 00000 n 
+0000000606 00000 n 
+0000000706 00000 n 
+0000000883 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+8348
+%%EOF
