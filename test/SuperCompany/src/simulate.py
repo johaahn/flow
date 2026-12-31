@@ -190,6 +190,38 @@ add("BQ", taxes["cfe"]["date_paiement"], "IMP-CFE-2026", "CFE 2026", "512", cred
 add("BQ", taxes["taxe_fonciere"]["date_paiement"], "IMP-TF-2026", "Taxe fonciere 2026", taxes["taxe_fonciere"]["compte"], debit=taxes["taxe_fonciere"]["montant"])
 add("BQ", taxes["taxe_fonciere"]["date_paiement"], "IMP-TF-2026", "Taxe fonciere 2026", "512", credit=taxes["taxe_fonciere"]["montant"])
 
+# --- TVS 2026 (CERFA 3855-SD) + achat outil USA en USD + achat taux réduit 5,5 %
+tvs = misc["tvs"]
+add("BQ", tvs["date_paiement"], tvs["id"], "TVS 2026 (2 vehicules de societe) — CERFA 3855-SD", tvs["compte"], debit=tvs["montant"])
+add("BQ", tvs["date_paiement"], tvs["id"], "TVS 2026", "512", credit=tvs["montant"])
+
+usd = misc["achat_usd"]
+ht_eur = eur(usd["montant_ht_devise"] / usd["cours_facture"])
+tva_eur = eur(ht_eur * usd["taux_tva"] / 100)
+ttc_eur = eur(ht_eur + tva_eur)
+add("ACH", usd["date"], usd["id"], f"Achat {usd['designation']} — {usd['fournisseur']} ({usd['montant_ht_devise']:.0f} USD @ {usd['cours_facture']})", usd["compte_immo"], debit=ht_eur)
+add("ACH", usd["date"], usd["id"], "TVA a l'importation (douane), deductible", "44566", debit=tva_eur)
+add("ACH", usd["date"], usd["id"], f"Fournisseur d'immo étranger — {usd['fournisseur']}", "404", credit=ttc_eur)
+ttc_pay = eur((ht_eur + tva_eur) * usd["cours_facture"] / usd["cours_paiement"])
+ecart = eur(ttc_eur - ttc_pay)
+add("BQ", usd["date_paiement"], usd["id"], f"Paiement {usd['fournisseur']} en USD @ {usd['cours_paiement']}", "404", debit=ttc_pay)
+add("BQ", usd["date_paiement"], usd["id"], f"Paiement {usd['fournisseur']} en USD", "512", credit=ttc_pay)
+add("BQ", usd["date_paiement"], usd["id"], "Perte de change sur reglement en USD", "666", debit=ecart)
+add("BQ", usd["date_paiement"], usd["id"], "Perte de change sur reglement en USD", "404", credit=ecart)
+# dotation 2026 de l'outil laser (5 ans)
+dot_usd = eur(ht_eur / usd["duree_ans"])
+for m in range(5, 13):
+    d = eur(dot_usd / 12) if m < 12 else eur(dot_usd - eur(dot_usd / 12) * 7)
+    add("OD", f"2026-{m:02d}-28", f"DOT-US-{m:02d}", "Dotation amortissement outil laser USD", "6811", debit=d)
+    add("OD", f"2026-{m:02d}-28", f"DOT-US-{m:02d}", "Amortissement outil laser USD", "28154", credit=d)
+
+tr = misc["achat_taux_reduit"]
+add("ACH", tr["date"], tr["id"], f"{tr['libelle']} — {tr['fournisseur']}", tr["compte"], debit=tr["ht"])
+add("ACH", tr["date"], tr["id"], "TVA taux reduit 5,5 %", "44566", debit=eur(tr["ht"] * tr["taux_tva"] / 100))
+add("ACH", tr["date"], tr["id"], f"Fournisseur — {tr['fournisseur']}", "401", credit=eur(tr["ht"] * (1 + tr["taux_tva"] / 100)))
+add("BQ", tr["date_paiement"], tr["id"], f"Paiement {tr['fournisseur']}", "401", debit=eur(tr["ht"] * 1.055))
+add("BQ", tr["date_paiement"], tr["id"], f"Paiement {tr['fournisseur']}", "512", credit=eur(tr["ht"] * 1.055))
+
 # --- TVA mensuelle (CA3) : apurement 44571/44566, solde en 44551 (due) ou 44567 (credit)
 tva_mensuelle = []
 for m in range(1, 13):
@@ -200,7 +232,9 @@ for m in range(1, 13):
                      + eur(cad["total_ht"] * 0.2) * (1 if m == 12 else 0)
                      + eur(sor["total_ht"] * 0.2) * (1 if m == 12 else 0)
                      + eur(nf["ht"] * nf["taux_tva"] / 100) * (1 if m == 12 else 0)
-                     + (eur(imp["ht"] * imp["taux_tva"] / 100) if m == 9 else 0))
+                     + (eur(imp["ht"] * imp["taux_tva"] / 100) if m == 9 else 0)
+                     + (tva_eur if m == 5 else 0)
+                     + (eur(tr["ht"] * tr["taux_tva"] / 100) if m == 11 else 0))
     collectee = eur(collectee + (eur(ces["prix_ht"] * ces["taux_tva"] / 100) if m == 6 else 0))  # TVA de cession (créditée en 44571 par VTE)
     autoliq = eur(imp["ht"] * imp["taux_tva"] / 100) if m == 9 else 0.0
     add("TVA", f"{mois}-20", f"CA3-{mois}", f"TVA collectee {mois}", "44571", debit=collectee)

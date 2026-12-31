@@ -115,7 +115,7 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
 
   // --- 2. Import OCR/LLM des 453 pièces (pipeline réel) + contrôle détection ---
   const pieces = PIECES_INDEX.pieces;
-  expect(pieces.length).toBe(453);
+  expect(pieces.length).toBe(458); // 453 pièces + 5 CERFA
   const dossiers = [...new Set(pieces.map((p) => p.pdf.split('/')[0]))].sort();
   const ocrCheck: { piece: string; attendu: number; extrait: number | null; dateOk: boolean }[] = [];
 
@@ -184,6 +184,11 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   await page.locator('#dl-grand-livre-xml').click();
   const xml = fs.readFileSync(await (await dl).path(), 'utf-8');
   expect(xml).toContain('<grand-livre');
+  // liasse fiscale XML (2050) : contient le total bilan conforme au simulateur
+  const dl2 = page.waitForEvent('download');
+  await page.locator('#dl-liasse-xml-edit').click();
+  const xmlLiasse = fs.readFileSync(await (await dl2).path(), 'utf-8');
+  expect(xmlLiasse).toContain('495 137,27');
   await page.locator('#subtab-liasse').click();
   await page.locator('#btn-liasse-generer').click();
   const liasseInputs = page.locator('#liasse-edit-table input.montant-input');
@@ -268,6 +273,11 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   // identité analytique : somme des sections = résultat net
   const sumAnalytique = Object.values(EXPECTED.analytique).reduce((s, v) => s + v.resultat, 0);
   expect(sumAnalytique).toBeCloseTo(EXPECTED.compte_de_resultat.resultat_net, 1); // arrondi par section ±0,05
+
+  // TVS (6358) et achat USD immobilisé (2154) + perte de change (666)
+  expect(num('6358')).toBeCloseTo(1890, 2);
+  expect(num('666')).toBeCloseTo(663.93, 2);
+  expect(num('2154')).toBeCloseTo(EXPECTED.soldes_par_compte['2154'], 2);
 
   // --- 4quater. Lettrage bancaire (relevés importés rapprochés des écritures BQ) ---
   await page.locator('#subtab-banque').click();

@@ -647,6 +647,125 @@ def render_analytique():
     record("RECAP-ANALYTIQUE-2026", "recap_analytique", "2026-12-31", rel, company["nom"], "", 0.0, 0.0, 0.0, "OD")
 
 
+# ------------------------------------------------------------------ CERFA (liasse fiscale)
+def fmt2(x):
+    return f"{x:,.2f}".replace(",", " ").replace(".", ",")
+
+
+def render_cerfa_2050():
+    a, p = expected["bilan"]["actif"], expected["bilan"]["passif"]
+    doc = Doc()
+    st = style_for("CERFA2050")
+    doc.text(55, 810, "CERFA 2050-SD — BILAN (exercice 2026)", font=st["bold"], size=st["size"] + 5, color=st["color"])
+    doc.text(55, 792, f"{company['nom']} — SIREN {company['siren']} — clôture 31/12/2026", font=st["body"], size=st["size"])
+    y = 762
+    doc.text(55, y, "ACTIF", font=st["bold"], size=st["size"] + 2, color=st["color"]); y -= st["size"] + 6
+    for k, v in list(a["immobilisations_nettes"].items()) + list(a["actif_circulant"].items()):
+        doc.text(70, y, k, font=st["body"], size=st["size"]); doc.text(460, y, fmt2(v), font=st["body"], size=st["size"]); y -= st["size"] + 3
+    doc.text(70, y, "TOTAL ACTIF", font=st["bold"], size=st["size"]); doc.text(460, y, fmt2(a["total_actif"]), font=st["bold"], size=st["size"]); y -= 2 * (st["size"] + 6)
+    doc.text(55, y, "PASSIF", font=st["bold"], size=st["size"] + 2, color=st["color"]); y -= st["size"] + 6
+    for k, v in list(p["capitaux_propres"].items()) + list(p["dettes"].items()):
+        doc.text(70, y, k, font=st["body"], size=st["size"]); doc.text(460, y, fmt2(v), font=st["body"], size=st["size"]); y -= st["size"] + 3
+    doc.text(70, y, "TOTAL PASSIF", font=st["bold"], size=st["size"]); doc.text(460, y, fmt2(p["total_passif"]), font=st["bold"], size=st["size"])
+    rel = "04_Fiscal_Impots/CERFA-2050-SD-2026.pdf"
+    doc.save(os.path.join(OUT, rel))
+    record("CERFA-2050-SD-2026", "cerfa_bilan", "2026-12-31", rel, "DGFiP", "", 0.0, 0.0, a["total_actif"], "OD")
+
+
+def render_cerfa_2052():
+    cr = expected["compte_de_resultat"]
+    doc = Doc()
+    st = style_for("CERFA2052")
+    doc.text(55, 810, "CERFA 2052-SD — COMPTE DE RÉSULTAT (exercice 2026)", font=st["bold"], size=st["size"] + 5, color=st["color"])
+    doc.text(55, 792, f"{company['nom']} — SIREN {company['siren']}", font=st["body"], size=st["size"])
+    y = 762
+    for k, v in cr["produits"].items():
+        doc.text(70, y, k, font=st["body"], size=st["size"]); doc.text(460, y, fmt2(v), font=st["body"], size=st["size"]); y -= st["size"] + 3
+    for k, v in cr["charges"].items():
+        doc.text(70, y, k, font=st["body"], size=st["size"]); doc.text(460, y, fmt2(v), font=st["body"], size=st["size"]); y -= st["size"] + 3
+    for k in ["total_charges", "resultat_avant_is", "is_695", "resultat_net"]:
+        doc.text(70, y, k.upper(), font=st["bold"], size=st["size"]); doc.text(460, y, fmt2(cr[k]), font=st["bold"], size=st["size"]); y -= st["size"] + 4
+    rel = "04_Fiscal_Impots/CERFA-2052-SD-2026.pdf"
+    doc.save(os.path.join(OUT, rel))
+    record("CERFA-2052-SD-2026", "cerfa_cr", "2026-12-31", rel, "DGFiP", "", 0.0, 0.0, cr["resultat_net"], "OD")
+
+
+def render_cerfa_2051():
+    a, p = expected["bilan"]["actif"], expected["bilan"]["passif"]
+    doc = Doc()
+    st = style_for("CERFA2051")
+    doc.text(55, 810, "CERFA 2051-SD — PLAQUETTE (détails de la liasse, exercice 2026)", font=st["bold"], size=st["size"] + 4, color=st["color"])
+    y = 768
+    rows = [("Actif immobilisé net", a["total_immobilisations_nettes"]), ("Actif circulant", a["total_actif_circulant"]),
+            ("Total actif", a["total_actif"]), ("Capitaux propres", p["total_capitaux_propres"]), ("Dettes", p["total_dettes"]),
+            ("Total passif", p["total_passif"]), ("TVA collectée", expected["tva"]["collectee"]),
+            ("TVA déductible", expected["tva"]["deductible"]), ("Crédit de TVA fin d'année", expected["tva"]["credit_fin_annee"]),
+            ("CA HT (701)", expected["checks"]["ca_ht_total"]), ("Résultat net", expected["compte_de_resultat"]["resultat_net"])]
+    for k, v in rows:
+        doc.text(70, y, k, font=st["body"], size=st["size"]); doc.text(460, y, fmt2(v), font=st["bold"], size=st["size"]); y -= st["size"] + 4
+    rel = "04_Fiscal_Impots/CERFA-2051-SD-2026.pdf"
+    doc.save(os.path.join(OUT, rel))
+    record("CERFA-2051-SD-2026", "cerfa_plaquette", "2026-12-31", rel, "DGFiP", "", 0.0, 0.0, a["total_actif"], "OD")
+
+
+def render_cerfa_2572():
+    cr = expected["compte_de_resultat"]
+    doc = Doc()
+    st = style_for("CERFA2572")
+    doc.text(55, 810, "CERFA 2572-SD — DÉTERMINATION DU RÉSULTAT FISCAL (IS 2026)", font=st["bold"], size=st["size"] + 4, color=st["color"])
+    y = 768
+    for k, v in [("Résultat comptable avant IS", cr["resultat_avant_is"]), ("IS 25 % (compte 695)", cr["is_695"]),
+                 ("Résultat net comptable", cr["resultat_net"])]:
+        doc.text(70, y, k, font=st["body"], size=st["size"]); doc.text(460, y, fmt2(v), font=st["bold"], size=st["size"]); y -= st["size"] + 5
+    doc.text(70, y, "Solde IS payable 15/05/2027 (compte 444)", font=st["body"], size=st["size"]); doc.text(460, y, fmt2(cr["is_695"]), font=st["body"], size=st["size"])
+    rel = "04_Fiscal_Impots/CERFA-2572-SD-2026.pdf"
+    doc.save(os.path.join(OUT, rel))
+    record("CERFA-2572-SD-2026", "cerfa_is", "2026-12-31", rel, "DGFiP", "", 0.0, 0.0, cr["is_695"], "OD")
+
+
+def render_cerfa_3855():
+    import json as _json
+    misc = _json.load(open(os.path.join(DATA, "misc_operations.json"), encoding="utf-8"))
+    tvs = misc["tvs"]
+    doc = Doc()
+    st = style_for("CERFA3855")
+    doc.text(55, 810, "CERFA 3855-SD — TAXE SUR LES VÉHICULES DE SOCIÉTÉ (2026)", font=st["bold"], size=st["size"] + 4, color=st["color"])
+    doc.text(55, 792, f"{company['nom']} — SIREN {company['siren']}", font=st["body"], size=st["size"])
+    y = 762
+    for v in tvs["vehicules"]:
+        doc.text(70, y, f"{v['immatriculation']} — {v['designation']} — {v['cv']} CV — {v['co2']} g CO2/km", font=st["body"], size=st["size"])
+        y -= st["size"] + 4
+    doc.text(70, y, "TOTAL TVS 2026 (compte 6358)", font=st["bold"], size=st["size"]); doc.text(460, y, fmt2(tvs["montant"]), font=st["bold"], size=st["size"])
+    rel = "04_Fiscal_Impots/CERFA-3855-SD-2026.pdf"
+    doc.save(os.path.join(OUT, rel))
+    record("CERFA-3855-SD-2026", "cerfa_tvs", tvs["date_paiement"], rel, "DGFiP", "6358", tvs["montant"], 0.0, tvs["montant"], "BQ")
+
+
+def check_cerfa_content():
+    """Auto-contrôle : réextrait le texte des CERFA générés et vérifie les chiffres clés."""
+    import re as _re
+    def texte_pdf(path):
+        b = open(path, "rb").read().decode("latin1")
+        out = []
+        for m in _re.finditer(r"stream\n([\s\S]*?)\nendstream", b):
+            for t in _re.finditer(r"\(((?:\\.|[^\\)])*)\)\s*Tj", m.group(1)):
+                out.append(t.group(1).replace("\\(", "(").replace("\\)", ")").replace("\\\\", "\\"))
+        return " ".join(out).replace("\x80", "€")
+    cr = expected["compte_de_resultat"]; a = expected["bilan"]["actif"]
+    checks = {
+        "04_Fiscal_Impots/CERFA-2050-SD-2026.pdf": ["TOTAL ACTIF", fmt2(a["total_actif"]), "TOTAL PASSIF", fmt2(expected["bilan"]["passif"]["total_passif"])],
+        "04_Fiscal_Impots/CERFA-2052-SD-2026.pdf": ["RESULTAT_NET", fmt2(cr["resultat_net"]), "IS_695", fmt2(cr["is_695"])],
+        "04_Fiscal_Impots/CERFA-2051-SD-2026.pdf": ["Total actif", fmt2(a["total_actif"]), fmt2(cr["resultat_net"])],
+        "04_Fiscal_Impots/CERFA-2572-SD-2026.pdf": [fmt2(cr["is_695"]), fmt2(cr["resultat_net"])],
+        "04_Fiscal_Impots/CERFA-3855-SD-2026.pdf": ["TOTAL TVS 2026", fmt2(1890.00)],
+    }
+    for rel, needles in checks.items():
+        t = texte_pdf(os.path.join(OUT, rel))
+        for n in needles:
+            assert n in t, f"CERFA {rel} : chaîne attendue absente: {n!r}"
+    return len(checks)
+
+
 # ------------------------------------------------------------------ exécution
 for s in sales:
     render_facture_client(s)
@@ -673,6 +792,12 @@ for m in range(1, 13):
     render_releve(f"2026-{m:02d}")
 render_liasse()
 render_analytique()
+render_cerfa_2050()
+render_cerfa_2052()
+render_cerfa_2051()
+render_cerfa_2572()
+render_cerfa_3855()
+n_cerfa = check_cerfa_content()
 
 jwrite(os.path.join(OUT, "pieces_index.json"), {
     "societe": company["nom"], "exercice": company["exercice"],
@@ -695,4 +820,4 @@ for d in sorted(folders):
 with open(os.path.join(OUT, "INDEX.md"), "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
 
-print(f"OK — {len(PIECES)} PDF générés dans {OUT}")
+print(f"OK — {len(PIECES)} PDF générés dans {OUT} (+ {n_cerfa} CERFA contrôlés en contenu)")

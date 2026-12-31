@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 723 >>
+stream
+0.100 0.100 0.100 rg BT /F4 14 Tf 55.0 810.0 Td (CERFA 2572-SD — DÉTERMINATION DU RÉSULTAT FISCAL \(IS 2026\)) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 768.0 Td (Résultat comptable avant IS) Tj ET
+0.000 0.000 0.000 rg BT /F4 10 Tf 460.0 768.0 Td (23 111,38) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 753.0 Td (IS 25 % \(compte 695\)) Tj ET
+0.000 0.000 0.000 rg BT /F4 10 Tf 460.0 753.0 Td (5 777,85) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 738.0 Td (Résultat net comptable) Tj ET
+0.000 0.000 0.000 rg BT /F4 10 Tf 460.0 738.0 Td (17 333,53) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 723.0 Td (Solde IS payable 15/05/2027 \(compte 444\)) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 460.0 723.0 Td (5 777,85) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000413 00000 n 
+0000000511 00000 n 
+0000000606 00000 n 
+0000000706 00000 n 
+0000000883 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+1658
+%%EOF

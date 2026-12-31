@@ -176,6 +176,10 @@
     "libelle": "Cotisation fonciere des entreprises (CFE)"
   },
   {
+    "compte": "6358",
+    "libelle": "Taxe sur les vehicules de societe (TVS)"
+  },
+  {
     "compte": "6355",
     "libelle": "Cotisation sur la valeur ajoutee (CVAE)"
   },
