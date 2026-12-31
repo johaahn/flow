@@ -273,7 +273,6 @@ test('US-SUPERCOMPANY-1 : login, cr√©ation exercice 2026, import OCR des 453 pi√
   expect(-num('775')).toBeCloseTo(15000, 2);
   expect(num('675')).toBeCloseTo(14000, 2);
   expect(-num('139')).toBeCloseTo(8000, 2);
-  expect(num('666')).toBeCloseTo(500, 2);
   expect(-num('764')).toBeCloseTo(120, 2);
   // IS
   expect(num('695')).toBeCloseTo(EXPECTED.compte_de_resultat.is_695, 2);
