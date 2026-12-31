@@ -185,6 +185,12 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   const xml = fs.readFileSync(await (await dl).path(), 'utf-8');
   expect(xml).toContain('<grand-livre');
   await page.locator('#subtab-liasse').click();
+  // sélectionner le CERFA 2050 (bilan) avant génération
+  await page.evaluate(() => {
+    const s = document.querySelector('#liasse-form-select') as HTMLSelectElement;
+    s.value = '2050';
+    s.dispatchEvent(new Event('change'));
+  });
   await page.locator('#btn-liasse-generer').click();
   const liasseInputs = page.locator('#liasse-edit-table input.montant-input');
   await expect(liasseInputs.first()).toBeVisible();
