@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PASSWORD = 'mot-de-passe-supercompany-123';
-const REPO = path.resolve(__dirname, '..', '..');
+const REPO = path.resolve(__dirname, '..', '..', '..');
 const SC = path.join(REPO, 'test', 'SuperCompany');
 const PIECES_INDEX = JSON.parse(fs.readFileSync(path.join(SC, 'output', 'pieces_index.json'), 'utf-8'));
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(SC, 'verification', 'expected_results.json'), 'utf-8'));
