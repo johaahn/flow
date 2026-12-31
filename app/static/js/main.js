@@ -3934,6 +3934,7 @@ async function init() {
     if (me.ok) state.role = me.role || 'comptable';
   } catch (e) { /* hors ligne : rôle par défaut */ }
   applyRoleVisibility();
+  setupEcritureSort(); // avant tout rendu : il lit le libellé des <th> du template
 
   await ensureUnlocked();
   const loaded = await loadWhenUnlocked();
@@ -3961,7 +3962,6 @@ async function init() {
   setupPowens();
   setupFactureX();
   setupNoteFrais();
-  setupEcritureSort();
   setupPagination();
   setupUndo();
   setupEcritureForm();

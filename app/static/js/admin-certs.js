@@ -27,7 +27,7 @@ async function refreshCerts() {
   for (const c of r.certs || []) {
     const tr = document.createElement('tr');
     const etat = c.revoked_at ? 'révoqué' : 'actif';
-    tr.innerHTML = `<td></td><td></td><td></td><td></td>`;
+    tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
     tr.children[0].textContent = c.username;
     tr.children[1].textContent = c.serial;
     tr.children[2].textContent = c.not_after || '—';

@@ -50,7 +50,6 @@ test('US boutons : créer un utilisateur via btn-submit-user (admin)', async ({ 
   await expect(page.locator('#panel-users')).toBeVisible();
   const email = `user-btn-${Date.now()}@example.com`;
   await page.locator('#u-username').fill(email);
-  await page.locator('#u-password').fill('mot-de-passe-user-123');
   // select amélioré (enhanceSelect) : valeur posée en direct
   await page.evaluate(() => {
     const sel = document.getElementById('u-role') as HTMLSelectElement;
