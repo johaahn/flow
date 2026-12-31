@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [9 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1546 >>
+stream
+0.000 0.300 0.450 rg BT /F4 15 Tf 55.0 810.0 Td (COMPTABILITÉ ANALYTIQUE — EXERCICE 2026) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 55.0 792.0 Td (SuperCompany SAS — axe unique : section analytique) Tj ET
+0.000 0.300 0.450 rg BT /F4 10 Tf 55.0 760.0 Td (Sections :) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 746.0 Td (PROD — Production de tubes) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 733.0 Td (COM — Commercial) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 720.0 Td (ADM — Administration) Tj ET
+0.000 0.300 0.450 RG 0.7 w 55.0 703.0 m 545.0 703.0 l S
+0.000 0.300 0.450 rg BT /F4 10 Tf 55.0 695.0 Td (Résultat analytique par section \(attendu\) :) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 671.0 Td (PROD) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 200.0 671.0 Td (produits 500000.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 360.0 671.0 Td (charges 284273.92 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 10 Tf 490.0 671.0 Td (résultat 215726.08 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 656.0 Td (COM) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 200.0 656.0 Td (produits 0.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 360.0 656.0 Td (charges 79997.43 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 10 Tf 490.0 656.0 Td (résultat -79997.43 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 70.0 641.0 Td (ADM) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 200.0 641.0 Td (produits 0.00 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F3 10 Tf 360.0 641.0 Td (charges 98857.16 EUR) Tj ET
+0.000 0.000 0.000 rg BT /F4 10 Tf 490.0 641.0 Td (résultat -98857.16 EUR) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000413 00000 n 
+0000000511 00000 n 
+0000000606 00000 n 
+0000000706 00000 n 
+0000000883 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+2482
+%%EOF

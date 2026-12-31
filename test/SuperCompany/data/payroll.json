@@ -1,0 +1,818 @@
+[
+  {
+    "mois": "2026-01",
+    "date_paie": "2026-01-25",
+    "date_paiement_cotisations": "2026-02-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-02",
+    "date_paie": "2026-02-25",
+    "date_paiement_cotisations": "2026-03-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-03",
+    "date_paie": "2026-03-25",
+    "date_paiement_cotisations": "2026-04-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-04",
+    "date_paie": "2026-04-25",
+    "date_paiement_cotisations": "2026-05-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-05",
+    "date_paie": "2026-05-25",
+    "date_paiement_cotisations": "2026-06-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-06",
+    "date_paie": "2026-06-25",
+    "date_paiement_cotisations": "2026-07-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-07",
+    "date_paie": "2026-07-25",
+    "date_paiement_cotisations": "2026-08-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-08",
+    "date_paie": "2026-08-25",
+    "date_paiement_cotisations": "2026-09-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-09",
+    "date_paie": "2026-09-25",
+    "date_paiement_cotisations": "2026-10-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-10",
+    "date_paie": "2026-10-25",
+    "date_paiement_cotisations": "2026-11-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-11",
+    "date_paie": "2026-11-25",
+    "date_paiement_cotisations": "2026-12-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  },
+  {
+    "mois": "2026-12",
+    "date_paie": "2026-12-25",
+    "date_paiement_cotisations": "2027-01-15",
+    "lignes": [
+      {
+        "id": "SAL-001",
+        "nom": "Lucas Bernard",
+        "poste": "Ouvrier production — soudage",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-002",
+        "nom": "Sophie Leroy",
+        "poste": "Ouvriere production — decoupe",
+        "section": "PROD",
+        "brut": 2200.0,
+        "cotisations_salariales": 506.0,
+        "cotisations_patronales": 990.0,
+        "net": 1694.0
+      },
+      {
+        "id": "SAL-003",
+        "nom": "Karim Benali",
+        "poste": "Ouvrier production — cintrage",
+        "section": "PROD",
+        "brut": 2100.0,
+        "cotisations_salariales": 483.0,
+        "cotisations_patronales": 945.0,
+        "net": 1617.0
+      },
+      {
+        "id": "SAL-004",
+        "nom": "Claire Dubois",
+        "poste": "Commerciale",
+        "section": "COM",
+        "brut": 3000.0,
+        "cotisations_salariales": 690.0,
+        "cotisations_patronales": 1350.0,
+        "net": 2310.0
+      },
+      {
+        "id": "SAL-005",
+        "nom": "Paul Moreau",
+        "poste": "Assistant administratif",
+        "section": "ADM",
+        "brut": 1800.0,
+        "cotisations_salariales": 414.0,
+        "cotisations_patronales": 810.0,
+        "net": 1386.0
+      }
+    ],
+    "brut_total": 11300.0,
+    "cotisations_salariales_total": 2599.0,
+    "cotisations_patronales_total": 5085.0,
+    "net_total": 8701.0,
+    "titres_restaurant": {
+      "nb_titres": 105,
+      "valeur_unitaire": 10.0,
+      "valeur_totale": 1050.0,
+      "part_employeur": 525.0,
+      "part_salariale": 525.0
+    }
+  }
+]

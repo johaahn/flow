@@ -1,0 +1,5252 @@
+[
+  {
+    "numero": "FAC-2026-0001",
+    "type": "commande_speciale",
+    "date": "2026-03-15",
+    "client_id": "CLI-049",
+    "client_nom": "Dubois Metallurgie SASU",
+    "client_siren": "842 518 279 47",
+    "client_adresse": "34 rue de la metallurgie, 83849 Toulouse",
+    "periode": "March 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-049-SP10",
+        "quantite": 1,
+        "pu_ht": 1705,
+        "total_ht": 1705
+      }
+    ],
+    "total_ht": 1705.0,
+    "taux_tva": 20.0,
+    "tva": 341.0,
+    "total_ttc": 2046.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-14",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0002",
+    "type": "commande_speciale",
+    "date": "2026-03-20",
+    "client_id": "CLI-001",
+    "client_nom": "Martin Metallurgie SARL",
+    "client_siren": "842 517 943 09",
+    "client_adresse": "12 rue de la metallurgie, 81930 Paris",
+    "periode": "March 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-001-SP2",
+        "quantite": 1,
+        "pu_ht": 1889,
+        "total_ht": 1889
+      }
+    ],
+    "total_ht": 1889.0,
+    "taux_tva": 20.0,
+    "tva": 377.8,
+    "total_ttc": 2266.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-19",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0003",
+    "type": "commande_speciale",
+    "date": "2026-03-23",
+    "client_id": "CLI-013",
+    "client_nom": "Bertrand Metallurgie EURL",
+    "client_siren": "842 518 027 67",
+    "client_adresse": "77 rue de la metallurgie, 89003 Tours",
+    "periode": "March 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-013-SP5",
+        "quantite": 1,
+        "pu_ht": 1557,
+        "total_ht": 1557
+      }
+    ],
+    "total_ht": 1557.0,
+    "taux_tva": 20.0,
+    "tva": 311.4,
+    "total_ttc": 1868.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-22",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0004",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-001",
+    "client_nom": "Martin Metallurgie SARL",
+    "client_siren": "842 517 943 09",
+    "client_adresse": "12 rue de la metallurgie, 81930 Paris",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 942.0,
+        "total_ht": 942.0
+      }
+    ],
+    "total_ht": 942.0,
+    "taux_tva": 20.0,
+    "tva": 188.4,
+    "total_ttc": 1130.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0005",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-002",
+    "client_nom": "Dupont Logistique SAS",
+    "client_siren": "842 517 950 30",
+    "client_adresse": "90 rue de la logistique, 83252 Lyon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1695.0,
+        "total_ht": 1695.0
+      }
+    ],
+    "total_ht": 1695.0,
+    "taux_tva": 20.0,
+    "tva": 339.0,
+    "total_ttc": 2034.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0006",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-003",
+    "client_nom": "Bernard Batiment EURL",
+    "client_siren": "842 517 957 51",
+    "client_adresse": "50 rue de la batiment, 80733 Marseille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 831.0,
+        "total_ht": 831.0
+      }
+    ],
+    "total_ht": 831.0,
+    "taux_tva": 20.0,
+    "tva": 166.2,
+    "total_ttc": 997.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0007",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-004",
+    "client_nom": "Petit Distribution SASU",
+    "client_siren": "842 517 964 72",
+    "client_adresse": "81 rue de la distribution, 91869 Toulouse",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3435.0,
+        "total_ht": 3435.0
+      }
+    ],
+    "total_ht": 3435.0,
+    "taux_tva": 20.0,
+    "tva": 687.0,
+    "total_ttc": 4122.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0008",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-005",
+    "client_nom": "Durand Energies SNC",
+    "client_siren": "842 517 971 93",
+    "client_adresse": "11 rue de la energies, 94433 Bordeaux",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0009",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-006",
+    "client_nom": "Leroy Transports SARL",
+    "client_siren": "842 517 978 17",
+    "client_adresse": "52 rue de la transports, 92731 Nantes",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1950.0,
+        "total_ht": 1950.0
+      }
+    ],
+    "total_ht": 1950.0,
+    "taux_tva": 20.0,
+    "tva": 390.0,
+    "total_ttc": 2340.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0010",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-007",
+    "client_nom": "Moreau Agroalimentaire SAS",
+    "client_siren": "842 517 985 38",
+    "client_adresse": "10 rue de la agroalimentaire, 87699 Lille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3471.0,
+        "total_ht": 3471.0
+      }
+    ],
+    "total_ht": 3471.0,
+    "taux_tva": 20.0,
+    "tva": 694.2,
+    "total_ttc": 4165.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0011",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-008",
+    "client_nom": "Simon Imprimerie EURL",
+    "client_siren": "842 517 992 59",
+    "client_adresse": "13 rue de la imprimerie, 86087 Strasbourg",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1338.0,
+        "total_ht": 1338.0
+      }
+    ],
+    "total_ht": 1338.0,
+    "taux_tva": 20.0,
+    "tva": 267.6,
+    "total_ttc": 1605.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0012",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-009",
+    "client_nom": "Laurent Informatique SASU",
+    "client_siren": "842 517 999 80",
+    "client_adresse": "37 rue de la informatique, 91640 Rennes",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2334.0,
+        "total_ht": 2334.0
+      }
+    ],
+    "total_ht": 2334.0,
+    "taux_tva": 20.0,
+    "tva": 466.8,
+    "total_ttc": 2800.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0013",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-010",
+    "client_nom": "Lefevre Chimie SNC",
+    "client_siren": "842 518 006 04",
+    "client_adresse": "14 rue de la chimie, 90494 Nice",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 918.0,
+        "total_ht": 918.0
+      }
+    ],
+    "total_ht": 918.0,
+    "taux_tva": 20.0,
+    "tva": 183.6,
+    "total_ttc": 1101.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0014",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-011",
+    "client_nom": "Roux Menuiserie SARL",
+    "client_siren": "842 518 013 25",
+    "client_adresse": "5 rue de la menuiserie, 80145 Grenoble",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1638.0,
+        "total_ht": 1638.0
+      }
+    ],
+    "total_ht": 1638.0,
+    "taux_tva": 20.0,
+    "tva": 327.6,
+    "total_ttc": 1965.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0015",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-012",
+    "client_nom": "David Plomberie SAS",
+    "client_siren": "842 518 020 46",
+    "client_adresse": "88 rue de la plomberie, 91622 Dijon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1221.0,
+        "total_ht": 1221.0
+      }
+    ],
+    "total_ht": 1221.0,
+    "taux_tva": 20.0,
+    "tva": 244.2,
+    "total_ttc": 1465.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0016",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-013",
+    "client_nom": "Bertrand Metallurgie EURL",
+    "client_siren": "842 518 027 67",
+    "client_adresse": "77 rue de la metallurgie, 89003 Tours",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1599.0,
+        "total_ht": 1599.0
+      }
+    ],
+    "total_ht": 1599.0,
+    "taux_tva": 20.0,
+    "tva": 319.8,
+    "total_ttc": 1918.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0017",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-014",
+    "client_nom": "Morel Logistique SASU",
+    "client_siren": "842 518 034 88",
+    "client_adresse": "62 rue de la logistique, 90315 Clermont-Ferrand",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3258.0,
+        "total_ht": 3258.0
+      }
+    ],
+    "total_ht": 3258.0,
+    "taux_tva": 20.0,
+    "tva": 651.6,
+    "total_ttc": 3909.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0018",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-015",
+    "client_nom": "Fournier Batiment SNC",
+    "client_siren": "842 518 041 12",
+    "client_adresse": "95 rue de la batiment, 85884 Angers",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3249.0,
+        "total_ht": 3249.0
+      }
+    ],
+    "total_ht": 3249.0,
+    "taux_tva": 20.0,
+    "tva": 649.8,
+    "total_ttc": 3898.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0019",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-016",
+    "client_nom": "Girard Distribution SARL",
+    "client_siren": "842 518 048 33",
+    "client_adresse": "26 rue de la distribution, 90446 Paris",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1470.0,
+        "total_ht": 1470.0
+      }
+    ],
+    "total_ht": 1470.0,
+    "taux_tva": 20.0,
+    "tva": 294.0,
+    "total_ttc": 1764.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0020",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-017",
+    "client_nom": "Bonnet Energies SAS",
+    "client_siren": "842 518 055 54",
+    "client_adresse": "14 rue de la energies, 93605 Lyon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1860.0,
+        "total_ht": 1860.0
+      }
+    ],
+    "total_ht": 1860.0,
+    "taux_tva": 20.0,
+    "tva": 372.0,
+    "total_ttc": 2232.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0021",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-018",
+    "client_nom": "Mercier Transports EURL",
+    "client_siren": "842 518 062 75",
+    "client_adresse": "63 rue de la transports, 91454 Marseille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2412.0,
+        "total_ht": 2412.0
+      }
+    ],
+    "total_ht": 2412.0,
+    "taux_tva": 20.0,
+    "tva": 482.4,
+    "total_ttc": 2894.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0022",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-019",
+    "client_nom": "Lambert Agroalimentaire SASU",
+    "client_siren": "842 518 069 96",
+    "client_adresse": "40 rue de la agroalimentaire, 78524 Toulouse",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3021.0,
+        "total_ht": 3021.0
+      }
+    ],
+    "total_ht": 3021.0,
+    "taux_tva": 20.0,
+    "tva": 604.2,
+    "total_ttc": 3625.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0023",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-020",
+    "client_nom": "Fontaine Imprimerie SNC",
+    "client_siren": "842 518 076 20",
+    "client_adresse": "40 rue de la imprimerie, 76781 Bordeaux",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2730.0,
+        "total_ht": 2730.0
+      }
+    ],
+    "total_ht": 2730.0,
+    "taux_tva": 20.0,
+    "tva": 546.0,
+    "total_ttc": 3276.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0024",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-021",
+    "client_nom": "Rousseau Informatique SARL",
+    "client_siren": "842 518 083 41",
+    "client_adresse": "26 rue de la informatique, 86265 Nantes",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2814.0,
+        "total_ht": 2814.0
+      }
+    ],
+    "total_ht": 2814.0,
+    "taux_tva": 20.0,
+    "tva": 562.8,
+    "total_ttc": 3376.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0025",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-022",
+    "client_nom": "Vincent Chimie SAS",
+    "client_siren": "842 518 090 62",
+    "client_adresse": "74 rue de la chimie, 79892 Lille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 993.0,
+        "total_ht": 993.0
+      }
+    ],
+    "total_ht": 993.0,
+    "taux_tva": 20.0,
+    "tva": 198.6,
+    "total_ttc": 1191.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0026",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-023",
+    "client_nom": "Muller Menuiserie EURL",
+    "client_siren": "842 518 097 83",
+    "client_adresse": "44 rue de la menuiserie, 89310 Strasbourg",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2871.0,
+        "total_ht": 2871.0
+      }
+    ],
+    "total_ht": 2871.0,
+    "taux_tva": 20.0,
+    "tva": 574.2,
+    "total_ttc": 3445.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0027",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-024",
+    "client_nom": "Lefebvre Plomberie SASU",
+    "client_siren": "842 518 104 07",
+    "client_adresse": "90 rue de la plomberie, 88862 Rennes",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2724.0,
+        "total_ht": 2724.0
+      }
+    ],
+    "total_ht": 2724.0,
+    "taux_tva": 20.0,
+    "tva": 544.8,
+    "total_ttc": 3268.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0028",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-025",
+    "client_nom": "Garnier Metallurgie SNC",
+    "client_siren": "842 518 111 28",
+    "client_adresse": "28 rue de la metallurgie, 81554 Nice",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1920.0,
+        "total_ht": 1920.0
+      }
+    ],
+    "total_ht": 1920.0,
+    "taux_tva": 20.0,
+    "tva": 384.0,
+    "total_ttc": 2304.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0029",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-026",
+    "client_nom": "Chevalier Logistique SARL",
+    "client_siren": "842 518 118 49",
+    "client_adresse": "84 rue de la logistique, 87384 Grenoble",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3705.0,
+        "total_ht": 3705.0
+      }
+    ],
+    "total_ht": 3705.0,
+    "taux_tva": 20.0,
+    "tva": 741.0,
+    "total_ttc": 4446.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0030",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-027",
+    "client_nom": "Caron Batiment SAS",
+    "client_siren": "842 518 125 70",
+    "client_adresse": "66 rue de la batiment, 77731 Dijon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3366.0,
+        "total_ht": 3366.0
+      }
+    ],
+    "total_ht": 3366.0,
+    "taux_tva": 20.0,
+    "tva": 673.2,
+    "total_ttc": 4039.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0031",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-028",
+    "client_nom": "Robert Distribution EURL",
+    "client_siren": "842 518 132 91",
+    "client_adresse": "73 rue de la distribution, 85252 Tours",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1824.0,
+        "total_ht": 1824.0
+      }
+    ],
+    "total_ht": 1824.0,
+    "taux_tva": 20.0,
+    "tva": 364.8,
+    "total_ttc": 2188.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0032",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-029",
+    "client_nom": "Masson Energies SASU",
+    "client_siren": "842 518 139 15",
+    "client_adresse": "92 rue de la energies, 77433 Clermont-Ferrand",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1797.0,
+        "total_ht": 1797.0
+      }
+    ],
+    "total_ht": 1797.0,
+    "taux_tva": 20.0,
+    "tva": 359.4,
+    "total_ttc": 2156.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0033",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-030",
+    "client_nom": "Sanchez Transports SNC",
+    "client_siren": "842 518 146 36",
+    "client_adresse": "61 rue de la transports, 82526 Angers",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3585.0,
+        "total_ht": 3585.0
+      }
+    ],
+    "total_ht": 3585.0,
+    "taux_tva": 20.0,
+    "tva": 717.0,
+    "total_ttc": 4302.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0034",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-031",
+    "client_nom": "Rolland Agroalimentaire SARL",
+    "client_siren": "842 518 153 57",
+    "client_adresse": "39 rue de la agroalimentaire, 82128 Paris",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2970.0,
+        "total_ht": 2970.0
+      }
+    ],
+    "total_ht": 2970.0,
+    "taux_tva": 20.0,
+    "tva": 594.0,
+    "total_ttc": 3564.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0035",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-032",
+    "client_nom": "Faure Imprimerie SAS",
+    "client_siren": "842 518 160 78",
+    "client_adresse": "66 rue de la imprimerie, 82249 Lyon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2166.0,
+        "total_ht": 2166.0
+      }
+    ],
+    "total_ht": 2166.0,
+    "taux_tva": 20.0,
+    "tva": 433.2,
+    "total_ttc": 2599.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0036",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-033",
+    "client_nom": "Blanchard Informatique EURL",
+    "client_siren": "842 518 167 02",
+    "client_adresse": "95 rue de la informatique, 84446 Marseille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 975.0,
+        "total_ht": 975.0
+      }
+    ],
+    "total_ht": 975.0,
+    "taux_tva": 20.0,
+    "tva": 195.0,
+    "total_ttc": 1170.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0037",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-034",
+    "client_nom": "Guerin Chimie SASU",
+    "client_siren": "842 518 174 23",
+    "client_adresse": "3 rue de la chimie, 86077 Toulouse",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0038",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-035",
+    "client_nom": "Marchand Menuiserie SNC",
+    "client_siren": "842 518 181 44",
+    "client_adresse": "54 rue de la menuiserie, 88338 Bordeaux",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2919.0,
+        "total_ht": 2919.0
+      }
+    ],
+    "total_ht": 2919.0,
+    "taux_tva": 20.0,
+    "tva": 583.8,
+    "total_ttc": 3502.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0039",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-036",
+    "client_nom": "Legrand Plomberie SARL",
+    "client_siren": "842 518 188 65",
+    "client_adresse": "98 rue de la plomberie, 87907 Nantes",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3075.0,
+        "total_ht": 3075.0
+      }
+    ],
+    "total_ht": 3075.0,
+    "taux_tva": 20.0,
+    "tva": 615.0,
+    "total_ttc": 3690.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0040",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-037",
+    "client_nom": "Gauthier Metallurgie SAS",
+    "client_siren": "842 518 195 86",
+    "client_adresse": "62 rue de la metallurgie, 83575 Lille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3213.0,
+        "total_ht": 3213.0
+      }
+    ],
+    "total_ht": 3213.0,
+    "taux_tva": 20.0,
+    "tva": 642.6,
+    "total_ttc": 3855.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0041",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-038",
+    "client_nom": "Perrin Logistique EURL",
+    "client_siren": "842 518 202 10",
+    "client_adresse": "98 rue de la logistique, 88951 Strasbourg",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2091.0,
+        "total_ht": 2091.0
+      }
+    ],
+    "total_ht": 2091.0,
+    "taux_tva": 20.0,
+    "tva": 418.2,
+    "total_ttc": 2509.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0042",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-039",
+    "client_nom": "Lecomte Batiment SASU",
+    "client_siren": "842 518 209 31",
+    "client_adresse": "5 rue de la batiment, 88348 Rennes",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3255.0,
+        "total_ht": 3255.0
+      }
+    ],
+    "total_ht": 3255.0,
+    "taux_tva": 20.0,
+    "tva": 651.0,
+    "total_ttc": 3906.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0043",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-040",
+    "client_nom": "Roche Distribution SNC",
+    "client_siren": "842 518 216 52",
+    "client_adresse": "49 rue de la distribution, 93768 Nice",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2532.0,
+        "total_ht": 2532.0
+      }
+    ],
+    "total_ht": 2532.0,
+    "taux_tva": 20.0,
+    "tva": 506.4,
+    "total_ttc": 3038.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0044",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-041",
+    "client_nom": "Noel Energies SARL",
+    "client_siren": "842 518 223 73",
+    "client_adresse": "2 rue de la energies, 84474 Grenoble",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3738.0,
+        "total_ht": 3738.0
+      }
+    ],
+    "total_ht": 3738.0,
+    "taux_tva": 20.0,
+    "tva": 747.6,
+    "total_ttc": 4485.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0045",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-042",
+    "client_nom": "Meyer Transports SAS",
+    "client_siren": "842 518 230 94",
+    "client_adresse": "87 rue de la transports, 76404 Dijon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2961.0,
+        "total_ht": 2961.0
+      }
+    ],
+    "total_ht": 2961.0,
+    "taux_tva": 20.0,
+    "tva": 592.2,
+    "total_ttc": 3553.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0046",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-043",
+    "client_nom": "Fischer Agroalimentaire EURL",
+    "client_siren": "842 518 237 18",
+    "client_adresse": "22 rue de la agroalimentaire, 75778 Tours",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2280.0,
+        "total_ht": 2280.0
+      }
+    ],
+    "total_ht": 2280.0,
+    "taux_tva": 20.0,
+    "tva": 456.0,
+    "total_ttc": 2736.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0047",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-044",
+    "client_nom": "Schmitt Imprimerie SASU",
+    "client_siren": "842 518 244 39",
+    "client_adresse": "77 rue de la imprimerie, 85129 Clermont-Ferrand",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3186.0,
+        "total_ht": 3186.0
+      }
+    ],
+    "total_ht": 3186.0,
+    "taux_tva": 20.0,
+    "tva": 637.2,
+    "total_ttc": 3823.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0048",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-045",
+    "client_nom": "Lemoine Informatique SNC",
+    "client_siren": "842 518 251 60",
+    "client_adresse": "46 rue de la informatique, 93768 Angers",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3426.0,
+        "total_ht": 3426.0
+      }
+    ],
+    "total_ht": 3426.0,
+    "taux_tva": 20.0,
+    "tva": 685.2,
+    "total_ttc": 4111.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0049",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-046",
+    "client_nom": "Boucher Chimie SARL",
+    "client_siren": "842 518 258 81",
+    "client_adresse": "49 rue de la chimie, 90351 Paris",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 3603.0,
+        "total_ht": 3603.0
+      }
+    ],
+    "total_ht": 3603.0,
+    "taux_tva": 20.0,
+    "tva": 720.6,
+    "total_ttc": 4323.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0050",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-047",
+    "client_nom": "Renard Menuiserie SAS",
+    "client_siren": "842 518 265 05",
+    "client_adresse": "94 rue de la menuiserie, 93869 Lyon",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 2853.0,
+        "total_ht": 2853.0
+      }
+    ],
+    "total_ht": 2853.0,
+    "taux_tva": 20.0,
+    "tva": 570.6,
+    "total_ttc": 3423.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0051",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-048",
+    "client_nom": "Marchal Plomberie EURL",
+    "client_siren": "842 518 272 26",
+    "client_adresse": "17 rue de la plomberie, 76769 Marseille",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1197.0,
+        "total_ht": 1197.0
+      }
+    ],
+    "total_ht": 1197.0,
+    "taux_tva": 20.0,
+    "tva": 239.4,
+    "total_ttc": 1436.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0052",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-049",
+    "client_nom": "Dubois Metallurgie SASU",
+    "client_siren": "842 518 279 47",
+    "client_adresse": "34 rue de la metallurgie, 83849 Toulouse",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1410.0,
+        "total_ht": 1410.0
+      }
+    ],
+    "total_ht": 1410.0,
+    "taux_tva": 20.0,
+    "tva": 282.0,
+    "total_ttc": 1692.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0053",
+    "type": "facture_client",
+    "date": "2026-03-31",
+    "client_id": "CLI-050",
+    "client_nom": "Vidal Logistique SNC",
+    "client_siren": "842 518 286 68",
+    "client_adresse": "29 rue de la logistique, 75842 Bordeaux",
+    "periode": "janv.-mars 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — janv.-mars 2026",
+        "quantite": 1,
+        "pu_ht": 1206.0,
+        "total_ht": 1206.0
+      }
+    ],
+    "total_ht": 1206.0,
+    "taux_tva": 20.0,
+    "tva": 241.2,
+    "total_ttc": 1447.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-04-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0054",
+    "type": "commande_speciale",
+    "date": "2026-05-19",
+    "client_id": "CLI-032",
+    "client_nom": "Faure Imprimerie SAS",
+    "client_siren": "842 518 160 78",
+    "client_adresse": "66 rue de la imprimerie, 82249 Lyon",
+    "periode": "May 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-032-SP7",
+        "quantite": 1,
+        "pu_ht": 1978,
+        "total_ht": 1978
+      }
+    ],
+    "total_ht": 1978.0,
+    "taux_tva": 20.0,
+    "tva": 395.6,
+    "total_ttc": 2373.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-06-18",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0055",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-001",
+    "client_nom": "Martin Metallurgie SARL",
+    "client_siren": "842 517 943 09",
+    "client_adresse": "12 rue de la metallurgie, 81930 Paris",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 942.0,
+        "total_ht": 942.0
+      }
+    ],
+    "total_ht": 942.0,
+    "taux_tva": 20.0,
+    "tva": 188.4,
+    "total_ttc": 1130.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0056",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-002",
+    "client_nom": "Dupont Logistique SAS",
+    "client_siren": "842 517 950 30",
+    "client_adresse": "90 rue de la logistique, 83252 Lyon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1695.0,
+        "total_ht": 1695.0
+      }
+    ],
+    "total_ht": 1695.0,
+    "taux_tva": 20.0,
+    "tva": 339.0,
+    "total_ttc": 2034.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0057",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-003",
+    "client_nom": "Bernard Batiment EURL",
+    "client_siren": "842 517 957 51",
+    "client_adresse": "50 rue de la batiment, 80733 Marseille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 831.0,
+        "total_ht": 831.0
+      }
+    ],
+    "total_ht": 831.0,
+    "taux_tva": 20.0,
+    "tva": 166.2,
+    "total_ttc": 997.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0058",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-004",
+    "client_nom": "Petit Distribution SASU",
+    "client_siren": "842 517 964 72",
+    "client_adresse": "81 rue de la distribution, 91869 Toulouse",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3435.0,
+        "total_ht": 3435.0
+      }
+    ],
+    "total_ht": 3435.0,
+    "taux_tva": 20.0,
+    "tva": 687.0,
+    "total_ttc": 4122.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0059",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-005",
+    "client_nom": "Durand Energies SNC",
+    "client_siren": "842 517 971 93",
+    "client_adresse": "11 rue de la energies, 94433 Bordeaux",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0060",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-006",
+    "client_nom": "Leroy Transports SARL",
+    "client_siren": "842 517 978 17",
+    "client_adresse": "52 rue de la transports, 92731 Nantes",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1950.0,
+        "total_ht": 1950.0
+      }
+    ],
+    "total_ht": 1950.0,
+    "taux_tva": 20.0,
+    "tva": 390.0,
+    "total_ttc": 2340.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0061",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-007",
+    "client_nom": "Moreau Agroalimentaire SAS",
+    "client_siren": "842 517 985 38",
+    "client_adresse": "10 rue de la agroalimentaire, 87699 Lille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3471.0,
+        "total_ht": 3471.0
+      }
+    ],
+    "total_ht": 3471.0,
+    "taux_tva": 20.0,
+    "tva": 694.2,
+    "total_ttc": 4165.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0062",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-008",
+    "client_nom": "Simon Imprimerie EURL",
+    "client_siren": "842 517 992 59",
+    "client_adresse": "13 rue de la imprimerie, 86087 Strasbourg",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1338.0,
+        "total_ht": 1338.0
+      }
+    ],
+    "total_ht": 1338.0,
+    "taux_tva": 20.0,
+    "tva": 267.6,
+    "total_ttc": 1605.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0063",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-009",
+    "client_nom": "Laurent Informatique SASU",
+    "client_siren": "842 517 999 80",
+    "client_adresse": "37 rue de la informatique, 91640 Rennes",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2334.0,
+        "total_ht": 2334.0
+      }
+    ],
+    "total_ht": 2334.0,
+    "taux_tva": 20.0,
+    "tva": 466.8,
+    "total_ttc": 2800.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0064",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-010",
+    "client_nom": "Lefevre Chimie SNC",
+    "client_siren": "842 518 006 04",
+    "client_adresse": "14 rue de la chimie, 90494 Nice",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 918.0,
+        "total_ht": 918.0
+      }
+    ],
+    "total_ht": 918.0,
+    "taux_tva": 20.0,
+    "tva": 183.6,
+    "total_ttc": 1101.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0065",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-011",
+    "client_nom": "Roux Menuiserie SARL",
+    "client_siren": "842 518 013 25",
+    "client_adresse": "5 rue de la menuiserie, 80145 Grenoble",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1638.0,
+        "total_ht": 1638.0
+      }
+    ],
+    "total_ht": 1638.0,
+    "taux_tva": 20.0,
+    "tva": 327.6,
+    "total_ttc": 1965.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0066",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-012",
+    "client_nom": "David Plomberie SAS",
+    "client_siren": "842 518 020 46",
+    "client_adresse": "88 rue de la plomberie, 91622 Dijon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1221.0,
+        "total_ht": 1221.0
+      }
+    ],
+    "total_ht": 1221.0,
+    "taux_tva": 20.0,
+    "tva": 244.2,
+    "total_ttc": 1465.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0067",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-013",
+    "client_nom": "Bertrand Metallurgie EURL",
+    "client_siren": "842 518 027 67",
+    "client_adresse": "77 rue de la metallurgie, 89003 Tours",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1599.0,
+        "total_ht": 1599.0
+      }
+    ],
+    "total_ht": 1599.0,
+    "taux_tva": 20.0,
+    "tva": 319.8,
+    "total_ttc": 1918.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0068",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-014",
+    "client_nom": "Morel Logistique SASU",
+    "client_siren": "842 518 034 88",
+    "client_adresse": "62 rue de la logistique, 90315 Clermont-Ferrand",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3258.0,
+        "total_ht": 3258.0
+      }
+    ],
+    "total_ht": 3258.0,
+    "taux_tva": 20.0,
+    "tva": 651.6,
+    "total_ttc": 3909.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0069",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-015",
+    "client_nom": "Fournier Batiment SNC",
+    "client_siren": "842 518 041 12",
+    "client_adresse": "95 rue de la batiment, 85884 Angers",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3249.0,
+        "total_ht": 3249.0
+      }
+    ],
+    "total_ht": 3249.0,
+    "taux_tva": 20.0,
+    "tva": 649.8,
+    "total_ttc": 3898.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0070",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-016",
+    "client_nom": "Girard Distribution SARL",
+    "client_siren": "842 518 048 33",
+    "client_adresse": "26 rue de la distribution, 90446 Paris",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1470.0,
+        "total_ht": 1470.0
+      }
+    ],
+    "total_ht": 1470.0,
+    "taux_tva": 20.0,
+    "tva": 294.0,
+    "total_ttc": 1764.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0071",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-017",
+    "client_nom": "Bonnet Energies SAS",
+    "client_siren": "842 518 055 54",
+    "client_adresse": "14 rue de la energies, 93605 Lyon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1860.0,
+        "total_ht": 1860.0
+      }
+    ],
+    "total_ht": 1860.0,
+    "taux_tva": 20.0,
+    "tva": 372.0,
+    "total_ttc": 2232.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0072",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-018",
+    "client_nom": "Mercier Transports EURL",
+    "client_siren": "842 518 062 75",
+    "client_adresse": "63 rue de la transports, 91454 Marseille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2412.0,
+        "total_ht": 2412.0
+      }
+    ],
+    "total_ht": 2412.0,
+    "taux_tva": 20.0,
+    "tva": 482.4,
+    "total_ttc": 2894.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0073",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-019",
+    "client_nom": "Lambert Agroalimentaire SASU",
+    "client_siren": "842 518 069 96",
+    "client_adresse": "40 rue de la agroalimentaire, 78524 Toulouse",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3021.0,
+        "total_ht": 3021.0
+      }
+    ],
+    "total_ht": 3021.0,
+    "taux_tva": 20.0,
+    "tva": 604.2,
+    "total_ttc": 3625.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0074",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-020",
+    "client_nom": "Fontaine Imprimerie SNC",
+    "client_siren": "842 518 076 20",
+    "client_adresse": "40 rue de la imprimerie, 76781 Bordeaux",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2730.0,
+        "total_ht": 2730.0
+      }
+    ],
+    "total_ht": 2730.0,
+    "taux_tva": 20.0,
+    "tva": 546.0,
+    "total_ttc": 3276.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0075",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-021",
+    "client_nom": "Rousseau Informatique SARL",
+    "client_siren": "842 518 083 41",
+    "client_adresse": "26 rue de la informatique, 86265 Nantes",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2814.0,
+        "total_ht": 2814.0
+      }
+    ],
+    "total_ht": 2814.0,
+    "taux_tva": 20.0,
+    "tva": 562.8,
+    "total_ttc": 3376.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0076",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-022",
+    "client_nom": "Vincent Chimie SAS",
+    "client_siren": "842 518 090 62",
+    "client_adresse": "74 rue de la chimie, 79892 Lille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 993.0,
+        "total_ht": 993.0
+      }
+    ],
+    "total_ht": 993.0,
+    "taux_tva": 20.0,
+    "tva": 198.6,
+    "total_ttc": 1191.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0077",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-023",
+    "client_nom": "Muller Menuiserie EURL",
+    "client_siren": "842 518 097 83",
+    "client_adresse": "44 rue de la menuiserie, 89310 Strasbourg",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2871.0,
+        "total_ht": 2871.0
+      }
+    ],
+    "total_ht": 2871.0,
+    "taux_tva": 20.0,
+    "tva": 574.2,
+    "total_ttc": 3445.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0078",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-024",
+    "client_nom": "Lefebvre Plomberie SASU",
+    "client_siren": "842 518 104 07",
+    "client_adresse": "90 rue de la plomberie, 88862 Rennes",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2724.0,
+        "total_ht": 2724.0
+      }
+    ],
+    "total_ht": 2724.0,
+    "taux_tva": 20.0,
+    "tva": 544.8,
+    "total_ttc": 3268.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0079",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-025",
+    "client_nom": "Garnier Metallurgie SNC",
+    "client_siren": "842 518 111 28",
+    "client_adresse": "28 rue de la metallurgie, 81554 Nice",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1920.0,
+        "total_ht": 1920.0
+      }
+    ],
+    "total_ht": 1920.0,
+    "taux_tva": 20.0,
+    "tva": 384.0,
+    "total_ttc": 2304.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0080",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-026",
+    "client_nom": "Chevalier Logistique SARL",
+    "client_siren": "842 518 118 49",
+    "client_adresse": "84 rue de la logistique, 87384 Grenoble",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3705.0,
+        "total_ht": 3705.0
+      }
+    ],
+    "total_ht": 3705.0,
+    "taux_tva": 20.0,
+    "tva": 741.0,
+    "total_ttc": 4446.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0081",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-027",
+    "client_nom": "Caron Batiment SAS",
+    "client_siren": "842 518 125 70",
+    "client_adresse": "66 rue de la batiment, 77731 Dijon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3366.0,
+        "total_ht": 3366.0
+      }
+    ],
+    "total_ht": 3366.0,
+    "taux_tva": 20.0,
+    "tva": 673.2,
+    "total_ttc": 4039.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0082",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-028",
+    "client_nom": "Robert Distribution EURL",
+    "client_siren": "842 518 132 91",
+    "client_adresse": "73 rue de la distribution, 85252 Tours",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1824.0,
+        "total_ht": 1824.0
+      }
+    ],
+    "total_ht": 1824.0,
+    "taux_tva": 20.0,
+    "tva": 364.8,
+    "total_ttc": 2188.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0083",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-029",
+    "client_nom": "Masson Energies SASU",
+    "client_siren": "842 518 139 15",
+    "client_adresse": "92 rue de la energies, 77433 Clermont-Ferrand",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1797.0,
+        "total_ht": 1797.0
+      }
+    ],
+    "total_ht": 1797.0,
+    "taux_tva": 20.0,
+    "tva": 359.4,
+    "total_ttc": 2156.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0084",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-030",
+    "client_nom": "Sanchez Transports SNC",
+    "client_siren": "842 518 146 36",
+    "client_adresse": "61 rue de la transports, 82526 Angers",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3585.0,
+        "total_ht": 3585.0
+      }
+    ],
+    "total_ht": 3585.0,
+    "taux_tva": 20.0,
+    "tva": 717.0,
+    "total_ttc": 4302.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0085",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-031",
+    "client_nom": "Rolland Agroalimentaire SARL",
+    "client_siren": "842 518 153 57",
+    "client_adresse": "39 rue de la agroalimentaire, 82128 Paris",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2970.0,
+        "total_ht": 2970.0
+      }
+    ],
+    "total_ht": 2970.0,
+    "taux_tva": 20.0,
+    "tva": 594.0,
+    "total_ttc": 3564.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0086",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-032",
+    "client_nom": "Faure Imprimerie SAS",
+    "client_siren": "842 518 160 78",
+    "client_adresse": "66 rue de la imprimerie, 82249 Lyon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2166.0,
+        "total_ht": 2166.0
+      }
+    ],
+    "total_ht": 2166.0,
+    "taux_tva": 20.0,
+    "tva": 433.2,
+    "total_ttc": 2599.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0087",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-033",
+    "client_nom": "Blanchard Informatique EURL",
+    "client_siren": "842 518 167 02",
+    "client_adresse": "95 rue de la informatique, 84446 Marseille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 975.0,
+        "total_ht": 975.0
+      }
+    ],
+    "total_ht": 975.0,
+    "taux_tva": 20.0,
+    "tva": 195.0,
+    "total_ttc": 1170.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0088",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-034",
+    "client_nom": "Guerin Chimie SASU",
+    "client_siren": "842 518 174 23",
+    "client_adresse": "3 rue de la chimie, 86077 Toulouse",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0089",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-035",
+    "client_nom": "Marchand Menuiserie SNC",
+    "client_siren": "842 518 181 44",
+    "client_adresse": "54 rue de la menuiserie, 88338 Bordeaux",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2919.0,
+        "total_ht": 2919.0
+      }
+    ],
+    "total_ht": 2919.0,
+    "taux_tva": 20.0,
+    "tva": 583.8,
+    "total_ttc": 3502.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0090",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-036",
+    "client_nom": "Legrand Plomberie SARL",
+    "client_siren": "842 518 188 65",
+    "client_adresse": "98 rue de la plomberie, 87907 Nantes",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3075.0,
+        "total_ht": 3075.0
+      }
+    ],
+    "total_ht": 3075.0,
+    "taux_tva": 20.0,
+    "tva": 615.0,
+    "total_ttc": 3690.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0091",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-037",
+    "client_nom": "Gauthier Metallurgie SAS",
+    "client_siren": "842 518 195 86",
+    "client_adresse": "62 rue de la metallurgie, 83575 Lille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3213.0,
+        "total_ht": 3213.0
+      }
+    ],
+    "total_ht": 3213.0,
+    "taux_tva": 20.0,
+    "tva": 642.6,
+    "total_ttc": 3855.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0092",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-038",
+    "client_nom": "Perrin Logistique EURL",
+    "client_siren": "842 518 202 10",
+    "client_adresse": "98 rue de la logistique, 88951 Strasbourg",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2091.0,
+        "total_ht": 2091.0
+      }
+    ],
+    "total_ht": 2091.0,
+    "taux_tva": 20.0,
+    "tva": 418.2,
+    "total_ttc": 2509.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0093",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-039",
+    "client_nom": "Lecomte Batiment SASU",
+    "client_siren": "842 518 209 31",
+    "client_adresse": "5 rue de la batiment, 88348 Rennes",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3255.0,
+        "total_ht": 3255.0
+      }
+    ],
+    "total_ht": 3255.0,
+    "taux_tva": 20.0,
+    "tva": 651.0,
+    "total_ttc": 3906.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0094",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-040",
+    "client_nom": "Roche Distribution SNC",
+    "client_siren": "842 518 216 52",
+    "client_adresse": "49 rue de la distribution, 93768 Nice",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2532.0,
+        "total_ht": 2532.0
+      }
+    ],
+    "total_ht": 2532.0,
+    "taux_tva": 20.0,
+    "tva": 506.4,
+    "total_ttc": 3038.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0095",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-041",
+    "client_nom": "Noel Energies SARL",
+    "client_siren": "842 518 223 73",
+    "client_adresse": "2 rue de la energies, 84474 Grenoble",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3738.0,
+        "total_ht": 3738.0
+      }
+    ],
+    "total_ht": 3738.0,
+    "taux_tva": 20.0,
+    "tva": 747.6,
+    "total_ttc": 4485.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0096",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-042",
+    "client_nom": "Meyer Transports SAS",
+    "client_siren": "842 518 230 94",
+    "client_adresse": "87 rue de la transports, 76404 Dijon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2961.0,
+        "total_ht": 2961.0
+      }
+    ],
+    "total_ht": 2961.0,
+    "taux_tva": 20.0,
+    "tva": 592.2,
+    "total_ttc": 3553.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0097",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-043",
+    "client_nom": "Fischer Agroalimentaire EURL",
+    "client_siren": "842 518 237 18",
+    "client_adresse": "22 rue de la agroalimentaire, 75778 Tours",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2280.0,
+        "total_ht": 2280.0
+      }
+    ],
+    "total_ht": 2280.0,
+    "taux_tva": 20.0,
+    "tva": 456.0,
+    "total_ttc": 2736.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0098",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-044",
+    "client_nom": "Schmitt Imprimerie SASU",
+    "client_siren": "842 518 244 39",
+    "client_adresse": "77 rue de la imprimerie, 85129 Clermont-Ferrand",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3186.0,
+        "total_ht": 3186.0
+      }
+    ],
+    "total_ht": 3186.0,
+    "taux_tva": 20.0,
+    "tva": 637.2,
+    "total_ttc": 3823.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0099",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-045",
+    "client_nom": "Lemoine Informatique SNC",
+    "client_siren": "842 518 251 60",
+    "client_adresse": "46 rue de la informatique, 93768 Angers",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3426.0,
+        "total_ht": 3426.0
+      }
+    ],
+    "total_ht": 3426.0,
+    "taux_tva": 20.0,
+    "tva": 685.2,
+    "total_ttc": 4111.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0100",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-046",
+    "client_nom": "Boucher Chimie SARL",
+    "client_siren": "842 518 258 81",
+    "client_adresse": "49 rue de la chimie, 90351 Paris",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 3603.0,
+        "total_ht": 3603.0
+      }
+    ],
+    "total_ht": 3603.0,
+    "taux_tva": 20.0,
+    "tva": 720.6,
+    "total_ttc": 4323.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0101",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-047",
+    "client_nom": "Renard Menuiserie SAS",
+    "client_siren": "842 518 265 05",
+    "client_adresse": "94 rue de la menuiserie, 93869 Lyon",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 2853.0,
+        "total_ht": 2853.0
+      }
+    ],
+    "total_ht": 2853.0,
+    "taux_tva": 20.0,
+    "tva": 570.6,
+    "total_ttc": 3423.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0102",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-048",
+    "client_nom": "Marchal Plomberie EURL",
+    "client_siren": "842 518 272 26",
+    "client_adresse": "17 rue de la plomberie, 76769 Marseille",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1197.0,
+        "total_ht": 1197.0
+      }
+    ],
+    "total_ht": 1197.0,
+    "taux_tva": 20.0,
+    "tva": 239.4,
+    "total_ttc": 1436.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0103",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-049",
+    "client_nom": "Dubois Metallurgie SASU",
+    "client_siren": "842 518 279 47",
+    "client_adresse": "34 rue de la metallurgie, 83849 Toulouse",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1410.0,
+        "total_ht": 1410.0
+      }
+    ],
+    "total_ht": 1410.0,
+    "taux_tva": 20.0,
+    "tva": 282.0,
+    "total_ttc": 1692.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0104",
+    "type": "facture_client",
+    "date": "2026-06-30",
+    "client_id": "CLI-050",
+    "client_nom": "Vidal Logistique SNC",
+    "client_siren": "842 518 286 68",
+    "client_adresse": "29 rue de la logistique, 75842 Bordeaux",
+    "periode": "avr.-juin 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — avr.-juin 2026",
+        "quantite": 1,
+        "pu_ht": 1206.0,
+        "total_ht": 1206.0
+      }
+    ],
+    "total_ht": 1206.0,
+    "taux_tva": 20.0,
+    "tva": 241.2,
+    "total_ttc": 1447.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-07-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0105",
+    "type": "commande_speciale",
+    "date": "2026-07-05",
+    "client_id": "CLI-041",
+    "client_nom": "Noel Energies SARL",
+    "client_siren": "842 518 223 73",
+    "client_adresse": "2 rue de la energies, 84474 Grenoble",
+    "periode": "July 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-041-SP8",
+        "quantite": 1,
+        "pu_ht": 1307,
+        "total_ht": 1307
+      }
+    ],
+    "total_ht": 1307.0,
+    "taux_tva": 20.0,
+    "tva": 261.4,
+    "total_ttc": 1568.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-08-04",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0106",
+    "type": "commande_speciale",
+    "date": "2026-07-24",
+    "client_id": "CLI-045",
+    "client_nom": "Lemoine Informatique SNC",
+    "client_siren": "842 518 251 60",
+    "client_adresse": "46 rue de la informatique, 93768 Angers",
+    "periode": "July 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-045-SP4",
+        "quantite": 1,
+        "pu_ht": 1878,
+        "total_ht": 1878
+      }
+    ],
+    "total_ht": 1878.0,
+    "taux_tva": 20.0,
+    "tva": 375.6,
+    "total_ttc": 2253.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-08-23",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0107",
+    "type": "commande_speciale",
+    "date": "2026-08-08",
+    "client_id": "CLI-017",
+    "client_nom": "Bonnet Energies SAS",
+    "client_siren": "842 518 055 54",
+    "client_adresse": "14 rue de la energies, 93605 Lyon",
+    "periode": "August 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-017-SP6",
+        "quantite": 1,
+        "pu_ht": 1463,
+        "total_ht": 1463
+      }
+    ],
+    "total_ht": 1463.0,
+    "taux_tva": 20.0,
+    "tva": 292.6,
+    "total_ttc": 1755.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-09-07",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0108",
+    "type": "commande_speciale",
+    "date": "2026-08-11",
+    "client_id": "CLI-033",
+    "client_nom": "Blanchard Informatique EURL",
+    "client_siren": "842 518 167 02",
+    "client_adresse": "95 rue de la informatique, 84446 Marseille",
+    "periode": "August 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-033-SP9",
+        "quantite": 1,
+        "pu_ht": 1132,
+        "total_ht": 1132
+      }
+    ],
+    "total_ht": 1132.0,
+    "taux_tva": 20.0,
+    "tva": 226.4,
+    "total_ttc": 1358.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-09-10",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0109",
+    "type": "commande_speciale",
+    "date": "2026-09-22",
+    "client_id": "CLI-050",
+    "client_nom": "Vidal Logistique SNC",
+    "client_siren": "842 518 286 68",
+    "client_adresse": "29 rue de la logistique, 75842 Bordeaux",
+    "periode": "September 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-050-SP3",
+        "quantite": 1,
+        "pu_ht": 1051,
+        "total_ht": 1051
+      }
+    ],
+    "total_ht": 1051.0,
+    "taux_tva": 20.0,
+    "tva": 210.2,
+    "total_ttc": 1261.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-22",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0110",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-001",
+    "client_nom": "Martin Metallurgie SARL",
+    "client_siren": "842 517 943 09",
+    "client_adresse": "12 rue de la metallurgie, 81930 Paris",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 942.0,
+        "total_ht": 942.0
+      }
+    ],
+    "total_ht": 942.0,
+    "taux_tva": 20.0,
+    "tva": 188.4,
+    "total_ttc": 1130.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0111",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-002",
+    "client_nom": "Dupont Logistique SAS",
+    "client_siren": "842 517 950 30",
+    "client_adresse": "90 rue de la logistique, 83252 Lyon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1695.0,
+        "total_ht": 1695.0
+      }
+    ],
+    "total_ht": 1695.0,
+    "taux_tva": 20.0,
+    "tva": 339.0,
+    "total_ttc": 2034.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0112",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-003",
+    "client_nom": "Bernard Batiment EURL",
+    "client_siren": "842 517 957 51",
+    "client_adresse": "50 rue de la batiment, 80733 Marseille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 831.0,
+        "total_ht": 831.0
+      }
+    ],
+    "total_ht": 831.0,
+    "taux_tva": 20.0,
+    "tva": 166.2,
+    "total_ttc": 997.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0113",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-004",
+    "client_nom": "Petit Distribution SASU",
+    "client_siren": "842 517 964 72",
+    "client_adresse": "81 rue de la distribution, 91869 Toulouse",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3435.0,
+        "total_ht": 3435.0
+      }
+    ],
+    "total_ht": 3435.0,
+    "taux_tva": 20.0,
+    "tva": 687.0,
+    "total_ttc": 4122.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0114",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-005",
+    "client_nom": "Durand Energies SNC",
+    "client_siren": "842 517 971 93",
+    "client_adresse": "11 rue de la energies, 94433 Bordeaux",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0115",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-006",
+    "client_nom": "Leroy Transports SARL",
+    "client_siren": "842 517 978 17",
+    "client_adresse": "52 rue de la transports, 92731 Nantes",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1950.0,
+        "total_ht": 1950.0
+      }
+    ],
+    "total_ht": 1950.0,
+    "taux_tva": 20.0,
+    "tva": 390.0,
+    "total_ttc": 2340.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0116",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-007",
+    "client_nom": "Moreau Agroalimentaire SAS",
+    "client_siren": "842 517 985 38",
+    "client_adresse": "10 rue de la agroalimentaire, 87699 Lille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3471.0,
+        "total_ht": 3471.0
+      }
+    ],
+    "total_ht": 3471.0,
+    "taux_tva": 20.0,
+    "tva": 694.2,
+    "total_ttc": 4165.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0117",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-008",
+    "client_nom": "Simon Imprimerie EURL",
+    "client_siren": "842 517 992 59",
+    "client_adresse": "13 rue de la imprimerie, 86087 Strasbourg",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1338.0,
+        "total_ht": 1338.0
+      }
+    ],
+    "total_ht": 1338.0,
+    "taux_tva": 20.0,
+    "tva": 267.6,
+    "total_ttc": 1605.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0118",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-009",
+    "client_nom": "Laurent Informatique SASU",
+    "client_siren": "842 517 999 80",
+    "client_adresse": "37 rue de la informatique, 91640 Rennes",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2334.0,
+        "total_ht": 2334.0
+      }
+    ],
+    "total_ht": 2334.0,
+    "taux_tva": 20.0,
+    "tva": 466.8,
+    "total_ttc": 2800.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0119",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-010",
+    "client_nom": "Lefevre Chimie SNC",
+    "client_siren": "842 518 006 04",
+    "client_adresse": "14 rue de la chimie, 90494 Nice",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 918.0,
+        "total_ht": 918.0
+      }
+    ],
+    "total_ht": 918.0,
+    "taux_tva": 20.0,
+    "tva": 183.6,
+    "total_ttc": 1101.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0120",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-011",
+    "client_nom": "Roux Menuiserie SARL",
+    "client_siren": "842 518 013 25",
+    "client_adresse": "5 rue de la menuiserie, 80145 Grenoble",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1638.0,
+        "total_ht": 1638.0
+      }
+    ],
+    "total_ht": 1638.0,
+    "taux_tva": 20.0,
+    "tva": 327.6,
+    "total_ttc": 1965.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0121",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-012",
+    "client_nom": "David Plomberie SAS",
+    "client_siren": "842 518 020 46",
+    "client_adresse": "88 rue de la plomberie, 91622 Dijon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1221.0,
+        "total_ht": 1221.0
+      }
+    ],
+    "total_ht": 1221.0,
+    "taux_tva": 20.0,
+    "tva": 244.2,
+    "total_ttc": 1465.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0122",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-013",
+    "client_nom": "Bertrand Metallurgie EURL",
+    "client_siren": "842 518 027 67",
+    "client_adresse": "77 rue de la metallurgie, 89003 Tours",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1599.0,
+        "total_ht": 1599.0
+      }
+    ],
+    "total_ht": 1599.0,
+    "taux_tva": 20.0,
+    "tva": 319.8,
+    "total_ttc": 1918.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0123",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-014",
+    "client_nom": "Morel Logistique SASU",
+    "client_siren": "842 518 034 88",
+    "client_adresse": "62 rue de la logistique, 90315 Clermont-Ferrand",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3258.0,
+        "total_ht": 3258.0
+      }
+    ],
+    "total_ht": 3258.0,
+    "taux_tva": 20.0,
+    "tva": 651.6,
+    "total_ttc": 3909.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0124",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-015",
+    "client_nom": "Fournier Batiment SNC",
+    "client_siren": "842 518 041 12",
+    "client_adresse": "95 rue de la batiment, 85884 Angers",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3249.0,
+        "total_ht": 3249.0
+      }
+    ],
+    "total_ht": 3249.0,
+    "taux_tva": 20.0,
+    "tva": 649.8,
+    "total_ttc": 3898.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0125",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-016",
+    "client_nom": "Girard Distribution SARL",
+    "client_siren": "842 518 048 33",
+    "client_adresse": "26 rue de la distribution, 90446 Paris",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1470.0,
+        "total_ht": 1470.0
+      }
+    ],
+    "total_ht": 1470.0,
+    "taux_tva": 20.0,
+    "tva": 294.0,
+    "total_ttc": 1764.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0126",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-017",
+    "client_nom": "Bonnet Energies SAS",
+    "client_siren": "842 518 055 54",
+    "client_adresse": "14 rue de la energies, 93605 Lyon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1860.0,
+        "total_ht": 1860.0
+      }
+    ],
+    "total_ht": 1860.0,
+    "taux_tva": 20.0,
+    "tva": 372.0,
+    "total_ttc": 2232.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0127",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-018",
+    "client_nom": "Mercier Transports EURL",
+    "client_siren": "842 518 062 75",
+    "client_adresse": "63 rue de la transports, 91454 Marseille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2412.0,
+        "total_ht": 2412.0
+      }
+    ],
+    "total_ht": 2412.0,
+    "taux_tva": 20.0,
+    "tva": 482.4,
+    "total_ttc": 2894.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0128",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-019",
+    "client_nom": "Lambert Agroalimentaire SASU",
+    "client_siren": "842 518 069 96",
+    "client_adresse": "40 rue de la agroalimentaire, 78524 Toulouse",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3021.0,
+        "total_ht": 3021.0
+      }
+    ],
+    "total_ht": 3021.0,
+    "taux_tva": 20.0,
+    "tva": 604.2,
+    "total_ttc": 3625.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0129",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-020",
+    "client_nom": "Fontaine Imprimerie SNC",
+    "client_siren": "842 518 076 20",
+    "client_adresse": "40 rue de la imprimerie, 76781 Bordeaux",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2730.0,
+        "total_ht": 2730.0
+      }
+    ],
+    "total_ht": 2730.0,
+    "taux_tva": 20.0,
+    "tva": 546.0,
+    "total_ttc": 3276.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0130",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-021",
+    "client_nom": "Rousseau Informatique SARL",
+    "client_siren": "842 518 083 41",
+    "client_adresse": "26 rue de la informatique, 86265 Nantes",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2814.0,
+        "total_ht": 2814.0
+      }
+    ],
+    "total_ht": 2814.0,
+    "taux_tva": 20.0,
+    "tva": 562.8,
+    "total_ttc": 3376.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0131",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-022",
+    "client_nom": "Vincent Chimie SAS",
+    "client_siren": "842 518 090 62",
+    "client_adresse": "74 rue de la chimie, 79892 Lille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 993.0,
+        "total_ht": 993.0
+      }
+    ],
+    "total_ht": 993.0,
+    "taux_tva": 20.0,
+    "tva": 198.6,
+    "total_ttc": 1191.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0132",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-023",
+    "client_nom": "Muller Menuiserie EURL",
+    "client_siren": "842 518 097 83",
+    "client_adresse": "44 rue de la menuiserie, 89310 Strasbourg",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2871.0,
+        "total_ht": 2871.0
+      }
+    ],
+    "total_ht": 2871.0,
+    "taux_tva": 20.0,
+    "tva": 574.2,
+    "total_ttc": 3445.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0133",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-024",
+    "client_nom": "Lefebvre Plomberie SASU",
+    "client_siren": "842 518 104 07",
+    "client_adresse": "90 rue de la plomberie, 88862 Rennes",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2724.0,
+        "total_ht": 2724.0
+      }
+    ],
+    "total_ht": 2724.0,
+    "taux_tva": 20.0,
+    "tva": 544.8,
+    "total_ttc": 3268.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0134",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-025",
+    "client_nom": "Garnier Metallurgie SNC",
+    "client_siren": "842 518 111 28",
+    "client_adresse": "28 rue de la metallurgie, 81554 Nice",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1920.0,
+        "total_ht": 1920.0
+      }
+    ],
+    "total_ht": 1920.0,
+    "taux_tva": 20.0,
+    "tva": 384.0,
+    "total_ttc": 2304.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0135",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-026",
+    "client_nom": "Chevalier Logistique SARL",
+    "client_siren": "842 518 118 49",
+    "client_adresse": "84 rue de la logistique, 87384 Grenoble",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3705.0,
+        "total_ht": 3705.0
+      }
+    ],
+    "total_ht": 3705.0,
+    "taux_tva": 20.0,
+    "tva": 741.0,
+    "total_ttc": 4446.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0136",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-027",
+    "client_nom": "Caron Batiment SAS",
+    "client_siren": "842 518 125 70",
+    "client_adresse": "66 rue de la batiment, 77731 Dijon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3366.0,
+        "total_ht": 3366.0
+      }
+    ],
+    "total_ht": 3366.0,
+    "taux_tva": 20.0,
+    "tva": 673.2,
+    "total_ttc": 4039.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0137",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-028",
+    "client_nom": "Robert Distribution EURL",
+    "client_siren": "842 518 132 91",
+    "client_adresse": "73 rue de la distribution, 85252 Tours",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1824.0,
+        "total_ht": 1824.0
+      }
+    ],
+    "total_ht": 1824.0,
+    "taux_tva": 20.0,
+    "tva": 364.8,
+    "total_ttc": 2188.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0138",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-029",
+    "client_nom": "Masson Energies SASU",
+    "client_siren": "842 518 139 15",
+    "client_adresse": "92 rue de la energies, 77433 Clermont-Ferrand",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1797.0,
+        "total_ht": 1797.0
+      }
+    ],
+    "total_ht": 1797.0,
+    "taux_tva": 20.0,
+    "tva": 359.4,
+    "total_ttc": 2156.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0139",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-030",
+    "client_nom": "Sanchez Transports SNC",
+    "client_siren": "842 518 146 36",
+    "client_adresse": "61 rue de la transports, 82526 Angers",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3585.0,
+        "total_ht": 3585.0
+      }
+    ],
+    "total_ht": 3585.0,
+    "taux_tva": 20.0,
+    "tva": 717.0,
+    "total_ttc": 4302.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0140",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-031",
+    "client_nom": "Rolland Agroalimentaire SARL",
+    "client_siren": "842 518 153 57",
+    "client_adresse": "39 rue de la agroalimentaire, 82128 Paris",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2970.0,
+        "total_ht": 2970.0
+      }
+    ],
+    "total_ht": 2970.0,
+    "taux_tva": 20.0,
+    "tva": 594.0,
+    "total_ttc": 3564.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0141",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-032",
+    "client_nom": "Faure Imprimerie SAS",
+    "client_siren": "842 518 160 78",
+    "client_adresse": "66 rue de la imprimerie, 82249 Lyon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2166.0,
+        "total_ht": 2166.0
+      }
+    ],
+    "total_ht": 2166.0,
+    "taux_tva": 20.0,
+    "tva": 433.2,
+    "total_ttc": 2599.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0142",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-033",
+    "client_nom": "Blanchard Informatique EURL",
+    "client_siren": "842 518 167 02",
+    "client_adresse": "95 rue de la informatique, 84446 Marseille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 975.0,
+        "total_ht": 975.0
+      }
+    ],
+    "total_ht": 975.0,
+    "taux_tva": 20.0,
+    "tva": 195.0,
+    "total_ttc": 1170.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0143",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-034",
+    "client_nom": "Guerin Chimie SASU",
+    "client_siren": "842 518 174 23",
+    "client_adresse": "3 rue de la chimie, 86077 Toulouse",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0144",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-035",
+    "client_nom": "Marchand Menuiserie SNC",
+    "client_siren": "842 518 181 44",
+    "client_adresse": "54 rue de la menuiserie, 88338 Bordeaux",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2919.0,
+        "total_ht": 2919.0
+      }
+    ],
+    "total_ht": 2919.0,
+    "taux_tva": 20.0,
+    "tva": 583.8,
+    "total_ttc": 3502.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0145",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-036",
+    "client_nom": "Legrand Plomberie SARL",
+    "client_siren": "842 518 188 65",
+    "client_adresse": "98 rue de la plomberie, 87907 Nantes",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3075.0,
+        "total_ht": 3075.0
+      }
+    ],
+    "total_ht": 3075.0,
+    "taux_tva": 20.0,
+    "tva": 615.0,
+    "total_ttc": 3690.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0146",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-037",
+    "client_nom": "Gauthier Metallurgie SAS",
+    "client_siren": "842 518 195 86",
+    "client_adresse": "62 rue de la metallurgie, 83575 Lille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3213.0,
+        "total_ht": 3213.0
+      }
+    ],
+    "total_ht": 3213.0,
+    "taux_tva": 20.0,
+    "tva": 642.6,
+    "total_ttc": 3855.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0147",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-038",
+    "client_nom": "Perrin Logistique EURL",
+    "client_siren": "842 518 202 10",
+    "client_adresse": "98 rue de la logistique, 88951 Strasbourg",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2091.0,
+        "total_ht": 2091.0
+      }
+    ],
+    "total_ht": 2091.0,
+    "taux_tva": 20.0,
+    "tva": 418.2,
+    "total_ttc": 2509.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0148",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-039",
+    "client_nom": "Lecomte Batiment SASU",
+    "client_siren": "842 518 209 31",
+    "client_adresse": "5 rue de la batiment, 88348 Rennes",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3255.0,
+        "total_ht": 3255.0
+      }
+    ],
+    "total_ht": 3255.0,
+    "taux_tva": 20.0,
+    "tva": 651.0,
+    "total_ttc": 3906.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0149",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-040",
+    "client_nom": "Roche Distribution SNC",
+    "client_siren": "842 518 216 52",
+    "client_adresse": "49 rue de la distribution, 93768 Nice",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2532.0,
+        "total_ht": 2532.0
+      }
+    ],
+    "total_ht": 2532.0,
+    "taux_tva": 20.0,
+    "tva": 506.4,
+    "total_ttc": 3038.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0150",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-041",
+    "client_nom": "Noel Energies SARL",
+    "client_siren": "842 518 223 73",
+    "client_adresse": "2 rue de la energies, 84474 Grenoble",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3738.0,
+        "total_ht": 3738.0
+      }
+    ],
+    "total_ht": 3738.0,
+    "taux_tva": 20.0,
+    "tva": 747.6,
+    "total_ttc": 4485.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0151",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-042",
+    "client_nom": "Meyer Transports SAS",
+    "client_siren": "842 518 230 94",
+    "client_adresse": "87 rue de la transports, 76404 Dijon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2961.0,
+        "total_ht": 2961.0
+      }
+    ],
+    "total_ht": 2961.0,
+    "taux_tva": 20.0,
+    "tva": 592.2,
+    "total_ttc": 3553.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0152",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-043",
+    "client_nom": "Fischer Agroalimentaire EURL",
+    "client_siren": "842 518 237 18",
+    "client_adresse": "22 rue de la agroalimentaire, 75778 Tours",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2280.0,
+        "total_ht": 2280.0
+      }
+    ],
+    "total_ht": 2280.0,
+    "taux_tva": 20.0,
+    "tva": 456.0,
+    "total_ttc": 2736.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0153",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-044",
+    "client_nom": "Schmitt Imprimerie SASU",
+    "client_siren": "842 518 244 39",
+    "client_adresse": "77 rue de la imprimerie, 85129 Clermont-Ferrand",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3186.0,
+        "total_ht": 3186.0
+      }
+    ],
+    "total_ht": 3186.0,
+    "taux_tva": 20.0,
+    "tva": 637.2,
+    "total_ttc": 3823.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0154",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-045",
+    "client_nom": "Lemoine Informatique SNC",
+    "client_siren": "842 518 251 60",
+    "client_adresse": "46 rue de la informatique, 93768 Angers",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3426.0,
+        "total_ht": 3426.0
+      }
+    ],
+    "total_ht": 3426.0,
+    "taux_tva": 20.0,
+    "tva": 685.2,
+    "total_ttc": 4111.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0155",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-046",
+    "client_nom": "Boucher Chimie SARL",
+    "client_siren": "842 518 258 81",
+    "client_adresse": "49 rue de la chimie, 90351 Paris",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 3603.0,
+        "total_ht": 3603.0
+      }
+    ],
+    "total_ht": 3603.0,
+    "taux_tva": 20.0,
+    "tva": 720.6,
+    "total_ttc": 4323.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0156",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-047",
+    "client_nom": "Renard Menuiserie SAS",
+    "client_siren": "842 518 265 05",
+    "client_adresse": "94 rue de la menuiserie, 93869 Lyon",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 2853.0,
+        "total_ht": 2853.0
+      }
+    ],
+    "total_ht": 2853.0,
+    "taux_tva": 20.0,
+    "tva": 570.6,
+    "total_ttc": 3423.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0157",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-048",
+    "client_nom": "Marchal Plomberie EURL",
+    "client_siren": "842 518 272 26",
+    "client_adresse": "17 rue de la plomberie, 76769 Marseille",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1197.0,
+        "total_ht": 1197.0
+      }
+    ],
+    "total_ht": 1197.0,
+    "taux_tva": 20.0,
+    "tva": 239.4,
+    "total_ttc": 1436.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0158",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-049",
+    "client_nom": "Dubois Metallurgie SASU",
+    "client_siren": "842 518 279 47",
+    "client_adresse": "34 rue de la metallurgie, 83849 Toulouse",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1410.0,
+        "total_ht": 1410.0
+      }
+    ],
+    "total_ht": 1410.0,
+    "taux_tva": 20.0,
+    "tva": 282.0,
+    "total_ttc": 1692.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0159",
+    "type": "facture_client",
+    "date": "2026-09-30",
+    "client_id": "CLI-050",
+    "client_nom": "Vidal Logistique SNC",
+    "client_siren": "842 518 286 68",
+    "client_adresse": "29 rue de la logistique, 75842 Bordeaux",
+    "periode": "juil.-sept. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — juil.-sept. 2026",
+        "quantite": 1,
+        "pu_ht": 1206.0,
+        "total_ht": 1206.0
+      }
+    ],
+    "total_ht": 1206.0,
+    "taux_tva": 20.0,
+    "tva": 241.2,
+    "total_ttc": 1447.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-10-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0160",
+    "type": "commande_speciale",
+    "date": "2026-10-20",
+    "client_id": "CLI-014",
+    "client_nom": "Morel Logistique SASU",
+    "client_siren": "842 518 034 88",
+    "client_adresse": "62 rue de la logistique, 90315 Clermont-Ferrand",
+    "periode": "October 2026",
+    "lignes": [
+      {
+        "libelle": "Commande speciale tubes inox — cahier des charges CLI-014-SP1",
+        "quantite": 1,
+        "pu_ht": 1040,
+        "total_ht": 1040
+      }
+    ],
+    "total_ht": 1040.0,
+    "taux_tva": 20.0,
+    "tva": 208.0,
+    "total_ttc": 1248.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2026-11-19",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0161",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-001",
+    "client_nom": "Martin Metallurgie SARL",
+    "client_siren": "842 517 943 09",
+    "client_adresse": "12 rue de la metallurgie, 81930 Paris",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 942.0,
+        "total_ht": 942.0
+      }
+    ],
+    "total_ht": 942.0,
+    "taux_tva": 20.0,
+    "tva": 188.4,
+    "total_ttc": 1130.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0162",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-002",
+    "client_nom": "Dupont Logistique SAS",
+    "client_siren": "842 517 950 30",
+    "client_adresse": "90 rue de la logistique, 83252 Lyon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1695.0,
+        "total_ht": 1695.0
+      }
+    ],
+    "total_ht": 1695.0,
+    "taux_tva": 20.0,
+    "tva": 339.0,
+    "total_ttc": 2034.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0163",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-003",
+    "client_nom": "Bernard Batiment EURL",
+    "client_siren": "842 517 957 51",
+    "client_adresse": "50 rue de la batiment, 80733 Marseille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 831.0,
+        "total_ht": 831.0
+      }
+    ],
+    "total_ht": 831.0,
+    "taux_tva": 20.0,
+    "tva": 166.2,
+    "total_ttc": 997.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0164",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-004",
+    "client_nom": "Petit Distribution SASU",
+    "client_siren": "842 517 964 72",
+    "client_adresse": "81 rue de la distribution, 91869 Toulouse",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3435.0,
+        "total_ht": 3435.0
+      }
+    ],
+    "total_ht": 3435.0,
+    "taux_tva": 20.0,
+    "tva": 687.0,
+    "total_ttc": 4122.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0165",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-005",
+    "client_nom": "Durand Energies SNC",
+    "client_siren": "842 517 971 93",
+    "client_adresse": "11 rue de la energies, 94433 Bordeaux",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0166",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-006",
+    "client_nom": "Leroy Transports SARL",
+    "client_siren": "842 517 978 17",
+    "client_adresse": "52 rue de la transports, 92731 Nantes",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1950.0,
+        "total_ht": 1950.0
+      }
+    ],
+    "total_ht": 1950.0,
+    "taux_tva": 20.0,
+    "tva": 390.0,
+    "total_ttc": 2340.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0167",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-007",
+    "client_nom": "Moreau Agroalimentaire SAS",
+    "client_siren": "842 517 985 38",
+    "client_adresse": "10 rue de la agroalimentaire, 87699 Lille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3471.0,
+        "total_ht": 3471.0
+      }
+    ],
+    "total_ht": 3471.0,
+    "taux_tva": 20.0,
+    "tva": 694.2,
+    "total_ttc": 4165.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0168",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-008",
+    "client_nom": "Simon Imprimerie EURL",
+    "client_siren": "842 517 992 59",
+    "client_adresse": "13 rue de la imprimerie, 86087 Strasbourg",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1338.0,
+        "total_ht": 1338.0
+      }
+    ],
+    "total_ht": 1338.0,
+    "taux_tva": 20.0,
+    "tva": 267.6,
+    "total_ttc": 1605.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0169",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-009",
+    "client_nom": "Laurent Informatique SASU",
+    "client_siren": "842 517 999 80",
+    "client_adresse": "37 rue de la informatique, 91640 Rennes",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2334.0,
+        "total_ht": 2334.0
+      }
+    ],
+    "total_ht": 2334.0,
+    "taux_tva": 20.0,
+    "tva": 466.8,
+    "total_ttc": 2800.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0170",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-010",
+    "client_nom": "Lefevre Chimie SNC",
+    "client_siren": "842 518 006 04",
+    "client_adresse": "14 rue de la chimie, 90494 Nice",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 918.0,
+        "total_ht": 918.0
+      }
+    ],
+    "total_ht": 918.0,
+    "taux_tva": 20.0,
+    "tva": 183.6,
+    "total_ttc": 1101.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0171",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-011",
+    "client_nom": "Roux Menuiserie SARL",
+    "client_siren": "842 518 013 25",
+    "client_adresse": "5 rue de la menuiserie, 80145 Grenoble",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1638.0,
+        "total_ht": 1638.0
+      }
+    ],
+    "total_ht": 1638.0,
+    "taux_tva": 20.0,
+    "tva": 327.6,
+    "total_ttc": 1965.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0172",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-012",
+    "client_nom": "David Plomberie SAS",
+    "client_siren": "842 518 020 46",
+    "client_adresse": "88 rue de la plomberie, 91622 Dijon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1221.0,
+        "total_ht": 1221.0
+      }
+    ],
+    "total_ht": 1221.0,
+    "taux_tva": 20.0,
+    "tva": 244.2,
+    "total_ttc": 1465.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0173",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-013",
+    "client_nom": "Bertrand Metallurgie EURL",
+    "client_siren": "842 518 027 67",
+    "client_adresse": "77 rue de la metallurgie, 89003 Tours",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1599.0,
+        "total_ht": 1599.0
+      }
+    ],
+    "total_ht": 1599.0,
+    "taux_tva": 20.0,
+    "tva": 319.8,
+    "total_ttc": 1918.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0174",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-014",
+    "client_nom": "Morel Logistique SASU",
+    "client_siren": "842 518 034 88",
+    "client_adresse": "62 rue de la logistique, 90315 Clermont-Ferrand",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3258.0,
+        "total_ht": 3258.0
+      }
+    ],
+    "total_ht": 3258.0,
+    "taux_tva": 20.0,
+    "tva": 651.6,
+    "total_ttc": 3909.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0175",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-015",
+    "client_nom": "Fournier Batiment SNC",
+    "client_siren": "842 518 041 12",
+    "client_adresse": "95 rue de la batiment, 85884 Angers",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3249.0,
+        "total_ht": 3249.0
+      }
+    ],
+    "total_ht": 3249.0,
+    "taux_tva": 20.0,
+    "tva": 649.8,
+    "total_ttc": 3898.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0176",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-016",
+    "client_nom": "Girard Distribution SARL",
+    "client_siren": "842 518 048 33",
+    "client_adresse": "26 rue de la distribution, 90446 Paris",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1470.0,
+        "total_ht": 1470.0
+      }
+    ],
+    "total_ht": 1470.0,
+    "taux_tva": 20.0,
+    "tva": 294.0,
+    "total_ttc": 1764.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0177",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-017",
+    "client_nom": "Bonnet Energies SAS",
+    "client_siren": "842 518 055 54",
+    "client_adresse": "14 rue de la energies, 93605 Lyon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1860.0,
+        "total_ht": 1860.0
+      }
+    ],
+    "total_ht": 1860.0,
+    "taux_tva": 20.0,
+    "tva": 372.0,
+    "total_ttc": 2232.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0178",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-018",
+    "client_nom": "Mercier Transports EURL",
+    "client_siren": "842 518 062 75",
+    "client_adresse": "63 rue de la transports, 91454 Marseille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2412.0,
+        "total_ht": 2412.0
+      }
+    ],
+    "total_ht": 2412.0,
+    "taux_tva": 20.0,
+    "tva": 482.4,
+    "total_ttc": 2894.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0179",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-019",
+    "client_nom": "Lambert Agroalimentaire SASU",
+    "client_siren": "842 518 069 96",
+    "client_adresse": "40 rue de la agroalimentaire, 78524 Toulouse",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3021.0,
+        "total_ht": 3021.0
+      }
+    ],
+    "total_ht": 3021.0,
+    "taux_tva": 20.0,
+    "tva": 604.2,
+    "total_ttc": 3625.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0180",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-020",
+    "client_nom": "Fontaine Imprimerie SNC",
+    "client_siren": "842 518 076 20",
+    "client_adresse": "40 rue de la imprimerie, 76781 Bordeaux",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2730.0,
+        "total_ht": 2730.0
+      }
+    ],
+    "total_ht": 2730.0,
+    "taux_tva": 20.0,
+    "tva": 546.0,
+    "total_ttc": 3276.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0181",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-021",
+    "client_nom": "Rousseau Informatique SARL",
+    "client_siren": "842 518 083 41",
+    "client_adresse": "26 rue de la informatique, 86265 Nantes",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2814.0,
+        "total_ht": 2814.0
+      }
+    ],
+    "total_ht": 2814.0,
+    "taux_tva": 20.0,
+    "tva": 562.8,
+    "total_ttc": 3376.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0182",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-022",
+    "client_nom": "Vincent Chimie SAS",
+    "client_siren": "842 518 090 62",
+    "client_adresse": "74 rue de la chimie, 79892 Lille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 993.0,
+        "total_ht": 993.0
+      }
+    ],
+    "total_ht": 993.0,
+    "taux_tva": 20.0,
+    "tva": 198.6,
+    "total_ttc": 1191.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0183",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-023",
+    "client_nom": "Muller Menuiserie EURL",
+    "client_siren": "842 518 097 83",
+    "client_adresse": "44 rue de la menuiserie, 89310 Strasbourg",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2871.0,
+        "total_ht": 2871.0
+      }
+    ],
+    "total_ht": 2871.0,
+    "taux_tva": 20.0,
+    "tva": 574.2,
+    "total_ttc": 3445.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0184",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-024",
+    "client_nom": "Lefebvre Plomberie SASU",
+    "client_siren": "842 518 104 07",
+    "client_adresse": "90 rue de la plomberie, 88862 Rennes",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2724.0,
+        "total_ht": 2724.0
+      }
+    ],
+    "total_ht": 2724.0,
+    "taux_tva": 20.0,
+    "tva": 544.8,
+    "total_ttc": 3268.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0185",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-025",
+    "client_nom": "Garnier Metallurgie SNC",
+    "client_siren": "842 518 111 28",
+    "client_adresse": "28 rue de la metallurgie, 81554 Nice",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1920.0,
+        "total_ht": 1920.0
+      }
+    ],
+    "total_ht": 1920.0,
+    "taux_tva": 20.0,
+    "tva": 384.0,
+    "total_ttc": 2304.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0186",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-026",
+    "client_nom": "Chevalier Logistique SARL",
+    "client_siren": "842 518 118 49",
+    "client_adresse": "84 rue de la logistique, 87384 Grenoble",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3705.0,
+        "total_ht": 3705.0
+      }
+    ],
+    "total_ht": 3705.0,
+    "taux_tva": 20.0,
+    "tva": 741.0,
+    "total_ttc": 4446.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0187",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-027",
+    "client_nom": "Caron Batiment SAS",
+    "client_siren": "842 518 125 70",
+    "client_adresse": "66 rue de la batiment, 77731 Dijon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3366.0,
+        "total_ht": 3366.0
+      }
+    ],
+    "total_ht": 3366.0,
+    "taux_tva": 20.0,
+    "tva": 673.2,
+    "total_ttc": 4039.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0188",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-028",
+    "client_nom": "Robert Distribution EURL",
+    "client_siren": "842 518 132 91",
+    "client_adresse": "73 rue de la distribution, 85252 Tours",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1824.0,
+        "total_ht": 1824.0
+      }
+    ],
+    "total_ht": 1824.0,
+    "taux_tva": 20.0,
+    "tva": 364.8,
+    "total_ttc": 2188.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0189",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-029",
+    "client_nom": "Masson Energies SASU",
+    "client_siren": "842 518 139 15",
+    "client_adresse": "92 rue de la energies, 77433 Clermont-Ferrand",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1797.0,
+        "total_ht": 1797.0
+      }
+    ],
+    "total_ht": 1797.0,
+    "taux_tva": 20.0,
+    "tva": 359.4,
+    "total_ttc": 2156.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0190",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-030",
+    "client_nom": "Sanchez Transports SNC",
+    "client_siren": "842 518 146 36",
+    "client_adresse": "61 rue de la transports, 82526 Angers",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3585.0,
+        "total_ht": 3585.0
+      }
+    ],
+    "total_ht": 3585.0,
+    "taux_tva": 20.0,
+    "tva": 717.0,
+    "total_ttc": 4302.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0191",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-031",
+    "client_nom": "Rolland Agroalimentaire SARL",
+    "client_siren": "842 518 153 57",
+    "client_adresse": "39 rue de la agroalimentaire, 82128 Paris",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2970.0,
+        "total_ht": 2970.0
+      }
+    ],
+    "total_ht": 2970.0,
+    "taux_tva": 20.0,
+    "tva": 594.0,
+    "total_ttc": 3564.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0192",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-032",
+    "client_nom": "Faure Imprimerie SAS",
+    "client_siren": "842 518 160 78",
+    "client_adresse": "66 rue de la imprimerie, 82249 Lyon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2166.0,
+        "total_ht": 2166.0
+      }
+    ],
+    "total_ht": 2166.0,
+    "taux_tva": 20.0,
+    "tva": 433.2,
+    "total_ttc": 2599.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0193",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-033",
+    "client_nom": "Blanchard Informatique EURL",
+    "client_siren": "842 518 167 02",
+    "client_adresse": "95 rue de la informatique, 84446 Marseille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 975.0,
+        "total_ht": 975.0
+      }
+    ],
+    "total_ht": 975.0,
+    "taux_tva": 20.0,
+    "tva": 195.0,
+    "total_ttc": 1170.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0194",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-034",
+    "client_nom": "Guerin Chimie SASU",
+    "client_siren": "842 518 174 23",
+    "client_adresse": "3 rue de la chimie, 86077 Toulouse",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3612.0,
+        "total_ht": 3612.0
+      }
+    ],
+    "total_ht": 3612.0,
+    "taux_tva": 20.0,
+    "tva": 722.4,
+    "total_ttc": 4334.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0195",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-035",
+    "client_nom": "Marchand Menuiserie SNC",
+    "client_siren": "842 518 181 44",
+    "client_adresse": "54 rue de la menuiserie, 88338 Bordeaux",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2919.0,
+        "total_ht": 2919.0
+      }
+    ],
+    "total_ht": 2919.0,
+    "taux_tva": 20.0,
+    "tva": 583.8,
+    "total_ttc": 3502.8,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0196",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-036",
+    "client_nom": "Legrand Plomberie SARL",
+    "client_siren": "842 518 188 65",
+    "client_adresse": "98 rue de la plomberie, 87907 Nantes",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3075.0,
+        "total_ht": 3075.0
+      }
+    ],
+    "total_ht": 3075.0,
+    "taux_tva": 20.0,
+    "tva": 615.0,
+    "total_ttc": 3690.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0197",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-037",
+    "client_nom": "Gauthier Metallurgie SAS",
+    "client_siren": "842 518 195 86",
+    "client_adresse": "62 rue de la metallurgie, 83575 Lille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3213.0,
+        "total_ht": 3213.0
+      }
+    ],
+    "total_ht": 3213.0,
+    "taux_tva": 20.0,
+    "tva": 642.6,
+    "total_ttc": 3855.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0198",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-038",
+    "client_nom": "Perrin Logistique EURL",
+    "client_siren": "842 518 202 10",
+    "client_adresse": "98 rue de la logistique, 88951 Strasbourg",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2091.0,
+        "total_ht": 2091.0
+      }
+    ],
+    "total_ht": 2091.0,
+    "taux_tva": 20.0,
+    "tva": 418.2,
+    "total_ttc": 2509.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0199",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-039",
+    "client_nom": "Lecomte Batiment SASU",
+    "client_siren": "842 518 209 31",
+    "client_adresse": "5 rue de la batiment, 88348 Rennes",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3255.0,
+        "total_ht": 3255.0
+      }
+    ],
+    "total_ht": 3255.0,
+    "taux_tva": 20.0,
+    "tva": 651.0,
+    "total_ttc": 3906.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0200",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-040",
+    "client_nom": "Roche Distribution SNC",
+    "client_siren": "842 518 216 52",
+    "client_adresse": "49 rue de la distribution, 93768 Nice",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2532.0,
+        "total_ht": 2532.0
+      }
+    ],
+    "total_ht": 2532.0,
+    "taux_tva": 20.0,
+    "tva": 506.4,
+    "total_ttc": 3038.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0201",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-041",
+    "client_nom": "Noel Energies SARL",
+    "client_siren": "842 518 223 73",
+    "client_adresse": "2 rue de la energies, 84474 Grenoble",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3738.0,
+        "total_ht": 3738.0
+      }
+    ],
+    "total_ht": 3738.0,
+    "taux_tva": 20.0,
+    "tva": 747.6,
+    "total_ttc": 4485.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0202",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-042",
+    "client_nom": "Meyer Transports SAS",
+    "client_siren": "842 518 230 94",
+    "client_adresse": "87 rue de la transports, 76404 Dijon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2961.0,
+        "total_ht": 2961.0
+      }
+    ],
+    "total_ht": 2961.0,
+    "taux_tva": 20.0,
+    "tva": 592.2,
+    "total_ttc": 3553.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0203",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-043",
+    "client_nom": "Fischer Agroalimentaire EURL",
+    "client_siren": "842 518 237 18",
+    "client_adresse": "22 rue de la agroalimentaire, 75778 Tours",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2280.0,
+        "total_ht": 2280.0
+      }
+    ],
+    "total_ht": 2280.0,
+    "taux_tva": 20.0,
+    "tva": 456.0,
+    "total_ttc": 2736.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0204",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-044",
+    "client_nom": "Schmitt Imprimerie SASU",
+    "client_siren": "842 518 244 39",
+    "client_adresse": "77 rue de la imprimerie, 85129 Clermont-Ferrand",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3186.0,
+        "total_ht": 3186.0
+      }
+    ],
+    "total_ht": 3186.0,
+    "taux_tva": 20.0,
+    "tva": 637.2,
+    "total_ttc": 3823.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0205",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-045",
+    "client_nom": "Lemoine Informatique SNC",
+    "client_siren": "842 518 251 60",
+    "client_adresse": "46 rue de la informatique, 93768 Angers",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3426.0,
+        "total_ht": 3426.0
+      }
+    ],
+    "total_ht": 3426.0,
+    "taux_tva": 20.0,
+    "tva": 685.2,
+    "total_ttc": 4111.2,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0206",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-046",
+    "client_nom": "Boucher Chimie SARL",
+    "client_siren": "842 518 258 81",
+    "client_adresse": "49 rue de la chimie, 90351 Paris",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 3603.0,
+        "total_ht": 3603.0
+      }
+    ],
+    "total_ht": 3603.0,
+    "taux_tva": 20.0,
+    "tva": 720.6,
+    "total_ttc": 4323.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0207",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-047",
+    "client_nom": "Renard Menuiserie SAS",
+    "client_siren": "842 518 265 05",
+    "client_adresse": "94 rue de la menuiserie, 93869 Lyon",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 2853.0,
+        "total_ht": 2853.0
+      }
+    ],
+    "total_ht": 2853.0,
+    "taux_tva": 20.0,
+    "tva": 570.6,
+    "total_ttc": 3423.6,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0208",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-048",
+    "client_nom": "Marchal Plomberie EURL",
+    "client_siren": "842 518 272 26",
+    "client_adresse": "17 rue de la plomberie, 76769 Marseille",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1197.0,
+        "total_ht": 1197.0
+      }
+    ],
+    "total_ht": 1197.0,
+    "taux_tva": 20.0,
+    "tva": 239.4,
+    "total_ttc": 1436.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0209",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-049",
+    "client_nom": "Dubois Metallurgie SASU",
+    "client_siren": "842 518 279 47",
+    "client_adresse": "34 rue de la metallurgie, 83849 Toulouse",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1410.0,
+        "total_ht": 1410.0
+      }
+    ],
+    "total_ht": 1410.0,
+    "taux_tva": 20.0,
+    "tva": 282.0,
+    "total_ttc": 1692.0,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  },
+  {
+    "numero": "FAC-2026-0210",
+    "type": "facture_client",
+    "date": "2026-12-31",
+    "client_id": "CLI-050",
+    "client_nom": "Vidal Logistique SNC",
+    "client_siren": "842 518 286 68",
+    "client_adresse": "29 rue de la logistique, 75842 Bordeaux",
+    "periode": "oct.-déc. 2026",
+    "lignes": [
+      {
+        "libelle": "Fabrication de tubes inox sur mesure — oct.-déc. 2026",
+        "quantite": 1,
+        "pu_ht": 1202.0,
+        "total_ht": 1202.0
+      }
+    ],
+    "total_ht": 1202.0,
+    "taux_tva": 20.0,
+    "tva": 240.4,
+    "total_ttc": 1442.4,
+    "delai_paiement_jours": 30,
+    "date_encaissement": "2027-01-30",
+    "mode_reglement": "Virement bancaire"
+  }
+]

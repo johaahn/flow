@@ -1,0 +1,2687 @@
+{
+  "banque": "Banque Populaire Ile-de-France",
+  "iban": "FR76 3000 4000 0500 0123 4567 890",
+  "compte_comptable": "512BP",
+  "operations": [
+    {
+      "date": "2026-01-02",
+      "piece": "EMP-2026-001",
+      "libelle": "Emprunt Banque Populaire Ile-de-France — 300000 EUR, 3.0% , in fine 5 ans",
+      "debit": 300000.0,
+      "credit": 0.0,
+      "solde": 300000.0
+    },
+    {
+      "date": "2026-01-02",
+      "piece": "OD-2026-001",
+      "libelle": "Apport en capital social",
+      "debit": 100000.0,
+      "credit": 0.0,
+      "solde": 400000.0
+    },
+    {
+      "date": "2026-01-25",
+      "piece": "PAY-2026-01",
+      "libelle": "Virement salaires 2026-01",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 391299.0
+    },
+    {
+      "date": "2026-01-28",
+      "piece": "BNQ-01",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 391199.0
+    },
+    {
+      "date": "2026-01-28",
+      "piece": "INT-01",
+      "libelle": "Interets emprunt 1/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 390449.0
+    },
+    {
+      "date": "2026-01-28",
+      "piece": "TR-2026-01",
+      "libelle": "Titres-restaurant 2026-01 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 389924.0
+    },
+    {
+      "date": "2026-01-31",
+      "piece": "IMM-001-2026",
+      "libelle": "Paiement Machines Outils France SAS",
+      "debit": 0.0,
+      "credit": 144000.0,
+      "solde": 245924.0
+    },
+    {
+      "date": "2026-01-31",
+      "piece": "IMM-002-2026",
+      "libelle": "Paiement Machines Outils France SAS",
+      "debit": 0.0,
+      "credit": 96000.0,
+      "solde": 149924.0
+    },
+    {
+      "date": "2026-01-31",
+      "piece": "IMM-003-2026",
+      "libelle": "Paiement Concession Auto Premium SARL",
+      "debit": 0.0,
+      "credit": 36000.0,
+      "solde": 113924.0
+    },
+    {
+      "date": "2026-01-31",
+      "piece": "IMM-004-2026",
+      "libelle": "Paiement Concession Auto Premium SARL",
+      "debit": 0.0,
+      "credit": 36000.0,
+      "solde": 77924.0
+    },
+    {
+      "date": "2026-02-15",
+      "piece": "PAY-2026-01",
+      "libelle": "Paiement cotisations sociales 2026-01",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 70240.0
+    },
+    {
+      "date": "2026-02-20",
+      "piece": "ACH-2026-0002",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0002",
+      "debit": 0.0,
+      "credit": 407.22,
+      "solde": 69832.78
+    },
+    {
+      "date": "2026-02-24",
+      "piece": "ACH-2026-0005",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0005",
+      "debit": 0.0,
+      "credit": 608.8,
+      "solde": 69223.98
+    },
+    {
+      "date": "2026-02-24",
+      "piece": "ACH-2026-0006",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0006",
+      "debit": 0.0,
+      "credit": 289.73,
+      "solde": 68934.25
+    },
+    {
+      "date": "2026-02-25",
+      "piece": "PAY-2026-02",
+      "libelle": "Virement salaires 2026-02",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 60233.25
+    },
+    {
+      "date": "2026-02-26",
+      "piece": "ACH-2026-0009",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0009",
+      "debit": 0.0,
+      "credit": 1115.74,
+      "solde": 59117.51
+    },
+    {
+      "date": "2026-02-27",
+      "piece": "ACH-2026-0010",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0010",
+      "debit": 0.0,
+      "credit": 4057.99,
+      "solde": 55059.52
+    },
+    {
+      "date": "2026-02-28",
+      "piece": "BNQ-02",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 54959.52
+    },
+    {
+      "date": "2026-02-28",
+      "piece": "INT-02",
+      "libelle": "Interets emprunt 2/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 54209.52
+    },
+    {
+      "date": "2026-02-28",
+      "piece": "TR-2026-02",
+      "libelle": "Titres-restaurant 2026-02 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 53684.52
+    },
+    {
+      "date": "2026-03-06",
+      "piece": "ACH-2026-0001",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0001",
+      "debit": 0.0,
+      "credit": 314.76,
+      "solde": 53369.76
+    },
+    {
+      "date": "2026-03-10",
+      "piece": "ACH-2026-0003",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0003",
+      "debit": 0.0,
+      "credit": 777.5,
+      "solde": 52592.26
+    },
+    {
+      "date": "2026-03-11",
+      "piece": "ACH-2026-0004",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0004",
+      "debit": 0.0,
+      "credit": 1101.85,
+      "solde": 51490.41
+    },
+    {
+      "date": "2026-03-13",
+      "piece": "ACH-2026-0007",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0007",
+      "debit": 0.0,
+      "credit": 6674.22,
+      "solde": 44816.19
+    },
+    {
+      "date": "2026-03-13",
+      "piece": "ACH-2026-0008",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0008",
+      "debit": 0.0,
+      "credit": 1405.96,
+      "solde": 43410.23
+    },
+    {
+      "date": "2026-03-15",
+      "piece": "PAY-2026-02",
+      "libelle": "Paiement cotisations sociales 2026-02",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 35726.23
+    },
+    {
+      "date": "2026-03-24",
+      "piece": "ACH-2026-0011",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0011",
+      "debit": 0.0,
+      "credit": 1171.51,
+      "solde": 34554.72
+    },
+    {
+      "date": "2026-03-25",
+      "piece": "PAY-2026-03",
+      "libelle": "Virement salaires 2026-03",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 25853.72
+    },
+    {
+      "date": "2026-03-27",
+      "piece": "ACH-2026-0014",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0014",
+      "debit": 0.0,
+      "credit": 4176.0,
+      "solde": 21677.72
+    },
+    {
+      "date": "2026-03-27",
+      "piece": "ACH-2026-0016",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0016",
+      "debit": 0.0,
+      "credit": 596.21,
+      "solde": 21081.51
+    },
+    {
+      "date": "2026-03-27",
+      "piece": "ACH-2026-0017",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0017",
+      "debit": 0.0,
+      "credit": 303.22,
+      "solde": 20778.29
+    },
+    {
+      "date": "2026-03-28",
+      "piece": "ACH-2026-0019",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0019",
+      "debit": 0.0,
+      "credit": 404.44,
+      "solde": 20373.85
+    },
+    {
+      "date": "2026-03-28",
+      "piece": "BNQ-03",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 20273.85
+    },
+    {
+      "date": "2026-03-28",
+      "piece": "INT-03",
+      "libelle": "Interets emprunt 3/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 19523.85
+    },
+    {
+      "date": "2026-03-28",
+      "piece": "TR-2026-03",
+      "libelle": "Titres-restaurant 2026-03 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 18998.85
+    },
+    {
+      "date": "2026-04-08",
+      "piece": "ACH-2026-0012",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0012",
+      "debit": 0.0,
+      "credit": 773.71,
+      "solde": 18225.14
+    },
+    {
+      "date": "2026-04-09",
+      "piece": "ACH-2026-0013",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0013",
+      "debit": 0.0,
+      "credit": 293.11,
+      "solde": 17932.03
+    },
+    {
+      "date": "2026-04-11",
+      "piece": "ACH-2026-0015",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0015",
+      "debit": 0.0,
+      "credit": 1041.32,
+      "solde": 16890.71
+    },
+    {
+      "date": "2026-04-12",
+      "piece": "ACH-2026-0018",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0018",
+      "debit": 0.0,
+      "credit": 1371.49,
+      "solde": 15519.22
+    },
+    {
+      "date": "2026-04-13",
+      "piece": "ACH-2026-0020",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0020",
+      "debit": 0.0,
+      "credit": 6629.81,
+      "solde": 8889.41
+    },
+    {
+      "date": "2026-04-14",
+      "piece": "FAC-2026-0001",
+      "libelle": "Encaissement Dubois Metallurgie SASU — FAC-2026-0001",
+      "debit": 2046.0,
+      "credit": 0.0,
+      "solde": 10935.41
+    },
+    {
+      "date": "2026-04-15",
+      "piece": "PAY-2026-03",
+      "libelle": "Paiement cotisations sociales 2026-03",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 3251.41
+    },
+    {
+      "date": "2026-04-19",
+      "piece": "FAC-2026-0002",
+      "libelle": "Encaissement Martin Metallurgie SARL — FAC-2026-0002",
+      "debit": 2266.8,
+      "credit": 0.0,
+      "solde": 5518.21
+    },
+    {
+      "date": "2026-04-20",
+      "piece": "CA3-2026-03",
+      "libelle": "Paiement TVA due 2026-03",
+      "debit": 0.0,
+      "credit": 22380.71,
+      "solde": -16862.5
+    },
+    {
+      "date": "2026-04-22",
+      "piece": "ACH-2026-0022",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0022",
+      "debit": 0.0,
+      "credit": 1096.02,
+      "solde": -17958.52
+    },
+    {
+      "date": "2026-04-22",
+      "piece": "FAC-2026-0003",
+      "libelle": "Encaissement Bertrand Metallurgie EURL — FAC-2026-0003",
+      "debit": 1868.4,
+      "credit": 0.0,
+      "solde": -16090.12
+    },
+    {
+      "date": "2026-04-24",
+      "piece": "ACH-2026-0024",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0024",
+      "debit": 0.0,
+      "credit": 314.83,
+      "solde": -16404.95
+    },
+    {
+      "date": "2026-04-25",
+      "piece": "PAY-2026-04",
+      "libelle": "Virement salaires 2026-04",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": -25105.95
+    },
+    {
+      "date": "2026-04-26",
+      "piece": "ACH-2026-0027",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0027",
+      "debit": 0.0,
+      "credit": 425.2,
+      "solde": -25531.15
+    },
+    {
+      "date": "2026-04-27",
+      "piece": "ACH-2026-0029",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0029",
+      "debit": 0.0,
+      "credit": 4142.98,
+      "solde": -29674.13
+    },
+    {
+      "date": "2026-04-27",
+      "piece": "ACH-2026-0030",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0030",
+      "debit": 0.0,
+      "credit": 588.17,
+      "solde": -30262.3
+    },
+    {
+      "date": "2026-04-28",
+      "piece": "BNQ-04",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": -30362.3
+    },
+    {
+      "date": "2026-04-28",
+      "piece": "INT-04",
+      "libelle": "Interets emprunt 4/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": -31112.3
+    },
+    {
+      "date": "2026-04-28",
+      "piece": "TR-2026-04",
+      "libelle": "Titres-restaurant 2026-04 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": -31637.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0004",
+      "libelle": "Encaissement Martin Metallurgie SARL — FAC-2026-0004",
+      "debit": 1130.4,
+      "credit": 0.0,
+      "solde": -30506.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0005",
+      "libelle": "Encaissement Dupont Logistique SAS — FAC-2026-0005",
+      "debit": 2034.0,
+      "credit": 0.0,
+      "solde": -28472.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0006",
+      "libelle": "Encaissement Bernard Batiment EURL — FAC-2026-0006",
+      "debit": 997.2,
+      "credit": 0.0,
+      "solde": -27475.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0007",
+      "libelle": "Encaissement Petit Distribution SASU — FAC-2026-0007",
+      "debit": 4122.0,
+      "credit": 0.0,
+      "solde": -23353.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0008",
+      "libelle": "Encaissement Durand Energies SNC — FAC-2026-0008",
+      "debit": 4334.4,
+      "credit": 0.0,
+      "solde": -19019.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0009",
+      "libelle": "Encaissement Leroy Transports SARL — FAC-2026-0009",
+      "debit": 2340.0,
+      "credit": 0.0,
+      "solde": -16679.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0010",
+      "libelle": "Encaissement Moreau Agroalimentaire SAS — FAC-2026-0010",
+      "debit": 4165.2,
+      "credit": 0.0,
+      "solde": -12514.1
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0011",
+      "libelle": "Encaissement Simon Imprimerie EURL — FAC-2026-0011",
+      "debit": 1605.6,
+      "credit": 0.0,
+      "solde": -10908.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0012",
+      "libelle": "Encaissement Laurent Informatique SASU — FAC-2026-0012",
+      "debit": 2800.8,
+      "credit": 0.0,
+      "solde": -8107.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0013",
+      "libelle": "Encaissement Lefevre Chimie SNC — FAC-2026-0013",
+      "debit": 1101.6,
+      "credit": 0.0,
+      "solde": -7006.1
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0014",
+      "libelle": "Encaissement Roux Menuiserie SARL — FAC-2026-0014",
+      "debit": 1965.6,
+      "credit": 0.0,
+      "solde": -5040.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0015",
+      "libelle": "Encaissement David Plomberie SAS — FAC-2026-0015",
+      "debit": 1465.2,
+      "credit": 0.0,
+      "solde": -3575.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0016",
+      "libelle": "Encaissement Bertrand Metallurgie EURL — FAC-2026-0016",
+      "debit": 1918.8,
+      "credit": 0.0,
+      "solde": -1656.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0017",
+      "libelle": "Encaissement Morel Logistique SASU — FAC-2026-0017",
+      "debit": 3909.6,
+      "credit": 0.0,
+      "solde": 2253.1
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0018",
+      "libelle": "Encaissement Fournier Batiment SNC — FAC-2026-0018",
+      "debit": 3898.8,
+      "credit": 0.0,
+      "solde": 6151.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0019",
+      "libelle": "Encaissement Girard Distribution SARL — FAC-2026-0019",
+      "debit": 1764.0,
+      "credit": 0.0,
+      "solde": 7915.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0020",
+      "libelle": "Encaissement Bonnet Energies SAS — FAC-2026-0020",
+      "debit": 2232.0,
+      "credit": 0.0,
+      "solde": 10147.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0021",
+      "libelle": "Encaissement Mercier Transports EURL — FAC-2026-0021",
+      "debit": 2894.4,
+      "credit": 0.0,
+      "solde": 13042.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0022",
+      "libelle": "Encaissement Lambert Agroalimentaire SASU — FAC-2026-0022",
+      "debit": 3625.2,
+      "credit": 0.0,
+      "solde": 16667.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0023",
+      "libelle": "Encaissement Fontaine Imprimerie SNC — FAC-2026-0023",
+      "debit": 3276.0,
+      "credit": 0.0,
+      "solde": 19943.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0024",
+      "libelle": "Encaissement Rousseau Informatique SARL — FAC-2026-0024",
+      "debit": 3376.8,
+      "credit": 0.0,
+      "solde": 23320.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0025",
+      "libelle": "Encaissement Vincent Chimie SAS — FAC-2026-0025",
+      "debit": 1191.6,
+      "credit": 0.0,
+      "solde": 24511.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0026",
+      "libelle": "Encaissement Muller Menuiserie EURL — FAC-2026-0026",
+      "debit": 3445.2,
+      "credit": 0.0,
+      "solde": 27957.1
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0027",
+      "libelle": "Encaissement Lefebvre Plomberie SASU — FAC-2026-0027",
+      "debit": 3268.8,
+      "credit": 0.0,
+      "solde": 31225.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0028",
+      "libelle": "Encaissement Garnier Metallurgie SNC — FAC-2026-0028",
+      "debit": 2304.0,
+      "credit": 0.0,
+      "solde": 33529.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0029",
+      "libelle": "Encaissement Chevalier Logistique SARL — FAC-2026-0029",
+      "debit": 4446.0,
+      "credit": 0.0,
+      "solde": 37975.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0030",
+      "libelle": "Encaissement Caron Batiment SAS — FAC-2026-0030",
+      "debit": 4039.2,
+      "credit": 0.0,
+      "solde": 42015.1
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0031",
+      "libelle": "Encaissement Robert Distribution EURL — FAC-2026-0031",
+      "debit": 2188.8,
+      "credit": 0.0,
+      "solde": 44203.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0032",
+      "libelle": "Encaissement Masson Energies SASU — FAC-2026-0032",
+      "debit": 2156.4,
+      "credit": 0.0,
+      "solde": 46360.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0033",
+      "libelle": "Encaissement Sanchez Transports SNC — FAC-2026-0033",
+      "debit": 4302.0,
+      "credit": 0.0,
+      "solde": 50662.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0034",
+      "libelle": "Encaissement Rolland Agroalimentaire SARL — FAC-2026-0034",
+      "debit": 3564.0,
+      "credit": 0.0,
+      "solde": 54226.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0035",
+      "libelle": "Encaissement Faure Imprimerie SAS — FAC-2026-0035",
+      "debit": 2599.2,
+      "credit": 0.0,
+      "solde": 56825.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0036",
+      "libelle": "Encaissement Blanchard Informatique EURL — FAC-2026-0036",
+      "debit": 1170.0,
+      "credit": 0.0,
+      "solde": 57995.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0037",
+      "libelle": "Encaissement Guerin Chimie SASU — FAC-2026-0037",
+      "debit": 4334.4,
+      "credit": 0.0,
+      "solde": 62329.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0038",
+      "libelle": "Encaissement Marchand Menuiserie SNC — FAC-2026-0038",
+      "debit": 3502.8,
+      "credit": 0.0,
+      "solde": 65832.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0039",
+      "libelle": "Encaissement Legrand Plomberie SARL — FAC-2026-0039",
+      "debit": 3690.0,
+      "credit": 0.0,
+      "solde": 69522.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0040",
+      "libelle": "Encaissement Gauthier Metallurgie SAS — FAC-2026-0040",
+      "debit": 3855.6,
+      "credit": 0.0,
+      "solde": 73378.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0041",
+      "libelle": "Encaissement Perrin Logistique EURL — FAC-2026-0041",
+      "debit": 2509.2,
+      "credit": 0.0,
+      "solde": 75887.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0042",
+      "libelle": "Encaissement Lecomte Batiment SASU — FAC-2026-0042",
+      "debit": 3906.0,
+      "credit": 0.0,
+      "solde": 79793.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0043",
+      "libelle": "Encaissement Roche Distribution SNC — FAC-2026-0043",
+      "debit": 3038.4,
+      "credit": 0.0,
+      "solde": 82831.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0044",
+      "libelle": "Encaissement Noel Energies SARL — FAC-2026-0044",
+      "debit": 4485.6,
+      "credit": 0.0,
+      "solde": 87317.5
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0045",
+      "libelle": "Encaissement Meyer Transports SAS — FAC-2026-0045",
+      "debit": 3553.2,
+      "credit": 0.0,
+      "solde": 90870.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0046",
+      "libelle": "Encaissement Fischer Agroalimentaire EURL — FAC-2026-0046",
+      "debit": 2736.0,
+      "credit": 0.0,
+      "solde": 93606.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0047",
+      "libelle": "Encaissement Schmitt Imprimerie SASU — FAC-2026-0047",
+      "debit": 3823.2,
+      "credit": 0.0,
+      "solde": 97429.9
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0048",
+      "libelle": "Encaissement Lemoine Informatique SNC — FAC-2026-0048",
+      "debit": 4111.2,
+      "credit": 0.0,
+      "solde": 101541.1
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0049",
+      "libelle": "Encaissement Boucher Chimie SARL — FAC-2026-0049",
+      "debit": 4323.6,
+      "credit": 0.0,
+      "solde": 105864.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0050",
+      "libelle": "Encaissement Renard Menuiserie SAS — FAC-2026-0050",
+      "debit": 3423.6,
+      "credit": 0.0,
+      "solde": 109288.3
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0051",
+      "libelle": "Encaissement Marchal Plomberie EURL — FAC-2026-0051",
+      "debit": 1436.4,
+      "credit": 0.0,
+      "solde": 110724.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0052",
+      "libelle": "Encaissement Dubois Metallurgie SASU — FAC-2026-0052",
+      "debit": 1692.0,
+      "credit": 0.0,
+      "solde": 112416.7
+    },
+    {
+      "date": "2026-04-30",
+      "piece": "FAC-2026-0053",
+      "libelle": "Encaissement Vidal Logistique SNC — FAC-2026-0053",
+      "debit": 1447.2,
+      "credit": 0.0,
+      "solde": 113863.9
+    },
+    {
+      "date": "2026-05-04",
+      "piece": "ACH-2026-0021",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0021",
+      "debit": 0.0,
+      "credit": 1038.1,
+      "solde": 112825.8
+    },
+    {
+      "date": "2026-05-09",
+      "piece": "ACH-2026-0023",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0023",
+      "debit": 0.0,
+      "credit": 7234.15,
+      "solde": 105591.65
+    },
+    {
+      "date": "2026-05-10",
+      "piece": "ACH-2026-0025",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0025",
+      "debit": 0.0,
+      "credit": 1507.7,
+      "solde": 104083.95
+    },
+    {
+      "date": "2026-05-10",
+      "piece": "ACH-2026-0026",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0026",
+      "debit": 0.0,
+      "credit": 750.16,
+      "solde": 103333.79
+    },
+    {
+      "date": "2026-05-11",
+      "piece": "ACH-2026-0028",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0028",
+      "debit": 0.0,
+      "credit": 300.79,
+      "solde": 103033.0
+    },
+    {
+      "date": "2026-05-15",
+      "piece": "PAY-2026-04",
+      "libelle": "Paiement cotisations sociales 2026-04",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 95349.0
+    },
+    {
+      "date": "2026-05-23",
+      "piece": "ACH-2026-0033",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0033",
+      "debit": 0.0,
+      "credit": 294.68,
+      "solde": 95054.32
+    },
+    {
+      "date": "2026-05-24",
+      "piece": "ACH-2026-0034",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0034",
+      "debit": 0.0,
+      "credit": 439.32,
+      "solde": 94615.0
+    },
+    {
+      "date": "2026-05-25",
+      "piece": "PAY-2026-05",
+      "libelle": "Virement salaires 2026-05",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 85914.0
+    },
+    {
+      "date": "2026-05-26",
+      "piece": "ACH-2026-0038",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0038",
+      "debit": 0.0,
+      "credit": 1160.45,
+      "solde": 84753.55
+    },
+    {
+      "date": "2026-05-26",
+      "piece": "ACH-2026-0039",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0039",
+      "debit": 0.0,
+      "credit": 611.48,
+      "solde": 84142.07
+    },
+    {
+      "date": "2026-05-27",
+      "piece": "ACH-2026-0040",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0040",
+      "debit": 0.0,
+      "credit": 4110.71,
+      "solde": 80031.36
+    },
+    {
+      "date": "2026-05-28",
+      "piece": "BNQ-05",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 79931.36
+    },
+    {
+      "date": "2026-05-28",
+      "piece": "INT-05",
+      "libelle": "Interets emprunt 5/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 79181.36
+    },
+    {
+      "date": "2026-05-28",
+      "piece": "TR-2026-05",
+      "libelle": "Titres-restaurant 2026-05 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 78656.36
+    },
+    {
+      "date": "2026-06-06",
+      "piece": "ACH-2026-0031",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0031",
+      "debit": 0.0,
+      "credit": 7239.05,
+      "solde": 71417.31
+    },
+    {
+      "date": "2026-06-06",
+      "piece": "ACH-2026-0032",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0032",
+      "debit": 0.0,
+      "credit": 1102.0,
+      "solde": 70315.31
+    },
+    {
+      "date": "2026-06-08",
+      "piece": "ACH-2026-0035",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0035",
+      "debit": 0.0,
+      "credit": 287.84,
+      "solde": 70027.47
+    },
+    {
+      "date": "2026-06-09",
+      "piece": "ACH-2026-0036",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0036",
+      "debit": 0.0,
+      "credit": 1397.51,
+      "solde": 68629.96
+    },
+    {
+      "date": "2026-06-09",
+      "piece": "ACH-2026-0037",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0037",
+      "debit": 0.0,
+      "credit": 812.68,
+      "solde": 67817.28
+    },
+    {
+      "date": "2026-06-15",
+      "piece": "PAY-2026-05",
+      "libelle": "Paiement cotisations sociales 2026-05",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 60133.28
+    },
+    {
+      "date": "2026-06-18",
+      "piece": "FAC-2026-0054",
+      "libelle": "Encaissement Faure Imprimerie SAS — FAC-2026-0054",
+      "debit": 2373.6,
+      "credit": 0.0,
+      "solde": 62506.88
+    },
+    {
+      "date": "2026-06-20",
+      "piece": "ACH-2026-0041",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0041",
+      "debit": 0.0,
+      "credit": 606.04,
+      "solde": 61900.84
+    },
+    {
+      "date": "2026-06-21",
+      "piece": "ACH-2026-0042",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0042",
+      "debit": 0.0,
+      "credit": 1089.74,
+      "solde": 60811.1
+    },
+    {
+      "date": "2026-06-22",
+      "piece": "ACH-2026-0045",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0045",
+      "debit": 0.0,
+      "credit": 288.49,
+      "solde": 60522.61
+    },
+    {
+      "date": "2026-06-25",
+      "piece": "PAY-2026-06",
+      "libelle": "Virement salaires 2026-06",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 51821.61
+    },
+    {
+      "date": "2026-06-27",
+      "piece": "ACH-2026-0049",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0049",
+      "debit": 0.0,
+      "credit": 4092.67,
+      "solde": 47728.94
+    },
+    {
+      "date": "2026-06-27",
+      "piece": "ACH-2026-0050",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0050",
+      "debit": 0.0,
+      "credit": 418.56,
+      "solde": 47310.38
+    },
+    {
+      "date": "2026-06-28",
+      "piece": "BNQ-06",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 47210.38
+    },
+    {
+      "date": "2026-06-28",
+      "piece": "INT-06",
+      "libelle": "Interets emprunt 6/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 46460.38
+    },
+    {
+      "date": "2026-06-28",
+      "piece": "TR-2026-06",
+      "libelle": "Titres-restaurant 2026-06 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 45935.38
+    },
+    {
+      "date": "2026-07-07",
+      "piece": "ACH-2026-0043",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0043",
+      "debit": 0.0,
+      "credit": 1375.85,
+      "solde": 44559.53
+    },
+    {
+      "date": "2026-07-07",
+      "piece": "ACH-2026-0044",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0044",
+      "debit": 0.0,
+      "credit": 783.14,
+      "solde": 43776.39
+    },
+    {
+      "date": "2026-07-07",
+      "piece": "ACH-2026-0046",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0046",
+      "debit": 0.0,
+      "credit": 307.08,
+      "solde": 43469.31
+    },
+    {
+      "date": "2026-07-08",
+      "piece": "ACH-2026-0047",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0047",
+      "debit": 0.0,
+      "credit": 6671.16,
+      "solde": 36798.15
+    },
+    {
+      "date": "2026-07-11",
+      "piece": "ACH-2026-0048",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0048",
+      "debit": 0.0,
+      "credit": 1070.22,
+      "solde": 35727.93
+    },
+    {
+      "date": "2026-07-15",
+      "piece": "PAY-2026-06",
+      "libelle": "Paiement cotisations sociales 2026-06",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 28043.93
+    },
+    {
+      "date": "2026-07-20",
+      "piece": "ACH-2026-0053",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0053",
+      "debit": 0.0,
+      "credit": 574.49,
+      "solde": 27469.44
+    },
+    {
+      "date": "2026-07-20",
+      "piece": "ACH-2026-0054",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0054",
+      "debit": 0.0,
+      "credit": 302.57,
+      "solde": 27166.87
+    },
+    {
+      "date": "2026-07-20",
+      "piece": "CA3-2026-06",
+      "libelle": "Paiement TVA due 2026-06",
+      "debit": 0.0,
+      "credit": 21426.24,
+      "solde": 5740.63
+    },
+    {
+      "date": "2026-07-25",
+      "piece": "ACH-2026-0057",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0057",
+      "debit": 0.0,
+      "credit": 418.42,
+      "solde": 5322.21
+    },
+    {
+      "date": "2026-07-25",
+      "piece": "PAY-2026-07",
+      "libelle": "Virement salaires 2026-07",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": -3378.79
+    },
+    {
+      "date": "2026-07-26",
+      "piece": "ACH-2026-0058",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0058",
+      "debit": 0.0,
+      "credit": 1091.1,
+      "solde": -4469.89
+    },
+    {
+      "date": "2026-07-28",
+      "piece": "ACH-2026-0060",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0060",
+      "debit": 0.0,
+      "credit": 4037.63,
+      "solde": -8507.52
+    },
+    {
+      "date": "2026-07-28",
+      "piece": "BNQ-07",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": -8607.52
+    },
+    {
+      "date": "2026-07-28",
+      "piece": "INT-07",
+      "libelle": "Interets emprunt 7/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": -9357.52
+    },
+    {
+      "date": "2026-07-28",
+      "piece": "TR-2026-07",
+      "libelle": "Titres-restaurant 2026-07 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": -9882.52
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0055",
+      "libelle": "Encaissement Martin Metallurgie SARL — FAC-2026-0055",
+      "debit": 1130.4,
+      "credit": 0.0,
+      "solde": -8752.12
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0056",
+      "libelle": "Encaissement Dupont Logistique SAS — FAC-2026-0056",
+      "debit": 2034.0,
+      "credit": 0.0,
+      "solde": -6718.12
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0057",
+      "libelle": "Encaissement Bernard Batiment EURL — FAC-2026-0057",
+      "debit": 997.2,
+      "credit": 0.0,
+      "solde": -5720.92
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0058",
+      "libelle": "Encaissement Petit Distribution SASU — FAC-2026-0058",
+      "debit": 4122.0,
+      "credit": 0.0,
+      "solde": -1598.92
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0059",
+      "libelle": "Encaissement Durand Energies SNC — FAC-2026-0059",
+      "debit": 4334.4,
+      "credit": 0.0,
+      "solde": 2735.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0060",
+      "libelle": "Encaissement Leroy Transports SARL — FAC-2026-0060",
+      "debit": 2340.0,
+      "credit": 0.0,
+      "solde": 5075.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0061",
+      "libelle": "Encaissement Moreau Agroalimentaire SAS — FAC-2026-0061",
+      "debit": 4165.2,
+      "credit": 0.0,
+      "solde": 9240.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0062",
+      "libelle": "Encaissement Simon Imprimerie EURL — FAC-2026-0062",
+      "debit": 1605.6,
+      "credit": 0.0,
+      "solde": 10846.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0063",
+      "libelle": "Encaissement Laurent Informatique SASU — FAC-2026-0063",
+      "debit": 2800.8,
+      "credit": 0.0,
+      "solde": 13647.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0064",
+      "libelle": "Encaissement Lefevre Chimie SNC — FAC-2026-0064",
+      "debit": 1101.6,
+      "credit": 0.0,
+      "solde": 14748.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0065",
+      "libelle": "Encaissement Roux Menuiserie SARL — FAC-2026-0065",
+      "debit": 1965.6,
+      "credit": 0.0,
+      "solde": 16714.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0066",
+      "libelle": "Encaissement David Plomberie SAS — FAC-2026-0066",
+      "debit": 1465.2,
+      "credit": 0.0,
+      "solde": 18179.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0067",
+      "libelle": "Encaissement Bertrand Metallurgie EURL — FAC-2026-0067",
+      "debit": 1918.8,
+      "credit": 0.0,
+      "solde": 20098.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0068",
+      "libelle": "Encaissement Morel Logistique SASU — FAC-2026-0068",
+      "debit": 3909.6,
+      "credit": 0.0,
+      "solde": 24007.88
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0069",
+      "libelle": "Encaissement Fournier Batiment SNC — FAC-2026-0069",
+      "debit": 3898.8,
+      "credit": 0.0,
+      "solde": 27906.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0070",
+      "libelle": "Encaissement Girard Distribution SARL — FAC-2026-0070",
+      "debit": 1764.0,
+      "credit": 0.0,
+      "solde": 29670.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0071",
+      "libelle": "Encaissement Bonnet Energies SAS — FAC-2026-0071",
+      "debit": 2232.0,
+      "credit": 0.0,
+      "solde": 31902.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0072",
+      "libelle": "Encaissement Mercier Transports EURL — FAC-2026-0072",
+      "debit": 2894.4,
+      "credit": 0.0,
+      "solde": 34797.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0073",
+      "libelle": "Encaissement Lambert Agroalimentaire SASU — FAC-2026-0073",
+      "debit": 3625.2,
+      "credit": 0.0,
+      "solde": 38422.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0074",
+      "libelle": "Encaissement Fontaine Imprimerie SNC — FAC-2026-0074",
+      "debit": 3276.0,
+      "credit": 0.0,
+      "solde": 41698.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0075",
+      "libelle": "Encaissement Rousseau Informatique SARL — FAC-2026-0075",
+      "debit": 3376.8,
+      "credit": 0.0,
+      "solde": 45075.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0076",
+      "libelle": "Encaissement Vincent Chimie SAS — FAC-2026-0076",
+      "debit": 1191.6,
+      "credit": 0.0,
+      "solde": 46266.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0077",
+      "libelle": "Encaissement Muller Menuiserie EURL — FAC-2026-0077",
+      "debit": 3445.2,
+      "credit": 0.0,
+      "solde": 49711.88
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0078",
+      "libelle": "Encaissement Lefebvre Plomberie SASU — FAC-2026-0078",
+      "debit": 3268.8,
+      "credit": 0.0,
+      "solde": 52980.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0079",
+      "libelle": "Encaissement Garnier Metallurgie SNC — FAC-2026-0079",
+      "debit": 2304.0,
+      "credit": 0.0,
+      "solde": 55284.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0080",
+      "libelle": "Encaissement Chevalier Logistique SARL — FAC-2026-0080",
+      "debit": 4446.0,
+      "credit": 0.0,
+      "solde": 59730.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0081",
+      "libelle": "Encaissement Caron Batiment SAS — FAC-2026-0081",
+      "debit": 4039.2,
+      "credit": 0.0,
+      "solde": 63769.88
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0082",
+      "libelle": "Encaissement Robert Distribution EURL — FAC-2026-0082",
+      "debit": 2188.8,
+      "credit": 0.0,
+      "solde": 65958.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0083",
+      "libelle": "Encaissement Masson Energies SASU — FAC-2026-0083",
+      "debit": 2156.4,
+      "credit": 0.0,
+      "solde": 68115.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0084",
+      "libelle": "Encaissement Sanchez Transports SNC — FAC-2026-0084",
+      "debit": 4302.0,
+      "credit": 0.0,
+      "solde": 72417.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0085",
+      "libelle": "Encaissement Rolland Agroalimentaire SARL — FAC-2026-0085",
+      "debit": 3564.0,
+      "credit": 0.0,
+      "solde": 75981.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0086",
+      "libelle": "Encaissement Faure Imprimerie SAS — FAC-2026-0086",
+      "debit": 2599.2,
+      "credit": 0.0,
+      "solde": 78580.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0087",
+      "libelle": "Encaissement Blanchard Informatique EURL — FAC-2026-0087",
+      "debit": 1170.0,
+      "credit": 0.0,
+      "solde": 79750.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0088",
+      "libelle": "Encaissement Guerin Chimie SASU — FAC-2026-0088",
+      "debit": 4334.4,
+      "credit": 0.0,
+      "solde": 84084.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0089",
+      "libelle": "Encaissement Marchand Menuiserie SNC — FAC-2026-0089",
+      "debit": 3502.8,
+      "credit": 0.0,
+      "solde": 87587.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0090",
+      "libelle": "Encaissement Legrand Plomberie SARL — FAC-2026-0090",
+      "debit": 3690.0,
+      "credit": 0.0,
+      "solde": 91277.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0091",
+      "libelle": "Encaissement Gauthier Metallurgie SAS — FAC-2026-0091",
+      "debit": 3855.6,
+      "credit": 0.0,
+      "solde": 95133.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0092",
+      "libelle": "Encaissement Perrin Logistique EURL — FAC-2026-0092",
+      "debit": 2509.2,
+      "credit": 0.0,
+      "solde": 97642.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0093",
+      "libelle": "Encaissement Lecomte Batiment SASU — FAC-2026-0093",
+      "debit": 3906.0,
+      "credit": 0.0,
+      "solde": 101548.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0094",
+      "libelle": "Encaissement Roche Distribution SNC — FAC-2026-0094",
+      "debit": 3038.4,
+      "credit": 0.0,
+      "solde": 104586.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0095",
+      "libelle": "Encaissement Noel Energies SARL — FAC-2026-0095",
+      "debit": 4485.6,
+      "credit": 0.0,
+      "solde": 109072.28
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0096",
+      "libelle": "Encaissement Meyer Transports SAS — FAC-2026-0096",
+      "debit": 3553.2,
+      "credit": 0.0,
+      "solde": 112625.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0097",
+      "libelle": "Encaissement Fischer Agroalimentaire EURL — FAC-2026-0097",
+      "debit": 2736.0,
+      "credit": 0.0,
+      "solde": 115361.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0098",
+      "libelle": "Encaissement Schmitt Imprimerie SASU — FAC-2026-0098",
+      "debit": 3823.2,
+      "credit": 0.0,
+      "solde": 119184.68
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0099",
+      "libelle": "Encaissement Lemoine Informatique SNC — FAC-2026-0099",
+      "debit": 4111.2,
+      "credit": 0.0,
+      "solde": 123295.88
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0100",
+      "libelle": "Encaissement Boucher Chimie SARL — FAC-2026-0100",
+      "debit": 4323.6,
+      "credit": 0.0,
+      "solde": 127619.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0101",
+      "libelle": "Encaissement Renard Menuiserie SAS — FAC-2026-0101",
+      "debit": 3423.6,
+      "credit": 0.0,
+      "solde": 131043.08
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0102",
+      "libelle": "Encaissement Marchal Plomberie EURL — FAC-2026-0102",
+      "debit": 1436.4,
+      "credit": 0.0,
+      "solde": 132479.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0103",
+      "libelle": "Encaissement Dubois Metallurgie SASU — FAC-2026-0103",
+      "debit": 1692.0,
+      "credit": 0.0,
+      "solde": 134171.48
+    },
+    {
+      "date": "2026-07-30",
+      "piece": "FAC-2026-0104",
+      "libelle": "Encaissement Vidal Logistique SNC — FAC-2026-0104",
+      "debit": 1447.2,
+      "credit": 0.0,
+      "solde": 135618.68
+    },
+    {
+      "date": "2026-08-04",
+      "piece": "ACH-2026-0051",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0051",
+      "debit": 0.0,
+      "credit": 788.7,
+      "solde": 134829.98
+    },
+    {
+      "date": "2026-08-04",
+      "piece": "ACH-2026-0052",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0052",
+      "debit": 0.0,
+      "credit": 1087.79,
+      "solde": 133742.19
+    },
+    {
+      "date": "2026-08-04",
+      "piece": "FAC-2026-0105",
+      "libelle": "Encaissement Noel Energies SARL — FAC-2026-0105",
+      "debit": 1568.4,
+      "credit": 0.0,
+      "solde": 135310.59
+    },
+    {
+      "date": "2026-08-07",
+      "piece": "ACH-2026-0055",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0055",
+      "debit": 0.0,
+      "credit": 6918.53,
+      "solde": 128392.06
+    },
+    {
+      "date": "2026-08-07",
+      "piece": "ACH-2026-0056",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0056",
+      "debit": 0.0,
+      "credit": 300.43,
+      "solde": 128091.63
+    },
+    {
+      "date": "2026-08-11",
+      "piece": "ACH-2026-0059",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0059",
+      "debit": 0.0,
+      "credit": 1424.05,
+      "solde": 126667.58
+    },
+    {
+      "date": "2026-08-15",
+      "piece": "PAY-2026-07",
+      "libelle": "Paiement cotisations sociales 2026-07",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 118983.58
+    },
+    {
+      "date": "2026-08-21",
+      "piece": "ACH-2026-0063",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0063",
+      "debit": 0.0,
+      "credit": 4064.78,
+      "solde": 114918.8
+    },
+    {
+      "date": "2026-08-21",
+      "piece": "ACH-2026-0064",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0064",
+      "debit": 0.0,
+      "credit": 401.66,
+      "solde": 114517.14
+    },
+    {
+      "date": "2026-08-22",
+      "piece": "ACH-2026-0067",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0067",
+      "debit": 0.0,
+      "credit": 581.99,
+      "solde": 113935.15
+    },
+    {
+      "date": "2026-08-23",
+      "piece": "FAC-2026-0106",
+      "libelle": "Encaissement Lemoine Informatique SNC — FAC-2026-0106",
+      "debit": 2253.6,
+      "credit": 0.0,
+      "solde": 116188.75
+    },
+    {
+      "date": "2026-08-25",
+      "piece": "ACH-2026-0068",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0068",
+      "debit": 0.0,
+      "credit": 311.86,
+      "solde": 115876.89
+    },
+    {
+      "date": "2026-08-25",
+      "piece": "PAY-2026-08",
+      "libelle": "Virement salaires 2026-08",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 107175.89
+    },
+    {
+      "date": "2026-08-27",
+      "piece": "ACH-2026-0070",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0070",
+      "debit": 0.0,
+      "credit": 1119.79,
+      "solde": 106056.1
+    },
+    {
+      "date": "2026-08-28",
+      "piece": "BNQ-08",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 105956.1
+    },
+    {
+      "date": "2026-08-28",
+      "piece": "INT-08",
+      "libelle": "Interets emprunt 8/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 105206.1
+    },
+    {
+      "date": "2026-08-28",
+      "piece": "TR-2026-08",
+      "libelle": "Titres-restaurant 2026-08 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 104681.1
+    },
+    {
+      "date": "2026-09-03",
+      "piece": "ACH-2026-0061",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0061",
+      "debit": 0.0,
+      "credit": 1442.59,
+      "solde": 103238.51
+    },
+    {
+      "date": "2026-09-03",
+      "piece": "ACH-2026-0062",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0062",
+      "debit": 0.0,
+      "credit": 312.58,
+      "solde": 102925.93
+    },
+    {
+      "date": "2026-09-06",
+      "piece": "ACH-2026-0065",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0065",
+      "debit": 0.0,
+      "credit": 751.51,
+      "solde": 102174.42
+    },
+    {
+      "date": "2026-09-06",
+      "piece": "ACH-2026-0066",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0066",
+      "debit": 0.0,
+      "credit": 1096.42,
+      "solde": 101078.0
+    },
+    {
+      "date": "2026-09-07",
+      "piece": "FAC-2026-0107",
+      "libelle": "Encaissement Bonnet Energies SAS — FAC-2026-0107",
+      "debit": 1755.6,
+      "credit": 0.0,
+      "solde": 102833.6
+    },
+    {
+      "date": "2026-09-10",
+      "piece": "ACH-2026-0069",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0069",
+      "debit": 0.0,
+      "credit": 6694.63,
+      "solde": 96138.97
+    },
+    {
+      "date": "2026-09-10",
+      "piece": "FAC-2026-0108",
+      "libelle": "Encaissement Blanchard Informatique EURL — FAC-2026-0108",
+      "debit": 1358.4,
+      "credit": 0.0,
+      "solde": 97497.37
+    },
+    {
+      "date": "2026-09-15",
+      "piece": "PAY-2026-08",
+      "libelle": "Paiement cotisations sociales 2026-08",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 89813.37
+    },
+    {
+      "date": "2026-09-20",
+      "piece": "ACH-2026-0074",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0074",
+      "debit": 0.0,
+      "credit": 4038.43,
+      "solde": 85774.94
+    },
+    {
+      "date": "2026-09-22",
+      "piece": "ACH-2026-0076",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0076",
+      "debit": 0.0,
+      "credit": 304.1,
+      "solde": 85470.84
+    },
+    {
+      "date": "2026-09-25",
+      "piece": "ACH-2026-0077",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0077",
+      "debit": 0.0,
+      "credit": 573.8,
+      "solde": 84897.04
+    },
+    {
+      "date": "2026-09-25",
+      "piece": "PAY-2026-09",
+      "libelle": "Virement salaires 2026-09",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 76196.04
+    },
+    {
+      "date": "2026-09-26",
+      "piece": "ACH-2026-0078",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0078",
+      "debit": 0.0,
+      "credit": 1120.98,
+      "solde": 75075.06
+    },
+    {
+      "date": "2026-09-27",
+      "piece": "ACH-2026-0079",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0079",
+      "debit": 0.0,
+      "credit": 432.16,
+      "solde": 74642.9
+    },
+    {
+      "date": "2026-09-28",
+      "piece": "BNQ-09",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 74542.9
+    },
+    {
+      "date": "2026-09-28",
+      "piece": "INT-09",
+      "libelle": "Interets emprunt 9/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 73792.9
+    },
+    {
+      "date": "2026-09-28",
+      "piece": "TR-2026-09",
+      "libelle": "Titres-restaurant 2026-09 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 73267.9
+    },
+    {
+      "date": "2026-10-04",
+      "piece": "ACH-2026-0071",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0071",
+      "debit": 0.0,
+      "credit": 6985.78,
+      "solde": 66282.12
+    },
+    {
+      "date": "2026-10-04",
+      "piece": "ACH-2026-0072",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0072",
+      "debit": 0.0,
+      "credit": 1076.86,
+      "solde": 65205.26
+    },
+    {
+      "date": "2026-10-05",
+      "piece": "ACH-2026-0073",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0073",
+      "debit": 0.0,
+      "credit": 1368.07,
+      "solde": 63837.19
+    },
+    {
+      "date": "2026-10-06",
+      "piece": "ACH-2026-0075",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0075",
+      "debit": 0.0,
+      "credit": 811.58,
+      "solde": 63025.61
+    },
+    {
+      "date": "2026-10-12",
+      "piece": "ACH-2026-0080",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0080",
+      "debit": 0.0,
+      "credit": 308.93,
+      "solde": 62716.68
+    },
+    {
+      "date": "2026-10-15",
+      "piece": "IMP-TF-2026",
+      "libelle": "Taxe fonciere 2026",
+      "debit": 0.0,
+      "credit": 3600.0,
+      "solde": 59116.68
+    },
+    {
+      "date": "2026-10-15",
+      "piece": "PAY-2026-09",
+      "libelle": "Paiement cotisations sociales 2026-09",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 51432.68
+    },
+    {
+      "date": "2026-10-20",
+      "piece": "CA3-2026-09",
+      "libelle": "Paiement TVA due 2026-09",
+      "debit": 0.0,
+      "credit": 21515.0,
+      "solde": 29917.68
+    },
+    {
+      "date": "2026-10-22",
+      "piece": "ACH-2026-0084",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0084",
+      "debit": 0.0,
+      "credit": 438.11,
+      "solde": 29479.57
+    },
+    {
+      "date": "2026-10-22",
+      "piece": "FAC-2026-0109",
+      "libelle": "Encaissement Vidal Logistique SNC — FAC-2026-0109",
+      "debit": 1261.2,
+      "credit": 0.0,
+      "solde": 30740.77
+    },
+    {
+      "date": "2026-10-24",
+      "piece": "ACH-2026-0085",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0085",
+      "debit": 0.0,
+      "credit": 1189.26,
+      "solde": 29551.51
+    },
+    {
+      "date": "2026-10-24",
+      "piece": "ACH-2026-0086",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0086",
+      "debit": 0.0,
+      "credit": 4288.15,
+      "solde": 25263.36
+    },
+    {
+      "date": "2026-10-25",
+      "piece": "ACH-2026-0088",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0088",
+      "debit": 0.0,
+      "credit": 288.01,
+      "solde": 24975.35
+    },
+    {
+      "date": "2026-10-25",
+      "piece": "PAY-2026-10",
+      "libelle": "Virement salaires 2026-10",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 16274.35
+    },
+    {
+      "date": "2026-10-27",
+      "piece": "ACH-2026-0089",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0089",
+      "debit": 0.0,
+      "credit": 582.83,
+      "solde": 15691.52
+    },
+    {
+      "date": "2026-10-28",
+      "piece": "BNQ-10",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 15591.52
+    },
+    {
+      "date": "2026-10-28",
+      "piece": "INT-10",
+      "libelle": "Interets emprunt 10/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 14841.52
+    },
+    {
+      "date": "2026-10-28",
+      "piece": "TR-2026-10",
+      "libelle": "Titres-restaurant 2026-10 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 14316.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0110",
+      "libelle": "Encaissement Martin Metallurgie SARL — FAC-2026-0110",
+      "debit": 1130.4,
+      "credit": 0.0,
+      "solde": 15446.92
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0111",
+      "libelle": "Encaissement Dupont Logistique SAS — FAC-2026-0111",
+      "debit": 2034.0,
+      "credit": 0.0,
+      "solde": 17480.92
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0112",
+      "libelle": "Encaissement Bernard Batiment EURL — FAC-2026-0112",
+      "debit": 997.2,
+      "credit": 0.0,
+      "solde": 18478.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0113",
+      "libelle": "Encaissement Petit Distribution SASU — FAC-2026-0113",
+      "debit": 4122.0,
+      "credit": 0.0,
+      "solde": 22600.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0114",
+      "libelle": "Encaissement Durand Energies SNC — FAC-2026-0114",
+      "debit": 4334.4,
+      "credit": 0.0,
+      "solde": 26934.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0115",
+      "libelle": "Encaissement Leroy Transports SARL — FAC-2026-0115",
+      "debit": 2340.0,
+      "credit": 0.0,
+      "solde": 29274.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0116",
+      "libelle": "Encaissement Moreau Agroalimentaire SAS — FAC-2026-0116",
+      "debit": 4165.2,
+      "credit": 0.0,
+      "solde": 33439.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0117",
+      "libelle": "Encaissement Simon Imprimerie EURL — FAC-2026-0117",
+      "debit": 1605.6,
+      "credit": 0.0,
+      "solde": 35045.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0118",
+      "libelle": "Encaissement Laurent Informatique SASU — FAC-2026-0118",
+      "debit": 2800.8,
+      "credit": 0.0,
+      "solde": 37846.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0119",
+      "libelle": "Encaissement Lefevre Chimie SNC — FAC-2026-0119",
+      "debit": 1101.6,
+      "credit": 0.0,
+      "solde": 38947.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0120",
+      "libelle": "Encaissement Roux Menuiserie SARL — FAC-2026-0120",
+      "debit": 1965.6,
+      "credit": 0.0,
+      "solde": 40913.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0121",
+      "libelle": "Encaissement David Plomberie SAS — FAC-2026-0121",
+      "debit": 1465.2,
+      "credit": 0.0,
+      "solde": 42378.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0122",
+      "libelle": "Encaissement Bertrand Metallurgie EURL — FAC-2026-0122",
+      "debit": 1918.8,
+      "credit": 0.0,
+      "solde": 44297.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0123",
+      "libelle": "Encaissement Morel Logistique SASU — FAC-2026-0123",
+      "debit": 3909.6,
+      "credit": 0.0,
+      "solde": 48206.92
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0124",
+      "libelle": "Encaissement Fournier Batiment SNC — FAC-2026-0124",
+      "debit": 3898.8,
+      "credit": 0.0,
+      "solde": 52105.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0125",
+      "libelle": "Encaissement Girard Distribution SARL — FAC-2026-0125",
+      "debit": 1764.0,
+      "credit": 0.0,
+      "solde": 53869.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0126",
+      "libelle": "Encaissement Bonnet Energies SAS — FAC-2026-0126",
+      "debit": 2232.0,
+      "credit": 0.0,
+      "solde": 56101.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0127",
+      "libelle": "Encaissement Mercier Transports EURL — FAC-2026-0127",
+      "debit": 2894.4,
+      "credit": 0.0,
+      "solde": 58996.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0128",
+      "libelle": "Encaissement Lambert Agroalimentaire SASU — FAC-2026-0128",
+      "debit": 3625.2,
+      "credit": 0.0,
+      "solde": 62621.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0129",
+      "libelle": "Encaissement Fontaine Imprimerie SNC — FAC-2026-0129",
+      "debit": 3276.0,
+      "credit": 0.0,
+      "solde": 65897.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0130",
+      "libelle": "Encaissement Rousseau Informatique SARL — FAC-2026-0130",
+      "debit": 3376.8,
+      "credit": 0.0,
+      "solde": 69274.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0131",
+      "libelle": "Encaissement Vincent Chimie SAS — FAC-2026-0131",
+      "debit": 1191.6,
+      "credit": 0.0,
+      "solde": 70465.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0132",
+      "libelle": "Encaissement Muller Menuiserie EURL — FAC-2026-0132",
+      "debit": 3445.2,
+      "credit": 0.0,
+      "solde": 73910.92
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0133",
+      "libelle": "Encaissement Lefebvre Plomberie SASU — FAC-2026-0133",
+      "debit": 3268.8,
+      "credit": 0.0,
+      "solde": 77179.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0134",
+      "libelle": "Encaissement Garnier Metallurgie SNC — FAC-2026-0134",
+      "debit": 2304.0,
+      "credit": 0.0,
+      "solde": 79483.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0135",
+      "libelle": "Encaissement Chevalier Logistique SARL — FAC-2026-0135",
+      "debit": 4446.0,
+      "credit": 0.0,
+      "solde": 83929.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0136",
+      "libelle": "Encaissement Caron Batiment SAS — FAC-2026-0136",
+      "debit": 4039.2,
+      "credit": 0.0,
+      "solde": 87968.92
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0137",
+      "libelle": "Encaissement Robert Distribution EURL — FAC-2026-0137",
+      "debit": 2188.8,
+      "credit": 0.0,
+      "solde": 90157.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0138",
+      "libelle": "Encaissement Masson Energies SASU — FAC-2026-0138",
+      "debit": 2156.4,
+      "credit": 0.0,
+      "solde": 92314.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0139",
+      "libelle": "Encaissement Sanchez Transports SNC — FAC-2026-0139",
+      "debit": 4302.0,
+      "credit": 0.0,
+      "solde": 96616.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0140",
+      "libelle": "Encaissement Rolland Agroalimentaire SARL — FAC-2026-0140",
+      "debit": 3564.0,
+      "credit": 0.0,
+      "solde": 100180.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0141",
+      "libelle": "Encaissement Faure Imprimerie SAS — FAC-2026-0141",
+      "debit": 2599.2,
+      "credit": 0.0,
+      "solde": 102779.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0142",
+      "libelle": "Encaissement Blanchard Informatique EURL — FAC-2026-0142",
+      "debit": 1170.0,
+      "credit": 0.0,
+      "solde": 103949.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0143",
+      "libelle": "Encaissement Guerin Chimie SASU — FAC-2026-0143",
+      "debit": 4334.4,
+      "credit": 0.0,
+      "solde": 108283.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0144",
+      "libelle": "Encaissement Marchand Menuiserie SNC — FAC-2026-0144",
+      "debit": 3502.8,
+      "credit": 0.0,
+      "solde": 111786.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0145",
+      "libelle": "Encaissement Legrand Plomberie SARL — FAC-2026-0145",
+      "debit": 3690.0,
+      "credit": 0.0,
+      "solde": 115476.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0146",
+      "libelle": "Encaissement Gauthier Metallurgie SAS — FAC-2026-0146",
+      "debit": 3855.6,
+      "credit": 0.0,
+      "solde": 119332.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0147",
+      "libelle": "Encaissement Perrin Logistique EURL — FAC-2026-0147",
+      "debit": 2509.2,
+      "credit": 0.0,
+      "solde": 121841.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0148",
+      "libelle": "Encaissement Lecomte Batiment SASU — FAC-2026-0148",
+      "debit": 3906.0,
+      "credit": 0.0,
+      "solde": 125747.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0149",
+      "libelle": "Encaissement Roche Distribution SNC — FAC-2026-0149",
+      "debit": 3038.4,
+      "credit": 0.0,
+      "solde": 128785.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0150",
+      "libelle": "Encaissement Noel Energies SARL — FAC-2026-0150",
+      "debit": 4485.6,
+      "credit": 0.0,
+      "solde": 133271.32
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0151",
+      "libelle": "Encaissement Meyer Transports SAS — FAC-2026-0151",
+      "debit": 3553.2,
+      "credit": 0.0,
+      "solde": 136824.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0152",
+      "libelle": "Encaissement Fischer Agroalimentaire EURL — FAC-2026-0152",
+      "debit": 2736.0,
+      "credit": 0.0,
+      "solde": 139560.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0153",
+      "libelle": "Encaissement Schmitt Imprimerie SASU — FAC-2026-0153",
+      "debit": 3823.2,
+      "credit": 0.0,
+      "solde": 143383.72
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0154",
+      "libelle": "Encaissement Lemoine Informatique SNC — FAC-2026-0154",
+      "debit": 4111.2,
+      "credit": 0.0,
+      "solde": 147494.92
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0155",
+      "libelle": "Encaissement Boucher Chimie SARL — FAC-2026-0155",
+      "debit": 4323.6,
+      "credit": 0.0,
+      "solde": 151818.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0156",
+      "libelle": "Encaissement Renard Menuiserie SAS — FAC-2026-0156",
+      "debit": 3423.6,
+      "credit": 0.0,
+      "solde": 155242.12
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0157",
+      "libelle": "Encaissement Marchal Plomberie EURL — FAC-2026-0157",
+      "debit": 1436.4,
+      "credit": 0.0,
+      "solde": 156678.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0158",
+      "libelle": "Encaissement Dubois Metallurgie SASU — FAC-2026-0158",
+      "debit": 1692.0,
+      "credit": 0.0,
+      "solde": 158370.52
+    },
+    {
+      "date": "2026-10-30",
+      "piece": "FAC-2026-0159",
+      "libelle": "Encaissement Vidal Logistique SNC — FAC-2026-0159",
+      "debit": 1447.2,
+      "credit": 0.0,
+      "solde": 159817.72
+    },
+    {
+      "date": "2026-11-05",
+      "piece": "ACH-2026-0081",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0081",
+      "debit": 0.0,
+      "credit": 1088.35,
+      "solde": 158729.37
+    },
+    {
+      "date": "2026-11-06",
+      "piece": "ACH-2026-0082",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0082",
+      "debit": 0.0,
+      "credit": 1421.09,
+      "solde": 157308.28
+    },
+    {
+      "date": "2026-11-06",
+      "piece": "ACH-2026-0083",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0083",
+      "debit": 0.0,
+      "credit": 806.94,
+      "solde": 156501.34
+    },
+    {
+      "date": "2026-11-09",
+      "piece": "ACH-2026-0087",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0087",
+      "debit": 0.0,
+      "credit": 7260.48,
+      "solde": 149240.86
+    },
+    {
+      "date": "2026-11-11",
+      "piece": "ACH-2026-0090",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0090",
+      "debit": 0.0,
+      "credit": 309.19,
+      "solde": 148931.67
+    },
+    {
+      "date": "2026-11-15",
+      "piece": "PAY-2026-10",
+      "libelle": "Paiement cotisations sociales 2026-10",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 141247.67
+    },
+    {
+      "date": "2026-11-19",
+      "piece": "FAC-2026-0160",
+      "libelle": "Encaissement Morel Logistique SASU — FAC-2026-0160",
+      "debit": 1248.0,
+      "credit": 0.0,
+      "solde": 142495.67
+    },
+    {
+      "date": "2026-11-20",
+      "piece": "ACH-2026-0092",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0092",
+      "debit": 0.0,
+      "credit": 4366.79,
+      "solde": 138128.88
+    },
+    {
+      "date": "2026-11-21",
+      "piece": "ACH-2026-0094",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0094",
+      "debit": 0.0,
+      "credit": 609.3,
+      "solde": 137519.58
+    },
+    {
+      "date": "2026-11-22",
+      "piece": "ACH-2026-0095",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0095",
+      "debit": 0.0,
+      "credit": 430.45,
+      "solde": 137089.13
+    },
+    {
+      "date": "2026-11-25",
+      "piece": "ACH-2026-0097",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0097",
+      "debit": 0.0,
+      "credit": 1192.91,
+      "solde": 135896.22
+    },
+    {
+      "date": "2026-11-25",
+      "piece": "PAY-2026-11",
+      "libelle": "Virement salaires 2026-11",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 127195.22
+    },
+    {
+      "date": "2026-11-26",
+      "piece": "ACH-2026-0099",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0099",
+      "debit": 0.0,
+      "credit": 301.51,
+      "solde": 126893.71
+    },
+    {
+      "date": "2026-11-28",
+      "piece": "BNQ-11",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 126793.71
+    },
+    {
+      "date": "2026-11-28",
+      "piece": "INT-11",
+      "libelle": "Interets emprunt 11/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 126043.71
+    },
+    {
+      "date": "2026-11-28",
+      "piece": "TR-2026-11",
+      "libelle": "Titres-restaurant 2026-11 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 125518.71
+    },
+    {
+      "date": "2026-12-04",
+      "piece": "ACH-2026-0091",
+      "libelle": "Paiement Aciers du Nord SAS — ACH-2026-0091",
+      "debit": 0.0,
+      "credit": 6864.42,
+      "solde": 118654.29
+    },
+    {
+      "date": "2026-12-05",
+      "piece": "ACH-2026-0093",
+      "libelle": "Paiement Transports Geodis SA — ACH-2026-0093",
+      "debit": 0.0,
+      "credit": 775.46,
+      "solde": 117878.83
+    },
+    {
+      "date": "2026-12-10",
+      "piece": "ACH-2026-0096",
+      "libelle": "Paiement Emballages Express SARL — ACH-2026-0096",
+      "debit": 0.0,
+      "credit": 1395.9,
+      "solde": 116482.93
+    },
+    {
+      "date": "2026-12-10",
+      "piece": "ACH-2026-0098",
+      "libelle": "Paiement Maintenance Industrielle Service SARL — ACH-2026-0098",
+      "debit": 0.0,
+      "credit": 1079.84,
+      "solde": 115403.09
+    },
+    {
+      "date": "2026-12-12",
+      "piece": "ACH-2026-0100",
+      "libelle": "Paiement Fournitures Bureau Plus SARL — ACH-2026-0100",
+      "debit": 0.0,
+      "credit": 304.93,
+      "solde": 115098.16
+    },
+    {
+      "date": "2026-12-15",
+      "piece": "IMP-CFE-2026",
+      "libelle": "CFE 2026",
+      "debit": 0.0,
+      "credit": 1200.0,
+      "solde": 113898.16
+    },
+    {
+      "date": "2026-12-15",
+      "piece": "PAY-2026-11",
+      "libelle": "Paiement cotisations sociales 2026-11",
+      "debit": 0.0,
+      "credit": 7684.0,
+      "solde": 106214.16
+    },
+    {
+      "date": "2026-12-22",
+      "piece": "ACH-2026-0102",
+      "libelle": "Paiement AXA Assurance Entreprises — ACH-2026-0102",
+      "debit": 0.0,
+      "credit": 427.92,
+      "solde": 105786.24
+    },
+    {
+      "date": "2026-12-24",
+      "piece": "ACH-2026-0103",
+      "libelle": "Paiement Cabinet Fiduciaire & Associes SARL — ACH-2026-0103",
+      "debit": 0.0,
+      "credit": 577.33,
+      "solde": 105208.91
+    },
+    {
+      "date": "2026-12-25",
+      "piece": "PAY-2026-12",
+      "libelle": "Virement salaires 2026-12",
+      "debit": 0.0,
+      "credit": 8701.0,
+      "solde": 96507.91
+    },
+    {
+      "date": "2026-12-27",
+      "piece": "ACH-2026-0106",
+      "libelle": "Paiement EDF Energie Entreprises — ACH-2026-0106",
+      "debit": 0.0,
+      "credit": 1165.51,
+      "solde": 95342.4
+    },
+    {
+      "date": "2026-12-28",
+      "piece": "ACH-2026-0109",
+      "libelle": "Paiement SCI Les Forgerons — ACH-2026-0109",
+      "debit": 0.0,
+      "credit": 4124.44,
+      "solde": 91217.96
+    },
+    {
+      "date": "2026-12-28",
+      "piece": "ACH-2026-0110",
+      "libelle": "Paiement Orange Business SAS — ACH-2026-0110",
+      "debit": 0.0,
+      "credit": 296.8,
+      "solde": 90921.16
+    },
+    {
+      "date": "2026-12-28",
+      "piece": "BNQ-12",
+      "libelle": "Frais et commissions bancaires",
+      "debit": 0.0,
+      "credit": 100.0,
+      "solde": 90821.16
+    },
+    {
+      "date": "2026-12-28",
+      "piece": "INT-12",
+      "libelle": "Interets emprunt 12/12",
+      "debit": 0.0,
+      "credit": 750.0,
+      "solde": 90071.16
+    },
+    {
+      "date": "2026-12-28",
+      "piece": "TR-2026-12",
+      "libelle": "Titres-restaurant 2026-12 — part employeur",
+      "debit": 0.0,
+      "credit": 525.0,
+      "solde": 89546.16
+    }
+  ]
+}

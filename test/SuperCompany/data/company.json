@@ -1,0 +1,27 @@
+{
+  "nom": "SuperCompany SAS",
+  "forme": "SAS",
+  "siren": "842 517 936",
+  "rcs": "Paris B 842 517 936",
+  "adresse": "12 rue des Forgerons",
+  "cp": "75011",
+  "ville": "Paris",
+  "code_ape": "2593A",
+  "activite": "Fabrication de tubes en acier inoxydable",
+  "capital": 100000.0,
+  "date_creation": "2024-03-01",
+  "exercice": {
+    "label": "Exercice 2026",
+    "debut": "2026-01-01",
+    "fin": "2026-12-31"
+  },
+  "regime_tva": "Réel mensuel — déclaration CA3",
+  "taux_tva": 20.0,
+  "effectif": 5,
+  "banque": {
+    "nom": "Banque Populaire Ile-de-France",
+    "iban": "FR76 3000 4000 0500 0123 4567 890",
+    "compte_comptable": "512BP"
+  },
+  "expert_comptable": "Cabinet Fiduciaire & Associes SARL"
+}
