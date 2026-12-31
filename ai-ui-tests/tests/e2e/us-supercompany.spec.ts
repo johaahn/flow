@@ -221,6 +221,45 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
     .reduce((s, [, v]) => s + v, 0);
   expect(actif).toBeCloseTo(EXPECTED.bilan.actif.total_actif, 2);
 
+  // --- 4bis. Contrôle TVA (alias 4455x/4456x) : soldes conformes au simulateur ---
+  const S = bilan.soldes;
+  const num = (c: string) => S[c] || 0;
+  for (const c of ['44551', '44566', '44567', '44571']) {
+    expect(num(c)).toBeCloseTo(EXPECTED.soldes_par_compte[c], 2);
+  }
+  // identité TVA : collectée - déductible = TVA due (payée + restant dûe) - crédit de TVA
+  const collectee = -num('44571');
+  expect(collectee).toBeCloseTo(EXPECTED.tva.collectee, 2);
+  expect(num('44567')).toBeCloseTo(EXPECTED.tva.credit_fin_annee, 2); // crédit de TVA à reporter
+  expect(-num('44551')).toBeCloseTo(-EXPECTED.soldes_par_compte['44551'], 2); // TVA due non payée (décembre)
+  // vue TVA de l'interface
+  await page.locator('#subtab-tva').click();
+  await expect(page.locator('#tva-result')).toBeVisible();
+
+  // --- 4ter. Analyses de l'expert avant signature du bilan ---
+  // équilibre bilan : actif = capitaux propres + dettes + résultat
+  const resultatNet = -(Object.entries(S).filter(([c]) => c.startsWith('6') || c.startsWith('7')).reduce((s, [, v]) => s + v, 0));
+  const capitauxPropres = -num('101'); // capital
+  const dettes = Object.entries(S)
+    .filter(([c, v]) => c.startsWith('4') && v < 0)
+    .reduce((s, [, v]) => s - v, 0) + -num('164');
+  const passif = capitauxPropres + dettes + resultatNet;
+  expect(actif).toBeCloseTo(passif, 2);
+  expect(passif).toBeCloseTo(EXPECTED.bilan.passif.total_passif, 2);
+  // soldes tiers et sociaux (créances clients Q4, dettes fournisseurs, cotisations décembre)
+  expect(num('411')).toBeCloseTo(EXPECTED.bilan.actif.actif_circulant['411 Clients'], 2);
+  expect(-num('401')).toBeCloseTo(EXPECTED.bilan.passif.dettes['401 Fournisseurs'], 2);
+  expect(-num('431')).toBeCloseTo(EXPECTED.bilan.passif.dettes['431 Securite sociale et autres organismes sociaux'], 2);
+  // banque lettrée : solde 512 conforme au relevé de décembre
+  expect(num('512')).toBeCloseTo(EXPECTED.bilan.actif.actif_circulant['512 Banque'], 2);
+  // immobilisations et amortissements
+  expect(num('2154') + num('2182') + num('28154') + num('28182')).toBeCloseTo(EXPECTED.bilan.actif.total_immobilisations_nettes, 2);
+  expect(-num('28154')).toBeCloseTo(40000, 2);
+  expect(-num('28182')).toBeCloseTo(15000, 2);
+  // IS
+  expect(num('695')).toBeCloseTo(EXPECTED.compte_de_resultat.is_695, 2);
+  expect(-num('444')).toBeCloseTo(EXPECTED.bilan.passif.dettes['444 Etat — impot sur les benefices'], 2);
+
   // --- 5. Logout déterministe ---
   await logout(page);
   await expect(page.locator('#username')).toBeVisible({ timeout: 15000 });
