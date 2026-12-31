@@ -1,0 +1,52 @@
+[
+  {
+    "id": "SAL-001",
+    "nom": "Bernard",
+    "prenom": "Lucas",
+    "poste": "Ouvrier production — soudage",
+    "section": "PROD",
+    "brut_mensuel": 2200.0,
+    "taux_cotisations_patronales": 0.45,
+    "taux_cotisations_salariales": 0.23
+  },
+  {
+    "id": "SAL-002",
+    "nom": "Leroy",
+    "prenom": "Sophie",
+    "poste": "Ouvriere production — decoupe",
+    "section": "PROD",
+    "brut_mensuel": 2200.0,
+    "taux_cotisations_patronales": 0.45,
+    "taux_cotisations_salariales": 0.23
+  },
+  {
+    "id": "SAL-003",
+    "nom": "Benali",
+    "prenom": "Karim",
+    "poste": "Ouvrier production — cintrage",
+    "section": "PROD",
+    "brut_mensuel": 2100.0,
+    "taux_cotisations_patronales": 0.45,
+    "taux_cotisations_salariales": 0.23
+  },
+  {
+    "id": "SAL-004",
+    "nom": "Dubois",
+    "prenom": "Claire",
+    "poste": "Commerciale",
+    "section": "COM",
+    "brut_mensuel": 3000.0,
+    "taux_cotisations_patronales": 0.45,
+    "taux_cotisations_salariales": 0.23
+  },
+  {
+    "id": "SAL-005",
+    "nom": "Moreau",
+    "prenom": "Paul",
+    "poste": "Assistant administratif",
+    "section": "ADM",
+    "brut_mensuel": 1800.0,
+    "taux_cotisations_patronales": 0.45,
+    "taux_cotisations_salariales": 0.23
+  }
+]

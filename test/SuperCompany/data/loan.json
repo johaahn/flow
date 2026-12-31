@@ -1,0 +1,13 @@
+{
+  "numero": "EMP-2026-001",
+  "banque": "Banque Populaire Ile-de-France",
+  "montant": 300000.0,
+  "date": "2026-01-02",
+  "taux_annuel": 3.0,
+  "duree_ans": 5,
+  "remboursement": "in fine",
+  "interets_annuels": 9000.0,
+  "interets_mensuels": 750.0,
+  "compte_emprunt": "164",
+  "compte_interets": "6611"
+}

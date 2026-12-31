@@ -1,0 +1,62 @@
+[
+  {
+    "id": "IMM-2026-001",
+    "designation": "Découpe laser Trumpf TruLaser 3030",
+    "compte_immo": "2154",
+    "fournisseur": "Machines Outils France SAS",
+    "date_mise_en_service": "2026-01-05",
+    "valeur_ht": 120000.0,
+    "duree_ans": 5,
+    "tva": 24000.0,
+    "ttc": 144000.0,
+    "compte_amort": "28154",
+    "dotation_annuelle": 24000.0,
+    "dotation_mensuelle": 2000.0,
+    "facture": "IMM-001-2026"
+  },
+  {
+    "id": "IMM-2026-002",
+    "designation": "Cintreuse CNC hydraulique",
+    "compte_immo": "2154",
+    "fournisseur": "Machines Outils France SAS",
+    "date_mise_en_service": "2026-01-05",
+    "valeur_ht": 80000.0,
+    "duree_ans": 5,
+    "tva": 16000.0,
+    "ttc": 96000.0,
+    "compte_amort": "28154",
+    "dotation_annuelle": 16000.0,
+    "dotation_mensuelle": 1333.33,
+    "facture": "IMM-002-2026"
+  },
+  {
+    "id": "IMM-2026-003",
+    "designation": "Vehicule Peugeot 308 — commerciale (Mme Dubois)",
+    "compte_immo": "2182",
+    "fournisseur": "Concession Auto Premium SARL",
+    "date_mise_en_service": "2026-01-05",
+    "valeur_ht": 30000.0,
+    "duree_ans": 4,
+    "tva": 6000.0,
+    "ttc": 36000.0,
+    "compte_amort": "28182",
+    "dotation_annuelle": 7500.0,
+    "dotation_mensuelle": 625.0,
+    "facture": "IMM-003-2026"
+  },
+  {
+    "id": "IMM-2026-004",
+    "designation": "Vehicule Renault Clio — direction (M. Moreau)",
+    "compte_immo": "2182",
+    "fournisseur": "Concession Auto Premium SARL",
+    "date_mise_en_service": "2026-01-05",
+    "valeur_ht": 30000.0,
+    "duree_ans": 4,
+    "tva": 6000.0,
+    "ttc": 36000.0,
+    "compte_amort": "28182",
+    "dotation_annuelle": 7500.0,
+    "dotation_mensuelle": 625.0,
+    "facture": "IMM-004-2026"
+  }
+]
