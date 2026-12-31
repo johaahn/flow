@@ -16,8 +16,58 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest tests/ -q
 
-  ui:
+  electron:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: electron
+        run: node --test llm-chain.test.js sync-client.test.js store.test.js
+
+  # --- UI : découpage par catégorie pour des jobs plus petits et parallèles ---
+
+  ui-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: ai-ui-tests
+        run: npm install
+      - working-directory: ai-ui-tests
+        run: npm run test:unit
+
+  ui-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: ai-ui-tests
+        run: npm install
+      - working-directory: ai-ui-tests
+        run: npx playwright install chromium --with-deps
+      - working-directory: ai-ui-tests
+        run: npx playwright test --project=demo
+
+  ui-e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ui-compta
+            pattern: 'us-(banque|cfe-cvae|comptes-exercices|ef50|expert-comptable|filtres|historique|import-fec|imports-avances|lettrage|liasse-annexe|paie-dsn|pieces|rapprochement|recherche-theme|supercompany|teledec|traitements|tva-ca3)\.spec\.ts$'
+          - name: ui-documents
+            pattern: 'us-(documents|documents-ocr|ocr-boutons|superpdp-facturex|superpdp-ui)\.spec\.ts$'
+          - name: ui-client
+            pattern: 'us-(client-boutons|client-mvp|client-securite|edi-boutons|maj-dynamique|notefrais-salarie|recouvrement|reps-user-boutons)\.spec\.ts$'
+          - name: ui-admin
+            pattern: '(us-(boutons-admin|cabinets|multi-postes|powers|sync-statut)|user-story-edition|zero-knowledge)\.spec\.ts$'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,18 +80,6 @@ jobs:
       - working-directory: ai-ui-tests
         run: npm install
       - working-directory: ai-ui-tests
-        run: npm run test:unit
-      - working-directory: ai-ui-tests
         run: npx playwright install chromium --with-deps
       - working-directory: ai-ui-tests
-        run: npm run test:e2e
-
-  electron:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - working-directory: electron
-        run: node --test llm-chain.test.js sync-client.test.js store.test.js
+        run: npx playwright test --project=flask '${{ matrix.pattern }}'
