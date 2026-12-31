@@ -474,9 +474,11 @@ async function ensureUnlocked() {
     await unlockWithVaultKey(vaultKey, me.user);
     // On pousse d'abord les changements locaux en attente avant de tirer le blob
     // serveur : sinon loadFromServer écraserait les écritures non synchronisées
-    // (perte de données au rechargement de la page). En cas de conflit 409, le
-    // mécanisme de fusion existant (requestMerge) prend le relais.
-    await syncNow().catch(() => {});
+    // (perte de données au rechargement de la page). Un poste « neuf » (aucun
+    // bloc en attente) ne pousse rien : son push sans expected_hash écraserait
+    // le blob distant. En cas de conflit 409, requestMerge prend le relais.
+    const pending = await getChanges().catch(() => []);
+    if (pending && pending.length) await syncNow().catch(() => {});
     await loadFromServer();
     await loadLocal();
     await requestMerge('auth'); // EF-47 : fusion auto au déverrouillage
