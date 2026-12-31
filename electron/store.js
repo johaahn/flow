@@ -1,13 +1,14 @@
 // Store local de l'app Electron (EF-24, zéro connaissance).
-// - Sans mot de passe : fichier JSON en clair (compat / tests).
-// - Avec mot de passe : le fichier est un blob AES-256-GCM (PBKDF2, même format
-//   que le client web) — chiffré au repos, la clé ne quitte jamais le process.
+// - Sans clé de coffre : fichier JSON en clair (compat / tests).
+// - Avec clé de coffre (32 octets, dé-enveloppée du user_blob serveur via le
+//   certificat client) : le fichier est un blob AES-256-GCM chiffré au repos.
+//   Aucun mot de passe : la clé ne quitte jamais le process.
 // L'interface reste identique (blocs + sync_log hashés, clés d'idempotence).
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { deriveKeyNode, encryptJsonNode, decryptJsonNode, newSaltB64 } from './crypto-node.js';
+import { encryptJsonNode, decryptJsonNode } from './crypto-node.js';
 
 export function sha1(text) {
   return createHash('sha1').update(text).digest('hex');
@@ -23,8 +24,8 @@ const EMPTY = () => ({
   sync_log: [], // {id, ts, op, ecriture_id, data, hash}
   applied_keys: [], // clés d'idempotence déjà appliquées (persistantes, V-MCP-4)
   sync_servers: [], // serveurs de synchro configurés (multi-serveurs) :
-  // {id, name, url, username, password} — le mot de passe n'est jamais stocké
-  // en clair hors du store chiffré au repos (chiffrement AES-GCM si mot de passe).
+  // {id, name, url, username, certKeyPem} — la clé privée du certificat n'est
+  // jamais stockée en clair hors du store chiffré au repos.
   vaultHashes: {}, // hash du vault connu PAR serveur de synchro {serverId: hash}
   // Tables métier client (rôles client / expert-comptable / comptable) :
   // le blob du vault embarque tout l'état, ces tables y sont donc synchronisées.
@@ -59,20 +60,18 @@ const EMPTY = () => ({
   theme_doc: [],
 });
 
-export function createStore(filePath, { password = null } = {}) {
+export function createStore(filePath, { vaultKey = null } = {}) {
   let state = EMPTY();
-  let salt = null;
-  let key = null;
-  if (password) key = deriveKeyNode(password, salt ?? newSaltB64());
+  let key = vaultKey ? Buffer.from(vaultKey) : null;
 
   function load() {
     if (!filePath || !existsSync(filePath)) return;
     const raw = readFileSync(filePath, 'utf8');
-    if (password) {
+    if (key) {
       const envelope = JSON.parse(raw);
-      if (envelope.v !== 1 || !envelope.blob) throw new Error('Store chiffré illisible (mauvais mot de passe ?)');
-      salt = envelope.salt;
-      key = deriveKeyNode(password, salt);
+      if (envelope.v !== 2 || !envelope.blob) {
+        throw new Error('Store chiffré illisible (clé de coffre invalide ou ancien format mot de passe à migrer)');
+      }
       state = { ...EMPTY(), ...decryptJsonNode(key, envelope.blob) };
     } else {
       state = { ...EMPTY(), ...JSON.parse(raw) };
@@ -82,13 +81,16 @@ export function createStore(filePath, { password = null } = {}) {
   function persist() {
     if (!filePath) return;
     mkdirSync(dirname(filePath), { recursive: true });
-    if (password) {
-      if (!salt) salt = newSaltB64();
-      key = deriveKeyNode(password, salt);
-      writeFileSync(filePath, JSON.stringify({ v: 1, salt, blob: encryptJsonNode(key, state) }));
+    if (key) {
+      writeFileSync(filePath, JSON.stringify({ v: 2, blob: encryptJsonNode(key, state) }));
     } else {
       writeFileSync(filePath, JSON.stringify(state, null, 2));
     }
+  }
+
+  function setVaultKey(k) {
+    key = k ? Buffer.from(k) : null;
+    if (key) persist();
   }
 
   load();
@@ -203,7 +205,7 @@ export function createStore(filePath, { password = null } = {}) {
       name: String(server.name || server.url || ''),
       url: String(server.url || '').replace(/\/+$/, ''),
       username: String(server.username || ''),
-      password: String(server.password || ''),
+      certKeyPem: String(server.certKeyPem || ''),
     };
     if (!clean.url) return null;
     const idx = servers.findIndex((s) => s.id === clean.id);
@@ -228,6 +230,7 @@ export function createStore(filePath, { password = null } = {}) {
     listSyncServers,
     saveSyncServer,
     removeSyncServer,
+    setVaultKey,
     vaultHash: null,
     get state() { return state; },
     list: (table) => [...(state[table] || [])],

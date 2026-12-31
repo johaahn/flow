@@ -22,17 +22,19 @@ def client(app):
     return app.test_client()
 
 
-def _register(client, username, password="password123"):
-    assert client.post("/register", json={"username": username, "password": password}).get_json()["ok"]
+from conftest import cert_login, ensure_cert_user
 
 
-def _login(client, username, password="password123"):
-    assert client.post("/login", json={"username": username, "password": password}).get_json()["ok"]
+def _register(client, username, password=None):
+    cert_login(client, username)
+
+
+def _login(client, username, password=None):
+    cert_login(client, username)
 
 
 def _make_user(client, username, role):
-    r = client.post("/api/users", json={"username": username, "password": "password123", "role": role})
-    assert r.get_json()["ok"], r.get_json()
+    ensure_cert_user(client, username, role=role)
 
 
 def _make_client(client, societe="Sté A"):

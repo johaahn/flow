@@ -77,7 +77,7 @@ export async function sha1Hex(text) {
 export async function generateRsaKeyPair(extractable = false) {
   return crypto.subtle.generateKey(
     { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-    extractable, ['wrapKey', 'unwrapKey', 'sign'],
+    extractable, ['wrapKey', 'unwrapKey', 'encrypt', 'decrypt', 'sign'],
   );
 }
 
@@ -89,7 +89,7 @@ export async function exportSpkiB64(pubKey) {
 export async function importSpkiB64(spkiB64) {
   return crypto.subtle.importKey(
     'spki', b64ToBuf(spkiB64),
-    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['wrapKey'],
+    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt', 'wrapKey'],
   );
 }
 
@@ -114,4 +114,31 @@ export async function rsaOaepWrap(pubSpkiB64, rawKeyBytes) {
 export async function rsaOaepUnwrap(privKey, wrapB64) {
   const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privKey, b64ToBuf(wrapB64));
   return new Uint8Array(raw);
+}
+
+// --- Clé de coffre AES-256-GCM aléatoire (plus de dérivation par mot de passe) ---
+
+export async function generateVaultKey() {
+  return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+
+export async function exportVaultKeyB64(key) {
+  return bufToB64(await crypto.subtle.exportKey('raw', key));
+}
+
+export async function importVaultKeyB64(b64) {
+  return crypto.subtle.importKey('raw', b64ToBuf(b64), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+// Clé d'enveloppement AES dérivée du PRF WebAuthn (clé de sécurité type YubiKey)
+export async function hkdfAesKey(prfB64, info = 'flow-user-blob') {
+  const base = await crypto.subtle.importKey('raw', b64ToBuf(prfB64), 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {
+      name: 'HKDF', hash: 'SHA-256',
+      salt: new TextEncoder().encode('flow-wrap-v1'),
+      info: new TextEncoder().encode(info),
+    },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'],
+  );
 }

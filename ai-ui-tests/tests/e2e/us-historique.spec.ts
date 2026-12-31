@@ -5,7 +5,7 @@
 //  d'avant la modification. »
 
 import { test, expect } from '@playwright/test';
-import { acceptDialogs } from './helpers';
+import { acceptDialogs, loginAs } from './helpers';
 import { clickTab, unlockIfNeeded, syncUntilDone } from './helpers';
 
 // Compte admin pré-créé par scripts/serve-e2e.py : la restauration est réservée
@@ -15,11 +15,7 @@ const PASSWORD = 'admin-password-1';
 
 test('US historique : snapshot chiffré puis restauration', async ({ page }) => {
   acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 

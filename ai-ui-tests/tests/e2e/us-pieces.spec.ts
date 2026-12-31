@@ -4,7 +4,7 @@
 //  aucune écriture n'est recréée. »
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded, acceptDialogs } from './helpers';
+import { unlockIfNeeded, acceptDialogs, loginAs } from './helpers';
 
 const EMAIL = 'pieces@example.com';
 const PASSWORD = 'mot-de-passe-pj-123';
@@ -27,11 +27,7 @@ const PDF_RELEVE = pdfMinimal('15/03/2026 PAIEMENT FOURNISSEUR X -1 240,00 EUR')
 
 test('US pièces jointes : même PDF re-uploadé -> duplicata, pas de 2e écriture', async ({ page }) => {
   acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
 

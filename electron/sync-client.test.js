@@ -1,18 +1,21 @@
 // Tests du client de synchro multi-serveurs (node --test, fetch bouchonné) :
 // - gate de version API : refus de connexion à un serveur d'api_version inférieure
-//   au minimum supporté (aucun appel /login effectué) ;
+//   au minimum supporté (aucun appel de login effectué) ;
 // - serveur d'avant le versionnage d'API (sans api_version) = api v1 acceptée ;
+// - login par CERTIFICAT (challenge-response) + clé du coffre dé-enveloppée du
+//   user_blob (RSA-OAEP) — aucun mot de passe ;
 // - synchro multi-serveurs : relais séquentiel, hash suivi PAR serveur, un serveur
 //   en échec/conflict n'empêche pas les autres.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
 import {
   syncWithServer, syncWithServers, checkServerApiVersion, fetchServerInfo,
   normalizeServer, getServerHash, setServerHash, MIN_SERVER_API_VERSION,
 } from './sync-client.js';
 import { createMemoryStore } from './store.js';
-import { deriveKeyNode, encryptJsonNode } from './crypto-node.js';
+import { encryptJsonNode, randomVaultKey, rsaOaepWrapNode } from './crypto-node.js';
 
 function jsonResponse(body, status = 200, headers = {}) {
   return {
@@ -38,16 +41,27 @@ function mockFetch(routes, calls = []) {
   };
 }
 
-const PASSWORD = 'mot-de-passe-test';
-const SALT = Buffer.from('0123456789abcdef').toString('base64');
+// Paire RSA de test : la clé privée PEM fait office de certificat client.
+const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const CERT_PEM = privateKey.export({ type: 'pkcs8', format: 'pem' });
+const VAULT_KEY = randomVaultKey();
 
-function serverRoutes(base, { apiVersion = 1, blob = null, hash = '', pushStatus = 200, pushBody = null } = {}) {
+function blobFor(dump) {
+  const wrap = rsaOaepWrapNode(CERT_PEM, Buffer.from(JSON.stringify({ vault: VAULT_KEY.toString('base64'), v: 1 }), 'utf8'));
+  return { ok: true, wrap_b64: wrap.toString('base64'), version: 1 };
+}
+
+function serverRoutes(base, { apiVersion = 1, blob = null, hash = '', pushStatus = 200, pushBody = null, keysBlob = null } = {}) {
   return {
     [`GET ${base}/api/version`]: () => jsonResponse({
       ok: true, version: '1.2.3',
       ...(apiVersion != null ? { api_version: apiVersion, min_api_version: 1 } : {}),
     }),
-    [`POST ${base}/login`]: () => jsonResponse({ ok: true, salt: SALT, user: 'u' }, 200, { 'set-cookie': 'session=abc; Path=/' }),
+    [`GET ${base}/api/auth/challenge`]: () => jsonResponse({ ok: true, challenge: 'challenge-test', serial: '01' }),
+    [`POST ${base}/api/auth/cert-login`]: () => jsonResponse({ ok: true, user: 'u' }, 200, { 'set-cookie': 'session=abc; Path=/' }),
+    [`GET ${base}/api/csrf-token`]: () => jsonResponse({ ok: true, token: 'tok' }),
+    [`GET ${base}/api/keys/blob`]: () => jsonResponse(keysBlob || blobFor()),
+    [`PUT ${base}/api/keys/blob`]: () => jsonResponse({ ok: true, version: 1 }),
     [`GET ${base}/api/sync/pull`]: () => jsonResponse(
       blob ? { ok: true, blob, hash } : { ok: true, blob: null, hash: null },
     ),
@@ -73,24 +87,33 @@ test('checkServerApiVersion : refuse un serveur dont api_version < minimum', asy
   assert.equal(r.min_supported, MIN_SERVER_API_VERSION);
 });
 
-test('syncWithServer refuse un serveur incompatible SANS appeler /login', async () => {
+test('syncWithServer refuse un serveur incompatible SANS appeler le login', async () => {
   const calls = [];
   globalThis.fetch = mockFetch({
     'GET http://vieux/api/version': () => jsonResponse({ ok: true, version: '0.9', api_version: 0 }),
-    'POST http://vieux/login': () => { throw new Error('login ne doit pas être appelé'); },
+    'GET http://vieux/api/auth/challenge': () => { throw new Error('le login ne doit pas être appelé'); },
   }, calls);
   const store = createMemoryStore();
-  const r = await syncWithServer({ serverUrl: 'http://vieux', username: 'u', password: PASSWORD, store });
+  const r = await syncWithServer({ serverUrl: 'http://vieux', username: 'u', certKeyPem: CERT_PEM, store });
   assert.equal(r.ok, false);
   assert.equal(r.incompatible, true);
   assert.equal(r.api_version, 0);
-  assert.ok(!calls.some((c) => c.url.includes('/login')));
+  assert.ok(!calls.some((c) => c.url.includes('/api/auth/')));
+});
+
+test('syncWithServer sans certKeyPem -> erreur explicite (plus de mot de passe)', async () => {
+  globalThis.fetch = mockFetch(serverRoutes('http://s1'));
+  const store = createMemoryStore();
+  await assert.rejects(
+    () => syncWithServer({ serverUrl: 'http://s1', username: 'u', store }),
+    /certKeyPem/,
+  );
 });
 
 test('syncWithServer (URL legacy) : push quand le distant est vide, hash suivi', async () => {
   globalThis.fetch = mockFetch(serverRoutes('http://s1'));
   const store = createMemoryStore();
-  const r = await syncWithServer({ serverUrl: 'http://s1', username: 'u', password: PASSWORD, store });
+  const r = await syncWithServer({ serverUrl: 'http://s1', username: 'u', certKeyPem: CERT_PEM, store });
   assert.equal(r.ok, true);
   assert.equal(r.direction, 'pushed');
   assert.equal(r.hash, 'hash-neuf');
@@ -99,12 +122,11 @@ test('syncWithServer (URL legacy) : push quand le distant est vide, hash suivi',
 });
 
 test('syncWithServer : pull quand le blob distant est plus récent (remplace l\'état)', async () => {
-  const key = deriveKeyNode(PASSWORD, SALT);
   const distantDump = { schema_version: 7, ecritures: [{ id: 1, libelle: 'distant' }], journaux: [], comptes: [], exercices: [], sync_log: [], applied_keys: [], sync_servers: [], vaultHashes: {} };
-  const blob = encryptJsonNode(key, distantDump);
+  const blob = encryptJsonNode(VAULT_KEY, distantDump);
   globalThis.fetch = mockFetch(serverRoutes('http://s1', { blob, hash: 'h-distant' }));
   const store = createMemoryStore();
-  const r = await syncWithServer({ serverUrl: 'http://s1', username: 'u', password: PASSWORD, store });
+  const r = await syncWithServer({ serverUrl: 'http://s1', username: 'u', certKeyPem: CERT_PEM, store });
   assert.equal(r.ok, true);
   assert.equal(r.direction, 'pulled');
   assert.equal(store.state.ecritures[0].libelle, 'distant');
@@ -122,9 +144,9 @@ test('syncWithServers : relais multi-serveurs, hash par serveur, échecs isolés
   const store = createMemoryStore();
   const r = await syncWithServers({
     servers: [
-      { id: 'flow', name: 'Flow en ligne', url: 'http://flow-online', username: 'u', password: PASSWORD },
-      { id: 'cabinet', name: 'Serveur cabinet', url: 'http://cabinet-local', username: 'u', password: PASSWORD },
-      { id: 'vieux', name: 'Vieux serveur', url: 'http://vieux-serveur', username: 'u', password: PASSWORD },
+      { id: 'flow', name: 'Flow en ligne', url: 'http://flow-online', username: 'u', certKeyPem: CERT_PEM },
+      { id: 'cabinet', name: 'Serveur cabinet', url: 'http://cabinet-local', username: 'u', certKeyPem: CERT_PEM },
+      { id: 'vieux', name: 'Vieux serveur', url: 'http://vieux-serveur', username: 'u', certKeyPem: CERT_PEM },
     ],
     store,
   });
@@ -143,13 +165,12 @@ test('syncWithServers : relais multi-serveurs, hash par serveur, échecs isolés
   assert.equal(getServerHash(store, 'flow'), 'hash-neuf');
   assert.equal(getServerHash(store, 'cabinet'), '');
   // le vieux serveur n'a jamais été contacté au-delà du check de version
-  assert.ok(!calls.some((c) => c.url.includes('vieux-serveur/login')));
+  assert.ok(!calls.some((c) => c.url.includes('vieux-serveur/api/auth/')));
 });
 
 test('syncWithServers : le blob tiré d\'un serveur sert de relais vers le suivant', async () => {
-  const key = deriveKeyNode(PASSWORD, SALT);
   const dumpA = { schema_version: 7, ecritures: [{ id: 1, libelle: 'poussé sur A' }], journaux: [], comptes: [], exercices: [], sync_log: [], applied_keys: [], sync_servers: [], vaultHashes: {} };
-  const blobA = encryptJsonNode(key, dumpA);
+  const blobA = encryptJsonNode(VAULT_KEY, dumpA);
   const pushedBodies = [];
   const routes = {
     ...serverRoutes('http://A', { blob: blobA, hash: 'hA' }),
@@ -161,8 +182,8 @@ test('syncWithServers : le blob tiré d\'un serveur sert de relais vers le suiva
   // A est en avance -> pull ; B est vide -> push du blob tiré de A (relais)
   const r = await syncWithServers({
     servers: [
-      { id: 'A', url: 'http://A', username: 'u', password: PASSWORD },
-      { id: 'B', url: 'http://B', username: 'u', password: PASSWORD },
+      { id: 'A', url: 'http://A', username: 'u', certKeyPem: CERT_PEM },
+      { id: 'B', url: 'http://B', username: 'u', certKeyPem: CERT_PEM },
     ],
     store,
   });
@@ -175,12 +196,13 @@ test('syncWithServers : le blob tiré d\'un serveur sert de relais vers le suiva
   assert.equal(getServerHash(store, 'B'), 'hB');
 });
 
-test('normalizeServer : chaîne URL (legacy) ou objet, trim des slashs', () => {
-  const a = normalizeServer('http://x/', { username: 'u', password: 'p' });
-  assert.deepEqual(a, { id: 'default', name: 'http://x', url: 'http://x', username: 'u', password: 'p' });
-  const b = normalizeServer({ id: 'cab', name: 'Cabinet', url: 'http://cab.local//', username: 'c', password: 'x' });
+test('normalizeServer : chaîne URL (legacy) ou objet, trim des slashs, certKeyPem', () => {
+  const a = normalizeServer('http://x/', { username: 'u', certKeyPem: 'PEM' });
+  assert.deepEqual(a, { id: 'default', name: 'http://x', url: 'http://x', username: 'u', certKeyPem: 'PEM' });
+  const b = normalizeServer({ id: 'cab', name: 'Cabinet', url: 'http://cab.local//', username: 'c', certKeyPem: 'PEM2' });
   assert.equal(b.url, 'http://cab.local');
   assert.equal(b.id, 'cab');
+  assert.equal(b.certKeyPem, 'PEM2');
 });
 
 test('setServerHash/getServerHash : le hash default alimente aussi vaultHash (compat)', () => {

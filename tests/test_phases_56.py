@@ -20,17 +20,20 @@ def client(app):
     return app.test_client()
 
 
-def _register(client, username, password="password123"):
-    assert client.post("/register", json={"username": username, "password": password}).get_json()["ok"]
+from conftest import cert_login, ensure_cert_user
 
 
-def _login(client, username, password="password123"):
-    assert client.post("/login", json={"username": username, "password": password}).get_json()["ok"]
+def _register(client, username, password=None):
+    cert_login(client, username)
+
+
+def _login(client, username, password=None):
+    cert_login(client, username)
 
 
 def _setup_cabinet(client):
     _register(client, "admin@cabinet.fr")
-    client.post("/api/users", json={"username": "expert@cabinet.fr", "password": "password123", "role": "expert-comptable"})
+    ensure_cert_user(client, "expert@cabinet.fr", role="expert-comptable")
     cid = client.post("/api/clients", json={
         "societe": "Sté A", "siren": "123456789", "type_societe": "SAS_IS",
     }).get_json()["id"]
@@ -270,7 +273,7 @@ def test_backup_push_apres_onboard_superadmin(app, client, tmp_path, monkeypatch
     app2 = create_app(data_dir=str(tmp_path / "data-neuve"))
     app2.config["TESTING"] = True
     client2 = app2.test_client()
-    assert client2.post("/login", json={"username": "root@flow.local", "password": "install-password-1"}).get_json()["ok"]
+    cert_login(client2, "root@flow.local", allow_superadmin=True)
 
     # le super-admin enregistre manuellement la clé publique de l'admin du cabinet
     r = client2.post("/api/superadmin/cabinets/onboard", json={
@@ -308,7 +311,7 @@ def test_backup_push_refuse_non_privilegie(app, client, tmp_path, monkeypatch):
     app2 = create_app(data_dir=str(tmp_path / "data-neuve"))
     app2.config["TESTING"] = True
     client2 = app2.test_client()
-    client2.post("/login", json={"username": "root@flow.local", "password": "install-password-1"})
+    cert_login(client2, "root@flow.local", allow_superadmin=True)
     client2.post("/api/superadmin/cabinets/onboard", json={
         "name": "Sté A restaurée", "admin_username": "admin@cabinet.fr",
         "serial": serial, "spki_b64": spki, "cert_der_b64": "Yw==",

@@ -7,21 +7,16 @@
 //    l'écriture réapparaît (déchiffrée localement depuis le blob serveur).
 
 import { test, expect } from '@playwright/test';
-import { acceptDialogs } from './helpers';
+import { acceptDialogs, loginAs } from './helpers';
 import { clickTab, unlockIfNeeded } from './helpers';
 
 const EMAIL = 'zk@example.com';
-const PASSWORD = 'mot-de-passe-zk-123';
 const LIBELLE_SECRET = 'ULTRA_SECRET_LIBELLE_987';
 
 test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déverrouillage', async ({ page }) => {
   acceptDialogs(page);
   // 1. création du compte via l'UI
-  await page.goto('/login');
-  await page.locator('#username').fill(EMAIL);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
+  await loginAs(page, EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500); // init() terminé
 
@@ -43,14 +38,9 @@ test('parcours zéro connaissance : saisie locale, blob serveur chiffré, déver
   expect(db.blob).not.toContain(LIBELLE_SECRET);
   expect(db.blob).not.toContain('707000');
 
-  // 4. nouvel onglet (sessionStorage vidé = onglet fermé) -> déverrouillage requis
+  // 4. rechargement (sessionStorage vidé) : déverrouillage automatique via le
+  // certificat en IndexedDB — le blob serveur est tiré, déchiffré, l'écriture réapparaît
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await expect(page.locator('#unlock-password')).toBeVisible();
-  // tant que le coffre est verrouillé, aucune donnée comptable n'est affichée
-  await expect(page.locator('#ecritures-table')).not.toContainText(LIBELLE_SECRET);
-  await page.locator('#unlock-password').fill(PASSWORD);
-  await page.locator('#unlock-form button[type="submit"]').click();
-  // après déverrouillage, le blob serveur est tiré, déchiffré, et l'écriture réapparaît
-  await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_SECRET);
+  await expect(page.locator('#ecritures-table')).toContainText(LIBELLE_SECRET, { timeout: 30000 });
 });

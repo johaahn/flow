@@ -6,7 +6,7 @@
 // btn-serveur-add, btn-sync-all, btn-reouvrir-exercice, btn-ecarts-change.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs, loginAs, syncUntilDone } from './helpers';
 
 const PASSWORD = 'mot-de-passe-admin-123';
 let seq = 0;
@@ -14,21 +14,14 @@ let seq = 0;
 async function login(page: Page, tag: string) {
   seq += 1;
   const email = `admin-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500);
+  await loginAs(page, email);
 }
 
 test('US boutons : déconnexion (btn-logout)', async ({ page }) => {
   await login(page, 'logout');
   await page.locator('#btn-logout').click();
   await page.waitForURL('**/login');
-  await expect(page.locator('#btn-register')).toBeVisible();
+  await expect(page.locator('#btn-webauthn-login')).toBeVisible();
 });
 
 test('US boutons : export CSV des écritures (btn-export-csv)', async ({ page }) => {
@@ -98,6 +91,7 @@ test('US boutons : ré-ouvrir un exercice clôturé (btn-reouvrir-exercice)', as
     const db = await import('/static/js/db-local.js');
     await db.put('exercices', { id: 424242, date_debut: '2025-01-01', date_fin: '2025-12-31', statut: 'cloture', cloture_at: '2026-01-15T00:00:00.000Z' });
   });
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForTimeout(700);
   await clickTab(page, 'tab-exercices');

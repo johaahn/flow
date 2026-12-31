@@ -1,12 +1,9 @@
 // Logique métier pure : testée SANS navigateur (Vitest), donc déterministe.
-// Même règles que l'app Flask (app/static/js/auth.js).
+// Même règles que l'app Flask (app/static/js/auth.js). Aucun mot de passe : certificat ou clé de sécurité.
 
-export function validateCredentials(email, password) {
+export function validateUsername(email) {
   if (!email || !email.includes('@')) {
     return { ok: false, error: 'Email invalide' };
-  }
-  if (!password || password.length < 8) {
-    return { ok: false, error: 'Mot de passe trop court (8 caractères min.)' };
   }
   return { ok: true };
 }

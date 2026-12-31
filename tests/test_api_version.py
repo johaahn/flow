@@ -7,6 +7,7 @@ import pytest
 
 from app import create_app
 from app.routes import API_VERSION, MIN_API_VERSION
+from conftest import cert_login
 
 
 @pytest.fixture()
@@ -14,7 +15,7 @@ def client(tmp_path):
     app = create_app(str(tmp_path / "data"))
     app.config["TESTING"] = True
     c = app.test_client()
-    c.post("/register", json={"username": "a@b.co", "password": "password123"})
+    cert_login(c, "a@b.co")
     return c
 
 

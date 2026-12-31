@@ -54,7 +54,7 @@ export function setupSyncServers() {
         name: $('serveur-nom').value.trim(),
         url: $('serveur-url').value.trim(),
         username: $('serveur-user').value.trim(),
-        password: $('serveur-password').value,
+        certKeyPem: await readFileText($('serveur-cert')),
       });
       if (!r || !r.ok) {
         dire(r && r.error ? r.error : 'Serveur non enregistré');

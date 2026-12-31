@@ -5,22 +5,15 @@
 // EF couverts : EF-42 — matrice : docs/tracabilite-ef-e2e.md
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, acceptDialogs } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs, loginAs, syncUntilDone } from './helpers';
 
 const PASSWORD = 'mot-de-passe-lettrage-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
   seq += 1;
-  const email = `lettrage-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500);
+  const email = `admin-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
+  await loginAs(page, email);
 }
 
 // Pose en base une facture (groupe) + une ligne de relevé bancaire portant la
@@ -66,6 +59,7 @@ test('US lettrage : listing dédié, garde-fou écriture d\'abord, priorité ré
   // la proposition posée porte la référence (libellé bancaire) -> type 'reference'
   expect(seed.props.some((p) => p.type === 'reference' && p.groupe_id === seed.groupeId)).toBe(true);
 
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForTimeout(700);
   await clickTab(page, 'tab-traitement');
@@ -109,6 +103,7 @@ test('US lettrage : listing dédié, garde-fou écriture d\'abord, priorité ré
     l.statut = 'valide';
     await db.put('releve_lignes', l);
   }, apresValidation.ecritureId);
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForTimeout(700);
   await clickTab(page, 'tab-traitement');

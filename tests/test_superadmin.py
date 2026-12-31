@@ -24,13 +24,15 @@ def client(app):
     return app.test_client()
 
 
-def _login(client, username, password):
-    r = client.post("/login", json={"username": username, "password": password})
-    assert r.status_code == 200 and r.get_json()["ok"]
+from conftest import cert_login
+
+
+def _login(client, username, password=None):
+    cert_login(client, username, allow_superadmin=(username == "root@flow.local"))
 
 
 def _setup_cabinet(client, email="admin@cabinet-a.fr"):
-    client.post("/register", json={"username": email, "password": "password123"})
+    cert_login(client, email)
     r = client.post("/api/clients", json={"societe": "Societe A", "siren": "123456789"})
     cid = r.get_json()["id"]
     client.post("/api/sync", json={"blob": "BLOB-CHIFFRE-🔒", "head": "h1",
@@ -39,8 +41,8 @@ def _setup_cabinet(client, email="admin@cabinet-a.fr"):
 
 
 def test_superadmin_cree_via_env(app):
-    from app.auth import verify_user
-    assert verify_user(app.config["DATA_DIR"], "root@flow.local", "install-password-1") == "super-admin"
+    from app.auth import get_user_profile
+    assert get_user_profile(app.config["DATA_DIR"], "root@flow.local")["role"] == "super-admin"
     # le super-admin n'a pas de cabinet
     assert get_user_cabinet(app.config["DATA_DIR"], "root@flow.local") is None
 
@@ -149,12 +151,12 @@ def test_superadmin_page_et_restore_si_vierge(app, client, tmp_path, monkeypatch
     import json
     from app import create_app
     # utilisateur normal : /superadmin redirige vers /
-    client.post("/register", json={"username": "user@cabinet.fr", "password": "password123"})
+    cert_login(client, "user@cabinet.fr")
     r = client.get("/superadmin")
     assert r.status_code in (301, 302)
 
     # super-admin d'installation
-    assert client.post("/login", json={"username": "root@flow.local", "password": "install-password-1"}).get_json()["ok"]
+    cert_login(client, "root@flow.local", allow_superadmin=True)
     assert client.get("/superadmin").status_code == 200
 
     # onboard d'un cabinet

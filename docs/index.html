@@ -160,9 +160,11 @@
     <div class="lien">🧠 En option, une <strong>IA locale</strong> peut tourner sur le serveur (ex. Qwen ou un modèle de reconnaissance de documents, via une interface compatible OpenAI) s'il a assez de puissance de calcul — vos pièces ne quittent alors jamais vos machines.</div>
   </div>
   <p class="badge-hors-ligne">✈️ Hors connexion, tout continue de fonctionner — sauf télédéclaration et les services qui dépendent de tiers</p>
+  <p style="margin-top:0.9rem;"><a class="badge badge-draft" style="text-decoration:none;" href="#maturite">🟡 Projet en phase de validation : aucune fonction n'est déclarée stable à ce stade — voir l'état réel par fonction</a></p>
 
   <div class="actions">
     <a class="primary" href="galerie.html">🖼️ Voir la galerie des vues</a>
+    <a href="https://github.com/johaahn/flow/issues">🧪 Devenir cabinet pilote</a>
     <a href="https://github.com/johaahn/flow">📦 Dépôt GitHub</a>
     <button id="btn-theme" type="button">🌙 Thème sombre</button>
   </div>
@@ -229,7 +231,7 @@
   <section class="section">
     <h2>🔒 La confidentialité de vos clients, garantie</h2>
     <p>Avec un logiciel de comptabilité en ligne classique, vos écritures sont lisibles sur les serveurs de l'éditeur. Avec Flow, elles restent chiffrées de bout en bout : le serveur ne joue qu'un rôle de coffre-fort aveugle, même en cas de saisie ou de fuite.</p>
-    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Concrètement : vos données sont verrouillées par une clé créée à partir de votre mot de passe, dans votre navigateur — cette clé ne quitte jamais votre machine, donc personne d'autre ne peut déverrouiller.</p>
+    <p class="hint" style="font-size:0.85rem;color:var(--muted)">Concrètement : vos données sont verrouillées par une clé AES aléatoire, dans votre navigateur — elle ne quitte jamais votre machine et n'est déverrouillable que par votre certificat client ou votre clé de sécurité (YubiKey).</p>
     <div class="principle">
       <div class="card">
         <h3>🖥️ Chez vous, sur vos postes</h3>
@@ -239,6 +241,19 @@
         <h3>🗄️ Sur le serveur : illisible</h3>
         <p>Connexion des utilisateurs, stockage et synchronisation de données chiffrées, historique chiffré, restauration, plus des relais qui ne conservent rien : reconnaissance de documents, IA et télédéclaration Teledec. Aucune donnée comptable en clair ne transite jamais.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>🔐 Comment c'est chiffré, concrètement</h2>
+    <p>Pas de promesse en l'air : voici ce qui est réellement en place dans le code aujourd'hui, et ce qui ne l'est pas encore.</p>
+    <div class="grid">
+      <div class="card"><h3>✅ En place : chiffrement côté navigateur</h3><p>Vos données sont chiffrées en <strong>AES-256-GCM</strong> dans votre navigateur avec une <strong>clé de coffre aléatoire</strong> (32 octets, WebCrypto). Le serveur ne stocke que des blobs chiffrés qu'il ne peut pas déchiffrer — même l'administrateur de l'instance.</p></div>
+      <div class="card"><h3>✅ En place : aucun escrow</h3><p>Il n'existe délibérément <strong>aucun mécanisme de secours</strong> : personne, pas même le super-administrateur, ne peut déverrouiller vos données à votre place.</p></div>
+      <div class="card"><h3>✅ En place : déverrouillage par certificat ou clé de sécurité</h3><p>La clé du coffre est stockée côté serveur enveloppée vers <strong>votre certificat client (RSA-OAEP)</strong> et/ou vers une clé dérivée du <strong>PRF WebAuthn de votre clé de sécurité</strong> (HKDF → AES). Au démarrage, votre navigateur la dé-enveloppe automatiquement — aucun mot de passe à retenir ni à transmettre.</p></div>
+      <div class="card"><h3>✅ En place : identification par certificat <em>ou</em> clé de sécurité</h3><p>Connexion par <strong>certificat client (.p12)</strong> généré localement dans le navigateur, ou par <strong>clé de sécurité WebAuthn (YubiKey…)</strong> : challenge-réponse signé, aucun mot de passe nulle part. Le super-admin délivre le certificat de l'admin du cabinet, qui délivre ceux des utilisateurs.</p></div>
+      <div class="card"><h3>🟡 Prévu, pas encore en place : audit externe</h3><p>La clé de sécurité fait office de second facteur matériel. <strong>Aucun audit de sécurité externe n'a encore été réalisé</strong> — il est prévu à l'issue de la phase de validation. En attendant, le code est ouvert : vous pouvez l'auditer vous-même.</p></div>
+      <div class="card"><h3>📖 Code ouvert, auditable</h3><p>Chaque traitement de chiffrement est lisible dans le dépôt public : <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> (voir <code>app/static/js/crypto-client.js</code>, <code>app/crypto.py</code>).</p></div>
     </div>
   </section>
 
@@ -261,7 +276,7 @@
     <h2>⚖️ Pourquoi Flow face aux solutions du commerce</h2>
     <p>Sans les nommer, les logiciels de comptabilité en ligne du marché stockent vos écritures en clair sur les serveurs de l'éditeur. Flow inverse le modèle, sans renoncer à rien côté fonctionnel :</p>
     <div class="grid">
-      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Vos données sont verrouillées par une clé créée à partir de votre mot de passe sur votre poste : le serveur ne stocke que des données illisibles, même pour l'éditeur de l'instance.</p></div>
+      <div class="card"><h3>🔐 Vos données vous appartiennent, techniquement</h3><p>Vos données sont verrouillées par une clé AES aléatoire sur votre poste, déverrouillable uniquement par votre certificat ou votre clé de sécurité : le serveur ne stocke que des données illisibles, même pour l'éditeur de l'instance.</p></div>
       <div class="card"><h3>✈️ Fonctionnement hors-ligne</h3><p>Toute la comptabilité s'exécute dans le navigateur, même sans connexion. La synchronisation n'est qu'un confort, jamais une dépendance.</p></div>
       <div class="card"><h3>👁️ Code ouvert et auditable</h3><p>Pas de boîte noire : chaque traitement est lisible et testable — un atout pour la piste d'audit et la responsabilité de l'expert-comptable.</p></div>
       <div class="card"><h3>🔓 Pas de verrouillage propriétaire</h3><p>Formats ouverts et normalisés (FEC article A.47 A-1 du LPF, XML XSD officiels) : vos données restent exportables et portables à tout moment.</p></div>
@@ -281,9 +296,9 @@
     <p style="margin-top: 0.8rem;">Cette architecture rend aussi possible une <strong>prestation client inédite</strong> : un accès direct, temps réel et confidentiel du client à sa propre comptabilité, hébergée en propre chez son expert-comptable — et non chez un éditeur tiers.</p>
   </section>
 
-  <section class="section">
+  <section class="section" id="maturite">
     <h2>📋 Maturité par fonction</h2>
-    <p>Aucune fonction n'est déclarée stable à ce stade : <strong>tout est draft</strong> et la validation se fait par l'exploitation réelle en cabinet. Ce tableau est un état des lieux honnête, pas une promesse de production.</p>
+    <p>Aucune fonction n'est déclarée stable à ce stade : <strong>tout est draft</strong> et la validation se fait par l'exploitation réelle en cabinet. Ce tableau est un état des lieux honnête, pas une promesse de production. Une fonction passera « en cours de validation » lorsque des cabinets pilotes l'auront éprouvée sur un exercice complet, puis « stable » après revue du code et des résultats — chaque changement de statut sera annoncé publiquement.</p>
     <table class="maturite">
       <thead><tr><th>Fonction</th><th>Maturité</th></tr></thead>
       <tbody>
@@ -320,7 +335,7 @@
 
   <section class="section">
     <h2>💶 Business model</h2>
-    <p>La société qui sera créée pour porter Flow se rémunérera sur la <strong>capacité de sauvegarde</strong> — coffre-fort chiffré, restauration, historique : le service à valeur sûre — ainsi que sur les <strong>dons</strong> de ses utilisateurs, et non sur la saisie ou les traitements comptables, gratuits et locaux. Côté évolutions, la tendance est la même que pour la saisie comptable : le développement logiciel devient accessible à tous. Flow l'assume — <strong>le code est ouvert et customisable à souhait</strong> : chaque cabinet peut adapter l'outil à ses clients sans attendre un éditeur.</p>
+    <p>La société qui sera créée pour porter Flow se rémunérera sur la <strong>capacité de sauvegarde</strong> — coffre-fort chiffré, restauration, historique : le service à valeur sûre — ainsi que sur les <strong>dons</strong> de ses utilisateurs, et non sur la saisie ou les traitements comptables, gratuits et locaux. <strong>Aucun tarif n'est publié à ce stade</strong> : le logiciel local et le code source restent gratuits et ouverts quoi qu'il arrive. Côté évolutions, la tendance est la même que pour la saisie comptable : le développement logiciel devient accessible à tous. Flow l'assume — <strong>le code est ouvert et customisable à souhait</strong> : chaque cabinet peut adapter l'outil à ses clients sans attendre un éditeur.</p>
   </section>
 
   <section class="section">
@@ -335,6 +350,7 @@
 
 <footer>
   <p>Flow — la comptabilité de vos clients, strictement confidentielle · <a href="https://github.com/johaahn/flow">github.com/johaahn/flow</a> · <span id="year"></span></p>
+  <p style="margin-top:0.5rem;">Éditeur : projet open source porté par johaahn — la société porteuse est <strong>en cours de création</strong> ; en attendant, contact uniquement via le <a href="https://github.com/johaahn/flow/issues">dépôt GitHub</a> (issues et discussions). Aucune donnée de démonstration n'est conservée.</p>
 </footer>
 
 <script>

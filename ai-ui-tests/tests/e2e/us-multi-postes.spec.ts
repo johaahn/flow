@@ -5,7 +5,7 @@
 //  connexion, l'écriture apparaît automatiquement (pull du blob chiffré). »
 
 import { test, expect } from '@playwright/test';
-import { clickTab, unlockIfNeeded } from './helpers';
+import { clickTab, unlockIfNeeded, loginAs } from './helpers';
 
 const EMAIL = 'multi@example.com';
 const PASSWORD = 'mot-de-passe-multi1';
@@ -15,11 +15,7 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   // Poste A : création du compte + saisie + synchro
   const ctxA = await browser.newContext();
   const pageA = await ctxA.newPage();
-  await pageA.goto('/login');
-  await pageA.locator('#username').fill(EMAIL);
-  await pageA.locator('#password').fill(PASSWORD);
-  await pageA.locator('#btn-register').click();
-  await unlockIfNeeded(pageA, PASSWORD);
+  await loginAs(pageA, EMAIL);
   await expect(pageA.locator('#ecritures-table')).toBeVisible();
   await pageA.waitForTimeout(500); // init() terminé (handlers attachés)
   await pageA.locator('#f-journal').fill('VTE');
@@ -36,11 +32,7 @@ test('US multi-postes : saisie sur A, synchro chiffrée, visible sur B', async (
   // Poste B : connexion avec le même compte -> pull auto du blob chiffré
   const ctxB = await browser.newContext();
   const pageB = await ctxB.newPage();
-  await pageB.goto('/login');
-  await pageB.locator('#username').fill(EMAIL);
-  await pageB.locator('#password').fill(PASSWORD);
-  await pageB.locator('#btn-login').click();
-  await unlockIfNeeded(pageB, PASSWORD);
+  await loginAs(pageB, EMAIL);
   await expect(pageB.locator('#ecritures-table')).toContainText(LIBELLE, { timeout: 20000 });
   await ctxB.close();
 });

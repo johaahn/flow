@@ -3,8 +3,8 @@
 // connecté au serveur MCP Playwright (voir mcp/playwright-mcp.json).
 //
 // Consigne à donner à l'agent en langage naturel :
-// « Ouvre http://localhost:5173, remplis le formulaire de connexion avec
-//  jui@example.com / supersecret, clique sur « Se connecter », puis dis-moi
+// « Ouvre http://localhost:5173, remplis le champ email avec
+//  jui@example.com, clique sur « Se connecter », puis dis-moi
 //  ce qui s'affiche dans le statut. »
 //
 // L'agent enchaîne browser_navigate → browser_snapshot (il « voit » les champs)
@@ -22,7 +22,6 @@ test('parcours agentique : connexion puis lecture du statut', async ({ page }) =
   // Il rejoue le parcours que l'agent a découvert via le snapshot d'accessibilité.
   await page.goto('/demo/');
   await page.getByLabel('Email').fill('jui@example.com');
-  await page.getByLabel('Mot de passe').fill('supersecret');
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page.getByRole('status')).toHaveText('Connexion réussie');
 });

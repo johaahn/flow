@@ -4,7 +4,7 @@
 // Boutons couverts : btn-nouveau-devis, btn-nouvelle-facture-in, btn-pdf-logo-suppr, btn-pdf-to-xml.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, logout, acceptDialogs } from './helpers';
+import { clickTab, unlockIfNeeded, logout, acceptDialogs, loginAs } from './helpers';
 
 const ADMIN_EMAIL = 'admin@example.com';
 const ADMIN_PASSWORD = 'admin-password-1';
@@ -15,22 +15,15 @@ async function loginAsClient(page: Page, tag: string) {
   seq += 1;
   const email = `client-btn-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(ADMIN_EMAIL);
-  await page.locator('#password').fill(ADMIN_PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, ADMIN_PASSWORD);
+  await loginAs(page, ADMIN_EMAIL);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   const r = await page.evaluate(async (u) => {
-    const res = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.email, password: u.password, role: 'client' }) });
+    const res = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.email, role: 'client' }) });
     return res.json();
-  }, { email, password: CLIENT_PASSWORD });
+  }, { email});
   expect(r.ok).toBe(true);
   await logout(page);
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(CLIENT_PASSWORD);
-  await page.locator('#btn-login').click();
-  await unlockIfNeeded(page, CLIENT_PASSWORD);
+  await loginAs(page, email);
   await expect(page.locator('#tab-dashboard')).toBeVisible();
   await page.waitForTimeout(800);
   return email;
@@ -110,11 +103,7 @@ test('US client boutons : supprimer le logo PDF via btn-pdf-logo-suppr', async (
 
 test('US boutons : convertir un PDF de liasse en XML (btn-pdf-to-xml)', async ({ page }) => {
   acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(`cerfa-btn-${Date.now()}@example.com`);
-  await page.locator('#password').fill('mot-de-passe-cerfa-123');
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, 'mot-de-passe-cerfa-123');
+  await loginAs(page, `cerfa-btn-${Date.now()}@example.com`);
   await expect(page.locator('#ecritures-table')).toBeVisible();
   await page.waitForTimeout(500);
   await clickTab(page, 'tab-cerfa');

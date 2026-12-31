@@ -12,16 +12,9 @@
     <img class="login-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Flow" width="170" height="48" />
     <img class="login-hero" src="{{ url_for('static', filename='img/hero.svg') }}" alt="Le navigateur travaille hors ligne et ne synchronise que des données chiffrées avec le serveur" width="320" height="180" />
     <h1>Flow — Comptabilité hors ligne</h1>
-    <form id="login-form" aria-label="Formulaire de connexion">
-      <label for="username">Email</label>
-      <input id="username" name="username" type="email" autocomplete="username" required />
-      <label for="password">Mot de passe</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required />
-      <div class="login-actions">
-        <button type="submit" id="btn-login">Se connecter</button>
-        <button type="button" id="btn-register">Créer un compte</button>
-      </div>
-    </form>
+    <p class="hint">Aucun mot de passe : l'identification se fait par <strong>certificat client</strong> ou <strong>clé de sécurité</strong> (YubiKey…).</p>
+    <label for="username">Votre identifiant (email)</label>
+    <input id="username" name="username" type="email" autocomplete="username" required />
     <p id="message" role="status" aria-live="polite">{{ error or '' }}</p>
     <hr />
     <h2>Connexion par certificat</h2>
@@ -39,6 +32,13 @@
       <button type="button" id="btn-cert-import">Charger</button>
     </div>
     <p id="cert-message" role="status" aria-live="polite"></p>
+    <hr />
+    <h2>Connexion par clé de sécurité</h2>
+    <p class="hint">Branchez votre clé (YubiKey…) puis touchez-la quand elle clignote.</p>
+    <div class="form-row">
+      <button type="button" id="btn-webauthn-login">Se connecter avec la clé de sécurité</button>
+    </div>
+    <p id="webauthn-message" role="status" aria-live="polite"></p>
   </main>
   <script src="{{ url_for('static', filename='js/vendor/forge.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>

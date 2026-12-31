@@ -52,15 +52,15 @@ let ui = null;
 let mcpPort = 0;
 let uiPort = 0;
 
-let storePassword = process.env.FLOW_STORE_PASSWORD || null;
 let activeStore = null;
 
 async function startServers() {
   const dataDir = join(app.getPath('userData'), 'data');
   if (DEBUG) debugLog('startServers dataDir=', dataDir);
   if (process.env.FLOW_EMBED_PYTHON !== '0') startPythonBackend();
-  // Store chiffré au repos si un mot de passe est fourni (zéro connaissance)
-  activeStore = createStore(join(dataDir, 'flow-local.json'), { password: storePassword });
+  // Store chiffré au repos avec la clé du coffre (dé-enveloppée du user_blob
+  // serveur via le certificat client) — zéro connaissance, aucun mot de passe.
+  activeStore = createStore(join(dataDir, 'flow-local.json'));
 
   mcp = createMcpServer({ store, host: MCP_HOST, port: 0 });
   mcpPort = await mcp.listen();
@@ -95,9 +95,10 @@ app.whenReady().then(() => {
   ipcMain.handle('flow:version', () => app.getVersion());
   // Maj dynamique : le renderer demande le rechargement de l'app après notification.
   ipcMain.handle('flow:reload', () => { if (mainWindow) mainWindow.reload(); });
-  // Zéro connaissance : le renderer déverrouille le store chiffré avec le mot de passe
-  ipcMain.handle('flow:unlock', (_ev, password) => {
-    storePassword = password || null;
+  // Zéro connaissance : le renderer transmet la clé du coffre (dé-enveloppée du
+  // user_blob serveur avec le certificat client) — aucun mot de passe.
+  ipcMain.handle('flow:unlock', (_ev, vaultKeyB64) => {
+    if (activeStore && vaultKeyB64) activeStore.setVaultKey(Buffer.from(vaultKeyB64, 'base64'));
     return { ok: true };
   });
   // Synchro blob chiffré avec le(s) serveur(s) Flask (multi-serveurs :
@@ -105,12 +106,12 @@ app.whenReady().then(() => {
   // fourni, on utilise la liste configurée (persistée dans le store chiffré).
   // Chaque serveur est vérifié (api_version) avant connexion : un serveur dont
   // l'API est inférieure au minimum supporté est refusé (résultat `incompatible`).
-  ipcMain.handle('flow:sync', async (_ev, { servers, serverUrl, username, password } = {}) => {
+  ipcMain.handle('flow:sync', async (_ev, { servers, serverUrl, username, certKeyPem } = {}) => {
     if (!activeStore) return { ok: false, error: 'store non initialisé' };
     const list = servers?.length ? servers : activeStore.listSyncServers();
-    if (list.length === 0 && serverUrl) list.push({ url: serverUrl, username, password });
+    if (list.length === 0 && serverUrl) list.push({ url: serverUrl, username, certKeyPem });
     if (list.length === 0) return { ok: false, error: 'Aucun serveur de synchro configuré', results: [] };
-    return syncWithServers({ servers: list, store: activeStore, username, password });
+    return syncWithServers({ servers: list, store: activeStore, username, certKeyPem });
   });
   // Gestion des serveurs de synchro configurés (persistés dans le store chiffré).
   ipcMain.handle('flow:sync-servers:list', async () => {

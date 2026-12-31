@@ -1,19 +1,43 @@
 import { Page, expect } from '@playwright/test';
 
-// Après login/register, l'app affiche l'écran de déverrouillage (le mot de
-// passe n'est plus persisté : saisie à chaque rechargement). Cette fonction
-// le remplit si l'overlay est présent, sinon ne fait rien (idempotent).
-export async function unlockIfNeeded(page: Page, password: string) {
-  const input = page.locator('#unlock-password');
-  try {
-    await input.waitFor({ state: 'visible', timeout: 4000 });
-  } catch {
-    return;
-  }
-  await input.fill(password);
-  await page.locator('#unlock-form button[type="submit"]').click();
-  await page.locator('#unlock-overlay').waitFor({ state: 'detached', timeout: 20000 });
+// Connexion E2E SANS mot de passe : le serveur de test délivre un certificat
+// (endpoint /api/test/cert-login, TESTING=1), le navigateur l'importe dans
+// IndexedDB puis fait le vrai login challenge-response. Le déverrouillage du
+// coffre est ensuite automatique (unwrap du user_blob via le certificat).
+export async function loginAs(page: Page, email: string) {
+  acceptDialogs(page);
+  await page.goto('/login');
+  const cred = await page.evaluate(async (username: string) => {
+    const r = await fetch('/api/test/cert-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username }),
+    });
+    return r.json();
+  }, email);
+  if (!cred.ok) throw new Error(`test/cert-login: ${cred.error}`);
+  const res = await page.evaluate(async (c: any) => {
+    const pkcs8 = Uint8Array.from(atob(c.pkcs8_b64), (ch) => ch.charCodeAt(0)).buffer;
+    const privKey = await crypto.subtle.importKey(
+      'pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['unwrapKey', 'decrypt'],
+    );
+    const pki = await import('/static/js/pki-client.js');
+    await pki.saveCertIdentity(c.username, c.serial, c.spki_b64, privKey);
+    return pki.certLogin(c.username, c.serial);
+  }, cred);
+  if (!res.ok) throw new Error(`cert-login: ${res.error}`);
+  await page.goto('/');
+  await expect(page.locator('#ecritures-table')).toBeVisible({ timeout: 30000 });
+  // attendre que le coffre soit réellement déverrouillé (unwrap du blob terminé)
+  await page.waitForFunction(async () => {
+    const sk = await import('/static/js/session-key.js');
+    return sk.isUnlocked();
+  }, null, { timeout: 30000 });
+  await page.waitForTimeout(500); // init() terminé
 }
+
+// Conservé pour compatibilité : plus d'écran de déverrouillage par mot de passe.
+export async function unlockIfNeeded(_page: Page, _password: string) {}
 
 // Clic sur un onglet principal. Depuis la navigation regroupée, la plupart des
 // onglets vivent dans le menu « ☰ Plus » (.tab-dropdown-menu) fermé

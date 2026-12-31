@@ -10,8 +10,8 @@ import { beginWork, endWork, asWork, requestMerge, setMergeFn, setServerAhead, o
 import { applyChangeBlocks } from './changeblocks.js';
 import { applyActionsWithConflicts, MERGE_ERRORS } from './merge.js';
 import { setupSyncServers } from './sync-servers.js';
-import { decryptJson } from './crypto-client.js';
-import { getSessionKey, isUnlocked, unlock } from './session-key.js';
+import { decryptJson, encryptJson, generateVaultKey, exportVaultKeyB64, importVaultKeyB64, hkdfAesKey, rsaOaepWrap, rsaOaepUnwrap } from './crypto-client.js';
+import { getSessionKey, isUnlocked, unlockWithVaultKey } from './session-key.js';
 import { parseFec, importFecRows } from './fec.js';
 import { comptesPcg, exerciceParDefaut } from './pcg.js';
 import { calculerCa3, ca3Xml, periodeDeDate, periodeTrimestreOf, calculerCreditReporte } from './ca3.js';
@@ -428,38 +428,57 @@ async function loadFromServer() {
   return false;
 }
 
-// Écran de déverrouillage : la clé de chiffrement est dérivée du mot de passe
-// en mémoire vive ; au rechargement de la page elle doit être re-saisie.
+// Déverrouillage zéro connaissance SANS mot de passe : la clé AES du coffre est
+// dé-enveloppée depuis le blob serveur, soit via la clé privée du certificat
+// client (RSA-OAEP), soit via le PRF de la clé de sécurité (WebAuthn → HKDF → AES).
+// Au premier lancement, la clé du coffre est générée aléatoirement et le blob
+// est poussé enveloppé vers le certificat et/ou la clé de sécurité.
 async function ensureUnlocked() {
   if (isUnlocked()) return true;
   const me = await (await fetch('/api/me')).json().catch(() => ({}));
-  if (!me.ok || !me.salt) return false;
+  if (!me.ok) return false;
   state.role = me.role || 'comptable';
-  const overlay = document.createElement('div');
-  overlay.id = 'unlock-overlay';
-  overlay.innerHTML = `
-    <form id="unlock-form" style="max-width:320px;margin:15vh auto;padding:24px;border:1px solid #ccc;border-radius:8px">
-      <h2>Déverrouiller le coffre</h2>
-      <p>Vos données sont chiffrées localement. Saisissez votre mot de passe pour les déchiffrer.</p>
-      <input id="unlock-password" type="password" placeholder="Mot de passe" required style="width:100%;padding:8px;margin-bottom:12px" />
-      <p id="unlock-error" role="alert" style="color:#b00"></p>
-      <button type="submit">Déverrouiller</button>
-    </form>`;
-  document.body.appendChild(overlay);
-  overlay.querySelector('#unlock-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const pwd = overlay.querySelector('#unlock-password').value;
-    try {
-      await unlock(pwd, me.salt, me.user);
-      overlay.remove();
-      await loadFromServer();
-      await loadLocal();
-      await requestMerge('auth'); // EF-47 : fusion auto au déverrouillage
-    } catch (e) {
-      overlay.querySelector('#unlock-error').textContent = 'Mot de passe incorrect';
+  try {
+    const blob = await (await fetch('/api/keys/blob')).json().catch(() => ({}));
+    const prf = sessionStorage.getItem('flow-prf');
+    let vaultKey = null;
+    if (blob.ok && blob.wrap_prf_b64 && prf) {
+      const wrapKey = await hkdfAesKey(prf);
+      const keys = await decryptJson(wrapKey, blob.wrap_prf_b64);
+      vaultKey = await importVaultKeyB64(keys.vault);
+    } else if (blob.ok && blob.wrap_b64 && me.cert_serial) {
+      const { getPrivKey } = await import('./pki-client.js');
+      const privKey = await getPrivKey(me.cert_serial);
+      const raw = await rsaOaepUnwrap(privKey, blob.wrap_b64);
+      const keys = JSON.parse(new TextDecoder().decode(raw));
+      vaultKey = await importVaultKeyB64(keys.vault);
     }
-  });
-  return false;
+    if (!vaultKey) {
+      // premier déverrouillage : génère la clé du coffre et pousse le blob enveloppé
+      vaultKey = await generateVaultKey();
+      const keysObj = { vault: await exportVaultKeyB64(vaultKey), v: 1 };
+      const raw = new TextEncoder().encode(JSON.stringify(keysObj));
+      const payload = {};
+      if (prf) payload.wrap_prf_b64 = await encryptJson(await hkdfAesKey(prf), keysObj);
+      if (me.cert_serial) {
+        const { listCertIdentities } = await import('./pki-client.js');
+        const cert = (await listCertIdentities()).find((c) => c.serial === String(me.cert_serial));
+        if (cert) payload.wrap_b64 = await rsaOaepWrap(cert.spki_b64, raw);
+      }
+      await fetch('/api/keys/blob', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    }
+    await unlockWithVaultKey(vaultKey, me.user);
+    await loadFromServer();
+    await loadLocal();
+    await requestMerge('auth'); // EF-47 : fusion auto au déverrouillage
+  } catch (e) {
+    console.error('Déverrouillage impossible (certificat/clé de sécurité requis)', e);
+  }
+  return isUnlocked();
 }
 
 // À l'état verrouillé, aucune donnée comptable n'est affichée (ni locale, ni serveur).
@@ -1161,19 +1180,12 @@ async function renderUsers() {
       sel.appendChild(opt);
     }
     tdRole.appendChild(sel);
-    const tdPwd = document.createElement('td');
-    const pwd = document.createElement('input');
-    pwd.type = 'password';
-    pwd.placeholder = '(inchangé)';
-    pwd.minLength = 8;
-    tdPwd.appendChild(pwd);
     const tdActions = document.createElement('td');
     const save = document.createElement('button');
     save.type = 'button';
     save.textContent = 'Enregistrer';
     save.addEventListener('click', async () => {
       const data = { role: sel.value };
-      if (pwd.value) data.password = pwd.value;
       await fetch(`/api/users/${encodeURIComponent(u.username)}/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1193,7 +1205,6 @@ async function renderUsers() {
     tdActions.appendChild(delBtn);
     tr.appendChild(tdName);
     tr.appendChild(tdRole);
-    tr.appendChild(tdPwd);
     tr.appendChild(tdActions);
     tbody.appendChild(tr);
   }
@@ -1207,13 +1218,11 @@ function setupUserForm() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         username: $('u-username').value.trim(),
-        password: $('u-password').value,
         role: $('u-role').value,
       }),
     });
     if (res.ok) {
       $('u-username').value = '';
-      $('u-password').value = '';
       renderUsers();
     }
   });
@@ -3925,6 +3934,7 @@ async function init() {
     if (me.ok) state.role = me.role || 'comptable';
   } catch (e) { /* hors ligne : rôle par défaut */ }
   applyRoleVisibility();
+  setupEcritureSort(); // avant tout rendu : il lit le libellé des <th> du template
 
   await ensureUnlocked();
   const loaded = await loadWhenUnlocked();
@@ -3952,7 +3962,6 @@ async function init() {
   setupPowens();
   setupFactureX();
   setupNoteFrais();
-  setupEcritureSort();
   setupPagination();
   setupUndo();
   setupEcritureForm();

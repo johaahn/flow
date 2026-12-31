@@ -20,7 +20,7 @@
 // depuis le grand livre de référence via le même put('ecritures') que l'app.
 
 import { test, expect, Page } from '@playwright/test';
-import { unlockIfNeeded, logout, acceptDialogs } from './helpers';
+import { unlockIfNeeded, logout, acceptDialogs, loginAs } from './helpers';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
@@ -84,14 +84,7 @@ let seq = 0;
 async function loginExpert(page: Page) {
   seq += 1;
   const email = `expert-supercompany-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
-  acceptDialogs(page);
-  await page.goto('/login');
-  await page.locator('#username').fill(email);
-  await page.locator('#password').fill(PASSWORD);
-  await page.locator('#btn-register').click();
-  await unlockIfNeeded(page, PASSWORD);
-  await expect(page.locator('#ecritures-table')).toBeVisible();
-  await page.waitForTimeout(500); // init() terminé
+  await loginAs(page, email);
 }
 
 test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pièces, saisie, liasse conforme au simulateur, logout', async ({ page }) => {

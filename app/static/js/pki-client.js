@@ -112,7 +112,7 @@ export async function importCertFile(file, passphrase) {
   const buf = await file.arrayBuffer();
   const { pkcs8, certDer, serial, cn } = await importPkcs12(buf, passphrase);
   const privKey = await crypto.subtle.importKey(
-    'pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['unwrapKey'],
+    'pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['unwrapKey', 'decrypt'],
   );
   const spki = await crypto.subtle.exportKey('spki', await crypto.subtle.importKey(
     'pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, [],

@@ -12,6 +12,7 @@ Rôles du serveur :
 """
 
 import json as _json
+import os
 import time as _time
 
 from flask import Blueprint, Response, current_app, jsonify, request, session
@@ -25,7 +26,6 @@ from app.auth import (
     get_user_cabinet,
     get_user_client_id,
     get_user_profile,
-    get_user_salt,
     list_clients,
     list_users,
     register_user,
@@ -352,11 +352,11 @@ def create_user():
     if session.get("role", "comptable") != "administrateur":
         return jsonify({"ok": False, "error": "Accès réservé au rôle : administrateur"}), 403
     data = request.get_json(silent=True) or {}
-    # EF-48 : un utilisateur créé par l'administrateur rejoint le même cabinet
+    # EF-48 : un utilisateur créé par l'administrateur rejoint le même cabinet.
+    # Aucun mot de passe : l'identification se fait par certificat ou clé de sécurité.
     ok, error = register_user(
         current_app.config["DATA_DIR"],
         data.get("username", ""),
-        data.get("password", ""),
         data.get("role", "comptable"),
         cabinet_id=cabinet_id,
         client_id=data.get("client_id"),
@@ -385,7 +385,6 @@ def update_user_route(username: str):
         current_app.config["DATA_DIR"],
         username,
         role=data.get("role"),
-        password=data.get("password"),
         societe=data.get("societe"),
         siren=data.get("siren"),
         type_societe=data.get("type_societe"),
@@ -636,8 +635,11 @@ def keys_blob_get():
             return jsonify({"ok": False, "error": "Utilisateur d'un autre cabinet"}), 403
     blob = pki.get_user_blob(current_app.config["DATA_DIR"], cabinet_id, target)
     if not blob:
-        return jsonify({"ok": True, "wrap_b64": None, "version": 0})
-    return jsonify({"ok": True, "wrap_b64": blob["wrap_b64"], "version": blob["version"]})
+        return jsonify({"ok": True, "wrap_b64": None, "wrap_prf_b64": None, "version": 0})
+    return jsonify({
+        "ok": True, "wrap_b64": blob["wrap_b64"],
+        "wrap_prf_b64": blob.get("wrap_prf_b64"), "version": blob["version"],
+    })
 
 
 @api_bp.route("/keys/blob", methods=["PUT"])
@@ -658,6 +660,7 @@ def keys_blob_put():
         current_app.config["DATA_DIR"], cabinet_id, target,
         str(data.get("wrap_b64", "")),
         data.get("expected_version"),
+        wrap_prf_b64=str(data.get("wrap_prf_b64") or "") or None,
     )
     if not ok:
         if error == "Conflit de version":
@@ -746,14 +749,23 @@ def auth_challenge():
     en session et devra être signé par la clé privée du certificat."""
     username = (request.args.get("username") or "").strip()
     serial = str(request.args.get("serial") or "")
-    if not username or not serial:
-        return jsonify({"ok": False, "error": "username et serial requis"}), 400
+    if not username:
+        return jsonify({"ok": False, "error": "username requis"}), 400
+    if not serial:
+        # serial omis : on prend l'unique certificat actif de l'utilisateur
+        data_dir = current_app.config["DATA_DIR"]
+        cabinet = get_user_cabinet(data_dir, username)
+        cab_id = cabinet["id"] if cabinet else 0
+        active = [c for c in pki.list_certs(data_dir, cab_id, username) if pki.cert_is_active(data_dir, cab_id, username, c["serial"])]
+        if len(active) != 1:
+            return jsonify({"ok": False, "error": "serial requis (plusieurs certificats actifs)"}), 400
+        serial = active[0]["serial"]
     import secrets
     nonce = secrets.token_hex(16)
     session["auth_challenge"] = nonce
     session["auth_user"] = username
     session["auth_serial"] = serial
-    return jsonify({"ok": True, "challenge": nonce})
+    return jsonify({"ok": True, "challenge": nonce, "serial": serial})
 
 
 @api_bp.route("/auth/cert-login", methods=["POST"])
@@ -772,21 +784,30 @@ def auth_cert_login():
     data_dir = current_app.config["DATA_DIR"]
     cabinet = get_user_cabinet(data_dir, username)
     if not cabinet:
-        return jsonify({"ok": False, "error": "Utilisateur introuvable"}), 401
-    if not pki.cert_is_active(data_dir, cabinet["id"], username, serial):
+        # super-admin : aucun cabinet, certificat enregistré avec cabinet_id = 0
+        profile = get_user_profile(data_dir, username) or {}
+        if profile.get("role") != "super-admin":
+            return jsonify({"ok": False, "error": "Utilisateur introuvable"}), 401
+        cab_id = 0
+    else:
+        cab_id = cabinet["id"]
+    if not pki.cert_is_active(data_dir, cab_id, username, serial):
         return jsonify({"ok": False, "error": "Certificat révoqué ou expiré"}), 403
-    spki = pki.get_cert_pub(data_dir, cabinet["id"], username, serial)
+    spki = pki.get_cert_pub(data_dir, cab_id, username, serial)
     if not spki or not pki.verify_signature(spki, challenge, signature):
         return jsonify({"ok": False, "error": "Signature invalide"}), 401
     profile = get_user_profile(data_dir, username) or {}
+    from app.security_log import log_event
+    log_event(data_dir, "login_ok", user=username,
+              cabinet_id=cabinet["id"] if cabinet else None, detail="cert")
     session.clear()
     session["user"] = username
     session["role"] = profile.get("role") or "comptable"
-    session["cabinet_id"] = cabinet["id"]
+    session["cabinet_id"] = cabinet["id"] if cabinet else None
     session["cert_serial"] = serial
+    session["auth_method"] = "cert"
     return jsonify({
         "ok": True, "user": username, "role": session["role"],
-        "salt": get_user_salt(data_dir, username),
     })
 
 
@@ -1169,3 +1190,51 @@ def connecteur_powens_user():
     except Exception as exc:
         return jsonify({"ok": False, "error": f"création utilisateur Powens: {exc}"}), 502
     return jsonify({"ok": True, "access_token": tokens.get("access_token", ""), "app_client_id": client_id})
+
+
+# --- Test uniquement (E2E) : délivrance d'un certificat à la volée ---
+
+_TEST_CERTS: dict = {}
+
+@api_bp.route("/test/cert-login", methods=["POST"])
+def test_cert_login():
+    """Réservé aux tests (TESTING=1) : crée l'utilisateur si besoin, génère un
+    certificat RSA côté serveur, l'enregistre, et renvoie la clé privée (PKCS#8)
+    pour que le navigateur de test puisse faire le vrai login challenge-response.
+    Aucun mot de passe n'est impliqué."""
+    if not current_app.config.get("TESTING"):
+        return jsonify({"ok": False, "error": "réservé aux tests"}), 403
+    import base64 as _b64
+    from cryptography.hazmat.primitives.asymmetric import rsa as _rsa
+    from cryptography.hazmat.primitives import serialization as _ser
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
+    role = data.get("role") or "comptable"
+    if not username:
+        return jsonify({"ok": False, "error": "username requis"}), 400
+    data_dir = current_app.config["DATA_DIR"]
+    # Test : un même utilisateur réutilise TOUJOURS le même certificat (sinon le
+    # blob de clés, enveloppé vers la première clé publique, serait illisible
+    # depuis un second poste — cf. test multi-postes).
+    cached = _TEST_CERTS.get(username)
+    if cached:
+        return jsonify({"ok": True, "username": username, **cached})
+    cab = get_user_cabinet(data_dir, username)
+    if not cab:
+        ok, err = register_user(data_dir, username, role=role)
+        if not ok:
+            return jsonify({"ok": False, "error": err}), 400
+        cab = get_user_cabinet(data_dir, username)
+    cab_id = cab["id"] if cab else 0
+    key = _rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    serial = _b64.b16encode(os.urandom(8)).decode()
+    spki = _b64.b64encode(key.public_key().public_bytes(
+        _ser.Encoding.DER, _ser.PublicFormat.SubjectPublicKeyInfo)).decode()
+    pkcs8 = _b64.b64encode(key.private_bytes(
+        _ser.Encoding.DER, _ser.PrivateFormat.PKCS8, _ser.NoEncryption())).decode()
+    ok, err = pki.register_cert(data_dir, cab_id, username, serial, spki, spki, "2030-01-01")
+    if not ok:
+        return jsonify({"ok": False, "error": err}), 400
+    _TEST_CERTS[username] = {"serial": serial, "spki_b64": spki, "pkcs8_b64": pkcs8}
+    return jsonify({"ok": True, "username": username, "serial": serial,
+                    "spki_b64": spki, "pkcs8_b64": pkcs8})
