@@ -189,10 +189,12 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   const bilan = await page.evaluate(async () => {
     const db = await import('/static/js/db-local.js');
     const ecritures = await db.getAll('ecritures');
-    const soldes: Record<string, number> = {};
+    const comptes = await db.getAll('comptes');
+    const numeroById = new Map(comptes.map((c) => [String(c.id), String(c.numero)]));
+    const soldes: Record<string, number> = {}; // agrégé par NUMÉRO de compte
     let td = 0, tc = 0;
     for (const e of ecritures) {
-      const c = String(e.compte_id || '');
+      const c = numeroById.get(String(e.compte_id)) || String(e.compte_id || '');
       soldes[c] = +((soldes[c] || 0) + (e.debit || 0) - (e.credit || 0)).toFixed(2);
       td += e.debit || 0; tc += e.credit || 0;
     }
@@ -202,18 +204,14 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   expect(bilan.totalDebits).toBeCloseTo(EXPECTED.grand_livre.total_debits, 2);
   expect(bilan.totalCredits).toBeCloseTo(EXPECTED.grand_livre.total_credits, 2); // grand livre équilibré
 
-  // CA HT (comptes 701) et résultat net (classes 6 et 7) conformes au simulateur
-  const comptes = await page.evaluate(async () => (await (await import('/static/js/db-local.js')).getAll('comptes')));
-  const numeroById = new Map(comptes.map((c) => [c.id, String(c.numero)]));
-  const soldesParNumero: Record<string, number> = {};
-  for (const [id, v] of Object.entries(bilan.soldes)) soldesParNumero[numeroById.get(id) || id] = v;
-  const ca = Object.entries(soldesParNumero).filter(([c]) => c.startsWith('701')).reduce((s, [, v]) => s - v, 0);
+  // CA HT (comptes 701), résultat net (classes 6 et 7) et total bilan conformes au simulateur
+  const ca = Object.entries(bilan.soldes).filter(([c]) => c.startsWith('701')).reduce((s, [, v]) => s - v, 0);
   expect(ca).toBeCloseTo(EXPECTED.checks.ca_ht_total, 2);
-  const resultat = Object.entries(soldesParNumero)
+  const resultat = Object.entries(bilan.soldes)
     .filter(([c]) => c.startsWith('6') || c.startsWith('7'))
     .reduce((s, [, v]) => s - v, 0);
   expect(resultat).toBeCloseTo(EXPECTED.compte_de_resultat.resultat_net, 2);
-  const actif = Object.entries(soldesParNumero).filter(([c]) => /^[125]/.test(c)).reduce((s, [, v]) => s + v, 0);
+  const actif = Object.entries(bilan.soldes).filter(([c]) => /^[125]/.test(c)).reduce((s, [, v]) => s + v, 0);
   expect(actif).toBeCloseTo(EXPECTED.bilan.actif.total_actif, 2);
 
   // grand livre XML téléchargé (preuve)
