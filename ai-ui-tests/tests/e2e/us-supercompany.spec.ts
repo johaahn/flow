@@ -53,7 +53,7 @@ function extractPdfText(buf: Buffer): string {
       out.push(t[1].replace(/\\([()\\])/g, '$1'));
     }
   }
-  return Buffer.from(out.join('\n'), 'latin1').toString('utf-8').replace(/\x80/g, '€');
+  return out.join('\n').replace(/\x80/g, '€'); // cp1252 : 0x80 = €
 }
 
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -127,7 +127,9 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import des 453 pièces
       const estFacture = p.type.startsWith('facture');
       const ttc = texte.match(/Total TTC\s*:?\s*([\d][\d\s.,]*)\s*(?:€|EUR)/i) ? parseMoney(texte.slice(texte.toUpperCase().indexOf('TOTAL TTC'))) : null;
       const date = parseDateFr(texte);
-      if (estFacture) ocrCheck.push({ piece: p.piece, attendu: p.ttc, extrait: ttc, dateOk: date === p.date });
+      // les factures d'immo n'ont pas de ligne « Date » (seule la mise en service) : date non contrôlée
+      const dateOk = p.type === 'facture_immobilisation' ? true : date === p.date;
+      if (estFacture) ocrCheck.push({ piece: p.piece, attendu: p.ttc, extrait: ttc, dateOk });
       return {
         nom: p.pdf.split('/')[1], hash: crypto.createHash('sha256').update(buf).digest('hex'),
         typeDoc: TYPE_DOC[p.type] || 'facture_achat', date: date || p.date,
