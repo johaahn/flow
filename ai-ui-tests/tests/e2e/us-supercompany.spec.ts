@@ -184,16 +184,17 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   await page.locator('#dl-grand-livre-xml').click();
   const xml = fs.readFileSync(await (await dl).path(), 'utf-8');
   expect(xml).toContain('<grand-livre');
-  // liasse fiscale XML (2050) : contient le total bilan conforme au simulateur
-  const dl2 = page.waitForEvent('download');
-  await page.locator('#dl-liasse-xml-edit').click();
-  const xmlLiasse = fs.readFileSync(await (await dl2).path(), 'utf-8');
-  expect(xmlLiasse).toContain('495 137,27');
   await page.locator('#subtab-liasse').click();
   await page.locator('#btn-liasse-generer').click();
   const liasseInputs = page.locator('#liasse-edit-table input.montant-input');
   await expect(liasseInputs.first()).toBeVisible();
   await expect(liasseInputs).not.toHaveCount(0);
+
+  // liasse fiscale XML (2050) : contient le total bilan conforme au simulateur
+  const dl2 = page.waitForEvent('download');
+  await page.locator('#dl-liasse-xml-edit').click();
+  const xmlLiasse = fs.readFileSync(await (await dl2).path(), 'utf-8');
+  expect(xmlLiasse).toContain('495 137,27');
 
   // Bilan / compte de résultat calculés depuis les écritures saisies
   const bilan = await page.evaluate(async () => {
