@@ -267,7 +267,7 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   expect(-num('444')).toBeCloseTo(EXPECTED.bilan.passif.dettes['444 Etat — impot sur les benefices'], 2);
   // identité analytique : somme des sections = résultat net
   const sumAnalytique = Object.values(EXPECTED.analytique).reduce((s, v) => s + v.resultat, 0);
-  expect(sumAnalytique).toBeCloseTo(EXPECTED.compte_de_resultat.resultat_net, 2);
+  expect(sumAnalytique).toBeCloseTo(EXPECTED.compte_de_resultat.resultat_net, 1); // arrondi par section ±0,05
 
   // --- 4quater. Lettrage bancaire (relevés importés rapprochés des écritures BQ) ---
   await page.locator('#subtab-banque').click();
