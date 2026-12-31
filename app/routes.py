@@ -748,14 +748,23 @@ def auth_challenge():
     en session et devra être signé par la clé privée du certificat."""
     username = (request.args.get("username") or "").strip()
     serial = str(request.args.get("serial") or "")
-    if not username or not serial:
-        return jsonify({"ok": False, "error": "username et serial requis"}), 400
+    if not username:
+        return jsonify({"ok": False, "error": "username requis"}), 400
+    if not serial:
+        # serial omis : on prend l'unique certificat actif de l'utilisateur
+        data_dir = current_app.config["DATA_DIR"]
+        cabinet = get_user_cabinet(data_dir, username)
+        cab_id = cabinet["id"] if cabinet else 0
+        active = [c for c in pki.list_certs(data_dir, cab_id, username) if pki.cert_is_active(data_dir, cab_id, username, c["serial"])]
+        if len(active) != 1:
+            return jsonify({"ok": False, "error": "serial requis (plusieurs certificats actifs)"}), 400
+        serial = active[0]["serial"]
     import secrets
     nonce = secrets.token_hex(16)
     session["auth_challenge"] = nonce
     session["auth_user"] = username
     session["auth_serial"] = serial
-    return jsonify({"ok": True, "challenge": nonce})
+    return jsonify({"ok": True, "challenge": nonce, "serial": serial})
 
 
 @api_bp.route("/auth/cert-login", methods=["POST"])

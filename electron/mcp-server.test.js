@@ -165,16 +165,16 @@ test('rôles compta : exercices (créer/clôturer/rouvrir) et dashboard client',
   assert.equal(dash.dashboard.nb_notes_frais_en_attente, 1);
 });
 
-test('sync : serveurs de synchro (admin) — mot de passe jamais renvoyé en clair', async () => {
+test('sync : serveurs de synchro (admin) — clé de certificat jamais renvoyée en clair', async () => {
   const { callTool } = makeHandler();
-  const r = await callTool('save_sync_server', { role: 'administrateur', url: 'https://flow.example.com', username: 'u', password: 'secret' });
+  const r = await callTool('save_sync_server', { role: 'administrateur', url: 'https://flow.example.com', username: 'u', certKeyPem: '-----BEGIN PRIVATE KEY-----...' });
   assert.equal(r.ok, true);
-  assert.equal(r.server.password, '***');
+  assert.equal(r.server.certKeyPem, '***');
   const r2 = await callTool('save_sync_server', { role: 'comptable', url: 'https://x.example.com' });
   assert.equal(r2.isError, true);
   const list = await callTool('list_sync_servers', { role: 'comptable' });
   assert.equal(list.servers.length, 1);
-  assert.equal(list.servers[0].has_password, true);
+  assert.equal(list.servers[0].has_cert, true);
   const del = await callTool('remove_sync_server', { role: 'administrateur', id: list.servers[0].id });
   assert.equal(del.ok, true);
 });

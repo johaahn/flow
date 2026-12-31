@@ -620,16 +620,16 @@ function buildTools(store) {
       description: 'Liste les serveurs de synchro configurés (multi-serveurs).',
       inputSchema: { type: 'object', properties: { role: { type: 'string' } }, required: ['role'] },
       roles: COMPTA, annotations: { readOnlyHint: true },
-      run: () => ({ ok: true, servers: store.listSyncServers().map(({ password, ...s }) => ({ ...s, has_password: !!password })) }),
+      run: () => ({ ok: true, servers: store.listSyncServers().map(({ certKeyPem, ...s }) => ({ ...s, has_cert: !!certKeyPem })) }),
     },
     {
       name: 'save_sync_server', domain: 'sync',
-      description: 'Ajoute/met à jour un serveur de synchro (url, username, password). Réservé administrateur.',
-      inputSchema: { type: 'object', properties: { role: { type: 'string' }, id: { type: 'string' }, name: { type: 'string' }, url: { type: 'string' }, username: { type: 'string' }, password: { type: 'string' } }, required: ['role', 'url'] },
+      description: 'Ajoute/met à jour un serveur de synchro (url, username, certKeyPem). Réservé administrateur.',
+      inputSchema: { type: 'object', properties: { role: { type: 'string' }, id: { type: 'string' }, name: { type: 'string' }, url: { type: 'string' }, username: { type: 'string' }, certKeyPem: { type: 'string' } }, required: ['role', 'url'] },
       roles: [ROLE_ADMIN],
       run: (args) => {
         const saved = store.saveSyncServer(args);
-        return saved ? { ok: true, server: { ...saved, password: '***' } } : { ok: false, error: 'URL manquante' };
+        return saved ? { ok: true, server: { ...saved, certKeyPem: '***' } } : { ok: false, error: 'URL manquante' };
       },
     },
     {

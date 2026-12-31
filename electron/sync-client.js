@@ -13,7 +13,10 @@
 // d'une API plus ancienne n'est pas compatible).
 
 import { createHash } from 'node:crypto';
-import { deriveKeyNode, encryptJsonNode, decryptJsonNode } from './crypto-node.js';
+import {
+  encryptJsonNode, decryptJsonNode, randomVaultKey,
+  rsaOaepUnwrapNode, rsaOaepWrapNode, signChallengeNode,
+} from './crypto-node.js';
 
 // api_version minimale exigée côté client. Un serveur qui n'expose pas encore
 // api_version est un serveur d'avant ce mécanisme : sa fonction vault est la
@@ -26,26 +29,20 @@ export function sha256Hex(text) {
 }
 
 // Normalise une config serveur : chaîne URL (héritage) ou objet
-// {id, name, url, username, password}.
+// {id, name, url, username, certKeyPem} — la clé privée du certificat client
+// (PKCS#8 PEM) sert à la fois à l'identification (challenge-response) et à
+// dé-envelopper le blob de clés. Aucun mot de passe.
 export function normalizeServer(server, fallback = {}) {
-  if (typeof server === 'string') {
-    const url = server.replace(/\/+$/, '');
-    return {
-      id: fallback.id || 'default',
-      name: fallback.name || url,
-      url,
-      username: fallback.username || '',
-      password: fallback.password || '',
-    };
-  }
-  const s = server || {};
-  const url = String(s.url || s.serverUrl || '').replace(/\/+$/, '');
+  const base = typeof server === 'string'
+    ? { url: server }
+    : (server || {});
+  const url = String(base.url || base.serverUrl || '').replace(/\/+$/, '');
   return {
-    id: String(s.id || 'default'),
-    name: String(s.name || url || 'default'),
+    id: String(base.id || fallback.id || 'default'),
+    name: String(base.name || url || fallback.name || 'default'),
     url,
-    username: s.username ?? fallback.username ?? '',
-    password: s.password ?? fallback.password ?? '',
+    username: base.username ?? fallback.username ?? '',
+    certKeyPem: base.certKeyPem ?? fallback.certKeyPem ?? '',
   };
 }
 
@@ -78,17 +75,51 @@ export async function checkServerApiVersion(serverUrl) {
   return { ok: true, ...info };
 }
 
-export async function login(serverUrl, username, password) {
-  const res = await fetch(`${serverUrl}/login`, {
+// Login par certificat client (challenge-response RSA-PSS) — aucun mot de passe.
+export async function certLogin(serverUrl, username, certKeyPem) {
+  const base = String(serverUrl).replace(/\/+$/, '');
+  const chRes = await fetch(`${base}/api/auth/challenge?username=${encodeURIComponent(username)}`);
+  const ch = await chRes.json();
+  if (!ch.ok) throw new Error(ch.error || `Challenge refusé (${chRes.status})`);
+  const signature = signChallengeNode(certKeyPem, ch.challenge).toString('base64');
+  const res = await fetch(`${base}/api/auth/cert-login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, serial: ch.serial || undefined, signature }),
   });
   const body = await res.json();
   if (!res.ok || !body.ok) throw new Error(body.error || `Login refusé (${res.status})`);
-  // conserve le cookie de session
   const cookie = res.headers.get('set-cookie')?.split(';')[0] || '';
-  return { salt: body.salt, cookie, user: body.user };
+  return { cookie, user: body.user };
+}
+
+// Récupère (ou crée) la clé AES du coffre : dé-enveloppement RSA-OAEP du
+// user_blob avec la clé privée du certificat. Premier lancement : génère une
+// clé aléatoire et pousse le blob enveloppé vers la clé publique du certificat.
+export async function obtainVaultKey(base, cookie, certKeyPem) {
+  const headers = { Cookie: cookie };
+  const tokRes = await fetch(`${base}/api/csrf-token`, { headers });
+  const tok = await tokRes.json().catch(() => ({}));
+  if (tok.token) headers['X-CSRF-Token'] = tok.token;
+
+  const r = await fetch(`${base}/api/keys/blob`, { headers });
+  const blob = await r.json();
+  if (blob.ok && blob.wrap_b64) {
+    const raw = rsaOaepUnwrapNode(certKeyPem, Buffer.from(blob.wrap_b64, 'base64'));
+    const keys = JSON.parse(raw.toString('utf8'));
+    return Buffer.from(keys.vault, 'base64');
+  }
+  const vaultKey = randomVaultKey();
+  const keysObj = { vault: vaultKey.toString('base64'), v: 1 };
+  const wrap = rsaOaepWrapNode(certKeyPem, Buffer.from(JSON.stringify(keysObj), 'utf8'));
+  const put = await fetch(`${base}/api/keys/blob`, {
+    method: 'PUT',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ wrap_b64: wrap.toString('base64') }),
+  });
+  const putBody = await put.json();
+  if (!put.ok || !putBody.ok) throw new Error(putBody.error || `Création du blob de clés refusée (${put.status})`);
+  return vaultKey;
 }
 
 // Hash du vault connu localement pour UN serveur donné (suivi par serveur).
@@ -105,17 +136,19 @@ export function setServerHash(store, serverId, hash) {
 
 // Synchro avec UN serveur. Accepte une URL (héritage) ou un objet serveur.
 // Refuse la connexion si l'api_version du serveur est inférieure au minimum.
-export async function syncWithServer({ server, serverUrl, username, password, store, schemaVersion = 1, client = 'default' }) {
-  const cfg = normalizeServer(server ?? serverUrl, { username, password });
+export async function syncWithServer({ server, serverUrl, username, certKeyPem, store, schemaVersion = 1, client = 'default' }) {
+  const cfg = normalizeServer(server ?? serverUrl, { username, certKeyPem });
   if (!cfg.url) throw new Error('URL du serveur manquante');
+  if (!cfg.certKeyPem) throw new Error('Clé privée du certificat requise (certKeyPem, PKCS#8 PEM) — plus de mot de passe');
 
   const check = await checkServerApiVersion(cfg.url);
   if (!check.ok) {
     return { ok: false, server: cfg.id, url: cfg.url, incompatible: true, api_version: check.api_version, error: check.error };
   }
 
-  const { salt, cookie, user } = await login(cfg.url, cfg.username, cfg.password);
-  const key = deriveKeyNode(cfg.password, salt);
+  const base = cfg.url;
+  const { cookie, user } = await certLogin(base, cfg.username, cfg.certKeyPem);
+  const key = await obtainVaultKey(base, cookie, cfg.certKeyPem);
   const headers = { 'Content-Type': 'application/json', Cookie: cookie };
   const q = `?client=${encodeURIComponent(client)}`;
   const localHash = getServerHash(store, cfg.id);
@@ -152,8 +185,8 @@ export async function syncWithServer({ server, serverUrl, username, password, st
 // Synchro avec PLUSIEURS serveurs (multi-serveurs / multi-postes) : chaque
 // serveur est vérifié (version API) puis synchronisé indépendamment ; l'échec
 // d'un serveur n'empêche pas les autres. Retourne un résultat par serveur.
-export async function syncWithServers({ servers, store, schemaVersion = 1, client = 'default', username = '', password = '' }) {
-  const list = (servers || []).map((s) => normalizeServer(s, { username, password }));
+export async function syncWithServers({ servers, store, schemaVersion = 1, client = 'default', username = '', certKeyPem = '' }) {
+  const list = (servers || []).map((s) => normalizeServer(s, { username, certKeyPem }));
   const results = [];
   for (const cfg of list) {
     try {

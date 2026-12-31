@@ -219,7 +219,7 @@
         </div>
         <div class="form-row">
           <label for="serveur-user">Identifiant</label><input id="serveur-user" type="text" autocomplete="username" />
-          <label for="serveur-password">Mot de passe</label><input id="serveur-password" type="password" autocomplete="current-password" />
+          <label for="serveur-cert">Clé privée certificat (PEM)</label><input id="serveur-cert" type="file" accept=".pem,.key,.txt" />
         </div>
         <button type="submit" id="btn-serveur-add">Ajouter / mettre à jour</button>
       </form>
@@ -747,8 +747,6 @@
         <div class="form-row">
           <label for="u-username">Email</label>
           <input id="u-username" type="email" required />
-          <label for="u-password">Mot de passe</label>
-          <input id="u-password" type="password" required minlength="10" />
           <label for="u-role">Rôle</label>
           <select id="u-role">
             <option value="comptable">Comptable</option>
@@ -763,7 +761,7 @@
       <div class="table-scroll">
         <table id="users-table">
           <thead>
-            <tr><th>Utilisateur</th><th>Rôle</th><th>Nouveau mot de passe</th><th></th></tr>
+            <tr><th>Utilisateur</th><th>Rôle</th><th></th></tr>
           </thead>
           <tbody></tbody>
         </table>

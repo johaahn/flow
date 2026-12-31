@@ -1180,19 +1180,12 @@ async function renderUsers() {
       sel.appendChild(opt);
     }
     tdRole.appendChild(sel);
-    const tdPwd = document.createElement('td');
-    const pwd = document.createElement('input');
-    pwd.type = 'password';
-    pwd.placeholder = '(inchangé)';
-    pwd.minLength = 8;
-    tdPwd.appendChild(pwd);
     const tdActions = document.createElement('td');
     const save = document.createElement('button');
     save.type = 'button';
     save.textContent = 'Enregistrer';
     save.addEventListener('click', async () => {
       const data = { role: sel.value };
-      if (pwd.value) data.password = pwd.value;
       await fetch(`/api/users/${encodeURIComponent(u.username)}/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1212,7 +1205,6 @@ async function renderUsers() {
     tdActions.appendChild(delBtn);
     tr.appendChild(tdName);
     tr.appendChild(tdRole);
-    tr.appendChild(tdPwd);
     tr.appendChild(tdActions);
     tbody.appendChild(tr);
   }
@@ -1226,13 +1218,11 @@ function setupUserForm() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         username: $('u-username').value.trim(),
-        password: $('u-password').value,
         role: $('u-role').value,
       }),
     });
     if (res.ok) {
       $('u-username').value = '';
-      $('u-password').value = '';
       renderUsers();
     }
   });
