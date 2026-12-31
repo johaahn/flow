@@ -27,7 +27,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 1108 >>
+<< /Length 1104 >>
 stream
 0.100 0.100 0.400 rg BT /F4 13 Tf 60.0 800.0 Td (FACTURE D'IMMOBILISATION IMM-003-2026) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 60.0 780.0 Td (Vendeur : Concession Auto Premium SARL    Acheteur : SuperCompany SAS \(SIREN 842 517 936\)) Tj ET
@@ -35,13 +35,13 @@ stream
 0.000 0.000 0.000 rg BT /F3 8 Tf 60.0 726.0 Td (Valeur HT \(compte 2182\)) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 726.0 Td (30,000.00 €) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 60.0 712.0 Td (TVA 20 % \(44566\)) Tj ET
-0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 712.0 Td (6,000.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 712.0 Td (0.00 €) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 60.0 698.0 Td (Total TTC \(404\)) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 698.0 Td (36,000.00 €) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 60.0 684.0 Td (Mise en service) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 684.0 Td (2026-01-05) Tj ET
 0.000 0.000 0.000 rg BT /F3 8 Tf 60.0 670.0 Td (Amortissement linéaire 4 ans — dotation annuelle \(6811\)) Tj ET
-0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 670.0 Td (7,500.00 €) Tj ET
+0.000 0.000 0.000 rg BT /F3 8 Tf 400.0 670.0 Td (9,000.00 €) Tj ET
 endstream
 endobj
 xref
@@ -60,5 +60,5 @@ xref
 trailer
 << /Size 11 /Root 1 0 R >>
 startxref
-2044
+2040
 %%EOF

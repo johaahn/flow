@@ -13,8 +13,7 @@ ACH;2026-01-10;IMM-002-2026;TVA deductible — Cintreuse CNC hydraulique;44566;1
 ACH;2026-01-10;IMM-002-2026;Fournisseur d'immo — Machines Outils France SAS;404;0.00;96000.00
 BQ;2026-01-31;IMM-002-2026;Paiement Machines Outils France SAS;404;96000.00;0.00
 BQ;2026-01-31;IMM-002-2026;Paiement Machines Outils France SAS;512;0.00;96000.00
-ACH;2026-01-10;IMM-003-2026;Achat Vehicule Peugeot 308 — commerciale (Mme Dubois);2182;30000.00;0.00
-ACH;2026-01-10;IMM-003-2026;TVA deductible — Vehicule Peugeot 308 — commerciale (Mme Dubois);44566;6000.00;0.00
+ACH;2026-01-10;IMM-003-2026;Achat Vehicule Peugeot 308 — commerciale (Mme Dubois);2182;36000.00;0.00
 ACH;2026-01-10;IMM-003-2026;Fournisseur d'immo — Concession Auto Premium SARL;404;0.00;36000.00
 BQ;2026-01-31;IMM-003-2026;Paiement Concession Auto Premium SARL;404;36000.00;0.00
 BQ;2026-01-31;IMM-003-2026;Paiement Concession Auto Premium SARL;512;0.00;36000.00
@@ -23,6 +22,38 @@ ACH;2026-01-10;IMM-004-2026;TVA deductible — Vehicule Renault Clio — directi
 ACH;2026-01-10;IMM-004-2026;Fournisseur d'immo — Concession Auto Premium SARL;404;0.00;36000.00
 BQ;2026-01-31;IMM-004-2026;Paiement Concession Auto Premium SARL;404;36000.00;0.00
 BQ;2026-01-31;IMM-004-2026;Paiement Concession Auto Premium SARL;512;0.00;36000.00
+OD;2026-06-30;DOT-PERCEUSE-2026;Dotation amortissement perceuse (6 mois);6811;2000.00;0.00
+OD;2026-06-30;DOT-PERCEUSE-2026;Amortissement perceuse;28154;0.00;2000.00
+OD;2026-06-30;CES-2026-001;Sortie VNC — Ancienne perceuse (acquise 01/01/2025);675;14000.00;0.00
+OD;2026-06-30;CES-2026-001;Reprise amortissements — Ancienne perceuse (acquise 01/01/2025);28154;6000.00;0.00
+OD;2026-06-30;CES-2026-001;Sortie valeur brute — Ancienne perceuse (acquise 01/01/2025);2154;0.00;20000.00
+VTE;2026-06-30;CES-2026-001;Creance sur cession — Ancienne perceuse (acquise 01/01/2025);462;18000.00;0.00
+VTE;2026-06-30;CES-2026-001;Cession — Ancienne perceuse (acquise 01/01/2025) (PV 1000.00);775;0.00;15000.00
+VTE;2026-06-30;CES-2026-001;TVA collectee — cession Ancienne perceuse (acquise 01/01/2025);44571;0.00;3000.00
+BQ;2026-07-30;CES-2026-001;Encaissement cession — Ancienne perceuse (acquise 01/01/2025);512;18000.00;0.00
+BQ;2026-07-30;CES-2026-001;Encaissement cession — Ancienne perceuse (acquise 01/01/2025);462;0.00;18000.00
+BQ;2026-03-15;SUB-2026-001;Subvention d'investissement reçue;512;10000.00;0.00
+BQ;2026-03-15;SUB-2026-001;Subvention d'investissement;74;0.00;10000.00
+OD;2026-12-31;SUB-2026-001;Etalement subvention — solde du compte 74;74;10000.00;0.00
+OD;2026-12-31;SUB-2026-001;Subvention restant à étaler (passif 139);139;0.00;8000.00
+OD;2026-12-31;SUB-2026-001;Reprise subvention au résultat (quote-part 2026, 777);777;0.00;2000.00
+ACH;2026-09-10;IMP-2026-001;Achat acier import — TubeSteel GmbH (Allemagne, hors UE);601;20000.00;0.00
+ACH;2026-09-10;IMP-2026-001;Fournisseur étranger — TubeSteel GmbH (Allemagne, hors UE);401;0.00;20000.00
+TVA;2026-09-10;IMP-2026-001;TVA autoliquidee deductible (importation hors UE);44566;4000.00;0.00
+TVA;2026-09-10;IMP-2026-001;TVA due autoliquidee (44552);44552;0.00;4000.00
+BQ;2026-10-25;IMP-2026-001;Paiement TubeSteel GmbH (Allemagne, hors UE) (devise);401;20500.00;0.00
+BQ;2026-10-25;IMP-2026-001;Paiement TubeSteel GmbH (Allemagne, hors UE) (devise);512;0.00;20500.00
+BQ;2026-10-25;IMP-2026-001;Perte de change sur paiement en devise;666;500.00;0.00
+BQ;2026-10-25;IMP-2026-001;Perte de change sur paiement en devise;401;0.00;500.00
+ACH;2026-12-05;NF-2026-001;Note de frais — Repas d'affaires client Martin Metallurgie SARL (Claire Dubois (SAL-004));6256;500.00;0.00
+ACH;2026-12-05;NF-2026-001;TVA déductible taux réduit 10 % — note de frais;44566;50.00;0.00
+ACH;2026-12-05;NF-2026-001;Note de frais à payer — Claire Dubois (SAL-004);401;0.00;550.00
+BQ;2026-12-31;NF-2026-001;Remboursement note de frais;401;550.00;0.00
+BQ;2026-12-31;NF-2026-001;Remboursement note de frais;512;0.00;550.00
+BQ;2026-02-20;PEN-2026-001;Pénalités de retard — TVA janvier 2026;671;150.00;0.00
+BQ;2026-02-20;PEN-2026-001;Pénalités de retard — TVA janvier 2026;512;0.00;150.00
+BQ;2026-12-28;FIN-2026-001;Intérêts créditeurs Livret A;512;120.00;0.00
+BQ;2026-12-28;FIN-2026-001;Intérêts créditeurs Livret A;764;0.00;120.00
 VTE;2026-03-15;FAC-2026-0001;Vente tubes — Dubois Metallurgie SASU (March 2026);411;2046.00;0.00
 VTE;2026-03-15;FAC-2026-0001;Vente produits finis — Dubois Metallurgie SASU;701;0.00;1705.00
 VTE;2026-03-15;FAC-2026-0001;TVA collectee — FAC-2026-0001;44571;0.00;341.00
@@ -1775,30 +1806,30 @@ OD;2026-11-28;DOT-IMM-2026-002-11;Dotation amortissement Cintreuse CNC hydrauliq
 OD;2026-11-28;DOT-IMM-2026-002-11;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.33
 OD;2026-12-28;DOT-IMM-2026-002-12;Dotation amortissement Cintreuse CNC hydraulique;6811;1333.37;0.00
 OD;2026-12-28;DOT-IMM-2026-002-12;Amortissement Cintreuse CNC hydraulique;28154;0.00;1333.37
-OD;2026-01-28;DOT-IMM-2026-003-01;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-01-28;DOT-IMM-2026-003-01;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-02-28;DOT-IMM-2026-003-02;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-02-28;DOT-IMM-2026-003-02;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-03-28;DOT-IMM-2026-003-03;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-03-28;DOT-IMM-2026-003-03;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-04-28;DOT-IMM-2026-003-04;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-04-28;DOT-IMM-2026-003-04;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-05-28;DOT-IMM-2026-003-05;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-05-28;DOT-IMM-2026-003-05;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-06-28;DOT-IMM-2026-003-06;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-06-28;DOT-IMM-2026-003-06;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-07-28;DOT-IMM-2026-003-07;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-07-28;DOT-IMM-2026-003-07;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-08-28;DOT-IMM-2026-003-08;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-08-28;DOT-IMM-2026-003-08;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-09-28;DOT-IMM-2026-003-09;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-09-28;DOT-IMM-2026-003-09;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-10-28;DOT-IMM-2026-003-10;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-10-28;DOT-IMM-2026-003-10;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-11-28;DOT-IMM-2026-003-11;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-11-28;DOT-IMM-2026-003-11;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
-OD;2026-12-28;DOT-IMM-2026-003-12;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;625.00;0.00
-OD;2026-12-28;DOT-IMM-2026-003-12;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;625.00
+OD;2026-01-28;DOT-IMM-2026-003-01;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-01-28;DOT-IMM-2026-003-01;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-02-28;DOT-IMM-2026-003-02;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-02-28;DOT-IMM-2026-003-02;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-03-28;DOT-IMM-2026-003-03;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-03-28;DOT-IMM-2026-003-03;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-04-28;DOT-IMM-2026-003-04;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-04-28;DOT-IMM-2026-003-04;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-05-28;DOT-IMM-2026-003-05;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-05-28;DOT-IMM-2026-003-05;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-06-28;DOT-IMM-2026-003-06;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-06-28;DOT-IMM-2026-003-06;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-07-28;DOT-IMM-2026-003-07;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-07-28;DOT-IMM-2026-003-07;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-08-28;DOT-IMM-2026-003-08;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-08-28;DOT-IMM-2026-003-08;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-09-28;DOT-IMM-2026-003-09;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-09-28;DOT-IMM-2026-003-09;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-10-28;DOT-IMM-2026-003-10;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-10-28;DOT-IMM-2026-003-10;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-11-28;DOT-IMM-2026-003-11;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-11-28;DOT-IMM-2026-003-11;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
+OD;2026-12-28;DOT-IMM-2026-003-12;Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);6811;750.00;0.00
+OD;2026-12-28;DOT-IMM-2026-003-12;Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois);28182;0.00;750.00
 OD;2026-01-28;DOT-IMM-2026-004-01;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
 OD;2026-01-28;DOT-IMM-2026-004-01;Amortissement Vehicule Renault Clio — direction (M. Moreau);28182;0.00;625.00
 OD;2026-02-28;DOT-IMM-2026-004-02;Dotation amortissement Vehicule Renault Clio — direction (M. Moreau);6811;625.00;0.00
@@ -1828,8 +1859,8 @@ BQ;2026-12-15;IMP-CFE-2026;CFE 2026;512;0.00;1200.00
 BQ;2026-10-15;IMP-TF-2026;Taxe fonciere 2026;6351;3600.00;0.00
 BQ;2026-10-15;IMP-TF-2026;Taxe fonciere 2026;512;0.00;3600.00
 TVA;2026-01-20;CA3-2026-01;TVA collectee 2026-01;44571;0.00;0.00
-TVA;2026-01-20;CA3-2026-01;TVA deductible 2026-01;44566;0.00;54792.30
-TVA;2026-01-20;CA3-2026-01;Credit de TVA 2026-01;44567;54792.30;0.00
+TVA;2026-01-20;CA3-2026-01;TVA deductible 2026-01;44566;0.00;48792.30
+TVA;2026-01-20;CA3-2026-01;Credit de TVA 2026-01;44567;48792.30;0.00
 TVA;2026-02-20;CA3-2026-02;TVA collectee 2026-02;44571;0.00;0.00
 TVA;2026-02-20;CA3-2026-02;TVA deductible 2026-02;44566;0.00;2793.47
 TVA;2026-02-20;CA3-2026-02;Credit de TVA 2026-02;44567;2793.47;0.00
@@ -1844,11 +1875,11 @@ TVA;2026-04-20;CA3-2026-04;Credit de TVA 2026-04;44567;2909.29;0.00
 TVA;2026-05-20;CA3-2026-05;TVA collectee 2026-05;44571;395.60;0.00
 TVA;2026-05-20;CA3-2026-05;TVA deductible 2026-05;44566;0.00;2783.82
 TVA;2026-05-20;CA3-2026-05;Credit de TVA 2026-05;44567;2388.22;0.00
-TVA;2026-06-20;CA3-2026-06;TVA collectee 2026-06;44571;24250.20;0.00
+TVA;2026-06-20;CA3-2026-06;TVA collectee 2026-06;44571;27250.20;0.00
 TVA;2026-06-20;CA3-2026-06;TVA deductible 2026-06;44566;0.00;2823.96
-TVA;2026-06-20;CA3-2026-06;TVA due 2026-06;44551;0.00;21426.24
-BQ;2026-07-20;CA3-2026-06;Paiement TVA due 2026-06;44551;21426.24;0.00
-BQ;2026-07-20;CA3-2026-06;Paiement TVA due 2026-06;512;0.00;21426.24
+TVA;2026-06-20;CA3-2026-06;TVA due 2026-06;44551;0.00;24426.24
+BQ;2026-07-20;CA3-2026-06;Paiement TVA due 2026-06;44551;24426.24;0.00
+BQ;2026-07-20;CA3-2026-06;Paiement TVA due 2026-06;512;0.00;24426.24
 TVA;2026-07-20;CA3-2026-07;TVA collectee 2026-07;44571;637.00;0.00
 TVA;2026-07-20;CA3-2026-07;TVA deductible 2026-07;44566;0.00;2796.30
 TVA;2026-07-20;CA3-2026-07;Credit de TVA 2026-07;44567;2159.30;0.00
@@ -1856,7 +1887,8 @@ TVA;2026-08-20;CA3-2026-08;TVA collectee 2026-08;44571;519.00;0.00
 TVA;2026-08-20;CA3-2026-08;TVA deductible 2026-08;44566;0.00;2836.78
 TVA;2026-08-20;CA3-2026-08;Credit de TVA 2026-08;44567;2317.78;0.00
 TVA;2026-09-20;CA3-2026-09;TVA collectee 2026-09;44571;24460.40;0.00
-TVA;2026-09-20;CA3-2026-09;TVA deductible 2026-09;44566;0.00;2945.40
+TVA;2026-09-20;CA3-2026-09;TVA autoliquidee 2026-09 (44552);44552;4000.00;0.00
+TVA;2026-09-20;CA3-2026-09;TVA deductible 2026-09;44566;0.00;6945.40
 TVA;2026-09-20;CA3-2026-09;TVA due 2026-09;44551;0.00;21515.00
 BQ;2026-10-20;CA3-2026-09;Paiement TVA due 2026-09;44551;21515.00;0.00
 BQ;2026-10-20;CA3-2026-09;Paiement TVA due 2026-09;512;0.00;21515.00
@@ -1867,7 +1899,7 @@ TVA;2026-11-20;CA3-2026-11;TVA collectee 2026-11;44571;0.00;0.00
 TVA;2026-11-20;CA3-2026-11;TVA deductible 2026-11;44566;0.00;2828.18
 TVA;2026-11-20;CA3-2026-11;Credit de TVA 2026-11;44567;2828.18;0.00
 TVA;2026-12-20;CA3-2026-12;TVA collectee 2026-12;44571;24249.40;0.00
-TVA;2026-12-20;CA3-2026-12;TVA deductible 2026-12;44566;0.00;4287.53
-TVA;2026-12-20;CA3-2026-12;TVA due 2026-12;44551;0.00;19961.87
-OD;2026-12-31;IS-2026;Impôt sur les benefices 2026 (25 % de 49161.98);695;12290.50;0.00
-OD;2026-12-31;IS-2026;Impôt sur les benefices du;444;0.00;12290.50
+TVA;2026-12-20;CA3-2026-12;TVA deductible 2026-12;44566;0.00;4337.53
+TVA;2026-12-20;CA3-2026-12;TVA due 2026-12;44551;0.00;19911.87
+OD;2026-12-31;IS-2026;Impôt sur les benefices 2026 (25 % de 27631.98);695;6908.00;0.00
+OD;2026-12-31;IS-2026;Impôt sur les benefices du;444;0.00;6908.00

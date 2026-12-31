@@ -97,14 +97,14 @@ async function loginExpert(page: Page) {
 test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pièces, saisie, liasse conforme au simulateur, logout', async ({ page }) => {
   test.slow(); // 453 PDF + 1872 lignes d'écritures : timeout triplé
 
-  // --- 1. Login expert + création du dossier (exercice 2026) ---
+  // --- 1. Login expert + création du dossier (exercice 2026, statut ouvert via le panneau Liasse) ---
   await loginExpert(page);
-  await page.locator('#tab-exercices').click();
-  await expect(page.locator('#panel-exercices')).toBeVisible();
-  await page.locator('#x-debut').fill('2026-01-01');
-  await page.locator('#x-fin').fill('2026-12-31');
-  await page.locator('#btn-submit-exercice').click();
-  await expect(page.locator('#exercices-table')).toContainText('2026-01-01');
+  await page.locator('#tab-traitement').click();
+  await page.locator('#subtab-liasse').click();
+  await page.locator('#ex-date-debut').fill('2026-01-01');
+  await page.locator('#ex-date-fin').fill('2026-12-31');
+  await page.locator('#btn-new-exercice').click();
+  await expect(page.locator('#exercice-bandeau')).toContainText('Exercice ouvert');
 
   // Plan de comptes et journaux du jeu de test (seed via db-local, comme les autres specs)
   await page.evaluate(async (comptes) => {
@@ -224,7 +224,7 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   // --- 4bis. Contrôle TVA (alias 4455x/4456x) : soldes conformes au simulateur ---
   const S = bilan.soldes;
   const num = (c: string) => S[c] || 0;
-  for (const c of ['44551', '44566', '44567', '44571']) {
+  for (const c of ['44551', '44552', '44566', '44567', '44571']) {
     expect(num(c)).toBeCloseTo(EXPECTED.soldes_par_compte[c], 2);
   }
   // TVA collectée = 20 % du CA HT (44571 soldé chaque mois en 44551/44567)
@@ -238,7 +238,7 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   // --- 4ter. Analyses de l'expert avant signature du bilan ---
   // équilibre bilan : actif = capitaux propres + dettes + résultat
   const resultatNet = -(Object.entries(S).filter(([c]) => c.startsWith('6') || c.startsWith('7')).reduce((s, [, v]) => s + v, 0));
-  const capitauxPropres = -num('101'); // capital
+  const capitauxPropres = -(num('101') + num('139')); // capital + subvention à étaler
   const dettes = Object.entries(S)
     .filter(([c, v]) => c.startsWith('4') && v < 0)
     .reduce((s, [, v]) => s - v, 0) + -num('164');
@@ -253,11 +253,33 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
   expect(num('512')).toBeCloseTo(EXPECTED.bilan.actif.actif_circulant['512 Banque'], 2);
   // immobilisations et amortissements
   expect(num('2154') + num('2182') + num('28154') + num('28182')).toBeCloseTo(EXPECTED.bilan.actif.total_immobilisations_nettes, 2);
-  expect(-num('28154')).toBeCloseTo(40000, 2);
-  expect(-num('28182')).toBeCloseTo(15000, 2);
+  expect(-num('28154')).toBeCloseTo(-EXPECTED.soldes_par_compte['28154'], 2);
+  expect(-num('28182')).toBeCloseTo(-EXPECTED.soldes_par_compte['28182'], 2);
+  // cession d'immo, subvention, écart de change, produits financiers
+  expect(-num('775')).toBeCloseTo(15000, 2);
+  expect(num('675')).toBeCloseTo(14000, 2);
+  expect(-num('139')).toBeCloseTo(8000, 2);
+  expect(num('666')).toBeCloseTo(500, 2);
+  expect(-num('764')).toBeCloseTo(120, 2);
   // IS
   expect(num('695')).toBeCloseTo(EXPECTED.compte_de_resultat.is_695, 2);
   expect(-num('444')).toBeCloseTo(EXPECTED.bilan.passif.dettes['444 Etat — impot sur les benefices'], 2);
+  // identité analytique : somme des sections = résultat net
+  const sumAnalytique = Object.values(EXPECTED.analytique).reduce((s, v) => s + v.resultat, 0);
+  expect(sumAnalytique).toBeCloseTo(EXPECTED.compte_de_resultat.resultat_net, 2);
+
+  // --- 4quater. Lettrage bancaire (relevés importés rapprochés des écritures BQ) ---
+  await page.locator('#subtab-banque').click();
+  await page.locator('#btn-rapprocher').click();
+  await expect(page.locator('#rapprochement-msg')).toContainText('rapprochée(s)');
+
+  // --- 4quinquies. Clôture de l'exercice 2026 puis ouverture du suivant (2027) ---
+  await page.locator('#subtab-liasse').click();
+  await page.locator('#btn-cloturer-exercice').click();
+  await expect(page.locator('#exercice-bandeau')).toContainText('Aucun exercice ouvert');
+  await page.locator('#btn-exercice-suivant').click();
+  await expect(page.locator('#exercice-bandeau')).toContainText('Exercice ouvert');
+  await expect(page.locator('#exercices-list')).toContainText('01/01/2027');
 
   // --- 5. Logout déterministe ---
   await logout(page);

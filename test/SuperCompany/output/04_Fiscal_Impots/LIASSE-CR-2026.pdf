@@ -27,19 +27,19 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 3979 >>
+<< /Length 4358 >>
 stream
 0.100 0.100 0.400 rg BT /F6 15 Tf 55.0 810.0 Td (COMPTE DE RÉSULTAT — EXERCICE 2026 \(forme simplifiée\)) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 792.0 Td (SuperCompany SAS — SIREN 842 517 936 — exercice clos le 2026-12-31) Tj ET
 0.100 0.100 0.400 RG 1.2 w 55.0 764.0 m 545.0 764.0 l S
 0.100 0.100 0.400 rg BT /F6 10 Tf 55.0 758.0 Td (produits) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 744.0 Td (701 Ventes de produits finis) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 744.0 Td (500 000,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 744.0 Td (517 120,00 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 731.0 Td (total_produits) Tj ET
-0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 731.0 Td (500 000,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 731.0 Td (517 120,00 €) Tj ET
 0.100 0.100 0.400 rg BT /F6 10 Tf 55.0 718.0 Td (charges) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 704.0 Td (601) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 704.0 Td (69 147,70 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 704.0 Td (89 147,70 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 691.0 Td (602) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 691.0 Td (14 101,12 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 678.0 Td (6061) Tj ET
@@ -59,7 +59,7 @@ stream
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 587.0 Td (6241) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 587.0 Td (7 846,51 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 574.0 Td (6256) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 574.0 Td (4 800,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 574.0 Td (5 300,00 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 561.0 Td (626) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 561.0 Td (2 998,88 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 548.0 Td (627) Tj ET
@@ -76,18 +76,24 @@ stream
 0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 483.0 Td (6 300,00 €) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 470.0 Td (6611) Tj ET
 0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 470.0 Td (9 000,00 €) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 457.0 Td (6811) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 457.0 Td (55 000,00 €) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 444.0 Td (695) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 444.0 Td (12 290,50 €) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 431.0 Td (total_charges) Tj ET
-0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 431.0 Td (463 128,52 €) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 418.0 Td (resultat_avant_is) Tj ET
-0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 418.0 Td (49 161,98 €) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 405.0 Td (is_695) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 405.0 Td (12 290,50 €) Tj ET
-0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 392.0 Td (resultat_net) Tj ET
-0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 392.0 Td (36 871,48 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 457.0 Td (666) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 457.0 Td (500,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 444.0 Td (671) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 444.0 Td (150,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 431.0 Td (675) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 431.0 Td (14 000,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 418.0 Td (6811) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 418.0 Td (58 500,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 73.0 405.0 Td (695) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 405.0 Td (6 908,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 392.0 Td (total_charges) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 392.0 Td (496 396,02 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 379.0 Td (resultat_avant_is) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 379.0 Td (27 631,98 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 366.0 Td (is_695) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 460.0 366.0 Td (6 908,00 €) Tj ET
+0.000 0.000 0.000 rg BT /F5 10 Tf 55.0 353.0 Td (resultat_net) Tj ET
+0.000 0.000 0.000 rg BT /F6 10 Tf 460.0 353.0 Td (20 723,98 €) Tj ET
 endstream
 endobj
 xref
@@ -106,5 +112,5 @@ xref
 trailer
 << /Size 11 /Root 1 0 R >>
 startxref
-4915
+5294
 %%EOF

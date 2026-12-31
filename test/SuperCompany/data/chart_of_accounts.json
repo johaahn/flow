@@ -132,6 +132,46 @@
     "libelle": "Taxe fonciere"
   },
   {
+    "compte": "666",
+    "libelle": "Pertes de change"
+  },
+  {
+    "compte": "671",
+    "libelle": "Charges exceptionnelles (penalites)"
+  },
+  {
+    "compte": "675",
+    "libelle": "Valeur nette comptable des elements d'actif cedes"
+  },
+  {
+    "compte": "74",
+    "libelle": "Subventions d'investissement"
+  },
+  {
+    "compte": "764",
+    "libelle": "Produits des autres valeurs et creances"
+  },
+  {
+    "compte": "775",
+    "libelle": "Produits des cessions d'elements d'actif"
+  },
+  {
+    "compte": "777",
+    "libelle": "Reprise sur subvention d'investissement"
+  },
+  {
+    "compte": "139",
+    "libelle": "Subventions d'investissement transferees au resultat (etalement)"
+  },
+  {
+    "compte": "44552",
+    "libelle": "TVA autoliquidee (importations hors UE)"
+  },
+  {
+    "compte": "462",
+    "libelle": "Creances sur cessions d'immobilisations"
+  },
+  {
     "compte": "6354",
     "libelle": "Cotisation fonciere des entreprises (CFE)"
   },

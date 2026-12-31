@@ -131,16 +131,7 @@
     "piece": "IMM-003-2026",
     "libelle": "Achat Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "2182",
-    "debit": 30000.0,
-    "credit": 0.0
-  },
-  {
-    "journal": "ACH",
-    "date": "2026-01-10",
-    "piece": "IMM-003-2026",
-    "libelle": "TVA deductible — Vehicule Peugeot 308 — commerciale (Mme Dubois)",
-    "compte": "44566",
-    "debit": 6000.0,
+    "debit": 36000.0,
     "credit": 0.0
   },
   {
@@ -214,6 +205,294 @@
     "compte": "512",
     "debit": 0.0,
     "credit": 36000.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-30",
+    "piece": "DOT-PERCEUSE-2026",
+    "libelle": "Dotation amortissement perceuse (6 mois)",
+    "compte": "6811",
+    "debit": 2000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-30",
+    "piece": "DOT-PERCEUSE-2026",
+    "libelle": "Amortissement perceuse",
+    "compte": "28154",
+    "debit": 0.0,
+    "credit": 2000.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-30",
+    "piece": "CES-2026-001",
+    "libelle": "Sortie VNC — Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "675",
+    "debit": 14000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-30",
+    "piece": "CES-2026-001",
+    "libelle": "Reprise amortissements — Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "28154",
+    "debit": 6000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-06-30",
+    "piece": "CES-2026-001",
+    "libelle": "Sortie valeur brute — Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "2154",
+    "debit": 0.0,
+    "credit": 20000.0
+  },
+  {
+    "journal": "VTE",
+    "date": "2026-06-30",
+    "piece": "CES-2026-001",
+    "libelle": "Creance sur cession — Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "462",
+    "debit": 18000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "VTE",
+    "date": "2026-06-30",
+    "piece": "CES-2026-001",
+    "libelle": "Cession — Ancienne perceuse (acquise 01/01/2025) (PV 1000.00)",
+    "compte": "775",
+    "debit": 0.0,
+    "credit": 15000.0
+  },
+  {
+    "journal": "VTE",
+    "date": "2026-06-30",
+    "piece": "CES-2026-001",
+    "libelle": "TVA collectee — cession Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "44571",
+    "debit": 0.0,
+    "credit": 3000.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-07-30",
+    "piece": "CES-2026-001",
+    "libelle": "Encaissement cession — Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "512",
+    "debit": 18000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-07-30",
+    "piece": "CES-2026-001",
+    "libelle": "Encaissement cession — Ancienne perceuse (acquise 01/01/2025)",
+    "compte": "462",
+    "debit": 0.0,
+    "credit": 18000.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-03-15",
+    "piece": "SUB-2026-001",
+    "libelle": "Subvention d'investissement reçue",
+    "compte": "512",
+    "debit": 10000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-03-15",
+    "piece": "SUB-2026-001",
+    "libelle": "Subvention d'investissement",
+    "compte": "74",
+    "debit": 0.0,
+    "credit": 10000.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-12-31",
+    "piece": "SUB-2026-001",
+    "libelle": "Etalement subvention — solde du compte 74",
+    "compte": "74",
+    "debit": 10000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-12-31",
+    "piece": "SUB-2026-001",
+    "libelle": "Subvention restant à étaler (passif 139)",
+    "compte": "139",
+    "debit": 0.0,
+    "credit": 8000.0
+  },
+  {
+    "journal": "OD",
+    "date": "2026-12-31",
+    "piece": "SUB-2026-001",
+    "libelle": "Reprise subvention au résultat (quote-part 2026, 777)",
+    "compte": "777",
+    "debit": 0.0,
+    "credit": 2000.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-09-10",
+    "piece": "IMP-2026-001",
+    "libelle": "Achat acier import — TubeSteel GmbH (Allemagne, hors UE)",
+    "compte": "601",
+    "debit": 20000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-09-10",
+    "piece": "IMP-2026-001",
+    "libelle": "Fournisseur étranger — TubeSteel GmbH (Allemagne, hors UE)",
+    "compte": "401",
+    "debit": 0.0,
+    "credit": 20000.0
+  },
+  {
+    "journal": "TVA",
+    "date": "2026-09-10",
+    "piece": "IMP-2026-001",
+    "libelle": "TVA autoliquidee deductible (importation hors UE)",
+    "compte": "44566",
+    "debit": 4000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "TVA",
+    "date": "2026-09-10",
+    "piece": "IMP-2026-001",
+    "libelle": "TVA due autoliquidee (44552)",
+    "compte": "44552",
+    "debit": 0.0,
+    "credit": 4000.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-10-25",
+    "piece": "IMP-2026-001",
+    "libelle": "Paiement TubeSteel GmbH (Allemagne, hors UE) (devise)",
+    "compte": "401",
+    "debit": 20500.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-10-25",
+    "piece": "IMP-2026-001",
+    "libelle": "Paiement TubeSteel GmbH (Allemagne, hors UE) (devise)",
+    "compte": "512",
+    "debit": 0.0,
+    "credit": 20500.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-10-25",
+    "piece": "IMP-2026-001",
+    "libelle": "Perte de change sur paiement en devise",
+    "compte": "666",
+    "debit": 500.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-10-25",
+    "piece": "IMP-2026-001",
+    "libelle": "Perte de change sur paiement en devise",
+    "compte": "401",
+    "debit": 0.0,
+    "credit": 500.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-12-05",
+    "piece": "NF-2026-001",
+    "libelle": "Note de frais — Repas d'affaires client Martin Metallurgie SARL (Claire Dubois (SAL-004))",
+    "compte": "6256",
+    "debit": 500.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-12-05",
+    "piece": "NF-2026-001",
+    "libelle": "TVA déductible taux réduit 10 % — note de frais",
+    "compte": "44566",
+    "debit": 50.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "ACH",
+    "date": "2026-12-05",
+    "piece": "NF-2026-001",
+    "libelle": "Note de frais à payer — Claire Dubois (SAL-004)",
+    "compte": "401",
+    "debit": 0.0,
+    "credit": 550.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-31",
+    "piece": "NF-2026-001",
+    "libelle": "Remboursement note de frais",
+    "compte": "401",
+    "debit": 550.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-31",
+    "piece": "NF-2026-001",
+    "libelle": "Remboursement note de frais",
+    "compte": "512",
+    "debit": 0.0,
+    "credit": 550.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-02-20",
+    "piece": "PEN-2026-001",
+    "libelle": "Pénalités de retard — TVA janvier 2026",
+    "compte": "671",
+    "debit": 150.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-02-20",
+    "piece": "PEN-2026-001",
+    "libelle": "Pénalités de retard — TVA janvier 2026",
+    "compte": "512",
+    "debit": 0.0,
+    "credit": 150.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-28",
+    "piece": "FIN-2026-001",
+    "libelle": "Intérêts créditeurs Livret A",
+    "compte": "512",
+    "debit": 120.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "BQ",
+    "date": "2026-12-28",
+    "piece": "FIN-2026-001",
+    "libelle": "Intérêts créditeurs Livret A",
+    "compte": "764",
+    "debit": 0.0,
+    "credit": 120.0
   },
   {
     "journal": "VTE",
@@ -15989,7 +16268,7 @@
     "piece": "DOT-IMM-2026-003-01",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -15999,7 +16278,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16007,7 +16286,7 @@
     "piece": "DOT-IMM-2026-003-02",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16017,7 +16296,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16025,7 +16304,7 @@
     "piece": "DOT-IMM-2026-003-03",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16035,7 +16314,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16043,7 +16322,7 @@
     "piece": "DOT-IMM-2026-003-04",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16053,7 +16332,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16061,7 +16340,7 @@
     "piece": "DOT-IMM-2026-003-05",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16071,7 +16350,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16079,7 +16358,7 @@
     "piece": "DOT-IMM-2026-003-06",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16089,7 +16368,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16097,7 +16376,7 @@
     "piece": "DOT-IMM-2026-003-07",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16107,7 +16386,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16115,7 +16394,7 @@
     "piece": "DOT-IMM-2026-003-08",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16125,7 +16404,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16133,7 +16412,7 @@
     "piece": "DOT-IMM-2026-003-09",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16143,7 +16422,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16151,7 +16430,7 @@
     "piece": "DOT-IMM-2026-003-10",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16161,7 +16440,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16169,7 +16448,7 @@
     "piece": "DOT-IMM-2026-003-11",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16179,7 +16458,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16187,7 +16466,7 @@
     "piece": "DOT-IMM-2026-003-12",
     "libelle": "Dotation amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "6811",
-    "debit": 625.0,
+    "debit": 750.0,
     "credit": 0.0
   },
   {
@@ -16197,7 +16476,7 @@
     "libelle": "Amortissement Vehicule Peugeot 308 — commerciale (Mme Dubois)",
     "compte": "28182",
     "debit": 0.0,
-    "credit": 625.0
+    "credit": 750.0
   },
   {
     "journal": "OD",
@@ -16467,7 +16746,7 @@
     "libelle": "TVA deductible 2026-01",
     "compte": "44566",
     "debit": 0.0,
-    "credit": 54792.3
+    "credit": 48792.3
   },
   {
     "journal": "TVA",
@@ -16475,7 +16754,7 @@
     "piece": "CA3-2026-01",
     "libelle": "Credit de TVA 2026-01",
     "compte": "44567",
-    "debit": 54792.3,
+    "debit": 48792.3,
     "credit": 0.0
   },
   {
@@ -16610,7 +16889,7 @@
     "piece": "CA3-2026-06",
     "libelle": "TVA collectee 2026-06",
     "compte": "44571",
-    "debit": 24250.2,
+    "debit": 27250.2,
     "credit": 0.0
   },
   {
@@ -16629,7 +16908,7 @@
     "libelle": "TVA due 2026-06",
     "compte": "44551",
     "debit": 0.0,
-    "credit": 21426.24
+    "credit": 24426.24
   },
   {
     "journal": "BQ",
@@ -16637,7 +16916,7 @@
     "piece": "CA3-2026-06",
     "libelle": "Paiement TVA due 2026-06",
     "compte": "44551",
-    "debit": 21426.24,
+    "debit": 24426.24,
     "credit": 0.0
   },
   {
@@ -16647,7 +16926,7 @@
     "libelle": "Paiement TVA due 2026-06",
     "compte": "512",
     "debit": 0.0,
-    "credit": 21426.24
+    "credit": 24426.24
   },
   {
     "journal": "TVA",
@@ -16716,10 +16995,19 @@
     "journal": "TVA",
     "date": "2026-09-20",
     "piece": "CA3-2026-09",
+    "libelle": "TVA autoliquidee 2026-09 (44552)",
+    "compte": "44552",
+    "debit": 4000.0,
+    "credit": 0.0
+  },
+  {
+    "journal": "TVA",
+    "date": "2026-09-20",
+    "piece": "CA3-2026-09",
     "libelle": "TVA deductible 2026-09",
     "compte": "44566",
     "debit": 0.0,
-    "credit": 2945.4
+    "credit": 6945.4
   },
   {
     "journal": "TVA",
@@ -16818,7 +17106,7 @@
     "libelle": "TVA deductible 2026-12",
     "compte": "44566",
     "debit": 0.0,
-    "credit": 4287.53
+    "credit": 4337.53
   },
   {
     "journal": "TVA",
@@ -16827,15 +17115,15 @@
     "libelle": "TVA due 2026-12",
     "compte": "44551",
     "debit": 0.0,
-    "credit": 19961.87
+    "credit": 19911.87
   },
   {
     "journal": "OD",
     "date": "2026-12-31",
     "piece": "IS-2026",
-    "libelle": "Impôt sur les benefices 2026 (25 % de 49161.98)",
+    "libelle": "Impôt sur les benefices 2026 (25 % de 27631.98)",
     "compte": "695",
-    "debit": 12290.5,
+    "debit": 6908.0,
     "credit": 0.0
   },
   {
@@ -16845,6 +17133,6 @@
     "libelle": "Impôt sur les benefices du",
     "compte": "444",
     "debit": 0.0,
-    "credit": 12290.5
+    "credit": 6908.0
   }
 ]
