@@ -211,7 +211,10 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import OCR des 453 pi�
     .filter(([c]) => c.startsWith('6') || c.startsWith('7'))
     .reduce((s, [, v]) => s - v, 0);
   expect(resultat).toBeCloseTo(EXPECTED.compte_de_resultat.resultat_net, 2);
-  const actif = Object.entries(bilan.soldes).filter(([c]) => /^[245]/.test(c)).reduce((s, [, v]) => s + v, 0);
+  // actif = classes 2 et 5 + soldes débiteurs de la classe 4 (411, 4456x)
+  const actif = Object.entries(bilan.soldes)
+    .filter(([c, v]) => /^[25]/.test(c) || (c.startsWith('4') && v > 0))
+    .reduce((s, [, v]) => s + v, 0);
   expect(actif).toBeCloseTo(EXPECTED.bilan.actif.total_actif, 2);
 
   // grand livre XML téléchargé (preuve)
