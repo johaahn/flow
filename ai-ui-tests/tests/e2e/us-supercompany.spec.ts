@@ -125,7 +125,8 @@ test('US-SUPERCOMPANY-1 : login, création exercice 2026, import des 453 pièces
       const buf = fs.readFileSync(path.join(SC, 'output', p.pdf));
       const texte = extractPdfText(buf);
       const estFacture = p.type.startsWith('facture');
-      const ttc = texte.match(/Total TTC\s*:?\s*([\d][\d\s.,]*)\s*(?:€|EUR)/i) ? parseMoney(texte.slice(texte.toUpperCase().indexOf('TOTAL TTC'))) : null;
+      const iTtc = texte.toUpperCase().indexOf('TOTAL TTC');
+      const ttc = iTtc >= 0 ? parseMoney(texte.slice(iTtc)) : null;
       const date = parseDateFr(texte);
       // les factures d'immo n'ont pas de ligne « Date » (seule la mise en service) : date non contrôlée
       const dateOk = p.type === 'facture_immobilisation' ? true : date === p.date;
