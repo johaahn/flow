@@ -1194,6 +1194,8 @@ def connecteur_powens_user():
 
 # --- Test uniquement (E2E) : délivrance d'un certificat à la volée ---
 
+_TEST_CERTS: dict = {}
+
 @api_bp.route("/test/cert-login", methods=["POST"])
 def test_cert_login():
     """Réservé aux tests (TESTING=1) : crée l'utilisateur si besoin, génère un
@@ -1211,6 +1213,12 @@ def test_cert_login():
     if not username:
         return jsonify({"ok": False, "error": "username requis"}), 400
     data_dir = current_app.config["DATA_DIR"]
+    # Test : un même utilisateur réutilise TOUJOURS le même certificat (sinon le
+    # blob de clés, enveloppé vers la première clé publique, serait illisible
+    # depuis un second poste — cf. test multi-postes).
+    cached = _TEST_CERTS.get(username)
+    if cached:
+        return jsonify({"ok": True, "username": username, **cached})
     cab = get_user_cabinet(data_dir, username)
     if not cab:
         ok, err = register_user(data_dir, username, role=role)
@@ -1227,5 +1235,6 @@ def test_cert_login():
     ok, err = pki.register_cert(data_dir, cab_id, username, serial, spki, spki, "2030-01-01")
     if not ok:
         return jsonify({"ok": False, "error": err}), 400
+    _TEST_CERTS[username] = {"serial": serial, "spki_b64": spki, "pkcs8_b64": pkcs8}
     return jsonify({"ok": True, "username": username, "serial": serial,
                     "spki_b64": spki, "pkcs8_b64": pkcs8})

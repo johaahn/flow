@@ -4,7 +4,7 @@
 // Boutons couverts : btn-charger-reps, btn-save-reps, btn-submit-user.
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, acceptDialogs } from './helpers';
+import { clickTab, acceptDialogs, loginAs } from './helpers';
 
 async function login(page: Page, email: string, _password?: string) {
   await loginAs(page, email);
