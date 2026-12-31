@@ -5,7 +5,7 @@
 // EF couverts : EF-42 — matrice : docs/tracabilite-ef-e2e.md
 
 import { test, expect, Page } from '@playwright/test';
-import { clickTab, unlockIfNeeded, acceptDialogs, loginAs } from './helpers';
+import { clickTab, unlockIfNeeded, acceptDialogs, loginAs, syncUntilDone } from './helpers';
 
 const PASSWORD = 'mot-de-passe-lettrage-123';
 let seq = 0;
@@ -59,6 +59,7 @@ test('US lettrage : listing dédié, garde-fou écriture d\'abord, priorité ré
   // la proposition posée porte la référence (libellé bancaire) -> type 'reference'
   expect(seed.props.some((p) => p.type === 'reference' && p.groupe_id === seed.groupeId)).toBe(true);
 
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForTimeout(700);
   await clickTab(page, 'tab-traitement');
@@ -102,6 +103,7 @@ test('US lettrage : listing dédié, garde-fou écriture d\'abord, priorité ré
     l.statut = 'valide';
     await db.put('releve_lignes', l);
   }, apresValidation.ecritureId);
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForTimeout(700);
   await clickTab(page, 'tab-traitement');

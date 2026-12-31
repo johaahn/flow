@@ -4,7 +4,7 @@
 // tous les types d'erreurs (états TELEDEC, erreurs DGFiP, transport, hors ligne).
 
 import { test, expect } from '@playwright/test';
-import { unlockIfNeeded, loginAs } from './helpers';
+import { unlockIfNeeded, loginAs, syncUntilDone } from './helpers';
 
 async function setSelect(page: import('@playwright/test').Page, id: string, value: string) {
   await page.evaluate(([sel, v]) => {
@@ -224,6 +224,7 @@ test('EC-51 : comparatif N-1 — colonne N-1 avec delta sur la liasse et la vue 
     tx.objectStore('liasse_snapshots').put({ id: '2065-2026-900', form: '2065', millesime: 2026, exercice_id: 900, date_debut: '2025-01-01', date_fin: '2025-12-31', cases: {}, surcharges: [], statut: 'OK', reference: 'N1-1', saved_at: '2025-12-31T00:00:00Z' });
     await new Promise((res) => { tx.oncomplete = res; });
   });
+  await syncUntilDone(page); // pousser l'état local avant le rechargement
   await page.reload();
   await page.waitForLoadState('domcontentloaded');
   if (await page.locator('#username').count()) await loginOrRegister(page, EMAIL51, PASSWORD);
