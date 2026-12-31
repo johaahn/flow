@@ -14,7 +14,9 @@ import { test, expect, Page } from '@playwright/test';
 import { unlockIfNeeded, logout, acceptDialogs } from './helpers';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PASSWORD = 'mot-de-passe-supercompany-123';
 const REPO = path.resolve(__dirname, '..', '..');
 const SC = path.join(REPO, 'test', 'SuperCompany');
