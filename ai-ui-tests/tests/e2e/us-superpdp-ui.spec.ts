@@ -13,6 +13,8 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 let seq = 0;
 
 async function login(page: Page, tag: string) {
+  seq += 1;
+  const email = `admin-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   await loginAs(page, email);
 }
 

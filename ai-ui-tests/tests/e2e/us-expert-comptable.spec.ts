@@ -14,6 +14,8 @@ const PASSWORD = 'mot-de-passe-ec-123';
 let seq = 0;
 
 async function login(page: Page, tag: string) {
+  seq += 1;
+  const email = `admin-${tag}-${seq}-${Math.random().toString(36).slice(2, 10)}@example.com`;
   await loginAs(page, email);
 }
 
